@@ -71,6 +71,26 @@ public class SAINCoverClass : BotComponentClassBase
     }
 
     /// <summary>A spotted point (SAIN's own 2 s mark after hits in it) or the escape's origin is not held nor run to.</summary>
+    /// <summary>zzap (2026-11-29, from COMET): a bush point held or run to is let go in autumn / winter (SeasonalCover).</summary>
+    private void ReleaseBareBushCover()
+    {
+        if (!SeasonalCover.BareSeason)
+        {
+            return;
+        }
+        Vector3? threat = Bot.GoalEnemy?.LastKnownPosition;
+        if (CoverInUse != null && !SeasonalCover.Usable(CoverInUse, threat))
+        {
+            CoverInUse = null;
+            Tactics.TacticDiagnostics.Count("cover.seasonal.releasedHeld");
+        }
+        if (CoverPoint_MovingTo != null && !SeasonalCover.Usable(CoverPoint_MovingTo, threat))
+        {
+            CoverPoint_MovingTo = null;
+            Tactics.TacticDiagnostics.Count("cover.seasonal.releasedMoving");
+        }
+    }
+
     private void ReleaseExposedCover()
     {
         if (CoverInUse != null && (CoverInUse.Spotted || _escape.Rejects(CoverInUse)))
@@ -153,6 +173,10 @@ public class SAINCoverClass : BotComponentClassBase
         {
             CoverPoint coverPoint = _coverPoints[i];
             if (EscapeOn && (coverPoint.Spotted || _escape.Rejects(coverPoint)))
+            {
+                continue;
+            }
+            if (!SeasonalCover.Usable(coverPoint, Bot.GoalEnemy?.LastKnownPosition))
             {
                 continue;
             }
@@ -306,6 +330,7 @@ public class SAINCoverClass : BotComponentClassBase
         {
             ReleaseExposedCover();
         }
+        ReleaseBareBushCover();
 
         _shallSprint = CheckStartRun(enemy, out string reason);
 
@@ -469,7 +494,7 @@ public class SAINCoverClass : BotComponentClassBase
         for (int i = 0; i < CoverPoints.Count; i++)
         {
             CoverPoint point = CoverPoints[i];
-            if (point != null && !point.Spotted && !point.CoverData.IsBad)
+            if (point != null && !point.Spotted && !point.CoverData.IsBad && SeasonalCover.Usable(point, Bot.GoalEnemy?.LastKnownPosition))
             {
                 Vector3 coverPosition = point.Position;
                 Vector3 directionToPoint = botPosition - coverPosition;

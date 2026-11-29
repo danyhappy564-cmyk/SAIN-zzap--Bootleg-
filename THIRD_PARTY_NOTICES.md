@@ -93,6 +93,8 @@ Ported so far:
    `SAIN/Classes/Bot/ExposedCoverEscape.cs`, `SAINCoverClass` (GetHit, UpdateCover, FindCoverPoint); setting `Cover.EscapeSpottedCover`.
 6. Let go of an unreachable contact after 45 s idle in cover (COMET "inaccessible contact in native SeekCover", `Shared/StalledCoverContact.cs`) —
    `SAIN/Classes/Bot/EnemyClasses/Checkers/UnreachableContactWatch.cs`, `EnemyKnownChecker`; setting `Cover.ForgetUnreachableInCover` (45 s).
+7. No bush cover in autumn / winter (COMET "autumn and winter foliage cover", `Client/SeasonalCoverAdapter.cs`) —
+   `SAIN/Classes/Coverfinder/SeasonalCover.cs`, `CoverAnalyzer.CheckColliderForCover`, `SAINCoverClass`; setting `Cover.NoBushCoverInBareSeasons`.
 
 ```
 MIT License

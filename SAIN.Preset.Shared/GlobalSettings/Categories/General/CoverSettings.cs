@@ -63,6 +63,11 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     public float ForgetUnreachableInCover = 45f;
 
     [DataMember]
+    [Name("No Bush Cover In Autumn / Winter")]
+    [Description("In autumn, late autumn and winter the bushes are bare: a cover point that only a bush covers is not used, and neither is a spot standing inside a bush unless something solid (a trunk, rock or wall) is within 3 m toward the enemy. Summer and spring keep bushes as cover (from COMET by Chazut).")]
+    public bool NoBushCoverInBareSeasons = true;
+
+    [DataMember]
     [Advanced]
     public bool DebugCoverFinder = false;
 }

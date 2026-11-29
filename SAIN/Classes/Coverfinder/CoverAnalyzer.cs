@@ -114,6 +114,14 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
         out NavMeshHit navMeshHit
     )
     {
+        // zzap (2026-11-29, from COMET): no bush cover in autumn / winter (SeasonalCover)
+        bool bare = SeasonalCover.BareSeason;
+        if (bare && SeasonalCover.IsFoliage(collider))
+        {
+            reason = "seasonalFoliage";
+            navMeshHit = default;
+            return false;
+        }
         if (!FindNavMesh(collider.bounds.size, out reason, collider.transform.position, targetPosition, out navMeshHit))
         {
             return false;
@@ -136,6 +144,11 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
         if (!checkPositionVsOtherBots(navMeshHit.position))
         {
             reason = "tooCloseToAnotherBot";
+            return false;
+        }
+        if (bare && SeasonalCover.BareFoliageAt(navMeshHit.position, targetPosition))
+        {
+            reason = "seasonalInsideFoliage";
             return false;
         }
         return true;
