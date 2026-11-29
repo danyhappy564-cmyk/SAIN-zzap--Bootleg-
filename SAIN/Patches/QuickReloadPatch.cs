@@ -4,6 +4,7 @@ using EFT.InventoryLogic;
 using HarmonyLib;
 using SAIN.Components;
 using SAIN.Preset.Shared.GlobalSettings;
+using SAIN.Preset.Shared.GlobalSettings.Categories.General;
 using SAIN.SAINComponent.Classes.Tactics;
 using SPT.Reflection.Patching;
 using UnityEngine;
@@ -13,6 +14,7 @@ namespace SAIN.Patches.Shoot;
 /// <summary>
 /// zzap fork: in a fight, bots reload like a player double-tapping R - the empty magazine is dropped instead of stowed
 /// (FirearmController.QuickReloadMag, same result callback as BSG's BotReload.ReloadMagazine). F6 Close Combat > Quick Reload.
+/// Since 2026-11-29 only when it is an emergency (KeepReason, from COMET W04 by Chazut, MIT).
 /// </summary>
 public class QuickReloadPatch : ModulePatch
 {
@@ -39,32 +41,36 @@ public class QuickReloadPatch : ModulePatch
             return true;
         }
         var enemy = bot.GoalEnemy;
-        bool inFight = owner.Memory.IsUnderFire || (enemy != null && enemy.Seen && enemy.TimeSinceSeen < 10f);
         var controller = __instance.ShootController;
-        if (!inFight || controller == null)
+        var weapon = controller?.Item as Weapon;
+        if (controller == null || weapon == null)
         {
             return true;
         }
-        // zzap reload utility: drop the magazine only when it's urgent (shot at, enemy in sight, or seen <3s ago within 35m).
-        // With time and 30%+ still in the mag, a normal reload keeps those rounds (tactical reload).
-        bool urgent = owner.Memory.IsUnderFire || (enemy != null && (enemy.IsVisible || (enemy.Seen && enemy.TimeSinceSeen < 3f && enemy.RealDistance < 35f)));
-        if (!urgent && settings.UtilityReload)
+        // zzap (2026-11-29, from COMET by Chazut, MIT - W04 "emergency reload"): drop the magazine only when the gun is nearly
+        // empty AND the enemy presses right now, with 2+ loaded spares that fit and feed. Before, any visible enemy at any range
+        // made it urgent and the ammo left was checked only otherwise (COMET Reserve raid: mags with 10/20 dropped, one at 81.6 m
+        // with no incoming fire; 1st stage Factory: all 23 quick reloads unneeded, 21 of them half full).
+        int spares = WeaponLog.FeedingSpareMagazines(owner.GetPlayer, weapon);
+        string keep = KeepReason(
+            owner.Memory.IsUnderFire,
+            enemy != null && enemy.IsVisible,
+            enemy != null && enemy.Seen ? enemy.TimeSinceSeen : 999f,
+            enemy?.RealDistance ?? 999f,
+            WeaponLog.LoadedRounds(weapon),
+            WeaponLog.RoundCapacity(weapon),
+            weapon.GetCurrentMagazine() != null,
+            spares,
+            settings
+        );
+        if (keep != null)
         {
-            float ratio = SAIN.SAINComponent.Classes.WeaponFunction.SAINBotSuppressClass.CalcAmmoRatio(owner, out _);
-            if (ratio >= 0.3f)
+            TacticDiagnostics.Count("weapon.quickReload.normal." + keep);
+            if (keep == "spares")
             {
-                TacticDiagnostics.Count("weapon.tacticalReloadKeepMag");
-                return true;
+                TacticDiagnostics.Count("weapon.quickReload.keptLastSpare");
             }
-        }
-        // A dropped magazine is gone for good (bots don't pick mags back up), and BSG only refills magazines the bot still
-        // carries. Dropping every time left bots with loose rounds but no magazine: CanReload false -> "no ammo" -> weapon
-        // swapping main <-> pistol / second gun (user report 2026-09-29). Keep the last spare: drop only with 2+ spares.
-        int spares = WeaponLog.SpareMagazines(owner.GetPlayer, controller.Item as Weapon);
-        if (spares < 2)
-        {
-            TacticDiagnostics.Count("weapon.quickReload.keptLastSpare");
-            if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Reload] [{bot.name}] normal reload, keeping the magazine - only {spares} spare left | {WeaponLog.Guns(owner)}");
+            if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Reload] [{bot.name}] normal reload, keeping the magazine ({keep}) - {spares} usable spare(s) | {WeaponLog.Guns(owner)}");
             return true;
         }
         __instance._reloadType = BotReload.EReloadType.MagReload;
@@ -80,5 +86,33 @@ public class QuickReloadPatch : ModulePatch
         TacticDiagnostics.Count("weapon.quickReload");
         if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Reload] [{bot.name}] quick reload - magazine dropped, {spares - 1} spare left after | {WeaponLog.Guns(owner)}");
         return false;
+    }
+
+    /// <summary>
+    /// Null = emergency, drop the magazine; else why a normal reload keeps it (COMET W04 order): "pressure" - not shot at and no
+    /// enemy within QuickReloadThreatDistance that is in sight or was seen under 3 s ago; "ammo" - more than
+    /// QuickReloadMaxAmmoPercent of the gun's capacity still loaded; "nomag" - nothing inserted to drop; "spares" - fewer than 2
+    /// loaded, fitting, feeding spares (the one going in included, so one stays). Pure, so the 1st stage links it as is.
+    /// </summary>
+    public static string KeepReason(bool underFire, bool enemyVisible, float timeSinceSeen, float enemyDistance, int loaded, int capacity, bool hasMagazine, int feedingSpares, CloseCombatSettings s)
+    {
+        bool close = enemyDistance >= 0f && enemyDistance < s.QuickReloadThreatDistance && (enemyVisible || timeSinceSeen < 3f);
+        if (!underFire && !close)
+        {
+            return "pressure";
+        }
+        if (capacity <= 0 || loaded * 100f > s.QuickReloadMaxAmmoPercent * capacity)
+        {
+            return "ammo";
+        }
+        if (!hasMagazine)
+        {
+            return "nomag";
+        }
+        if (feedingSpares < 2)
+        {
+            return "spares";
+        }
+        return null;
     }
 }

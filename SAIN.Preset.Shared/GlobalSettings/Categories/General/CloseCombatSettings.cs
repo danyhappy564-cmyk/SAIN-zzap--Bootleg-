@@ -242,7 +242,7 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
 
     [DataMember]
     [Name("Utility Reload Timing")]
-    [Description("In a fight with the magazine under 80%: reload now / keep shooting / switch to pistol by expected gain (mag left, is he looking at me, in sight, in cover, distance, he's reloading/healing, just got hit, loaded pistol). And the quick reload (drop the mag) only when urgent - with time and 30%+ left, a normal reload keeps the rounds. [Reload] logs why.")]
+    [Description("In a fight with the magazine under 80%: reload now / keep shooting / switch to pistol by expected gain (mag left, is he looking at me, in sight, in cover, distance, he's reloading/healing, just got hit, loaded pistol). [Reload] logs why.")]
     public bool UtilityReload = true;
 
     [DataMember]
@@ -438,8 +438,20 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
 
     [DataMember]
     [Name("Quick Reload In Combat")]
-    [Description("In a fight (enemy seen within 10s or under fire) reload like double-tapping R: the old magazine is dropped on the ground instead of stowed, which is faster. Out of combat the normal reload is used.")]
+    [Description("Emergencies only: reload like double-tapping R - the old magazine is dropped on the ground instead of stowed, which is faster. An emergency = the gun is nearly empty (Quick Reload Max Ammo) AND the enemy presses right now (shooting at the bot, or within Quick Reload Threat Distance and in sight or seen under 3 s ago) AND 2+ loaded spares that fit remain. Otherwise the normal reload keeps the magazine.")]
     public bool QuickReload = true;
+
+    [DataMember]
+    [Name("Quick Reload Max Ammo")]
+    [Description("Percent of the gun's capacity. The magazine is dropped only with this much ammo or less left in the gun (COMET: 30).")]
+    [MinMax(0f, 50f, 1f)]
+    public float QuickReloadMaxAmmoPercent = 30f;
+
+    [DataMember]
+    [Name("Quick Reload Threat Distance")]
+    [Description("Meters. An enemy in sight or seen under 3 s ago counts as pressure only closer than this (being shot at always counts) (COMET: 35).")]
+    [MinMax(5f, 60f, 1f)]
+    public float QuickReloadThreatDistance = 35f;
 
     [DataMember]
     [Name("Long-Range Weapon Swap")]

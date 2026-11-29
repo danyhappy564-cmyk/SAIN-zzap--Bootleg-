@@ -240,6 +240,57 @@ public static class WeaponLog
         return count;
     }
 
+    /// <summary>
+    /// zzap (2026-11-29, from COMET by Chazut, MIT - W04 "emergency reload"): spare magazines EFT could feed this gun from now -
+    /// reachable (rig / pockets, where BotReload looks), with rounds, the next round fitting the chamber (Magazine.IsAmmoCompatible:
+    /// a .300 BLK STANAG fits a 5.56 well but doesn't feed), accepted by the well; not the inserted one. SpareMagazines (any carried
+    /// magazine the well takes, empty or not) stays for the log line.
+    /// </summary>
+    public static int FeedingSpareMagazines(Player player, Weapon weapon)
+    {
+        var slot = weapon?.GetMagazineSlot();
+        var inventory = player?.InventoryController;
+        if (slot == null || inventory == null)
+        {
+            return 0;
+        }
+        var current = weapon.GetCurrentMagazine();
+        var chambers = weapon.Chambers;
+        int count = 0;
+        try
+        {
+            _mags.Clear();
+            inventory.GetReachableItemsOfTypeNonAlloc(_mags);
+            foreach (Magazine mag in _mags)
+            {
+                if (!ReferenceEquals(mag, current) && mag.Count > 0 && (chambers == null || mag.IsAmmoCompatible(chambers)) && slot.CanAccept(mag))
+                {
+                    count++;
+                }
+            }
+        }
+        finally
+        {
+            _mags.Clear();
+        }
+        return count;
+    }
+
+    /// <summary>What the gun holds when full: the inserted magazine's capacity + its chambers (COMET W04's low-ammo test).</summary>
+    public static int RoundCapacity(Weapon weapon)
+    {
+        if (weapon == null)
+        {
+            return 0;
+        }
+        int chambers = weapon.Chambers?.Length ?? 0;
+        if (weapon.ReloadMode == Weapon.EReloadMode.OnlyBarrel)
+        {
+            return chambers;
+        }
+        return (weapon.GetCurrentMagazine()?.MaxCount ?? 0) + chambers;
+    }
+
     /// <summary>The methods that asked for the change (skips the selector's own plumbing and Harmony frames).</summary>
     private static string Caller()
     {

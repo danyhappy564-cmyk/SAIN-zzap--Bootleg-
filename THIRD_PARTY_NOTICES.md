@@ -82,6 +82,9 @@ Ported so far:
 
 1. Bot footstep range by gait (COMET P01, `Shared/FootstepAudibility.cs`) — `SAIN/Classes/Bot/Sense/Hearing/FootstepGaitRange.cs`,
    `HearingAnalysis.CheckGaitFootstep`; settings `Hearing.GaitFootstepRange`, `GaitQuietStepRange`, `GaitWalkStepRange`, `GaitSprintStepRange`.
+2. Emergency reload only when needed (COMET W04, `Shared/QuickReload.cs` `QuickReloadPolicy.Evaluate`, `Client/QuickReloadAdapter.cs`) —
+   `SAIN/Patches/QuickReloadPatch.KeepReason`, `WeaponLog.FeedingSpareMagazines` / `RoundCapacity`; settings
+   `CloseCombat.QuickReloadMaxAmmoPercent` (30), `QuickReloadThreatDistance` (35).
 
 ```
 MIT License
