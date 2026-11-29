@@ -16,7 +16,8 @@ namespace SAIN.SAINComponent.Classes.Tactics;
 /// member who has him as goal enemy but no line of sight asks SAIN's own grenade decision (equipment, range and approval as
 /// usual) and, when it throws, the nearest squadmate within 35 m on the same enemy holds the angle for that throw: Freeze while
 /// he is hidden, StandAndShoot when he shows. The pair lasts one throw. Human enemies only, as COMET (bots don't grenade each
-/// other more because of it). F6 Squad Combat > Grenade Suppression. Counters squad.grenade.*.
+/// other more because of it). The holder lets go the moment it is shot at (and one being shot at is never picked).
+/// F6 Squad Combat > Grenade Suppression. Counters squad.grenade.*.
 /// </summary>
 public static class SquadGrenade
 {
@@ -61,6 +62,7 @@ public static class SquadGrenade
         && bot.Decision.CurrentSquadDecision == ESquadDecision.None
         && !bot.DoorTactic.Active
         && !SquadSiege.IsWatching(bot)
+        && bot.BotOwner?.Memory?.IsUnderFire != true
         && bot.BotOwner?.WeaponManager?.HaveBullets == true
         && bot.BotOwner.WeaponManager.Reload?.Reloading != true;
 
@@ -80,7 +82,7 @@ public static class SquadGrenade
         return false;
     }
 
-    private static void End(Plan plan)
+    private static void End(Plan plan, string why = null)
     {
         if (plan.Ended)
         {
@@ -90,6 +92,10 @@ public static class SquadGrenade
         _plans.Remove(plan.Thrower);
         _plans.Remove(plan.Holder);
         TacticDiagnostics.Count("squad.grenade.end");
+        if (why != null)
+        {
+            TacticDiagnostics.Count("squad.grenade.end." + why);
+        }
     }
 
     /// <summary>
@@ -117,7 +123,8 @@ public static class SquadGrenade
             {
                 continue;
             }
-            if (!attacked && member.EnemyController.GetEnemy(enemy.EnemyProfileId, false) is Enemy theirs)
+            var theirs = member.EnemyController.GetEnemy(enemy.EnemyProfileId, false);
+            if (!attacked && theirs != null)
             {
                 attacked = theirs.Status.ShotAtMeRecently || theirs.Status.ShotMeRecently;
             }
@@ -130,7 +137,8 @@ public static class SquadGrenade
                 continue;
             }
             float d = (bot.Position - member.Position).sqrMagnitude;
-            if (d > best || !HolderAvailable(member))
+            // a member he is shooting at doesn't stand still holding an angle for someone else (REGRESSIONS P10)
+            if (d > best || !HolderAvailable(member) || theirs == null || theirs.Status.ShotAtMeRecently)
             {
                 continue;
             }
@@ -170,6 +178,12 @@ public static class SquadGrenade
         if (bot == null || enemy == null || !_plans.TryGetValue(bot.ProfileId, out var plan) || plan.Holder != bot.ProfileId
             || plan.Contact != enemy.EnemyProfileId || !Active(plan, bot.Squad?.Members))
         {
+            return false;
+        }
+        // Shot at while holding: let go at once - SAIN's own decision answers the fire (REGRESSIONS P10, "stands and dies").
+        if (bot.BotOwner?.Memory?.IsUnderFire == true || enemy.Status.ShotAtMeRecently)
+        {
+            End(plan, "underFire");
             return false;
         }
         if (!enemy.IsVisible)

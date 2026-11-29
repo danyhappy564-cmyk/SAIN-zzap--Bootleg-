@@ -46,6 +46,22 @@ public static class VisibleEnemyUtility
 
     private static readonly Dictionary<string, Memory> _memory = new();
 
+    // "In cover" for the role caution below, held 1.5 s after CoverInUse goes null: SAIN clears it for a frame while it switches
+    // spots, and the caution would flip between "shoot from here" and "get to cover" with it (REGRESSIONS P8).
+    private const float IN_COVER_HOLD = 1.5f;
+    private static readonly Dictionary<string, float> _inCoverUntil = new();
+
+    private static bool InCoverHeld(BotComponent bot)
+    {
+        float now = Time.time;
+        if (bot.Cover.CoverInUse != null)
+        {
+            _inCoverUntil[bot.ProfileId] = now + IN_COVER_HOLD;
+            return true;
+        }
+        return _inCoverUntil.TryGetValue(bot.ProfileId, out float until) && now < until;
+    }
+
     private static readonly Dictionary<EPersonality, float> _aggression = new()
     {
         { EPersonality.GigaChad, 1f },
@@ -193,7 +209,7 @@ public static class VisibleEnemyUtility
         if (roleCaution > 0f)
         {
             push -= roleCaution * (0.55f + 0.25f * exposure);
-            if (bot.Cover.CoverInUse != null)
+            if (InCoverHeld(bot))
             {
                 shoot += 0.25f * roleCaution;
             }
@@ -321,5 +337,6 @@ public static class VisibleEnemyUtility
     public static void Clear()
     {
         _memory.Clear();
+        _inCoverUntil.Clear();
     }
 }

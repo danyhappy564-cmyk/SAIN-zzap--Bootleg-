@@ -138,6 +138,7 @@ internal class PostCombatAction(BotOwner bot) : BotAction(bot, nameof(PostCombat
             return;
         }
         // zzap (2026-11-29, from COMET by Chazut, MIT): walk back for a magazine dropped in an emergency reload (MagazineRecovery).
+        // Only inside the normal tidy-up window (PostCombatTime): it never keeps the bot from ORBIT longer (user 2026-11-29).
         if (_heard)
         {
             MagazineRecovery.Pause(Bot);

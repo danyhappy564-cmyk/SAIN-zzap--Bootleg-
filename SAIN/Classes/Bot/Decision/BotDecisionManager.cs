@@ -331,11 +331,6 @@ public class BotDecisionManager(SAINDecisionClass decisionClass) : BotSubClass<S
         {
             return true;
         }
-        // zzap (2026-11-29, from COMET by Chazut, MIT): a dropped magazine to pick back up keeps it going too (up to 60s).
-        if (since < 60f && SAIN.SAINComponent.Classes.Tactics.MagazineRecovery.HasWork(Bot))
-        {
-            return true;
-        }
         // Gunfire nearby / someone coming: stay in SAIN's hands (on guard) instead of going back to ORBIT's patrol, up to 60s
         // (user: "they kill their target, walk off healing and die to the next one").
         if (since < 60f && SAIN.SAINComponent.Classes.Tactics.SoundWatch.Heard(Bot, out _, out _, out _))
