@@ -129,6 +129,15 @@ public sealed class MagazineLootPicker : IMagazinePicker
             }
             Reset(bot, s);
             why = ok ? string.Empty : "notConfirmed";
+            if (!ok && TacticDiagnostics.LogOn)
+            {
+                // In-game 2026-11-29: 2 of 2 pickups ended here - say what the game answered.
+                string answer = task.IsFaulted ? $"faulted {task.Exception?.GetBaseException().Message}"
+                    : task.Status != TaskStatus.RanToCompletion ? task.Status.ToString()
+                    : task.Result == null ? "no result"
+                    : task.Result.Succeed ? "succeeded but the magazine is not in the gear" : $"refused: {task.Result.Error}";
+                TacticDiagnostics.LogCloseCombat($"[MagRecovery] [{bot.name}] pickup not confirmed - {answer}; magazine still on the floor: {loot.InWorld}");
+            }
             return ok ? EMagazinePick.Done : EMagazinePick.Failed;
         }
         var movement = player.MovementContext;
