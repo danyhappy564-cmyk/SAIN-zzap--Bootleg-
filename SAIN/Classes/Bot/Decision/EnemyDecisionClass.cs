@@ -1114,7 +1114,46 @@ public class EnemyDecisionClass : BotBase
         return false;
     }
 
+    /// <summary>
+    /// zzap (2026-11-30, from COMET by Chazut, MIT - "Native SeekCover to ShiftCover handoff", Client/ShiftCoverOrigin.cs): a fresh shift from SeekCover (or Retreat,
+    /// which runs the same action) with no taller cover point farther than ShiftCoverAction's own squared distance of 5 from the
+    /// cover in use is declined - ShiftCover would find nothing and hand back to SeekCover. The next check reads the
+    /// candidates again. A shift already running is not touched.
+    /// </summary>
     private bool shallShiftCover(Enemy enemy, out string reason)
+    {
+        bool shift = shallShiftCoverNative(enemy, out reason);
+        if (shift && reason != "continueShift"
+            && (Bot.Decision.CurrentCombatDecision == ECombatDecision.SeekCover || Bot.Decision.CurrentCombatDecision == ECombatDecision.Retreat)
+            && !HasShiftCandidate())
+        {
+            reason = "noShiftCandidate";
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("cover.shift.noCandidate");
+            return false;
+        }
+        return shift;
+    }
+
+    private bool HasShiftCandidate()
+    {
+        var origin = Bot.Cover.CoverInUse;
+        if (origin == null)
+        {
+            return true;
+        }
+        var points = Bot.Cover.CoverFinder.CoverPoints;
+        for (int i = 0; i < points.Count; i++)
+        {
+            var point = points[i];
+            if (point != null && point.CoverHeight > origin.CoverHeight && (point.Position - origin.Position).sqrMagnitude > 5f)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private bool shallShiftCoverNative(Enemy enemy, out string reason)
     {
         if (Bot.Info.PersonalitySettings.Cover.CanShiftCoverPosition == false)
         {

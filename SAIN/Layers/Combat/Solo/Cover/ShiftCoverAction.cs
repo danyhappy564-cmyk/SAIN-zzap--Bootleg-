@@ -60,7 +60,9 @@ internal class ShiftCoverAction(BotOwner bot) : BotAction(bot, nameof(ShiftCover
             return true;
         }
 
-        var coverInUse = Bot.Cover.CoverInUse;
+        // zzap (2026-11-30, from COMET by Chazut, MIT - "Native SeekCover to ShiftCover handoff", Client/ShiftCoverOrigin.cs): the cover SeekCover just left, once.
+        var coverInUse = Bot.Cover.CoverInUse ?? _origin;
+        _origin = null;
         if (coverInUse != null)
         {
             if (NewPoint == null)
@@ -104,7 +106,14 @@ internal class ShiftCoverAction(BotOwner bot) : BotAction(bot, nameof(ShiftCover
     {
         base.Start();
         Bot.Decision.EnemyDecisions.ShiftCoverComplete = false;
+        _origin = Bot.Cover.TakeShiftOrigin(Bot.GoalEnemy);
+        if (_origin != null)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("cover.shift.originHandedOff");
+        }
     }
+
+    private CoverPoint _origin;
 
     private readonly List<CoverPoint> UsedPoints = new();
     private CoverPoint NewPoint;
@@ -113,6 +122,7 @@ internal class ShiftCoverAction(BotOwner bot) : BotAction(bot, nameof(ShiftCover
     {
         base.Stop();
         NewPoint = null;
+        _origin = null;
         UsedPoints.Clear();
     }
 

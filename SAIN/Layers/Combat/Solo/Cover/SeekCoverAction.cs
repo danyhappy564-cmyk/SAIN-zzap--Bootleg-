@@ -261,7 +261,15 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
         base.Stop();
         Bot.Mover.DogFight.ResetDogFightStatus();
         Bot.Suppression.ResetSuppressing();
-        Bot.Cover.StopSeekingCover();
+        // zzap (2026-11-30, from COMET by Chazut, MIT - "Native SeekCover to ShiftCover handoff", Client/ShiftCoverOrigin.cs): hand the cover to a ShiftCover starting now.
+        if (Bot.Decision.CurrentCombatDecision == ECombatDecision.ShiftCover)
+        {
+            Bot.Cover.StopSeekingCoverForShift(Bot.GoalEnemy);
+        }
+        else
+        {
+            Bot.Cover.StopSeekingCover();
+        }
     }
 
     public override void BuildDebugText(StringBuilder stringBuilder)

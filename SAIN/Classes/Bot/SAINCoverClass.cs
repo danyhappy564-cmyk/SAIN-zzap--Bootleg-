@@ -452,6 +452,30 @@ public class SAINCoverClass : BotComponentClassBase
         SetCoverSeekingState(ECoverSeekingState.None);
     }
 
+    // zzap (2026-11-30, from COMET by Chazut, MIT - "Native SeekCover to ShiftCover handoff", Client/ShiftCoverOrigin.cs): in a Customs raid a scav went
+    // SeekCover -> ShiftCover -> SeekCover 16 times. Stopping SeekCover clears CoverInUse, but the ShiftCover that follows needs
+    // that point to compare candidates, found none and ended at once. The cover being left is kept for the ShiftCover that
+    // starts right after it (same frame or the next, same enemy) and used once as its comparison point.
+    private CoverPoint _shiftOrigin;
+    private object _shiftOriginEnemy;
+    private int _shiftOriginFrame = -10;
+
+    public void StopSeekingCoverForShift(object enemy)
+    {
+        _shiftOrigin = CoverInUse;
+        _shiftOriginEnemy = enemy;
+        _shiftOriginFrame = Time.frameCount;
+        StopSeekingCover();
+    }
+
+    public CoverPoint TakeShiftOrigin(object enemy)
+    {
+        CoverPoint origin = Time.frameCount - _shiftOriginFrame <= 1 && ReferenceEquals(enemy, _shiftOriginEnemy) ? _shiftOrigin : null;
+        _shiftOrigin = null;
+        _shiftOriginEnemy = null;
+        return origin;
+    }
+
     private void OnStartMoveToCover()
     {
         _startRunCoverTimer = Time.time + (_runToCoverTime * UnityEngine.Random.Range(_runToCoverTimeRandomMin, _runToCoverTimeRandomMax));
