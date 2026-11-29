@@ -75,7 +75,13 @@ public sealed class DiamondStepper(BotComponent bot, string owner)
         var settings = GlobalSettingsClass.Instance?.General?.CloseCombat;
         // zzap (2026-11-04): the bot type's Diamond Step switch wins over the ZZAP tab's; On also lets scavs do it.
         var diamond = Bot.Info.Zzap?.DiamondStep ?? EZzapToggle.Global;
-        if (settings == null || !SAINZzapBotSettings.Allows(diamond, settings.DiamondStep))
+        // zzap (2026-11-29, user: "QEQE and the diamond step each on their own, or both together"): the step and the Q/E lean
+        // spam are separate switches. Step only = steps without Q/E; Q/E only = the bot keeps its own stance and leans; both = the
+        // old dance. Before, Q/E ran only inside the step, so turning the step off turned Q/E off too.
+        var lean = Bot.Info.Zzap?.LeanSpam ?? EZzapToggle.Global;
+        bool stepOn = settings != null && SAINZzapBotSettings.Allows(diamond, settings.DiamondStep);
+        bool leanOn = settings != null && SAINZzapBotSettings.Allows(lean, settings.LeanSpam);
+        if (!stepOn && !leanOn)
         {
             return Stop("off");
         }
@@ -88,7 +94,7 @@ public sealed class DiamondStepper(BotComponent bot, string owner)
         }
         if (!settings.DiamondStepTestMode)
         {
-            if (diamond != EZzapToggle.On && Bot.Info.SkipsZzapCloseCombat(settings.PmcOnly))
+            if ((stepOn ? diamond : lean) != EZzapToggle.On && Bot.Info.SkipsZzapCloseCombat(settings.PmcOnly))
             {
                 return Stop("scav");
             }
@@ -118,10 +124,10 @@ public sealed class DiamondStepper(BotComponent bot, string owner)
         {
             _diamondActive = true;
             float leanChance = settings.LeanSpamChance + SAIN.Components.BotControllerSpace.Classes.PlayerAdaptation.LeanSpamBonus(Bot, enemy);
-            _leanSpam = SAINZzapBotSettings.Allows(Bot.Info.Zzap?.LeanSpam ?? EZzapToggle.Global, settings.LeanSpam) && TacticDiagnostics.Roll("leanSpam", leanChance);
+            _leanSpam = leanOn && TacticDiagnostics.Roll("leanSpam", leanChance);
             // zzap (user 2026-10-02 19:46 sim: "the dance got monotone - every bot the same, some just stand there taking hits"):
             // planting is a style, rolled per engagement, not something every bot does on every burst.
-            _plantStyle = settings.DiamondStepPlant && TacticDiagnostics.Roll("diamondPlant", settings.DiamondStepPlantChance);
+            _plantStyle = stepOn && settings.DiamondStepPlant && TacticDiagnostics.Roll("diamondPlant", settings.DiamondStepPlantChance);
             if (_leanSpam)
             {
                 TacticDiagnostics.Count("diamond.leanSpam");
@@ -132,22 +138,31 @@ public sealed class DiamondStepper(BotComponent bot, string owner)
             _tapsSincePlant = 0;
             _jiggleChecked = false;
             _jiggle = false;
-            Bot.Mover.Stop();
+            if (stepOn)
+            {
+                Bot.Mover.Stop();
+            }
             _lastDiamondState = null;
             TacticDiagnostics.SetDiamond(Bot.ProfileId, "active");
-            TacticDiagnostics.Count("diamond.start");
+            TacticDiagnostics.Count(stepOn ? "diamond.start" : "diamond.leanOnly.start");
             if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat(
-                $"[Diamond] [{Bot.name}] [{Bot.Info.Personality}] start ({_owner}): enemy {dist:0}m, tap {TapTime(settings):0.00}s ({(ClassicMovementInterop.BotsNoInertia ? "no-inertia bots" : "inertia")}), style: steps{(_leanSpam ? " + Q/E" : "")}{(_plantStyle ? " + plant to fire" : "")}"
+                $"[Diamond] [{Bot.name}] [{Bot.Info.Personality}] start ({_owner}): enemy {dist:0}m, tap {TapTime(settings):0.00}s ({(ClassicMovementInterop.BotsNoInertia ? "no-inertia bots" : "inertia")}), style: {(stepOn ? "steps" : "no steps")}{(_leanSpam ? " + Q/E" : "")}{(_plantStyle ? " + plant to fire" : "")}"
             );
         }
-        Bot.Mover.SetTargetPose(1f);
-        Bot.Mover.SetTargetMoveSpeed(1f);
         // Without Classic Movement's quick tilt (it applies to bots too) a bot's lean has vanilla inertia and a 0.13s swing
         // never gets past half way - keep the swings at 0.25s+ then.
         float leanInterval = ClassicMovementInterop.BotsQuickTilt ? settings.LeanSpamInterval : Mathf.Max(settings.LeanSpamInterval, 0.25f);
         // 10/12 sim (muzzle wobble while peeking): Q/E spam went off on every sub-second sight blip (lean reset to none, then
         // corner pre-aim leaned, then spam picked a side again) - keep it through the same tolerance the step keeps.
         Bot.Mover.Lean.SetLeanSpam(_leanSpam && (enemy.IsVisible || (enemy.Seen && enemy.TimeSinceSeen < sightTolerance)), leanInterval);
+        if (!stepOn)
+        {
+            // Q/E only: the action keeps driving the body (stance, cover pose); this only leans (when this engagement rolled
+            // the Q/E style - otherwise it stays "active" without leaning, so the roll isn't repeated every frame).
+            return false;
+        }
+        Bot.Mover.SetTargetPose(1f);
+        Bot.Mover.SetTargetMoveSpeed(1f);
 
         Vector3 forward = enemy.EnemyPosition - Bot.Position;
         forward.y = 0f;

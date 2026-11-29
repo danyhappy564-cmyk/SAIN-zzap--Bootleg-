@@ -91,7 +91,7 @@ public static class ZzapTactics
         new()
         {
             Id = "qeqe", NameKo = "QEQE 기울이기 사격", NameEn = "QEQE lean shooting",
-            HelpKo = "쏘면서 Q/E로 좌우 기울이기 (다이아몬드 스텝을 하는 봇만)", HelpEn = "Q/E leaning while shooting (bots that diamond step)",
+            HelpKo = "쏘면서 Q/E로 좌우 기울이기 (다이아몬드 스텝과 따로도, 같이도)", HelpEn = "Q/E leaning while shooting (on its own or with the diamond step)",
             Get = g => g.General.CloseCombat.LeanSpam, Set = (g, v) => g.General.CloseCombat.LeanSpam = v,
         },
         new()

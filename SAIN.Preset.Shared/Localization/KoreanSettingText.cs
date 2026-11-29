@@ -788,7 +788,7 @@ public static class KoreanSettingText
         { "TEST MODE: Diamond Step For Everyone", "테스트 모드: 전원 다이아몬드 스텝" },
         { "For testing only. Every bot (every personality, scavs too) diamond-steps while shooting.", "테스트 전용. 모든 봇(모든 성격, 스캐브 포함)이 사격 중 다이아몬드 스텝." },
         { "Lean While Shooting", "사격 중 기울이기" },
-        { "Diamond-stepping bots also lean while shooting a visible enemy, like the player does: hold the lean toward the side the enemy is moving (0.35-1s), switch when he reverses, and mix in short Q/E bursts (more often up close).", "다이아몬드 스텝을 하는 봇은 보이는 적을 쏠 때 플레이어처럼 기울이기도 함: 적이 움직이는 쪽으로 기울여 유지(0.35~1초), 적이 방향을 바꾸면 반대로, 사이사이 짧은 Q/E 연타(가까울수록 자주)." },
+        { "GigaChad/Chad/Wreckless/Normal lean while shooting a visible enemy, like the player does: hold the lean toward the side the enemy is moving (0.35-1s), switch when he reverses, and mix in short Q/E bursts (more often up close). Works on its own or together with Diamond Step (2026-11-29): both on = step and lean, only this on = lean in place.", "GigaChad·Chad·Wreckless·Normal 봇이 보이는 적을 쏠 때 플레이어처럼 기울이기도 함: 적이 움직이는 쪽으로 기울여 유지(0.35~1초), 적이 방향을 바꾸면 반대로, 사이사이 짧은 Q/E 연타(가까울수록 자주). 다이아몬드 스텝과 따로도, 같이도 씀(2026-11-29): 둘 다 켜면 스텝+기울이기, 이것만 켜면 제자리에서 기울이기." },
         { "Lean While Shooting Chance", "사격 중 기울이기 확률" },
         { "Percent, rolled once per engagement (each time the diamond step starts).", "%, 교전마다(다이아몬드 스텝이 시작될 때마다) 한 번 굴림." },
         { "Lean Q/E Burst Interval", "Q/E 연타 간격" },

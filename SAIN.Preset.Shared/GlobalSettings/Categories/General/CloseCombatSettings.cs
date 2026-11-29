@@ -84,13 +84,13 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     [Name("Diamond Step Tap Time")]
     [Description("Seconds one direction is held (randomized 0.65x-1.35x), like tapping A/D. Lower = faster tap-dance. Below ~0.1s EFT's movement inertia barely moves the body; above ~0.35s it looks like plain strafing.")]
     [MinMax(0.08f, 0.5f, 100f)]
-    public float DiamondStepTapTime = 0.13f;
+    public float DiamondStepTapTime = 0.24f;
 
     [DataMember]
     [Name("Diamond Step Tap Time (No-Inertia Bots)")]
     [Description("Seconds per tap used instead of the one above when Classic Movement gives bots inertia-less movement (BotsUseOldMovement on, detected automatically). Without inertia every tap turns instantly, so 0.13s looks like jittering - closer to a player's rhythm (the recorded player: ~0.5s between A/D switches) reads right.")]
     [MinMax(0.08f, 0.8f, 100f)]
-    public float DiamondStepTapTimeNoInertia = 0.3f;
+    public float DiamondStepTapTimeNoInertia = 0.45f;
 
     [DataMember]
     [Name("Diamond Step: Plant To Fire")]
@@ -162,7 +162,7 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
 
     [DataMember]
     [Name("Lean While Shooting")]
-    [Description("Diamond-stepping bots also lean while shooting a visible enemy, like the player does: hold the lean toward the side the enemy is moving (0.35-1s), switch when he reverses, and mix in short Q/E bursts (more often up close).")]
+    [Description("GigaChad/Chad/Wreckless/Normal lean while shooting a visible enemy, like the player does: hold the lean toward the side the enemy is moving (0.35-1s), switch when he reverses, and mix in short Q/E bursts (more often up close). Works on its own or together with Diamond Step (2026-11-29): both on = step and lean, only this on = lean in place.")]
     public bool LeanSpam = true;
 
     [DataMember]
