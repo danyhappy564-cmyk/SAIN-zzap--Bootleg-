@@ -1000,9 +1000,10 @@ public sealed class SimLabRunner : MonoBehaviour
             return;
         }
         _waitingNoted = true;
-        string abps = SimLab.Raid?.AbpsOff == true ? "ABPS는 서버가 끔" : "ABPS가 켜져 있으면 PMC 분대를 가로챔";
+        string abps = (SimLab.Raid?.AbpsOff == true ? "ABPS는 서버가 끔" : "ABPS가 켜져 있으면 PMC 분대를 가로챔")
+            + (SimLab.Raid?.GravityOff == true ? ", Gravity는 서버가 끔" : ", Gravity가 켜져 있으면 분대원을 자기 PMC 상한에 맞춰 자름");
         _notes.Add($"봇 {total - alive}명이 45초 넘게 생성 대기에서 안 나옴 (분대 호출 {_activated}, 살아 있는 봇 {alive}; {abps})");
-        Logger.LogWarning($"[SimLab] {total - alive} bots stuck waiting to spawn for 45 s (squads called {_activated}, alive {alive}, abpsOff {SimLab.Raid?.AbpsOff})");
+        Logger.LogWarning($"[SimLab] {total - alive} bots stuck waiting to spawn for 45 s (squads called {_activated}, alive {alive}, abpsOff {SimLab.Raid?.AbpsOff}, gravityOff {SimLab.Raid?.GravityOff})");
     }
 
     // remake5: the raid's boss (with followers) is called once, BossDelaySeconds (60) after the first squads; the game's boss spawner
@@ -1118,7 +1119,7 @@ public sealed class SimLabRunner : MonoBehaviour
             game.BossSpawnScenario.ActivateWave(wave);
             _activated++;
             var spawner = Singleton<IBotGame>.Instance?.BotsController?.BotSpawner;
-            Logger.LogWarning($"[SimLab] squad {_activated}: {wave.BossName} x{wave.BossEscortAmount}+1 in [{wave.BossZone}] (alive bots {_alive}, spawner total {spawner?.AllBotsWithDelayed ?? -1}, abpsOff {SimLab.Raid?.AbpsOff})");
+            Logger.LogWarning($"[SimLab] squad {_activated}: {wave.BossName} x{wave.BossEscortAmount}+1 in [{wave.BossZone}] (alive bots {_alive}, spawner total {spawner?.AllBotsWithDelayed ?? -1}, abpsOff {SimLab.Raid?.AbpsOff}, gravityOff {SimLab.Raid?.GravityOff})");
             if (TacticDiagnostics.LogOn)
             {
                 RaidJournal.Line($"[SimLab] squad {_activated}: {wave.BossName} x{wave.BossEscortAmount}+1 in [{wave.BossZone}] (alive bots {_alive})");

@@ -36,6 +36,11 @@ public sealed class SimLabConfig
     /// own boss spawner (Customs: 6 bots from 4 squads in 20 min).</summary>
     public bool AbpsOffInSim = false;
 
+    /// <summary>Gravity (spawn mod) leaves sim raids to the game (zzap 2026-11-30). On by default: Gravity's client takes every
+    /// pmcUSEC/pmcBEAR boss wave as its own and trims the escorts to its PMC cap, which the start squads it planned (and the sim
+    /// removed with the other waves) kept full - 2026-11-29 Customs: 2 squads called, 1 bot each, 12 waiting for 20 min.</summary>
+    public bool GravityOffInSim = true;
+
     /// <summary>Sim raids run on each map's original version - SPT's own map (user 2026-10-09: "reworked Factory is SPT's main map,
     /// judge on it"). With MapVariants installed and no pick on the map screen, the server keeps serving the variant it last
     /// installed (the backport/classic Factory); the game asks for "original" through MapVariants' own choice route before each start.</summary>

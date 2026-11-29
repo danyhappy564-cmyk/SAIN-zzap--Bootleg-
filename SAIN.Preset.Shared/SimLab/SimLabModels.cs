@@ -94,6 +94,8 @@ public class SimRaidInfo
     public string OrbitOverrides;
     /// <summary>The server told ABPS to leave this raid alone (squads spawn in their own zones through the game's boss spawner).</summary>
     public bool AbpsOff;
+    /// <summary>The server told Gravity to leave this raid to the game (its client patches see an unmanaged raid).</summary>
+    public bool GravityOff;
     /// <summary>The server made every other squad an enemy (own faction included) for this raid.</summary>
     public bool AllSquadsEnemies;
 

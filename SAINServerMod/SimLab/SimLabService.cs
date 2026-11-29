@@ -751,6 +751,11 @@ public sealed class SimLabService(
                         logger.Info($"[SAIN SimLab] {map}: Blackout event off for this sim raid{(wasDark ? " (it had rolled dark)" : "")}");
                     }
                 }
+                if (Config.GravityOffInSim && SimLabGravityBridge.TurnOffForRaid(map))
+                {
+                    LastRaid.GravityOff = true;
+                    logger.Info($"[SAIN SimLab] {map}: Gravity told to leave this sim raid to the game (its client gets an unmanaged raid)");
+                }
                 if (Config.AbpsOffInSim && SimLabAbpsBridge.TurnOffForRaid(map))
                 {
                     LastRaid.AbpsOff = true;
