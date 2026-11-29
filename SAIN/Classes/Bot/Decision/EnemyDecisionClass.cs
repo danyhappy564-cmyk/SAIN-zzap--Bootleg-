@@ -58,6 +58,8 @@ public class EnemyDecisionClass : BotBase
 #endif
 
         Bot.Reposition.Observe(enemy);
+        // zzap (2026-11-29, from COMET by Chazut, MIT - E03): count his appearances at the same spot (RepeatedPeek).
+        RepeatedPeek.Observe(Bot, enemy);
 
         BotWeaponManager weaponManager = BotOwner.WeaponManager;
         // 15:34 sim (Alberta: Retreat "noBulletsOrReloading" for 80 s with 1 round in a half-loaded double barrel and no spare
@@ -104,6 +106,20 @@ public class EnemyDecisionClass : BotBase
         {
             LastReason = siegeReason;
             result = ECombatDecision.Freeze;
+            return true;
+        }
+
+        // zzap (2026-11-29, from COMET by Chazut, MIT - S10): the enemy shot at the squad from cover -> a member who can't see him
+        // throws (SAIN's grenade decision) and the nearest squadmate holds the angle for that throw (SquadGrenade).
+        if (SquadGrenade.Hold(Bot, enemy, out ECombatDecision holdFor))
+        {
+            LastReason = "squadGrenadeHoldAngle";
+            result = holdFor;
+            return true;
+        }
+        if (!enemy.IsVisible && SquadGrenade.TryThrow(Bot, enemy, () => shallThrowGrenade(enemy, out LastReason)))
+        {
+            result = ECombatDecision.ThrowGrenade;
             return true;
         }
 

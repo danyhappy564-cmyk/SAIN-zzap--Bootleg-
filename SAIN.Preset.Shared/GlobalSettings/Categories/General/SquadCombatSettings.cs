@@ -72,6 +72,11 @@ public class SquadCombatSettings : SAINSettingsBase<SquadCombatSettings>, ISAINS
     public float SquadStormMaxDistance = 40f;
 
     [DataMember]
+    [Name("Grenade Suppression")]
+    [Description("When the player has just shot at or hit a squad member from where the squad can't see him, a member with him as target but no line of sight asks SAIN's normal grenade decision, and when it throws, the nearest squadmate within 35 m on the same enemy holds the angle for that throw (still while he is hidden, shooting when he shows). Human players only (from COMET by Chazut).")]
+    public bool SquadGrenadeSuppression = true;
+
+    [DataMember]
     [Name("Squad Siege Building")]
     [Description("The squad's enemy is holed up in a building (EFT's room data: indoor rooms and the doors / openings out of them). If every exit can be seen by a different squadmate standing outside, each holds still on his exit, looking at it, and waits him out - 10-30 s by the leader's personality (Chad 10, Normal 18, Rat 30). Ends when he is seen, leaves, goes unseen too long, or a watcher moves, loses sight of his exit or is shot at. Members not needed keep fighting (from COMET by Chazut).")]
     public bool SquadSiege = true;

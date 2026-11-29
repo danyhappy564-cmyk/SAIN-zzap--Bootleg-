@@ -291,6 +291,32 @@ public static class HiddenEnemyUtility
         float knownDist = enemy.KnownPlaces.BotDistanceFromLastKnown;
         float farHold = 0.35f * Mathf.Clamp01((knownDist - freezeMax) / freezeMax) * (1f - 0.6f * load.Long);
         hold -= farHold;
+        // zzap (2026-11-29, from COMET by Chazut, MIT - enemy role assessment): a boss / guard / faction soldier rarely walks
+        // alone -> push less (more in the open), hold more in cover or fall back more out of it (EnemyRoles).
+        float roleCaution = EnemyRoles.CautionFor(bot, enemy, out string roleWhy);
+        if (roleCaution > 0f)
+        {
+            push -= roleCaution * (openHold ? 0.8f : 0.55f);
+            if (inCover)
+            {
+                hold += 0.3f * roleCaution;
+            }
+            else
+            {
+                fallBack += 0.28f * roleCaution;
+            }
+            TacticDiagnostics.Count("role.caution.hidden");
+            sb?.Append(roleWhy).Append("; ");
+        }
+        // zzap (2026-11-29, from COMET by Chazut, MIT - E03): he came out at the same spot 3 times in 20 s and just ducked back ->
+        // wait for the next peek there (FreezeAction aims at the spot). Not hurt badly, low on ammo or suppressed.
+        bool repeatPeek = health >= 0.7f && ammo >= 0.3f && !bot.Suppression.IsSuppressed && RepeatedPeek.Ready(bot, enemy, out _);
+        if (repeatPeek)
+        {
+            hold += RepeatedPeek.HOLD_BONUS;
+            TacticDiagnostics.Count("peek.repeat.holdBonus");
+            sb?.Append("he keeps peeking from the same spot - wait for the next one; ");
+        }
         if (fearWhy.Length > 0) sb?.Append(fearWhy).Append("; ");
         if (fatigue > 0f && !coming) sb?.Append($"held {heldFor:0}s already, nothing came; ");
         if (staleFallBack > 0.05f) sb?.Append($"nothing from him for {infoAge:0}s - not just standing back; ");

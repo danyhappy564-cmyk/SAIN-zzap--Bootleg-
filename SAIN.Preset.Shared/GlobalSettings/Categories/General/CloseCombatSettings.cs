@@ -454,6 +454,27 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     public float QuickReloadThreatDistance = 35f;
 
     [DataMember]
+    [Name("Recover Dropped Magazine")]
+    [Description("After the fight (post-combat tidy-up, after healing), with nobody shooting at it or in sight, a bot walks back for a magazine it dropped in an emergency reload and picks it up with EFT's pickup - that same magazine goes back into its gear. Only its own drops; straight line and walked path both within Recovery Distance (from COMET by Chazut).")]
+    public bool RecoverDroppedMagazine = true;
+
+    [DataMember]
+    [Name("Magazine Recovery Distance")]
+    [Description("Meters. A dropped magazine farther than this (in a straight line or along the walked path) is left where it is (COMET: 15).")]
+    [MinMax(1.5f, 60f, 0.5f)]
+    public float MagazineRecoveryDistance = 15f;
+
+    [DataMember]
+    [Name("Wait For Repeated Peek")]
+    [Description("An enemy who came out at the same spot 3 times in 20 s and just ducked back is waited for: holding gets a bonus (+0.15, not when badly hurt, low on ammo or suppressed) and a bot holding still aims at that spot, head high, instead of the approach corner (from COMET by Chazut).")]
+    public bool RepeatedPeekHold = true;
+
+    [DataMember]
+    [Name("Respect Boss / Faction Groups")]
+    [Description("A PMC that sees a boss, a guard or a faction soldier (RUAF, UNTAR, ISB, Black Division, rogues, raiders...) - or a contact near one seen in the last 30 s - expects his group nearby: it pushes less, holds more from cover or falls back more out of it, and fewer join a squad storm. Strongest early in the raid, weaker late (a lone survivor is plausible), softened by an aggressive personality and squadmates close by (from COMET by Chazut).")]
+    public bool RespectGroupRoles = true;
+
+    [DataMember]
     [Name("Long-Range Weapon Swap")]
     [Description("If the second primary slot holds a DMR or sniper rifle and the enemy is seen far away, switch to it; switch back to the main gun when the enemy gets close or is gone.")]
     public bool SniperSwap = true;

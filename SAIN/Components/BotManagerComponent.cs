@@ -87,8 +87,32 @@ public class BotManagerComponent : MonoBehaviour
         BotSquads = new BotSquads(this);
         BotHearing = new BotHearingClass(this);
         SAIN.SAINComponent.Classes.Tactics.SoundWatch.Attach(BotHearing);
+        SAIN.SAINComponent.Classes.Tactics.SquadGrenade.Clear();
+        SAIN.SAINComponent.Classes.Tactics.EnemyRoles.Clear();
+        SAIN.SAINComponent.Classes.Tactics.EnemyRoles.RoleOf = enemy =>
+        {
+            var settings = enemy?.EnemyPlayer?.Profile?.Info?.Settings;
+            if (settings == null)
+            {
+                return (null, null);
+            }
+            SAIN.Preset.BotTypeDefinitions.BotTypes.TryGetValue(settings.Role, out var type);
+            return (settings.Role.ToString(), type?.Section);
+        };
+        SAIN.SAINComponent.Classes.Tactics.EnemyRoles.RaidProgress = () =>
+        {
+            var timer = Comfort.Common.Singleton<EFT.AbstractGame>.Instance?.GameTimer;
+            if (timer?.SessionTime is not System.TimeSpan duration || duration.TotalSeconds <= 0)
+            {
+                return null;
+            }
+            return (float)(timer.PastTime.TotalSeconds / duration.TotalSeconds);
+        };
+        SAIN.SAINComponent.Classes.Tactics.RepeatedPeek.Clear();
         SAIN.SAINComponent.Classes.Tactics.SquadSiege.Clear();
         SAIN.SAINComponent.Classes.Tactics.SquadSiege.Map = new SAIN.SAINComponent.Classes.Tactics.SquadSiegeRooms();
+        SAIN.SAINComponent.Classes.Tactics.MagazineRecovery.Clear();
+        SAIN.SAINComponent.Classes.Tactics.MagazineRecovery.Picker = new SAIN.Patches.Shoot.MagazineLootPicker();
         BotJobs = new BotJobsClass(this);
         GrenadeController = new GrenadeController(this);
         PlayerStyle = new PlayerStyleRecorder(this);
@@ -157,6 +181,13 @@ public class BotManagerComponent : MonoBehaviour
         SAIN.SAINComponent.Classes.Tactics.SquadStorm.Clear();
         SAIN.SAINComponent.Classes.Tactics.SquadSiege.Clear();
         SAIN.SAINComponent.Classes.Tactics.SquadSiege.Map = null;
+        SAIN.SAINComponent.Classes.Tactics.RepeatedPeek.Clear();
+        SAIN.SAINComponent.Classes.Tactics.EnemyRoles.Clear();
+        SAIN.SAINComponent.Classes.Tactics.EnemyRoles.RoleOf = null;
+        SAIN.SAINComponent.Classes.Tactics.EnemyRoles.RaidProgress = null;
+        SAIN.SAINComponent.Classes.Tactics.SquadGrenade.Clear();
+        SAIN.SAINComponent.Classes.Tactics.MagazineRecovery.Clear();
+        SAIN.SAINComponent.Classes.Tactics.MagazineRecovery.Picker = null;
         SAIN.SAINComponent.Classes.Tactics.SquadCombatClass.ClearStatic();
         SAIN.SAINComponent.Classes.Tactics.LayerHandoff.Clear();
         SAIN.SAINComponent.Classes.Tactics.RetreatWeave.Clear();

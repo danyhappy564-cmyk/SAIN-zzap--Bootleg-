@@ -86,6 +86,17 @@ internal class FreezeAction(BotOwner bot) : BotAction(bot, nameof(FreezeAction))
             Bot.Steering.LookToPoint(exit);
             return;
         }
+        // zzap (2026-11-29, from COMET by Chazut, MIT - E03): he keeps peeking from the same spot -> gun on that spot, head high.
+        if (RepeatedPeek.Ready(Bot, enemy, out Vector3 peekSpot))
+        {
+            if (!_cornerLogged)
+            {
+                _cornerLogged = true;
+                TacticDiagnostics.Count("freeze.repeatPeekWatch");
+            }
+            Bot.Steering.LookToPoint(peekSpot + Vector3.up * 1.4f);
+            return;
+        }
         var settings = GlobalSettingsClass.Instance.General.FreezeAmbush;
         Vector3? corner = enemy?.VisiblePathPoint;
         bool watchCorner = corner != null && settings.WatchApproachCorner;

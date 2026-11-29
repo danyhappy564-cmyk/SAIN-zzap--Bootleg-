@@ -73,6 +73,8 @@ public class QuickReloadPatch : ModulePatch
             if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Reload] [{bot.name}] normal reload, keeping the magazine ({keep}) - {spares} usable spare(s) | {WeaponLog.Guns(owner)}");
             return true;
         }
+        // zzap (2026-11-29, from COMET by Chazut, MIT): remember the magazine about to hit the floor - picked up after the fight.
+        MagazineRecovery.ExpectDrop(owner.ProfileId, weapon.GetCurrentMagazine()?.Id.ToString());
         __instance._reloadType = BotReload.EReloadType.MagReload;
         controller.QuickReloadMag(
             foundMag,

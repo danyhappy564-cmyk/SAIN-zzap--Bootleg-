@@ -188,6 +188,22 @@ public static class VisibleEnemyUtility
         {
             coverScore -= 0.6f + 0.3f * Mathf.Clamp01((12f - dist) / 6f);
         }
+        // zzap (2026-11-29, from COMET by Chazut, MIT - enemy role assessment): his group is likely near (EnemyRoles).
+        float roleCaution = EnemyRoles.CautionFor(bot, enemy, out string roleWhy);
+        if (roleCaution > 0f)
+        {
+            push -= roleCaution * (0.55f + 0.25f * exposure);
+            if (bot.Cover.CoverInUse != null)
+            {
+                shoot += 0.25f * roleCaution;
+            }
+            else if (reachable > 0f)
+            {
+                coverScore += 0.28f * roleCaution;
+            }
+            TacticDiagnostics.Count("role.caution.visible");
+            sb?.Append(roleWhy).Append("; ");
+        }
         if (fearWhy.Length > 0) sb?.Append(fearWhy).Append("; ");
         if (!looking) sb?.Append("he isn't looking at me; ");
         if (busy) sb?.Append($"he's {enemy.Status.VulnerableAction}; ");

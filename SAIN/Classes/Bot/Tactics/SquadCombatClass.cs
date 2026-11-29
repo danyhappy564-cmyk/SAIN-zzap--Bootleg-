@@ -88,6 +88,8 @@ public class SquadCombatClass : BotComponentClassBase
         public BotComponent Mate;
         public Vector3 MateStartPos;
         public bool Arrived;
+        /// <summary>zzap: counted once that the flat test alone would have called this arrived (COMET S02 3D arrival).</summary>
+        public bool OtherFloorCounted;
         public float StartTime;
         public float ArriveTime;
         public float NextMoveOrder;
@@ -767,6 +769,7 @@ public class SquadCombatClass : BotComponentClassBase
                 s.Target = inside;
                 s.Look = known.Value + Vector3.up * 1.3f;
                 s.Arrived = false;
+                s.OtherFloorCounted = false;
                 s.StartTime = time;
                 s.NextMoveOrder = 0f;
                 if (TacticDiagnostics.CountOn) TacticDiagnostics.Count($"squad.crossfire.backDoor.push.{Bot.Info.Personality}");
@@ -922,7 +925,19 @@ public class SquadCombatClass : BotComponentClassBase
 
         if (!s.Arrived)
         {
-            if (Flat(s.Target - Bot.Position).magnitude < ARRIVE_DIST)
+            // zzap (2026-11-29, from COMET by Chazut, MIT - S02 inward leg): arriving was a flat-distance test, so a bot standing
+            // right above or below the spot (stairs, the floor over the room) counted as there and stopped on the wrong floor.
+            // Pushing in through the back door: 3D distance (COMET); the other moves: flat, but not with a floor between (2 m+).
+            float flat = Flat(s.Target - Bot.Position).magnitude;
+            bool there = s.Pushing
+                ? (s.Target - Bot.Position).magnitude < ARRIVE_DIST
+                : flat < ARRIVE_DIST && Mathf.Abs(s.Target.y - Bot.Position.y) < 2f;
+            if (flat < ARRIVE_DIST && !there && !s.OtherFloorCounted)
+            {
+                s.OtherFloorCounted = true;
+                TacticDiagnostics.Count($"squad.arrive.otherFloor.{s.Mode}{(s.Pushing ? ".push" : string.Empty)}");
+            }
+            if (there)
             {
                 s.Arrived = true;
                 s.ArriveTime = time;

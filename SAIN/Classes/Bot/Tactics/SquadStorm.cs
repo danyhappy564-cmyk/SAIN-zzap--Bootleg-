@@ -103,6 +103,8 @@ public static class SquadStorm
         if (!d.Joined.TryGetValue(bot.ProfileId, out bool joined))
         {
             float chance = _join.TryGetValue(bot.Info.Personality, out float c) ? c : 50f;
+            // zzap (2026-11-29, from COMET by Chazut, MIT): fewer join against a boss / guard / faction soldier (EnemyRoles).
+            chance *= 1f - 0.75f * EnemyRoles.CautionFor(bot, enemy, out _);
             joined = Random.value * 100f < chance;
             d.Joined[bot.ProfileId] = joined;
             if (TacticDiagnostics.CountOn) TacticDiagnostics.Count(joined ? $"squad.storm.join.{bot.Info.Personality}" : "squad.storm.stayBack");

@@ -137,6 +137,17 @@ internal class PostCombatAction(BotOwner bot) : BotAction(bot, nameof(PostCombat
         {
             return;
         }
+        // zzap (2026-11-29, from COMET by Chazut, MIT): walk back for a magazine dropped in an emergency reload (MagazineRecovery).
+        if (_heard)
+        {
+            MagazineRecovery.Pause(Bot);
+        }
+        else if (MagazineRecovery.Tick(Bot))
+        {
+            LieLow(false);
+            _watchUntil = Mathf.Max(_watchUntil, Time.time + 2f);
+            return;
+        }
         var leader = Bot.Squad.LeaderComponent;
         // heard something: stay on guard facing it (Listen) instead of walking off to the leader with the gun behind
         if (!_heard && !Bot.Squad.IAmLeader && leader != null && !leader.IsDead && (leader.Position - Bot.Position).magnitude > 25f)
@@ -184,7 +195,7 @@ internal class PostCombatAction(BotOwner bot) : BotAction(bot, nameof(PostCombat
         LieLow(true);
         // Done: in cover (or nothing better), reloaded, healed, watched, checked - and nothing heard. No reason to keep the
         // bot here (user: "if there's nothing to heal or reload, why have it?").
-        if (!_finished && !_heard && Time.time > _watchUntil && !Bot.Decision.MedsWorkLeft() && BotOwner.WeaponManager?.Reload?.Reloading != true)
+        if (!_finished && !_heard && Time.time > _watchUntil && !Bot.Decision.MedsWorkLeft() && !MagazineRecovery.HasWork(Bot) && BotOwner.WeaponManager?.Reload?.Reloading != true)
         {
             _finished = true;
             Bot.Decision.PostCombatFinished = true;
@@ -241,6 +252,7 @@ internal class PostCombatAction(BotOwner bot) : BotAction(bot, nameof(PostCombat
 
     public override void Stop()
     {
+        MagazineRecovery.Pause(Bot);
         if (_prone)
         {
             _prone = false;
@@ -297,6 +309,18 @@ internal class PostCombatAction(BotOwner bot) : BotAction(bot, nameof(PostCombat
         Enemy enemy = Bot.GoalEnemy;
         if (Shoot.ShootAnyVisibleEnemies(enemy))
         {
+            return;
+        }
+        if (MagazineRecovery.Active(Bot, out Vector3 magazine, out bool arrived))
+        {
+            if (!arrived && Bot.Mover.Moving)
+            {
+                Bot.Steering.LookToMovingDirection();
+            }
+            else
+            {
+                Bot.Steering.LookToPoint(magazine + Vector3.up * 0.2f);
+            }
             return;
         }
         if (Bot.Mover.Moving && (_regrouping || (_coverSpot != null && _coverFar && !_heard)))

@@ -101,6 +101,18 @@ Ported so far:
    `SAIN/Classes/Bot/Tactics/SquadSiege.cs` (coverage matching, watch time, squad hold), `SquadSiegeRooms.cs` (EFT acoustic rooms and
    exits), `DoorHandler.TryGetDoor`, `EnemyDecisionClass.GetDecision`, `FreezeAction` (exit gaze); settings `SquadCombat.SquadSiege`,
    `SquadSiegeWatchMin` / `Max` (10 / 30 s), `SquadSiegeSightRange` (35 m), `SquadSiegeContactAge` (15 s).
+10. Recover the dropped magazine (COMET W04 magazine recovery, `Shared/MagazineRecovery.cs`, `Client/MagazineRecoveryAdapter.cs`,
+   `Client/MagazineRecoveryLayer.cs`, `Client/QuickReloadAdapter.ObserveDroppedReloadMagazine`) — `SAIN/Classes/Bot/Tactics/MagazineRecovery.cs`,
+   `SAIN/Patches/MagazineRecoveryPatch.cs` (GameWorld.ThrowItem postfix, EFT pickup), `PostCombatAction`, `BotDecisionManager.ShallPostCombat`;
+   settings `CloseCombat.RecoverDroppedMagazine`, `MagazineRecoveryDistance` (15 m).
+11. 3D arrival for the back-door push (COMET S02 inward leg, `Client/SecondaryEntranceAdapter.cs`) — `SquadCombatClass` arrival test.
+12. Wait for a repeated peek (COMET E03, `Shared/EncounterAdaptation.cs`, `Shared/EncounterScoring.cs`) —
+    `SAIN/Classes/Bot/Tactics/RepeatedPeek.cs` (PeekTracker), `HiddenEnemyUtility` Hold bonus, `FreezeAction` aim; setting `CloseCombat.RepeatedPeekHold`.
+13. Boss / guard / faction groups (COMET enemy role assessment, `Shared/EnemyRoleAssessment.cs`, `Client/EnemyRoleCapture.cs`,
+    `Shared/ZzapUtility.cs` caution terms) — `SAIN/Classes/Bot/Tactics/EnemyRoles.cs`, `HiddenEnemyUtility`, `VisibleEnemyUtility`,
+    `SquadStorm` join chance; setting `CloseCombat.RespectGroupRoles`.
+14. Squad grenade suppression (COMET S10, `Client/SquadGrenadeSuppression.cs`) — `SAIN/Classes/Bot/Tactics/SquadGrenade.cs`,
+    `EnemyDecisionClass.GetDecision`; setting `SquadCombat.SquadGrenadeSuppression`.
 
 ```
 MIT License
