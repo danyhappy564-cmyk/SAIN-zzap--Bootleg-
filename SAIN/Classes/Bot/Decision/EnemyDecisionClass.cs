@@ -98,6 +98,15 @@ public class EnemyDecisionClass : BotBase
             return true;
         }
 
+        // zzap (2026-11-29, from COMET by Chazut, MIT): the enemy is holed up in a building whose every exit a different squadmate
+        // outside can see -> hold still on the assigned exit and wait him out (SquadSiege).
+        if (SquadSiege.Hold(Bot, enemy, out string siegeReason))
+        {
+            LastReason = siegeReason;
+            result = ECombatDecision.Freeze;
+            return true;
+        }
+
         bool canTakeAggressiveAction = CanBeAggressive(ref LastReason);
 #if DEBUG
         if (SAINPlugin.DebugMode)

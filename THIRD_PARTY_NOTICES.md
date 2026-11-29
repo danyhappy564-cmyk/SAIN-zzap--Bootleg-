@@ -97,6 +97,10 @@ Ported so far:
    `SAIN/Classes/Coverfinder/SeasonalCover.cs`, `CoverAnalyzer.CheckColliderForCover`, `SAINCoverClass`; setting `Cover.NoBushCoverInBareSeasons`.
 8. Flashlight / laser detection rays (COMET "flashlight and laser detection", `Client/LightDetectionAdapter.cs`) —
    `Types/Jobs/RaycastJob.cs` (point-list rays normalized, full distance), `FlashlightRaycastJob` calls `AddLaserPathPoints`.
+9. Squad building siege (COMET S11, `Client/SquadSiege.cs`, `Client/SiegeBuilding.cs`, `Client/SiegeRoomCatalog.cs`, `Shared/SiegeCoverage.cs`) —
+   `SAIN/Classes/Bot/Tactics/SquadSiege.cs` (coverage matching, watch time, squad hold), `SquadSiegeRooms.cs` (EFT acoustic rooms and
+   exits), `DoorHandler.TryGetDoor`, `EnemyDecisionClass.GetDecision`, `FreezeAction` (exit gaze); settings `SquadCombat.SquadSiege`,
+   `SquadSiegeWatchMin` / `Max` (10 / 30 s), `SquadSiegeSightRange` (35 m), `SquadSiegeContactAge` (15 s).
 
 ```
 MIT License

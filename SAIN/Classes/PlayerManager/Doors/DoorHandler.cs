@@ -239,6 +239,32 @@ public class DoorHandler : GameWorldBase, IGameWorldClass
     private readonly Dictionary<int, PendingDoorWatch> _pendingDoorWatches = new();
     private readonly List<int> _resolvedDoorWatches = new();
     private Door[] _watchedDoors;
+    private Dictionary<string, Door> _doorsById;
+
+    /// <summary>zzap (2026-11-29, COMET siege port): the map's doors have been found (the stuck-Interacting watchdog scan ran).</summary>
+    public bool DoorsIndexed => _watchedDoors != null && _watchedDoors.Length > 0;
+
+    /// <summary>zzap (2026-11-29, COMET siege port): the door with this Id among the map's doors (SpatialAudioPortal.DoorID lookups).</summary>
+    public bool TryGetDoor(string id, out Door door)
+    {
+        door = null;
+        if (string.IsNullOrEmpty(id) || !DoorsIndexed)
+        {
+            return false;
+        }
+        if (_doorsById == null)
+        {
+            _doorsById = new Dictionary<string, Door>();
+            foreach (Door d in _watchedDoors)
+            {
+                if (d != null && !string.IsNullOrEmpty(d.Id) && !_doorsById.ContainsKey(d.Id))
+                {
+                    _doorsById.Add(d.Id, d);
+                }
+            }
+        }
+        return _doorsById.TryGetValue(id, out door) && door != null;
+    }
     private float _doorWatchInitStartTime = -1f;
 
     private readonly struct PendingDoorWatch(Door door, EDoorState targetState, float requestedAt)

@@ -87,6 +87,8 @@ public class BotManagerComponent : MonoBehaviour
         BotSquads = new BotSquads(this);
         BotHearing = new BotHearingClass(this);
         SAIN.SAINComponent.Classes.Tactics.SoundWatch.Attach(BotHearing);
+        SAIN.SAINComponent.Classes.Tactics.SquadSiege.Clear();
+        SAIN.SAINComponent.Classes.Tactics.SquadSiege.Map = new SAIN.SAINComponent.Classes.Tactics.SquadSiegeRooms();
         BotJobs = new BotJobsClass(this);
         GrenadeController = new GrenadeController(this);
         PlayerStyle = new PlayerStyleRecorder(this);
@@ -153,6 +155,8 @@ public class BotManagerComponent : MonoBehaviour
         SAIN.SAINComponent.SubComponents.CoverFinder.SainBotCoverData.ClearDoorParts();
         SAIN.SAINComponent.Classes.Tactics.FireLaneGuard.Clear();
         SAIN.SAINComponent.Classes.Tactics.SquadStorm.Clear();
+        SAIN.SAINComponent.Classes.Tactics.SquadSiege.Clear();
+        SAIN.SAINComponent.Classes.Tactics.SquadSiege.Map = null;
         SAIN.SAINComponent.Classes.Tactics.SquadCombatClass.ClearStatic();
         SAIN.SAINComponent.Classes.Tactics.LayerHandoff.Clear();
         SAIN.SAINComponent.Classes.Tactics.RetreatWeave.Clear();

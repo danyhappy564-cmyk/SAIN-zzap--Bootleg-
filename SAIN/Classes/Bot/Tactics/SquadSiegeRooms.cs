@@ -1,0 +1,350 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Audio.SpatialSystem;
+using EFT;
+using EFT.Interactive;
+using SAIN.Components;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+
+namespace SAIN.SAINComponent.Classes.Tactics;
+
+/// <summary>
+/// zzap (2026-11-29, from COMET by Chazut, MIT - Client/SiegeRoomCatalog.cs + Client/SiegeBuilding.cs): SquadSiege's buildings from
+/// EFT's acoustic rooms. Every indoor SpatialAudioRoom reachable through room connections from the one holding the contact is the
+/// building; every portal into an outdoor room is an exit - a door portal must resolve to a door of the map (DoorHandler), any other
+/// opening must be walkable (navmesh on both sides, each side inside one of its two rooms). A broken link, an unverified or ambiguous
+/// opening, more than 64 rooms or fewer than two exits = no siege. Buildings are cached per room until the room set or the door
+/// index changes. Game only (the 1st stage reads the same rooms from its map pack).
+/// </summary>
+public sealed class SquadSiegeRooms : ISiegeMap
+{
+    // EFT keeps its initialized rooms here even when unloading an additive group clears AllCrossGroups (COMET).
+    private static readonly FieldInfo StorageField = typeof(SpatialAudioSystem).GetField(
+        "_audioRoomStorage", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+    private readonly List<(List<SpatialAudioRoom> rooms, int count)> _sources = new();
+    private readonly HashSet<SpatialAudioRoom> _rooms = new();
+    private readonly Dictionary<SpatialAudioRoom, (House house, string reason)> _buildings = new();
+    private int _scenes = -1;
+    private bool _doorsReady;
+    private float _nextRefresh;
+
+    public bool Outdoors(BotComponent bot) =>
+        bot != null && !bot.Memory.Location.IsIndoors && bot.Player?.Environment != EnvironmentType.Indoor
+        && RoomAt(bot.Position + Vector3.up) == null;
+
+    public SiegeHouse HouseAt(Vector3 point, out string reason)
+    {
+        Refresh();
+        var room = RoomAt(point);
+        if (room == null)
+        {
+            reason = _sources.Count > 0 && _sources[0].count > 0 ? "outdoors" : "noRooms";
+            return null;
+        }
+        if (_buildings.TryGetValue(room, out var cached))
+        {
+            reason = cached.reason;
+            if (cached.house != null)
+            {
+                foreach (var exit in cached.house.Exits)
+                {
+                    if (!exit.StillValid)
+                    {
+                        _buildings.Clear();
+                        reason = "exitDoorLost";
+                        return null;
+                    }
+                }
+            }
+            return cached.house;
+        }
+        var doors = GameWorldComponent.Instance?.Doors;
+        var house = House.Read(room, doors, _doorsReady, out reason);
+        if (house != null)
+        {
+            foreach (var part in house.Rooms)
+            {
+                _buildings[part] = (house, reason);
+            }
+        }
+        else if (reason != "incompleteRoomGraph")
+        {
+            _buildings[room] = (null, reason);
+        }
+        return house;
+    }
+
+    private void Refresh()
+    {
+        float now = Time.time;
+        if (now < _nextRefresh && now > _nextRefresh - 5f)
+        {
+            return;
+        }
+        _nextRefresh = now + 2f;
+        bool doorsReady = GameWorldComponent.Instance?.Doors?.DoorsIndexed == true;
+        if (doorsReady != _doorsReady)
+        {
+            _doorsReady = doorsReady;
+            _buildings.Clear();
+        }
+        var system = SpatialAudioSystem.Instance;
+        var storage = system == null ? null : StorageField?.GetValue(system) as AudioRoomStorage;
+        var validated = storage?._validSpatialAudioRooms;
+        var groups = SpatialAudioCrossSceneGroup.AllCrossGroups;
+        int sceneCount = SceneManager.sceneCount;
+        bool changed = _scenes != sceneCount || _sources.Count != groups.Count + 1 || !Matches(0, validated);
+        for (int i = 0; !changed && i < groups.Count; i++)
+        {
+            changed = !Matches(i + 1, groups[i] == null ? null : groups[i].AudioRooms);
+        }
+        if (!changed)
+        {
+            return;
+        }
+        _sources.Clear();
+        _rooms.Clear();
+        _buildings.Clear();
+        AddSource(validated);
+        foreach (var group in groups)
+        {
+            AddSource(group == null ? null : group.AudioRooms);
+        }
+        _scenes = sceneCount;
+    }
+
+    // The same room can be in both EFT registries; visit its geometry once per lookup.
+    private void AddSource(List<SpatialAudioRoom> source)
+    {
+        _sources.Add((source, source?.Count ?? 0));
+        if (source != null)
+        {
+            foreach (var room in source)
+            {
+                if (room != null)
+                {
+                    _rooms.Add(room);
+                }
+            }
+        }
+    }
+
+    private bool Matches(int index, List<SpatialAudioRoom> rooms) =>
+        index < _sources.Count && ReferenceEquals(_sources[index].rooms, rooms) && _sources[index].count == (rooms?.Count ?? 0);
+
+    /// <summary>The smallest active indoor room holding the point (instance id breaks ties, as Unity's scene order did).</summary>
+    private SpatialAudioRoom RoomAt(Vector3 point)
+    {
+        SpatialAudioRoom best = null;
+        foreach (var room in _rooms)
+        {
+            if (room == null || !room.IsValid || room.IsOutdoor || !Contains(room, point) || !room.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+            if (best == null || room.RoomSize < best.RoomSize || (room.RoomSize == best.RoomSize && room.GetInstanceID() < best.GetInstanceID()))
+            {
+                best = room;
+            }
+        }
+        return best;
+    }
+
+    internal static bool Contains(SpatialAudioRoom room, Vector3 point)
+    {
+        if (!room.Bounds.Contains(point) || room.Colliders == null)
+        {
+            return false;
+        }
+        foreach (var box in room.Colliders)
+        {
+            if (box == null)
+            {
+                continue;
+            }
+            var local = box.transform.InverseTransformPoint(point) - box.center;
+            var half = box.size * 0.5f;
+            if (Math.Abs(local.x) <= half.x && Math.Abs(local.y) <= half.y && Math.Abs(local.z) <= half.z)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private sealed class Exit : SiegeExit
+    {
+        private readonly Door _door;
+        private readonly DoorHandler _doors;
+
+        public Exit(string id, Vector3 center, Door door, DoorHandler doors)
+            : base(id, center)
+        {
+            _door = door;
+            _doors = doors;
+        }
+
+        public Door Door => _door;
+
+        public override bool StillValid =>
+            _door is null || (_door != null && _doors != null && _doors.DoorsIndexed && _doors.TryGetDoor(Id, out var now) && now == _door);
+
+        public override bool VisibleFrom(Vector3 eye, float range)
+        {
+            if ((eye - Center).sqrMagnitude > range * range)
+            {
+                return false;
+            }
+            if (!Physics.Linecast(eye, Center, out var hit, LayersMaskController.HighPolyWithTerrainMask, QueryTriggerInteraction.Ignore))
+            {
+                return true;
+            }
+            return _door != null && hit.collider != null && hit.collider.GetComponentInParent<Door>() == _door;
+        }
+    }
+
+    private sealed class House : SiegeHouse
+    {
+        public readonly HashSet<SpatialAudioRoom> Rooms = new();
+
+        public override bool Contains(Vector3 point)
+        {
+            foreach (var room in Rooms)
+            {
+                if (room != null && room.IsValid && SquadSiegeRooms.Contains(room, point))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public static House Read(SpatialAudioRoom start, DoorHandler doors, bool doorsReady, out string reason)
+        {
+            reason = "incompleteRoomGraph";
+            var house = new House();
+            var pending = new Queue<SpatialAudioRoom>();
+            var portals = new HashSet<BaseSpatialAudioPortal>();
+            var seenDoors = new HashSet<Door>();
+            pending.Enqueue(start);
+            house.Rooms.Add(start);
+            while (pending.Count > 0)
+            {
+                var room = pending.Dequeue();
+                if (!room.IsValid || room.roomConnections == null || room.roomConnections.Count == 0)
+                {
+                    return null;
+                }
+                foreach (var connection in room.roomConnections)
+                {
+                    var next = connection?.connectedRoom;
+                    if (next == null || !next.IsValid || connection.connectingPortals == null || connection.connectingPortals.Length == 0)
+                    {
+                        return null;
+                    }
+                    foreach (var portal in connection.connectingPortals)
+                    {
+                        if (portal == null
+                            || !((portal.FrontRoom == room && portal.BackRoom == next) || (portal.BackRoom == room && portal.FrontRoom == next))
+                            || !LinksBack(next, room, portal))
+                        {
+                            return null;
+                        }
+                        if (!next.IsOutdoor || !portals.Add(portal))
+                        {
+                            continue;
+                        }
+                        var box = portal.portalCollider;
+                        if (box == null)
+                        {
+                            return null;
+                        }
+                        var center = box.transform.TransformPoint(box.center);
+                        Door door = null;
+                        if (portal.portalType == BaseSpatialAudioPortal.PortalType.Opening && portal is SpatialAudioPortal native && !string.IsNullOrEmpty(native.DoorID))
+                        {
+                            if (!doorsReady || doors == null || !doors.TryGetDoor(native.DoorID, out door) || door == null)
+                            {
+                                reason = doorsReady ? "unresolvedExitDoor" : "doorIndexPending";
+                                return null;
+                            }
+                            if (!seenDoors.Add(door))
+                            {
+                                continue;
+                            }
+                        }
+                        else if (!WalkableOpening(box, room, next, center))
+                        {
+                            reason = "unverifiedExteriorPortal";
+                            return null;
+                        }
+                        // Several unlinked acoustic volumes at one opening don't prove two physical exits.
+                        foreach (var prior in house.Exits)
+                        {
+                            if ((prior.Center - center).sqrMagnitude < 1f && (door == null || ((Exit)prior).Door == null))
+                            {
+                                reason = "ambiguousExteriorPortal";
+                                return null;
+                            }
+                        }
+                        house.Exits.Add(new Exit(door != null ? door.Id : "portal-" + portal.ID, center, door, doors));
+                    }
+                    if (!next.IsOutdoor && house.Rooms.Add(next))
+                    {
+                        // Bound the work on large, interconnected underground sections.
+                        if (house.Rooms.Count > 64)
+                        {
+                            reason = "tooManyRooms";
+                            return null;
+                        }
+                        pending.Enqueue(next);
+                    }
+                }
+            }
+            reason = house.Exits.Count < 2 ? "fewerThanTwoExits" : "mapped";
+            return house.Exits.Count >= 2 ? house : null;
+        }
+
+        private static bool LinksBack(SpatialAudioRoom source, SpatialAudioRoom destination, BaseSpatialAudioPortal portal)
+        {
+            if (source.roomConnections == null)
+            {
+                return false;
+            }
+            foreach (var link in source.roomConnections)
+            {
+                if (link?.connectedRoom == destination && link.connectingPortals != null && Array.IndexOf(link.connectingPortals, portal) >= 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool WalkableOpening(BoxCollider box, SpatialAudioRoom a, SpatialAudioRoom b, Vector3 center)
+        {
+            var normal = Vector3.ProjectOnPlane(box.transform.forward, Vector3.up).normalized;
+            if (normal.sqrMagnitude < 0.9f)
+            {
+                return false;
+            }
+            var bottom = box.transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f);
+            float offset = Mathf.Max(0.75f, Mathf.Abs(box.transform.lossyScale.z * box.size.z) * 0.5f + 0.25f);
+            if (!NavMesh.SamplePosition(bottom + normal * offset, out var front, 0.65f, NavMesh.AllAreas)
+                || !NavMesh.SamplePosition(bottom - normal * offset, out var back, 0.65f, NavMesh.AllAreas)
+                || Vector3.Dot(front.position - center, normal) <= 0f
+                || Vector3.Dot(back.position - center, normal) >= 0f
+                || NavMesh.Raycast(front.position, back.position, out _, NavMesh.AllAreas))
+            {
+                return false;
+            }
+            var f = front.position + Vector3.up;
+            var r = back.position + Vector3.up;
+            return (SquadSiegeRooms.Contains(a, f) && SquadSiegeRooms.Contains(b, r)) || (SquadSiegeRooms.Contains(a, r) && SquadSiegeRooms.Contains(b, f));
+        }
+    }
+}

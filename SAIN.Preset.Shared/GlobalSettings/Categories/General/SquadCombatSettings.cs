@@ -72,6 +72,35 @@ public class SquadCombatSettings : SAINSettingsBase<SquadCombatSettings>, ISAINS
     public float SquadStormMaxDistance = 40f;
 
     [DataMember]
+    [Name("Squad Siege Building")]
+    [Description("The squad's enemy is holed up in a building (EFT's room data: indoor rooms and the doors / openings out of them). If every exit can be seen by a different squadmate standing outside, each holds still on his exit, looking at it, and waits him out - 10-30 s by the leader's personality (Chad 10, Normal 18, Rat 30). Ends when he is seen, leaves, goes unseen too long, or a watcher moves, loses sight of his exit or is shot at. Members not needed keep fighting (from COMET by Chazut).")]
+    public bool SquadSiege = true;
+
+    [DataMember]
+    [Name("Siege Watch Min")]
+    [Description("Seconds a siege lasts when the squad leader is bold (Chad / GigaChad / Wreckless).")]
+    [MinMax(1f, 30f, 1f)]
+    public float SquadSiegeWatchMin = 10f;
+
+    [DataMember]
+    [Name("Siege Watch Max")]
+    [Description("Seconds a siege lasts when the squad leader is patient (Rat / Turtle / Coward / Timmy). Normal sits 40% of the way between min and max.")]
+    [MinMax(1f, 60f, 1f)]
+    public float SquadSiegeWatchMax = 30f;
+
+    [DataMember]
+    [Name("Siege Sight Range")]
+    [Description("Meters. A squadmate can watch an exit only from this close, with a clear line to it.")]
+    [MinMax(5f, 60f, 1f)]
+    public float SquadSiegeSightRange = 35f;
+
+    [DataMember]
+    [Name("Siege Contact Age")]
+    [Description("Seconds. A siege starts only from a sighting this recent, and ends when the squad hasn't seen the enemy for this long.")]
+    [MinMax(1f, 20f, 1f)]
+    public float SquadSiegeContactAge = 15f;
+
+    [DataMember]
     [Name("Fire Lane Guard")]
     [Description("Bots never walk deeper into a squadmate's line of fire (held just outside, or step out sideways if already in it; let through after 1.5s so nobody gets stuck), and a shooter holds fire when a squadmate is about to cross the line (position 0.3s ahead). Field report: bots hanging back ran up to the enemy through the teammates' fire and got team-killed.")]
     public bool FireLaneGuard = true;

@@ -75,6 +75,17 @@ internal class FreezeAction(BotOwner bot) : BotAction(bot, nameof(FreezeAction))
             Bot.Steering.SteerByPriority(enemy, false);
             return;
         }
+        // zzap (2026-11-29, from COMET by Chazut, MIT): a siege watcher looks at the exit he holds (SquadSiege).
+        if (SquadSiege.Gaze(Bot, out Vector3 exit))
+        {
+            if (!_cornerLogged)
+            {
+                _cornerLogged = true;
+                TacticDiagnostics.Count("freeze.siegeExitWatch");
+            }
+            Bot.Steering.LookToPoint(exit);
+            return;
+        }
         var settings = GlobalSettingsClass.Instance.General.FreezeAmbush;
         Vector3? corner = enemy?.VisiblePathPoint;
         bool watchCorner = corner != null && settings.WatchApproachCorner;
