@@ -91,6 +91,8 @@ Ported so far:
    (`GetMagazineForReload` and `HaveBullets` postfixes), `WeaponLog.Feeds` / `BestFeedingMagazine`, feed-aware `LoadedRounds` / `HasAmmoFor`.
 5. Leave and escape spotted cover (COMET "exposed cover", `Client/ExposedCoverEscape.cs`, `Client/CoverExposureAdapter.cs`) —
    `SAIN/Classes/Bot/ExposedCoverEscape.cs`, `SAINCoverClass` (GetHit, UpdateCover, FindCoverPoint); setting `Cover.EscapeSpottedCover`.
+6. Let go of an unreachable contact after 45 s idle in cover (COMET "inaccessible contact in native SeekCover", `Shared/StalledCoverContact.cs`) —
+   `SAIN/Classes/Bot/EnemyClasses/Checkers/UnreachableContactWatch.cs`, `EnemyKnownChecker`; setting `Cover.ForgetUnreachableInCover` (45 s).
 
 ```
 MIT License

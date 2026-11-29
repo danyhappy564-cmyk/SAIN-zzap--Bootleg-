@@ -76,6 +76,15 @@ public class EnemyKnownChecker(EnemyData enemyData)
             return false;
         }
 
+        // zzap (2026-11-29, from COMET by Chazut, MIT): a PMC idle in SeekCover on a contact it cannot reach, with no news for
+        // Cover.ForgetUnreachableInCover seconds (45), lets him go (UnreachableContactWatch).
+        if (_unreachable.Observe(currentTime, places.TimeLastKnownUpdated, Enemy.Bot.Position, IdleOnUnreachable(),
+            SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetUnreachableInCover ?? 0f))
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotUnreachableInCover");
+            return false;
+        }
+
         if (timeSinceUpdate <= forgetEnemyTime)
         {
             return true;
@@ -90,6 +99,31 @@ public class EnemyKnownChecker(EnemyData enemyData)
         //    Logger.LogDebug($"enemy forgotten. timesinceupdate: {timeSinceUpdate} forgetenemytime: {Bot.Info.ForgetEnemyTime}");
 
         return false;
+    }
+
+    private readonly UnreachableContactWatch _unreachable = new();
+
+    /// <summary>COMET's idle test, without its own decision layer: the bot's goal enemy, a PMC, hidden, SeekCover with no self or
+    /// squad action, standing with no path running, no complete path to him, not searching, aiming, shooting, suppressed or
+    /// under fire.</summary>
+    private bool IdleOnUnreachable()
+    {
+        var bot = Enemy.Bot;
+        if (bot == null || !ReferenceEquals(bot.GoalEnemy, Enemy) || Enemy.IsVisible || !bot.Info.Profile.IsPMC)
+        {
+            return false;
+        }
+        var decision = bot.Decision;
+        return decision.CurrentCombatDecision == SAIN.Preset.Shared.Enums.ECombatDecision.SeekCover
+            && decision.CurrentSelfDecision == SAIN.Preset.Shared.Enums.ESelfActionType.None
+            && decision.CurrentSquadDecision == SAIN.Preset.Shared.Enums.ESquadDecision.None
+            && !bot.Mover.Moving && bot.Mover.ActivePath == null
+            && Enemy.Path.PathToEnemyStatus != UnityEngine.AI.NavMeshPathStatus.PathComplete
+            && !Enemy.Events.OnSearch.Value
+            && bot.Aim.AimStatus == global::AimStatus.NoTarget
+            && !bot.Suppression.IsSuppressed
+            && bot.BotOwner.ShootData?.Shooting != true
+            && bot.BotOwner.Memory?.IsUnderFire != true;
     }
 
     private const float LAST_KNOWN_TIME_UPDATE_UPPER_LIMIT = 400f;

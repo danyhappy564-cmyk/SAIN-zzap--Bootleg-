@@ -57,6 +57,12 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     public bool EscapeSpottedCover = true;
 
     [DataMember]
+    [Name("Forget Unreachable Enemy In Cover")]
+    [Description("Seconds. A PMC that sits still in cover this long on an enemy it can't reach (no complete path, not seen, not shooting nor shot at) and gets no news of him lets him go - hearing or seeing him again brings him back. 0 = off (from COMET by Chazut: 45).")]
+    [MinMax(0f, 300f, 5f)]
+    public float ForgetUnreachableInCover = 45f;
+
+    [DataMember]
     [Advanced]
     public bool DebugCoverFinder = false;
 }
