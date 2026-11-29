@@ -19,6 +19,11 @@ public class HearingAnalysis(HearingSensor hearingSensor) : BotSubClass<HearingS
             return false;
         }
 
+        if (UsesGaitRange(sound))
+        {
+            return CheckGaitFootstep(sound);
+        }
+
         if (!sound.IsGunShot && !DoIDetectFootsteps(sound))
         {
             return false;
@@ -62,6 +67,62 @@ public class HearingAnalysis(HearingSensor hearingSensor) : BotSubClass<HearingS
         }
 
         return true;
+    }
+
+    /// <summary>zzap (2026-11-29, COMET P01 by Chazut): another bot's footstep or sprint is judged by its gait (FootstepGaitRange).</summary>
+    private bool UsesGaitRange(AISoundData sound)
+    {
+        return _settings.GaitFootstepRange
+            && sound.IsAI
+            && (sound.SoundType == SAINSoundType.FootStep || sound.SoundType == SAINSoundType.Sprint)
+            && sound.Sound.PlayerComponent != null;
+    }
+
+    private bool CheckGaitFootstep(AISoundData sound)
+    {
+        var source = sound.Sound.PlayerComponent;
+        if ((sound.Sound.Position - source.Position).sqrMagnitude > 5f * 5f)
+        {
+            return false;
+        }
+        var player = source.Player;
+        bool sprint = sound.SoundType == SAINSoundType.Sprint || player?.IsSprintEnabled == true;
+        bool low = player != null && (player.PoseLevel < 0.6f || player.IsInPronePose);
+        var gait = FootstepGaitRange.GaitOf(sprint, low, source.Transform.VelocityData.VelocityMagnitudeNormal);
+        float range = FootstepGaitRange.ClearRange(gait, _settings.GaitQuietStepRange, _settings.GaitWalkStepRange, _settings.GaitSprintStepRange);
+        bool headset = Bot.PlayerComponent.Equipment.GearInfo.HasEarPiece;
+        float effective = range * GaitListenerMod(headset) * CalcEnvironmentMod(sound) * CalcOcclusionMod(sound.Enemy, sound.SoundType) * CalcFloorMod(sound);
+        float chance = FootstepGaitRange.Chance(sound.PlayerDistance, effective, headset);
+        bool heard = chance > 0f && Random.value < chance;
+        if (SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.CountOn)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count($"sound.gait.{gait}.{(heard ? "heard" : "missed")}");
+        }
+        return heard;
+    }
+
+    /// <summary>The listener's own gear and state (CalcConditionMod's non-gunshot part), without the difficulty and hearing-sense
+    /// distance multipliers: the gait range is already the distance (COMET P01: no second distance multiplier).</summary>
+    private float GaitListenerMod(bool headset)
+    {
+        float modifier = headset ? 1f : _settings.HEAR_MODIFIER_NO_EARS;
+        if (Bot.PlayerComponent.Equipment.GearInfo.HasHeavyHelmet)
+        {
+            modifier *= _settings.HEAR_MODIFIER_HEAVY_HELMET;
+        }
+        if (Bot.Memory.Health.Dying && !Bot.Memory.Health.OnPainKillers)
+        {
+            modifier *= _settings.HEAR_MODIFIER_DYING;
+        }
+        if (Player.IsSprintEnabled)
+        {
+            modifier *= _settings.HEAR_MODIFIER_SPRINT;
+        }
+        if (Player.HeavyBreath)
+        {
+            modifier *= _settings.HEAR_MODIFIER_HEAVYBREATH;
+        }
+        return modifier;
     }
 
     // zzap remake5 (2026-10-11 review): SAIN's occlusion only knew "in line of sight or not" - a step one floor up sounded like

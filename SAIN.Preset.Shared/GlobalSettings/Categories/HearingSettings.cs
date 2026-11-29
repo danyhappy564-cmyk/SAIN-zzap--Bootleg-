@@ -489,6 +489,33 @@ public class HearingSettings : SAINSettingsBase<HearingSettings>, ISAINSettings
 
     [DataMember]
     [Category("Hearing Distance")]
+    [Name("Bot Footstep Range by Gait")]
+    [Description("zzap (from COMET by Chazut): how far a bot's footsteps carry to other bots follows how it moves - sneaking (crouched or slow) is quietest, walking louder, sprinting loudest. Before, a sprint was heard closer than a walk (the game plays sprint steps at half the volume and SAIN scaled range by volume). The listener's headset, helmet, state, walls and floors still shorten the range. Off = the old range.")]
+    public bool GaitFootstepRange = true;
+
+    [DataMember]
+    [Category("Hearing Distance")]
+    [Name("Quiet Step Range")]
+    [Description("zzap: meters a crouched or slow bot step carries to a listener with a headset, before walls, floors and gear shorten it.")]
+    [MinMax(1f, 60f, 10f)]
+    public float GaitQuietStepRange = 5f;
+
+    [DataMember]
+    [Category("Hearing Distance")]
+    [Name("Walking Step Range")]
+    [Description("zzap: meters a walking bot step carries to a listener with a headset, before walls, floors and gear shorten it.")]
+    [MinMax(1f, 80f, 10f)]
+    public float GaitWalkStepRange = 20f;
+
+    [DataMember]
+    [Category("Hearing Distance")]
+    [Name("Sprinting Step Range")]
+    [Description("zzap: meters a sprinting bot step carries to a listener with a headset, before walls, floors and gear shorten it.")]
+    [MinMax(1f, 100f, 10f)]
+    public float GaitSprintStepRange = 30f;
+
+    [DataMember]
+    [Category("Hearing Distance")]
     [Name("Bots Take Other Bots' Bait")]
     [Description("zzap: a bot that hears another bot reload, heal, pull a grenade pin or loot treats it as a moment to rush (the door tactics' fake heal / fake grenade baits work on bots too). Off = only a human player's sounds count, so bots don't bait each other - less work for weak PCs (low-spec preset).")]
     public bool BotsTakeBotBait = true;
