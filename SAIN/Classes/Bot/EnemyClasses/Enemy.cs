@@ -294,7 +294,8 @@ public class Enemy : BotBase, ISPlayer
             return false;
         }
 
-        if (!enemy.PlayerComponent.IsActive)
+        // zzap (from liquidwarp/SPT-SAIN fc38b64a, MIT): this read the observing bot's own component, not the enemy's.
+        if (!enemy.EnemyPlayerComponent.IsActive)
         {
             return false;
         }
@@ -549,7 +550,8 @@ public class Enemy : BotBase, ISPlayer
         }
         // Checks specific to bots
         BotOwner enemyBotOwner = enemyPlayerComp.BotOwner;
-        if (enemyPlayerComp.IsAI && enemyBotOwner == null)
+        // zzap (from liquidwarp fc38b64a): was "IsAI && BotOwner == null", which made the same-profile check below unreachable.
+        if (enemyPlayerComp.IsAI)
         {
             if (enemyBotOwner == null)
             {

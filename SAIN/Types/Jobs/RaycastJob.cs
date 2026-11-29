@@ -186,7 +186,10 @@ public struct PathVisionJob
         NativeArray<RaycastCommand> commands = new(nodeCount, Allocator.TempJob);
         for (int i = 0; i < nodeCount; i++)
         {
-            commands[i] = new RaycastCommand(origin, (allPathNodes[i].Point - origin), queryParameters, 1f);
+            // zzap (from liquidwarp/SPT-SAIN 0eec6371, MIT): the ray was a non-normalized direction with a 1 m range, so only the
+            // first metre toward each path node was checked. Normalized, over the whole segment.
+            Vector3 toNode = allPathNodes[i].Point - origin;
+            commands[i] = new RaycastCommand(origin, toNode.normalized, queryParameters, toNode.magnitude);
         }
         Commands = commands;
         Hits = new NativeArray<RaycastHit>(nodeCount, Allocator.TempJob);
@@ -199,7 +202,8 @@ public struct PathVisionJob
         NativeArray<RaycastCommand> commands = new(nodeCount, Allocator.TempJob);
         for (int i = 0; i < nodeCount; i++)
         {
-            commands[i] = new RaycastCommand(origin, (nodes[i].Point - origin), queryParameters, 1f);
+            Vector3 toNode = nodes[i].Point - origin; // zzap (liquidwarp 0eec6371): whole segment, not the first metre
+            commands[i] = new RaycastCommand(origin, toNode.normalized, queryParameters, toNode.magnitude);
         }
         Commands = commands;
         Hits = new NativeArray<RaycastHit>(nodeCount, Allocator.TempJob);

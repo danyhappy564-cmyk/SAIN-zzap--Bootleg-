@@ -578,6 +578,13 @@ public class SelfActionDecisionClass : BotBase
                 return checkContinueStims(_timeSinceChangeDecision, out Decision);
 
             default:
+                // zzap (from liquidwarp/SPT-SAIN f2c4db5e, MIT): a surgery started outside SAIN (EFT's own heal node before the
+                // fight) is still SAIN's to keep or cancel once it fights - it used to run on untouched. EFT's ShallStartUse
+                // refuses while the kit is in use, so no second surgery starts.
+                if (BotOwner.Medecine?.SurgicalKit?.Using == true)
+                {
+                    return checkContinueSurgery(out Decision);
+                }
                 Decision = ESelfActionType.None;
                 return false;
         }

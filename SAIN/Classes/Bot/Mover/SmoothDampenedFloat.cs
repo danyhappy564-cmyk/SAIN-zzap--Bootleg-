@@ -19,6 +19,20 @@ public class SmoothDampenedFloat(float smoothing, float maxVelocity = 50)
         return LastSmoothedValue;
     }
 
+    /// <summary>zzap (from liquidwarp/SPT-SAIN 7563d1f5, MIT): smooths over the real time since the last call (at most 0.25 s), so
+    /// the speed doesn't follow the frame rate or the AI limit's tick rate. Callers used to pass the fixed physics step on every
+    /// tick, which made a pose or lean change twice as fast at 120 fps as at 60.</summary>
+    public float GetSinceLastCall()
+    {
+        float now = Time.time;
+        float elapsed = _lastGetTime < 0f ? 0f : Mathf.Min(now - _lastGetTime, MAX_STEP_TIME);
+        _lastGetTime = now;
+        return Get(elapsed);
+    }
+
+    private const float MAX_STEP_TIME = 0.25f;
+    private float _lastGetTime = -1f;
+
     public void Set(float targetValue)
     {
         TargetValue = targetValue;

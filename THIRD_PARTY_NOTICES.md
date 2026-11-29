@@ -138,6 +138,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## liquidwarp's SAIN fixes (liquidwarp) — https://github.com/liquidwarp/SPT-SAIN
+
+liquidwarp/SPT-SAIN is a fork of SAIN under SAIN's own MIT license (Copyright (c) 2026 Solarint, the same text as this repository's
+`LICENSE`). Fixes to inherited SAIN code, ported into zzap on 2026-11-30 (COMET by Chazut uses the same fixes and pointed to them).
+Credit for the original fixes belongs to liquidwarp:
+
+1. Raycasts that only checked the first metre: path-visibility rays normalized over the whole segment, and the grenade landing
+   check's second leg cast from the arc's top toward the target — [`0eec6371`](https://github.com/liquidwarp/SPT-SAIN/commit/0eec6371e7fe78b3c17b89abb79e44ade015c4f8),
+   `SAIN/Types/Jobs/RaycastJob.cs` (`PathVisionJob`), `SAIN/Helpers/Vector.cs`.
+2. Enemy-active check read the observing bot's own component; the same-profile check was unreachable —
+   [`fc38b64a`](https://github.com/liquidwarp/SPT-SAIN/commit/fc38b64ac6a871031328aa4465d1bc8c57a97a23), `Enemy.IsEnemyActive` / `IsEnemyValid`.
+3. A cleared enemy path forgets the last checked position — [`2a402ece`](https://github.com/liquidwarp/SPT-SAIN/commit/2a402ece56bde6bbc20c79212eff1705bad42e9e)
+   (zzap already cached only after the throttle), `SAINEnemyPath.Clear`.
+4. Recoil decay by elapsed time instead of once per bot tick, signed angles — [`8bc11748`](https://github.com/liquidwarp/SPT-SAIN/commit/8bc11748db7a1b1d775edce32ddb9a221bec01b0),
+   `Recoil.CalcRecoilDecay` (zzap's marksman settle multiplier kept).
+5. Pose and lean smoothing by elapsed time (0.25 s cap) — [`7563d1f5`](https://github.com/liquidwarp/SPT-SAIN/commit/7563d1f59f9adcd7f2dd272c2f6daca9b76a22a2),
+   `SmoothDampenedFloat.GetSinceLastCall`, `PoseClass`, `LeanClass`.
+6. A surgery started outside SAIN is kept or cancelled by SAIN's surgery rule — [`f2c4db5e`](https://github.com/liquidwarp/SPT-SAIN/commit/f2c4db5ee3c2a09328d80324a5bc5694eecc3616),
+   `SelfActionDecisionClass.CheckContinueSelfAction`.
+
 ## TwitchPlayers (harmony) — https://github.com/harmonyzt/TwitchPlayers
 
 The bundled zzap presets (`SAINServerMod/Presets/`) use the shooting, aiming and reaction values of the TwitchPlayers (hardcore) preset.

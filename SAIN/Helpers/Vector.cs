@@ -48,7 +48,9 @@ public static class Vector
             return false;
         }
 
-        Vector3 direction2 = midPoint - target;
+        // zzap (from liquidwarp/SPT-SAIN 0eec6371, MIT): the second leg is cast from midPoint toward the target; it pointed back
+        // away from the target, so the landing check tested the wrong side of the arc's top.
+        Vector3 direction2 = target - midPoint;
         if (
             Physics.Raycast(
                 new Ray(midPoint, direction2),

@@ -393,6 +393,8 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
     public void Clear()
     {
         _calcPathTime = 0;
+        // zzap (from liquidwarp/SPT-SAIN 2a402ece, MIT): a cleared path must be recalculated even when neither position moved.
+        _enemyLastPosChecked = null;
         PathToEnemy.ClearCorners();
         PathCornerCount = 0;
         PathLength = float.MaxValue;
