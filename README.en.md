@@ -35,7 +35,7 @@
 
 ## Changelog
 
-The full changelog (269 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-027.md`](changelog/CHANGELOG-027.md)). Per-release summaries: [Releases](../../releases).
+The full changelog (275 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-028.md`](changelog/CHANGELOG-028.md)). Per-release summaries: [Releases](../../releases).
 
 ## SAIN zzap
 
@@ -46,7 +46,7 @@ The full changelog (269 entries) is in the [`changelog/`](changelog/) folder, 10
   - **bmpq (tarkin)** — doordash · https://github.com/bmpq/spt-doordash · Forge https://sp-mod.com/mod/2214/doordash (MIT — as stated on its Forge page; the repository has no license file)
   - **maschine34675** — DualSideDoorBreach 2.0.2 · https://github.com/maschine34675/DualSideDoorBreach (MIT, Copyright (c) 2026 maschine34675)
   - **Chazut** — ORBIT · https://github.com/Chazut/ORBIT (MIT) — three door-stuck fixes (door-state watchdog, 0.25x slow-down near doors, horizontal-only stillness check) modelled on ORBIT's code, rewritten for SAIN's own door handling and adjusted since then from in-game problems (1.2 s watchdog for every door on the map, urgent moves slow only for shut doors from 1.5 m, and more — full history and current state in [`changelog/FIXES.md` section 16](changelog/FIXES.md) (Korean)). The zzap presets use ORBIT's recommended personality mix and extraction settings
-  - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — fixes COMET 1.2.0 found and made on top of zzap, brought back into zzap (bot footstep range by gait and more; list in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
+  - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — fixes and squad tactics COMET 1.2.0 made on top of zzap (building siege, waiting for a repeated peek, boss-escort caution, grenade suppression, picking a dropped magazine back up), brought back into zzap with the author's permission (bot footstep range by gait and more; list in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
   - **harmony** — TwitchPlayers · https://github.com/harmonyzt/TwitchPlayers · Forge https://sp-mod.com/mod/1895/sain-twitch-players (MIT — as stated on its Forge page; the repository has no license file) — the zzap presets' shooting, aiming and reaction values come from the TwitchPlayers (hardcore) preset
 
 An unofficial fork of SAIN (the mod that replaces EFT's bot AI). It ① fixes **bots getting stuck at doors**, ② adds **tactics modelled on veteran play**, and ③ ships ready-to-use **zzap presets**.
@@ -82,5 +82,5 @@ Always include `BepInEx/LogOutput.log`. How to turn on the raid journal, diagnos
 
 Follows the original license by Solarint.
 The bot door ramming code (`SAIN/Classes/Bot/Doors/BotDoorBreacher.cs`) contains code from doordash (bmpq, MIT) and DualSideDoorBreach (maschine34675, MIT — Copyright (c) 2026 maschine34675);
-the door handling (`DoorOpener.cs`, `BotPathData.cs`) contains code modelled on ORBIT (Chazut, MIT); some hearing, magazine, cover and light-detection fixes contain code from COMET (Chazut, MIT); the zzap presets contain values from TwitchPlayers (harmony, MIT).
+the door handling (`DoorOpener.cs`, `BotPathData.cs`) contains code modelled on ORBIT (Chazut, MIT); some hearing, magazine, cover and light-detection fixes and some squad tactics contain code from COMET (Chazut, MIT); the zzap presets contain values from TwitchPlayers (harmony, MIT).
 Full permission notices and sources are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

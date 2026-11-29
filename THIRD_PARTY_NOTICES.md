@@ -103,8 +103,8 @@ Ported so far:
    `SquadSiegeWatchMin` / `Max` (10 / 30 s), `SquadSiegeSightRange` (35 m), `SquadSiegeContactAge` (15 s).
 10. Recover the dropped magazine (COMET W04 magazine recovery, `Shared/MagazineRecovery.cs`, `Client/MagazineRecoveryAdapter.cs`,
    `Client/MagazineRecoveryLayer.cs`, `Client/QuickReloadAdapter.ObserveDroppedReloadMagazine`) — `SAIN/Classes/Bot/Tactics/MagazineRecovery.cs`,
-   `SAIN/Patches/MagazineRecoveryPatch.cs` (GameWorld.ThrowItem postfix, EFT pickup), `PostCombatAction`, `BotDecisionManager.ShallPostCombat`;
-   settings `CloseCombat.RecoverDroppedMagazine`, `MagazineRecoveryDistance` (15 m).
+   `SAIN/Patches/MagazineRecoveryPatch.cs` (GameWorld.ThrowItem postfix, EFT pickup), `PostCombatAction` (only inside the normal tidy-up time);
+   settings `CloseCombat.RecoverDroppedMagazine` (experimental, off by default), `MagazineRecoveryDistance` (15 m).
 11. 3D arrival for the back-door push (COMET S02 inward leg, `Client/SecondaryEntranceAdapter.cs`) — `SquadCombatClass` arrival test.
 12. Wait for a repeated peek (COMET E03, `Shared/EncounterAdaptation.cs`, `Shared/EncounterScoring.cs`) —
     `SAIN/Classes/Bot/Tactics/RepeatedPeek.cs` (PeekTracker), `HiddenEnemyUtility` Hold bonus, `FreezeAction` aim; setting `CloseCombat.RepeatedPeekHold`.

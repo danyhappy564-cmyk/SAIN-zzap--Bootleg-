@@ -68,7 +68,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Remix7.6 · 2026-11-07</span><span lang="en">Latest Remix7.6 · 2026-11-07</span></span>
+        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Remake8 · 2026-11-29</span><span lang="en">Latest Remake8 · 2026-11-29</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
@@ -247,6 +247,15 @@
         <div class="card"><h3><span lang="ko">아군 사선 회피</span><span lang="en">Fire-lane guard</span></h3>
           <p><span lang="ko">동료가 쏘는 사선 안으로 걸어 들어가지 않고, 이미 들어가 있으면 옆으로 빠집니다. 쏘는 쪽도 0.3초 뒤 동료 위치를 예측해 멈춥니다.</span><span lang="en">Won't walk into a teammate's line of fire and steps out if already in it. The shooter also predicts where teammates will be 0.3 s ahead and holds fire.</span></p>
           <div class="meta"><span class="tag who"><span lang="ko">분대</span><span lang="en">Squads</span></span><span class="tag">Fire Lane Guard</span></div></div>
+        <div class="card"><h3><span lang="ko">건물 포위</span><span lang="en">Building siege</span></h3>
+          <p><span lang="ko">적이 건물 안으로 들어가 안 보이면, 밖에 있던 분대원이 출구마다 한 명씩 맡아 10~30초 지켜봅니다(성격마다 다름). 맞거나 적이 보이거나 적이 건물을 나가면 바로 풉니다. COMET(Chazut)에서 가져왔습니다.</span><span lang="en">When the enemy goes into a building and out of sight, the squad members outside take one exit each and watch it for 10-30 s (by personality). Getting shot, seeing an enemy or the enemy leaving ends it at once. From COMET (Chazut).</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">분대</span><span lang="en">Squads</span></span><span class="tag">Squad Siege Building</span><span class="tag">Remake8</span></div></div>
+        <div class="card"><h3><span lang="ko">반복 피킹 대기 · 보스 호위 경계</span><span lang="en">Repeated peeks · boss escorts</span></h3>
+          <p><span lang="ko">20초 안에 같은 자리에서 세 번 나온 적은 그 자리를 겨누고 기다립니다. 보스·호위병·특수 세력 무리를 알아보면 PMC가 덜 돌격하고 엄폐·버티기를 늘립니다. COMET(Chazut)에서 가져왔습니다.</span><span lang="en">An enemy who peeks from the same spot three times in 20 s gets that spot aimed at and waited for. Spotting a boss, guards or a special faction group makes PMCs rush less and hold or take cover more. From COMET (Chazut).</span></p>
+          <div class="meta"><span class="tag who">PMC</span><span class="tag">Wait For Repeated Peek</span><span class="tag">Remake8</span></div></div>
+        <div class="card"><h3><span lang="ko">수류탄 견제</span><span lang="en">Grenade suppression</span></h3>
+          <p><span lang="ko">플레이어가 분대가 못 보는 곳에서 분대원을 쏘면, 시야가 없는 분대원이 수류탄을 던지고 가장 가까운 분대원이 그동안 각을 지킵니다. 각을 지키다 맞으면 바로 풉니다. 사람 플레이어 상대만 동작합니다.</span><span lang="en">When the player shoots a squad member from where the squad can't see him, a member without sight throws a grenade and the nearest one holds the angle meanwhile, letting go the moment it is shot. Human players only.</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">분대</span><span lang="en">Squads</span></span><span class="tag">Grenade Suppression</span><span class="tag">Remake8</span></div></div>
         <div class="card"><h3><span lang="ko">전투 후 정리</span><span lang="en">Post-combat tidy-up</span></h3>
           <p><span lang="ko">싸움이 끝나면 엄폐로 이동해 장전·치료·경계를 하고, 성격 확률로 킬 자리를 확인하러 갑니다. ORBIT에 넘기기 전 15초 동안 바닐라 행동으로 떨어지던 빈틈을 메웁니다.</span><span lang="en">After a fight it moves to cover, reloads, heals and watches, then — by personality — checks the kill spot. Fills the 15 s gap where bots used to fall back to vanilla before ORBIT took over.</span></p>
           <div class="meta"><span class="tag who"><span lang="ko">전원</span><span lang="en">All</span></span><span class="tag">Post-Combat Tidy-Up</span></div></div>
@@ -785,7 +794,7 @@
       <div class="credit rv"><b>bmpq (tarkin)</b><span lang="ko">doordash (MIT) — 봇 몸통박치기 코드 이식</span><span lang="en">doordash (MIT) — sprint-ram code ported for bots</span><a href="https://github.com/bmpq/spt-doordash">github.com/bmpq/spt-doordash</a><br><a href="https://sp-mod.com/mod/2214/doordash">sp-mod.com/mod/2214/doordash</a></div>
       <div class="credit rv"><b>maschine34675</b><span lang="ko">DualSideDoorBreach 2.0.2 (MIT) — 문 양쪽 박치기 방식</span><span lang="en">DualSideDoorBreach 2.0.2 (MIT) — both-sides breach</span><a href="https://github.com/maschine34675/DualSideDoorBreach">github.com/maschine34675/DualSideDoorBreach</a></div>
       <div class="credit rv"><b>Chazut</b><span lang="ko">ORBIT (MIT) — 문 끼임 대응 3가지(문 상태 워치독·문 근처 감속·수평 정지 감지)를 보고 SAIN에 맞게 다시 짜서 고쳐 씀, zzap 프리셋의 성격 분포·탈출 설정</span><span lang="en">ORBIT (MIT) — three door-stuck fixes (door-state watchdog, slow-down near doors, horizontal stillness check) rewritten for SAIN and tuned since, the zzap presets' personality mix and extraction settings</span><a href="https://github.com/Chazut/ORBIT">github.com/Chazut/ORBIT</a></div>
-      <div class="credit rv"><b>Chazut</b><span lang="ko">COMET (MIT) — COMET 1.2.0이 zzap을 바탕으로 찾아 고친 것(봇 발소리 걸음별 거리 등)을 다시 zzap으로 가져옴</span><span lang="en">COMET (MIT) — fixes COMET 1.2.0 found and made on top of zzap (bot footstep range by gait and more), brought back into zzap</span><a href="https://github.com/Chazut/COMET">github.com/Chazut/COMET</a></div>
+      <div class="credit rv"><b>Chazut</b><span lang="ko">COMET (MIT) — COMET 1.2.0이 zzap을 바탕으로 찾아 고친 것(봇 발소리 걸음별 거리 등)과 분대 전술(건물 포위·반복 피킹 대기·보스 호위 경계·수류탄 견제·탄창 줍기)을 작성자 허락을 받아 다시 zzap으로 가져옴</span><span lang="en">COMET (MIT) — fixes COMET 1.2.0 found and made on top of zzap (bot footstep range by gait and more) and its squad tactics (building siege, waiting for a repeated peek, boss-escort caution, grenade suppression, magazine pickup), brought back into zzap with the author's permission</span><a href="https://github.com/Chazut/COMET">github.com/Chazut/COMET</a></div>
       <div class="credit rv"><b>harmony</b><span lang="ko">TwitchPlayers (MIT) — zzap 프리셋의 사격·조준·반응 값</span><span lang="en">TwitchPlayers (MIT) — the zzap presets' shooting, aiming and reaction values</span><a href="https://github.com/harmonyzt/TwitchPlayers">github.com/harmonyzt/TwitchPlayers</a><br><a href="https://sp-mod.com/mod/1895/sain-twitch-players">sp-mod.com/mod/1895/sain-twitch-players</a></div>
     </div>
     <div class="disclaimer rv">
