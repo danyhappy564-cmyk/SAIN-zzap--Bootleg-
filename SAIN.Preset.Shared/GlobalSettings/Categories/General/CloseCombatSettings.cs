@@ -455,8 +455,8 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
 
     [DataMember]
     [Name("Recover Dropped Magazine")]
-    [Description("Experimental, off by default (in-game test 2026-11-29: the pickup was not confirmed in 2 of 2 tries). After the fight (post-combat tidy-up, after healing), with nobody shooting at it or in sight, a bot walks back for a magazine it dropped in an emergency reload and picks it up with EFT's pickup - that same magazine goes back into its gear. Only its own drops; straight line and walked path both within Recovery Distance; only inside the normal tidy-up time, which it never extends (from COMET by Chazut).")]
-    public bool RecoverDroppedMagazine = false;
+    [Description("After the fight (post-combat tidy-up, after healing), with nobody shooting at it or in sight, a bot walks back for a magazine it dropped in an emergency reload and picks it up with EFT's pickup - that same magazine goes back into its gear. Only its own drops; straight line and walked path both within Recovery Distance; only inside the normal tidy-up time, which it never extends (from COMET by Chazut).")]
+    public bool RecoverDroppedMagazine = true;
 
     [DataMember]
     [Name("Magazine Recovery Distance")]
