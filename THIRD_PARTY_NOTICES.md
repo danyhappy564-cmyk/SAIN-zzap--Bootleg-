@@ -87,6 +87,8 @@ Ported so far:
    `CloseCombat.QuickReloadMaxAmmoPercent` (30), `QuickReloadThreatDistance` (35).
 3. Keep the inserted magazine on a tie or a loss (COMET "magazine exchanges without an ammo gain", `Client/ReloadMagazineGain.cs`) —
    `WeaponLog.KeepsCurrentMagazine` / `FeedableRounds`, `SelfActionDecisionClass.TryReload`.
+4. Wrong-ammunition magazines (COMET Raid457, `Client/ReloadInventoryAdapter.cs`) — `SAIN/Patches/CompatibleAmmoPatch.cs`
+   (`GetMagazineForReload` and `HaveBullets` postfixes), `WeaponLog.Feeds` / `BestFeedingMagazine`, feed-aware `LoadedRounds` / `HasAmmoFor`.
 
 ```
 MIT License

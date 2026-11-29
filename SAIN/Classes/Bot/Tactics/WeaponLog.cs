@@ -130,7 +130,8 @@ public static class WeaponLog
         return false;
     }
 
-    /// <summary>Rounds in this gun's magazine + chamber (whether or not it is in hand).</summary>
+    /// <summary>Rounds in this gun's magazine + chamber (whether or not it is in hand). Since 2026-11-29 (from COMET Raid457 by
+    /// Chazut, MIT) a magazine whose next round doesn't fit the chamber counts 0: those rounds don't fire.</summary>
     public static int LoadedRounds(Weapon weapon)
     {
         if (weapon == null)
@@ -142,7 +143,51 @@ public static class WeaponLog
         {
             return chamber;
         }
-        return (weapon.GetCurrentMagazine()?.Count ?? 0) + chamber;
+        var mag = weapon.GetCurrentMagazine();
+        return (mag != null && Feeds(weapon, mag) ? mag.Count : 0) + chamber;
+    }
+
+    /// <summary>zzap (2026-11-29, from COMET Raid457 by Chazut, MIT): the magazine's next round fits this gun's chamber
+    /// (EFT's Magazine.IsAmmoCompatible; an empty magazine "feeds"). A .300 BLK STANAG fits a 5.56 well but doesn't.</summary>
+    public static bool Feeds(Weapon weapon, Magazine magazine)
+    {
+        var chambers = weapon?.Chambers;
+        return magazine != null && (chambers == null || magazine.IsAmmoCompatible(chambers));
+    }
+
+    /// <summary>The magazine's next round (the top stack EFT feeds from), for caching a Feeds answer.</summary>
+    public static object NextRound(Magazine magazine) => magazine?.Cartridges?.Last;
+
+    /// <summary>zzap (2026-11-29, from COMET Raid457): BotReload.GetMagazineForReload with the feed test - the fullest reachable
+    /// magazine with rounds that feeds this gun and can go in its well; not the inserted one. Null when none.</summary>
+    public static Magazine BestFeedingMagazine(BotReload reload, Weapon weapon)
+    {
+        var slot = weapon?.GetMagazineSlot();
+        var inventory = reload?._player?.InventoryController;
+        if (slot == null || inventory == null)
+        {
+            return null;
+        }
+        var current = weapon.GetCurrentMagazine();
+        Magazine best = null;
+        try
+        {
+            _mags.Clear();
+            inventory.GetReachableItemsOfTypeNonAlloc(_mags);
+            foreach (Magazine mag in _mags)
+            {
+                if (mag.Count > 0 && !ReferenceEquals(mag, current) && (best == null || mag.Count > best.Count) && Feeds(weapon, mag)
+                    && ItemManipulator.CheckMoveIgnoringTargetItem(mag, slot, inventory).Succeeded)
+                {
+                    best = mag;
+                }
+            }
+        }
+        finally
+        {
+            _mags.Clear();
+        }
+        return best;
     }
 
     /// <summary>
@@ -151,7 +196,7 @@ public static class WeaponLog
     /// called on, and when it finds nothing it CHANGES WEAPON itself (TrySwitchToLauncherOrChangeWeapon /
     /// TryChangeWeaponCauseNoAmmo / TryChangeToMain). Asking it about the main gun while holding the pistol answered for
     /// the pistol and could swap guns (10/12 sim: Bot38 Mk 16 0/30 +0 mags &lt;-&gt; pistol every ~2 s, weapon.pingPong 70).
-    /// Yes when: rounds in the gun / a carried magazine that fits it with rounds in it / loose rounds of its caliber
+    /// Yes when: rounds in the gun / a carried magazine that fits it with rounds that feed it / loose rounds of its caliber
     /// (internal-magazine and barrel guns load those directly, and EFT refills an empty fitting magazine from them).
     /// </summary>
     public static bool HasAmmoFor(Player player, Weapon weapon)
@@ -187,7 +232,12 @@ public static class WeaponLog
                     {
                         if (mag.Count > 0)
                         {
-                            return true;
+                            // zzap (2026-11-29, from COMET Raid457): only rounds that feed this gun
+                            if (Feeds(weapon, mag))
+                            {
+                                return true;
+                            }
+                            continue;
                         }
                         emptySpareMag = true;
                     }
