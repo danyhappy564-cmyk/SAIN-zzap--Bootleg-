@@ -134,8 +134,11 @@ public struct RaycastJob : IRaycastJob, IBotRaycastJobSingleOwner, IBotRaycastJo
         var Result = new NativeArray<RaycastCommand>(Count, Allocator.TempJob);
         for (int i = 0; i < Count; i++)
         {
+            // zzap (2026-11-29, from COMET by Chazut, MIT - "flashlight and laser detection"): the direction was not normalized and
+            // every ray stopped after 1 m, so a wall between the bot and a light point was never hit and lights read as visible
+            // through walls (1st stage Factory: all rays 1 m, 90% of occluded pairs read visible). Same as the array overload now.
             Vector3 Direction = Points[i] - ViewPosition;
-            Result[i] = new RaycastCommand(ViewPosition, Direction, new QueryParameters { layerMask = Mask }, 1f);
+            Result[i] = new RaycastCommand(ViewPosition, Direction.normalized, new QueryParameters { layerMask = Mask }, Direction.magnitude);
         }
         return Result;
     }

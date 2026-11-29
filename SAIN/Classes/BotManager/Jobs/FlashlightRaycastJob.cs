@@ -113,6 +113,9 @@ public class FlashlightRaycastJob : SainJobTemplate, IDisposable
                         LightPoints.Add(Hit.point + (Hit.normal * 0.05f));
                     }
                 }
+                // zzap (2026-11-29, from COMET by Chazut, MIT): the laser beam's own points (every 5 m up to the first hit or 75 m) -
+                // the helper existed but nothing called it, so a laser with no surface in reach gave no light point at all.
+                AddLaserPathPoints(Player, Hits, LightPoints);
 
                 //if (Player.Player.IsYourPlayer)
                 //{

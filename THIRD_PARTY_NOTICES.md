@@ -95,6 +95,8 @@ Ported so far:
    `SAIN/Classes/Bot/EnemyClasses/Checkers/UnreachableContactWatch.cs`, `EnemyKnownChecker`; setting `Cover.ForgetUnreachableInCover` (45 s).
 7. No bush cover in autumn / winter (COMET "autumn and winter foliage cover", `Client/SeasonalCoverAdapter.cs`) —
    `SAIN/Classes/Coverfinder/SeasonalCover.cs`, `CoverAnalyzer.CheckColliderForCover`, `SAINCoverClass`; setting `Cover.NoBushCoverInBareSeasons`.
+8. Flashlight / laser detection rays (COMET "flashlight and laser detection", `Client/LightDetectionAdapter.cs`) —
+   `Types/Jobs/RaycastJob.cs` (point-list rays normalized, full distance), `FlashlightRaycastJob` calls `AddLaserPathPoints`.
 
 ```
 MIT License
