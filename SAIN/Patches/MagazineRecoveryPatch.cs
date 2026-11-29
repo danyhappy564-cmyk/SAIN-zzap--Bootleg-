@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using Comfort.Common;
 using EFT;
 using EFT.Interactive;
@@ -76,20 +75,25 @@ public sealed class MagazineLoot : IDroppedMagazine
 }
 
 /// <summary>
-/// COMET's pickup: EFT's own pickup animation (MovementState.Pickup with a callback - retried once the movement state is idle),
-/// then ItemManipulator.QuickFindAppropriatePlace into the equipment and the inventory transaction, which moves that same LootItem
-/// into the gear (nothing spawned or copied). Confirmed only when the magazine id is in the equipment afterwards.
+/// COMET's pickup, run the way EFT's own BotItemTaker.PickupAction does it (zzap 2026-11-30, after 2 of 2 in-game pickups were
+/// not confirmed): the move is planned first (ItemManipulator.QuickFindAppropriatePlace into the equipment, simulated), then
+/// MovementState.Pickup(true) plays the pickup and its callback runs the inventory transaction right there, and the transaction's
+/// answer ends the pickup state (Pickup(false)). The same LootItem moves into the gear (nothing spawned or copied); confirmed only
+/// when the magazine id is in the equipment afterwards. A magazine still rolling (physics on) is not taken, as in EFT.
 /// </summary>
 public sealed class MagazineLootPicker : IMagazinePicker
 {
+    private const float TIMEOUT = 8f;
+
     private sealed class State
     {
-        public bool Picking, Ready;
+        public bool Picking, Moving, Answered;
         public object RequestedFrom;
         public Action Callback;
         public int Token;
-        public Task<IResult> Transaction;
-        public float TransactionAt;
+        public IResult Answer;
+        public string Fault;
+        public float StartedAt;
     }
 
     private readonly Dictionary<string, State> _states = new();
@@ -107,73 +111,46 @@ public sealed class MagazineLootPicker : IMagazinePicker
         {
             _states[bot.ProfileId] = s = new State();
         }
-        if (s.Transaction != null)
+        if (s.Answered)
         {
-            if (!s.Transaction.IsCompleted)
-            {
-                if (Time.time - s.TransactionAt > 8f)
-                {
-                    why = "inventoryTimeout";
-                    Reset(bot, s);
-                    return EMagazinePick.Failed;
-                }
-                return EMagazinePick.Working;
-            }
-            var task = s.Transaction;
-            s.Transaction = null;
-            bool ok = task.Status == TaskStatus.RanToCompletion && task.Result.Succeed
+            bool ok = s.Fault == null && s.Answer?.Succeed == true
                 && player.Inventory.Equipment.GetAllItems().Any(i => i.Id.ToString() == loot.Id);
-            if (task.IsFaulted)
+            if (!ok && TacticDiagnostics.LogOn)
             {
-                _ = task.Exception;
+                string answer = s.Fault != null ? $"faulted {s.Fault}"
+                    : s.Answer == null ? "no result"
+                    : s.Answer.Succeed ? "succeeded but the magazine is not in the gear" : $"refused: {s.Answer.Error}";
+                TacticDiagnostics.LogCloseCombat($"[MagRecovery] [{bot.name}] pickup not confirmed - {answer}; magazine still on the floor: {loot.InWorld}");
             }
             Reset(bot, s);
             why = ok ? string.Empty : "notConfirmed";
-            if (!ok && TacticDiagnostics.LogOn)
-            {
-                // In-game 2026-11-29: 2 of 2 pickups ended here - say what the game answered.
-                string answer = task.IsFaulted ? $"faulted {task.Exception?.GetBaseException().Message}"
-                    : task.Status != TaskStatus.RanToCompletion ? task.Status.ToString()
-                    : task.Result == null ? "no result"
-                    : task.Result.Succeed ? "succeeded but the magazine is not in the gear" : $"refused: {task.Result.Error}";
-                TacticDiagnostics.LogCloseCombat($"[MagRecovery] [{bot.name}] pickup not confirmed - {answer}; magazine still on the floor: {loot.InWorld}");
-            }
             return ok ? EMagazinePick.Done : EMagazinePick.Failed;
         }
-        var movement = player.MovementContext;
-        if (s.Picking && !s.Ready && !ReferenceEquals(movement.OverridenState, movement.PickUpState))
+        if (s.Picking && Time.time - s.StartedAt > TIMEOUT)
         {
-            // The native pickup state was interrupted: ask again.
+            why = s.Moving ? "inventoryTimeout" : "pickupTimeout";
+            Reset(bot, s);
+            return EMagazinePick.Failed;
+        }
+        var movement = player.MovementContext;
+        if (s.Picking && !s.Moving && !ReferenceEquals(movement.OverridenState, movement.PickUpState))
+        {
+            // The native pickup state was interrupted before its callback: ask again.
             s.Picking = false;
             s.RequestedFrom = null;
             s.Token++;
         }
-        if (!s.Picking)
+        if (s.Picking)
         {
-            if (!loot.InWorld)
-            {
-                why = "noItem";
-                Reset(bot, s);
-                return EMagazinePick.Failed;
-            }
-            var current = player.CurrentManagedState;
-            if (movement.OverridenState == null && !ReferenceEquals(s.RequestedFrom, current))
-            {
-                s.RequestedFrom = current;
-                int token = ++s.Token;
-                s.Callback = () =>
-                {
-                    if (s.Token == token)
-                    {
-                        s.Ready = true;
-                    }
-                };
-                current.Pickup(true, s.Callback);
-                s.Picking = ReferenceEquals(movement.OverridenState, movement.PickUpState);
-            }
             return EMagazinePick.Working;
         }
-        if (!s.Ready)
+        if (!loot.InWorld)
+        {
+            why = "noItem";
+            Reset(bot, s);
+            return EMagazinePick.Failed;
+        }
+        if (loot.Loot.IsPhysicsOn)
         {
             return EMagazinePick.Working;
         }
@@ -185,8 +162,53 @@ public sealed class MagazineLootPicker : IMagazinePicker
             Reset(bot, s);
             return EMagazinePick.Failed;
         }
-        s.TransactionAt = Time.time;
-        s.Transaction = inventory.TryRunNetworkTransaction(place, null);
+        var current = player.CurrentManagedState;
+        if (movement.OverridenState != null || ReferenceEquals(s.RequestedFrom, current))
+        {
+            return EMagazinePick.Working;
+        }
+        s.RequestedFrom = current;
+        int token = ++s.Token;
+        var plan = place.Value;
+        s.Callback = () =>
+        {
+            if (s.Token != token)
+            {
+                return;
+            }
+            s.Moving = true;
+            try
+            {
+                inventory.RunNetworkTransaction(plan, result =>
+                {
+                    if (s.Token != token)
+                    {
+                        return;
+                    }
+                    s.Answer = result;
+                    s.Answered = true;
+                    try
+                    {
+                        if (result.Succeed)
+                        {
+                            player.UpdateInteractionCast();
+                        }
+                        player.CurrentManagedState.Pickup(false, null);
+                    }
+                    catch (Exception)
+                    {
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                s.Fault = ex.GetBaseException().Message;
+                s.Answered = true;
+            }
+        };
+        s.StartedAt = Time.time;
+        current.Pickup(true, s.Callback);
+        s.Picking = ReferenceEquals(movement.OverridenState, movement.PickUpState);
         return EMagazinePick.Working;
     }
 
@@ -206,8 +228,9 @@ public sealed class MagazineLootPicker : IMagazinePicker
             var movement = player?.MovementContext;
             if (movement != null)
             {
-                if (s.Picking && ReferenceEquals(movement.OverridenState, movement.PickUpState)
-                    && (ReferenceEquals(movement.PickupAction, s.Callback) || (s.Ready && movement.PickupAction == null)))
+                // Still in the pickup state this picker started (its callback not run yet, or the move not answered yet): end it.
+                if (s.Picking && !s.Answered && ReferenceEquals(movement.OverridenState, movement.PickUpState)
+                    && (ReferenceEquals(movement.PickupAction, s.Callback) || (s.Moving && movement.PickupAction == null)))
                 {
                     player.CurrentManagedState.Pickup(false, null);
                     player.UpdateInteractionCast();
@@ -221,14 +244,11 @@ public sealed class MagazineLootPicker : IMagazinePicker
         catch (Exception)
         {
         }
-        if (s.Transaction != null)
-        {
-            // A pending inventory move keeps running; observe a late fault without holding the bot.
-            s.Transaction.ContinueWith(t => { _ = t.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
-            s.Transaction = null;
-        }
         s.Picking = false;
-        s.Ready = false;
+        s.Moving = false;
+        s.Answered = false;
+        s.Answer = null;
+        s.Fault = null;
         s.RequestedFrom = null;
         s.Callback = null;
         s.Token++;
