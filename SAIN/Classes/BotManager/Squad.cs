@@ -119,6 +119,8 @@ public class Squad
                     && reportedEnemy.Player != null
                     && reportedEnemy.EnemyPlayer != null
                     && reportedEnemy.Player.ProfileId != member.ProfileId
+                    // zzap (from liquidwarp/SPT-SAIN 379d6605, MIT): only members in communication range (earpiece or distance) hear it
+                    && isInCommunicationRange(reportedEnemy.Bot, member)
                 )
                 {
                     member

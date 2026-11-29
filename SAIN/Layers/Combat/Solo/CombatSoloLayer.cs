@@ -92,6 +92,9 @@ internal class CombatSoloLayer(BotOwner bot, int priority) : SAINLayer(bot, prio
         return active;
     }
 
+    private static bool UsesSeekCoverAction(ECombatDecision decision) =>
+        decision == ECombatDecision.SeekCover || decision == ECombatDecision.Retreat;
+
     public override bool IsCurrentActionEnding()
     {
         if (base.IsCurrentActionEnding())
@@ -110,7 +113,13 @@ internal class CombatSoloLayer(BotOwner bot, int priority) : SAINLayer(bot, prio
         {
             return true;
         }
-        return _currentDecision != _lastDecision;
+        if (_currentDecision == _lastDecision)
+        {
+            return false;
+        }
+        // zzap (from liquidwarp/SPT-SAIN 683c8a9c, MIT): SeekCover and Retreat run the same SeekCoverAction; restarting it on a
+        // switch between them cancels the move to cover, so keep it running.
+        return !(UsesSeekCoverAction(_currentDecision) && UsesSeekCoverAction(_lastDecision));
     }
 
     private bool _doSurgeryAction;

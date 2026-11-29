@@ -23,6 +23,13 @@ public class SearchPathFinder : BotSubClass<SearchClass>
         return CheckEnemyPath(enemy, out failReason);
     }
 
+    /// <summary>zzap (from liquidwarp/SPT-SAIN cfa278f5 + c2b38dd1, MIT): a search in progress still has a walkable path. A
+    /// failed or cleared path keeps its previous status but has no corners left to walk.</summary>
+    public bool CanStillReachTarget(Enemy enemy)
+    {
+        return enemy.Path.HasUsablePath;
+    }
+
     public void UpdateSearchDestination(Enemy enemy)
     {
         if (!SearchedTargetPosition)
@@ -67,21 +74,23 @@ public class SearchPathFinder : BotSubClass<SearchClass>
             return;
         }
 
-        if (ReachedEndOfPartialPath(enemy))
+        if (ReachedEndOfPath(enemy))
         {
             enemy.KnownPlaces.SetPlaceAsSearched(targetPlace);
             Reset();
         }
     }
 
-    private bool ReachedEndOfPartialPath(Enemy enemy)
+    // zzap (from liquidwarp/SPT-SAIN 62e36a0b, MIT): a complete path whose last leg is reached (two corners left) finishes the
+    // search too - only partial paths did, so a bot at the end of a complete path kept searching the same place.
+    private bool ReachedEndOfPath(Enemy enemy)
     {
-        if (enemy.Path.PathToEnemyStatus != NavMeshPathStatus.PathPartial)
+        int cornerCount = enemy.Path.PathCornerCount;
+        if (cornerCount < 1)
         {
             return false;
         }
-        int cornerCount = enemy.Path.PathCornerCount;
-        if (cornerCount < 1)
+        if (enemy.Path.PathToEnemyStatus == NavMeshPathStatus.PathComplete && cornerCount > 2)
         {
             return false;
         }
@@ -113,7 +122,8 @@ public class SearchPathFinder : BotSubClass<SearchClass>
         }
         Vector3[] corners = enemy.Path.PathCorners;
         int length = enemy.Path.PathCornerCount;
-        if (length < 2)
+        // zzap (from liquidwarp/SPT-SAIN adc097e4, MIT): also the full corner read, as the mover does it.
+        if (length < 2 || !enemy.Path.HasUsablePath)
         {
             failReason = "path Invalid corner length";
             return false;

@@ -36,6 +36,14 @@ public class SearchDecider : BotSubClass<SearchClass>
                 reasons.NotSearchReason = ENotSearchReason.NullTargetPlace;
                 return false;
             }
+            // zzap (from liquidwarp/SPT-SAIN cfa278f5, MIT): stop searching when the path is lost.
+            if (!BaseClass.PathFinder.CanStillReachTarget(enemy))
+            {
+                reasons.NotSearchReason = ENotSearchReason.PathCalcFailed;
+                reasons.PathCalcFailReason = "path lost during search";
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("search.pathLost");
+                return false;
+            }
             return true;
         }
 

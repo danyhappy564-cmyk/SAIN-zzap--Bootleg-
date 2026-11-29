@@ -359,6 +359,30 @@ namespace SAIN.Patches.Generic
         }
     }
 
+    /// <summary>
+    /// zzap (from liquidwarp/SPT-SAIN 82d121c6, MIT): a weapon draw animation can finish after death has disposed the bot's weapon
+    /// manager; EFT then still runs BotWeaponSelector.OnWeaponTaken on the dead bot. Skip it then.
+    /// </summary>
+    public class WeaponTakenAfterDisposePatch : ModulePatch
+    {
+        protected override MethodBase GetTargetMethod()
+        {
+            return AccessTools.Method(typeof(BotWeaponSelector), nameof(BotWeaponSelector.OnWeaponTaken));
+        }
+
+        [PatchPrefix]
+        public static bool PatchPrefix(BotWeaponSelector __instance)
+        {
+            var owner = __instance._owner;
+            if (owner == null || owner.IsDead)
+            {
+                return false;
+            }
+            var weaponManager = owner.WeaponManager;
+            return weaponManager != null && !weaponManager._disposed;
+        }
+    }
+
     public class TurnDamnLightOffPatch : ModulePatch
     {
         protected override MethodBase GetTargetMethod()

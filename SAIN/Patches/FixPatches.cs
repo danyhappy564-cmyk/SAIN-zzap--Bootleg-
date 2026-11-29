@@ -1,4 +1,7 @@
-﻿using System.Reflection;
+﻿using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Comfort.Common;
 using EFT;
 using HarmonyLib;
 using SAIN.Components;
@@ -227,6 +230,151 @@ internal class BotGroupAddEnemyPatch : ModulePatch
         }
 
         return true;
+    }
+}
+
+/// <summary>
+/// zzap (from liquidwarp/SPT-SAIN 2a71aa87 + 9197fca6, MIT): EFT only tells a bot group about a new bot once that group has an
+/// active member. A group whose first bot is spawned but not active yet never got bots that spawned in between as enemies, and
+/// a new group's first bot did not get the bots already in the raid. When a bot activates, it is added (if hostile) to those
+/// waiting groups, and the first bot of a new group adds the bots already alive. Humans are handled by EFT at group creation.
+/// </summary>
+internal class GroupHostilityPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.PreActivate));
+    }
+
+    [PatchPostfix]
+    public static void PatchPostfix(BotOwner __instance)
+    {
+        BotsGroup ownGroup = __instance?.BotsGroup;
+        if (ownGroup == null)
+        {
+            return;
+        }
+        try
+        {
+            AddToInactiveGroups(__instance, ownGroup);
+            if (ownGroup._initialBot == __instance)
+            {
+                AddExistingBots(__instance, ownGroup);
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError($"[Hostility] could not check {__instance.Profile?.Info?.Nickname}: {exception}");
+        }
+    }
+
+    private static void AddToInactiveGroups(BotOwner bot, BotsGroup ownGroup)
+    {
+        foreach (BotZoneGroups zoneGroups in bot.BotsController.Groups().Values)
+        {
+            foreach (BotsGroup group in zoneGroups._bossGroup)
+            {
+                CheckInactiveGroup(group, ownGroup, bot);
+            }
+            foreach (BotsGroup group in zoneGroups.data.Values)
+            {
+                CheckInactiveGroup(group, ownGroup, bot);
+            }
+            List<BotsGroup> noConnectionGroups = zoneGroups._noConnectionGroups;
+            for (int i = 0; i < noConnectionGroups.Count; i++)
+            {
+                CheckInactiveGroup(noConnectionGroups[i], ownGroup, bot);
+            }
+        }
+    }
+
+    private static void CheckInactiveGroup(BotsGroup group, BotsGroup ownGroup, BotOwner bot)
+    {
+        // Groups that had an active member got the bot from the game, or have all died
+        if (group == null || group == ownGroup || group._isFirstMemberAdded)
+        {
+            return;
+        }
+        // The group's first bot never finished spawning
+        if (group._initialBot == null || group._initialBot.BotsGroup == null)
+        {
+            return;
+        }
+        TryAddEnemy(group, bot);
+    }
+
+    private static void AddExistingBots(BotOwner bot, BotsGroup ownGroup)
+    {
+        List<Player> players = Singleton<EFT.GameWorld>.Instance?.AllAlivePlayersList;
+        if (players == null)
+        {
+            return;
+        }
+        for (int i = 0; i < players.Count; i++)
+        {
+            Player player = players[i];
+            if (player == null || !player.IsAI || player.AIData == null)
+            {
+                continue;
+            }
+            BotOwner other = player.AIData.BotOwner;
+            // A bot without a group yet checks this one itself once it gets its own
+            if (other == null || other == bot || other.BotsGroup == null || other.BotsGroup == ownGroup)
+            {
+                continue;
+            }
+            TryAddEnemy(ownGroup, other);
+        }
+    }
+
+    private static void TryAddEnemy(BotsGroup group, BotOwner bot)
+    {
+        Player player = bot.GetPlayer;
+        if (player == null)
+        {
+            return;
+        }
+        string profileId = bot.ProfileId;
+        // Enemies a group gets before its first member activates wait in the recheck list
+        if (Contains(group._recheckPersonsAfterInit, profileId) || Contains(group.Enemies, profileId) || Contains(group.Allies, profileId))
+        {
+            return;
+        }
+        try
+        {
+            if (group.IsPlayerEnemy(player))
+            {
+                group.AddEnemy(player, EBotEnemyCause.initial);
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError($"[Hostility] could not check {bot.Profile?.Info?.Nickname} against group {group.Id}: {exception}");
+        }
+    }
+
+    private static bool Contains(Dictionary<IPlayer, BotGroupEnemyInfo> players, string profileId)
+    {
+        foreach (KeyValuePair<IPlayer, BotGroupEnemyInfo> entry in players)
+        {
+            if (entry.Key != null && entry.Key.ProfileId == profileId)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool Contains(List<IPlayer> players, string profileId)
+    {
+        for (int i = 0; i < players.Count; i++)
+        {
+            if (players[i] != null && players[i].ProfileId == profileId)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }
 

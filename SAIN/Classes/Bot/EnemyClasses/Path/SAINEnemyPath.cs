@@ -105,6 +105,30 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
 
     public int PathCornerCount { get; private set; }
 
+    // zzap (from liquidwarp/SPT-SAIN adc097e4 + 8d651957, MIT): validate with the mover's full corner read. A truncated prefix can
+    // succeed even when the full read fails, leaving a stationary search with no usable route and no retry. Path queries run on
+    // the main thread, so the growing buffer can be shared.
+    private static Vector3[] _pathCornerProbe = new Vector3[32];
+    private const int MAX_PROBE_CORNERS = 4096;
+
+    public bool HasUsablePath
+    {
+        get
+        {
+            if (PathToEnemy.status == NavMeshPathStatus.PathInvalid || PathCornerCount < 2)
+            {
+                return false;
+            }
+            int count = PathToEnemy.GetCornersNonAlloc(_pathCornerProbe);
+            while (count == _pathCornerProbe.Length && _pathCornerProbe.Length < MAX_PROBE_CORNERS)
+            {
+                _pathCornerProbe = new Vector3[_pathCornerProbe.Length * 2];
+                count = PathToEnemy.GetCornersNonAlloc(_pathCornerProbe);
+            }
+            return count >= 2;
+        }
+    }
+
     private void CacheCorners()
     {
         int count = PathToEnemy.GetCornersNonAlloc(_pathCorners);
@@ -231,7 +255,8 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
         }
 
         // Did we already check the current enemy position and has the bot not moved? dont recalc path then
-        if (!checkPositionsChanged(Bot.Position, LastKnown.Value))
+        // zzap (from liquidwarp/SPT-SAIN adc097e4, MIT): an unusable path is retried even when neither position has changed.
+        if (!checkPositionsChanged(Bot.Position, LastKnown.Value) && HasUsablePath)
         {
             return false;
         }
