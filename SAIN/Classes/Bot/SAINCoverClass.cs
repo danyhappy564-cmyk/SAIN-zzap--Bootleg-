@@ -50,6 +50,41 @@ public class SAINCoverClass : BotComponentClassBase
         SetCoverSeekingState(ECoverSeekingState.HoldInCover);
     }
 
+    /// <summary>zzap (2026-11-29, from COMET by Chazut, MIT): leave a spotted cover, and run from it when hit there again with no
+    /// other cover (ExposedCoverEscape). F6 General > Cover > Escape Spotted Cover.</summary>
+    private readonly ExposedCoverEscape _escape = new();
+    private static bool EscapeOn => GlobalSettingsClass.Instance?.General?.Cover?.EscapeSpottedCover == true;
+    private int _escapeSide = -1;
+
+    private bool EscapeLeftHanded()
+    {
+        if (_escapeSide < 0)
+        {
+            int h = 0;
+            foreach (char c in Bot.ProfileId ?? "")
+            {
+                h += c;
+            }
+            _escapeSide = h & 1;
+        }
+        return _escapeSide == 1;
+    }
+
+    /// <summary>A spotted point (SAIN's own 2 s mark after hits in it) or the escape's origin is not held nor run to.</summary>
+    private void ReleaseExposedCover()
+    {
+        if (CoverInUse != null && (CoverInUse.Spotted || _escape.Rejects(CoverInUse)))
+        {
+            CoverInUse = null;
+            Tactics.TacticDiagnostics.Count("cover.spotted.releasedHeld");
+        }
+        if (CoverPoint_MovingTo != null && (CoverPoint_MovingTo.Spotted || _escape.Rejects(CoverPoint_MovingTo)))
+        {
+            CoverPoint_MovingTo = null;
+            Tactics.TacticDiagnostics.Count("cover.spotted.releasedMoving");
+        }
+    }
+
     private float _spottedTime;
     public bool SpottedInCover
     {
@@ -117,6 +152,10 @@ public class SAINCoverClass : BotComponentClassBase
         for (int i = 0; i < _coverPoints.Count; i++)
         {
             CoverPoint coverPoint = _coverPoints[i];
+            if (EscapeOn && (coverPoint.Spotted || _escape.Rejects(coverPoint)))
+            {
+                continue;
+            }
             if (Bot.Mover.GoToCoverPoint(coverPoint, _shallSprint, ESprintUrgency.High))
             {
                 return coverPoint;
@@ -263,6 +302,11 @@ public class SAINCoverClass : BotComponentClassBase
 
         _timeLastUpdate = Time.time;
 
+        if (EscapeOn)
+        {
+            ReleaseExposedCover();
+        }
+
         _shallSprint = CheckStartRun(enemy, out string reason);
 
         if (CoverInUse != null)
@@ -314,7 +358,13 @@ public class SAINCoverClass : BotComponentClassBase
             if (CoverPoint_MovingTo == null)
             {
                 const bool AGGRESSIVE_NO_COVER = true;
-                Bot.Mover.DogFight.DogFightMove(AGGRESSIVE_NO_COVER, enemy);
+                bool escaping = EscapeOn
+                    && _escape.Repeated(enemy, Bot.Position, Time.time, CoverInUse, CoverPoint_MovingTo)
+                    && _escape.TryEscape(Bot.Mover, EscapeLeftHanded(), Time.frameCount, Time.time);
+                if (!escaping)
+                {
+                    Bot.Mover.DogFight.DogFightMove(AGGRESSIVE_NO_COVER, enemy);
+                }
                 SetCoverSeekingState(ECoverSeekingState.NoCover);
                 _shallSprint = false;
             }
@@ -449,16 +499,34 @@ public class SAINCoverClass : BotComponentClassBase
 
     public void GetHit(DamageInfo DamageInfo, EBodyPart bodyPart, float floatVal)
     {
-        if (CoverInUse != null)
+        CoverPoint held = CoverInUse;
+        if (held != null)
         {
-            bool wasSpotted = CoverInUse.Spotted;
+            bool wasSpotted = held.Spotted;
             LastHitInCoverTime = Time.time;
-            CoverInUse.GetHit(DamageInfo, bodyPart, Bot.GoalEnemy);
-            if (CoverInUse.Spotted && !wasSpotted)
+            held.GetHit(DamageInfo, bodyPart, Bot.GoalEnemy);
+            if (held.Spotted && !wasSpotted)
             {
                 _spottedTime = Time.time + SpottedCoverPoint.SPOTTED_PERIOD;
                 OnSpottedInCover?.Invoke();
             }
+        }
+        // zzap (2026-11-29, from COMET): after SAIN counted the hit, so Spotted is up to date
+        var enemy = Bot.GoalEnemy;
+        if (!EscapeOn || enemy == null)
+        {
+            return;
+        }
+        if (DamageInfo.DamageType == EDamageType.Bullet && DamageInfo.DidBodyDamage > 0f && !DamageInfo.DelayedDamage)
+        {
+            string shooterId = DamageInfo.Player?.iPlayer?.ProfileId;
+            Vector3? shooter = shooterId != null ? Bot.EnemyController.GetEnemy(shooterId, false)?.LastKnownPosition : null;
+            _escape.OnBulletHit(enemy, Bot.Position, held, CoverPoint_MovingTo, shooter, DamageInfo.Direction, Bot.Transform.LookDirection, Time.time, Time.frameCount);
+        }
+        if (held != null && held.Spotted)
+        {
+            CoverInUse = null;
+            Tactics.TacticDiagnostics.Count("cover.spotted.releasedOnHit");
         }
     }
 

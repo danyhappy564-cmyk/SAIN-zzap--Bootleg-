@@ -885,6 +885,8 @@ public static class KoreanSettingText
         { "Meters. Only swap to the pistol when the enemy is closer than this.", "m. 적이 이보다 가까울 때만 권총으로 전환." },
         { "Quick Reload In Combat", "교전 중 빠른 재장전" },
         { "Emergencies only: reload like double-tapping R - the old magazine is dropped on the ground instead of stowed, which is faster. An emergency = the gun is nearly empty (Quick Reload Max Ammo) AND the enemy presses right now (shooting at the bot, or within Quick Reload Threat Distance and in sight or seen under 3 s ago) AND 2+ loaded spares that fit remain. Otherwise the normal reload keeps the magazine.", "급할 때만 R 두 번 누르기처럼 재장전: 빼낸 탄창을 넣지 않고 바닥에 버려서 더 빠름. 급할 때 = 총에 탄이 거의 없음(빠른 재장전 최대 남은 탄) + 적이 지금 압박(나를 쏘는 중, 또는 빠른 재장전 위협 거리 안에서 보이거나 3초 안에 봄) + 맞는 장전된 예비 탄창 2개 이상. 아니면 일반 재장전으로 탄창을 챙김." },
+        { "Escape Spotted Cover", "들킨 엄폐에서 벗어나기" },
+        { "A cover point the enemy keeps hitting (SAIN marks it spotted for 2 s after enough hits in it) is let go instead of held, and when the bot is hit there again with no other cover in reach it sprints 9 m (then 4 m) to a side or back, preferring a spot out of the shooter's sight, instead of fighting in place (from COMET by Chazut).", "적이 계속 맞히는 엄폐(SAIN이 그 자리에서 여러 번 맞으면 2초 동안 '들킴'으로 표시)는 붙잡지 않고 놓음. 거기서 또 맞았는데 갈 만한 다른 엄폐가 없으면 제자리에서 싸우지 않고 옆이나 뒤로 9 m(안 되면 4 m) 뛰어 피함, 쏜 적 시야 밖 자리를 먼저 고름(COMET, Chazut)." },
         { "Quick Reload Max Ammo", "빠른 재장전 최대 남은 탄" },
         { "Percent of the gun's capacity. The magazine is dropped only with this much ammo or less left in the gun (COMET: 30).", "총 장탄수 대비 %. 총에 남은 탄이 이 이하일 때만 탄창을 버림(COMET: 30)." },
         { "Quick Reload Threat Distance", "빠른 재장전 위협 거리" },

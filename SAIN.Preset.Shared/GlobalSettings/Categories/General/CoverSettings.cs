@@ -52,6 +52,11 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     public float CoverMinEnemyDistance = 8f;
 
     [DataMember]
+    [Name("Escape Spotted Cover")]
+    [Description("A cover point the enemy keeps hitting (SAIN marks it spotted for 2 s after enough hits in it) is let go instead of held, and when the bot is hit there again with no other cover in reach it sprints 9 m (then 4 m) to a side or back, preferring a spot out of the shooter's sight, instead of fighting in place (from COMET by Chazut).")]
+    public bool EscapeSpottedCover = true;
+
+    [DataMember]
     [Advanced]
     public bool DebugCoverFinder = false;
 }

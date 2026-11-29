@@ -89,6 +89,8 @@ Ported so far:
    `WeaponLog.KeepsCurrentMagazine` / `FeedableRounds`, `SelfActionDecisionClass.TryReload`.
 4. Wrong-ammunition magazines (COMET Raid457, `Client/ReloadInventoryAdapter.cs`) — `SAIN/Patches/CompatibleAmmoPatch.cs`
    (`GetMagazineForReload` and `HaveBullets` postfixes), `WeaponLog.Feeds` / `BestFeedingMagazine`, feed-aware `LoadedRounds` / `HasAmmoFor`.
+5. Leave and escape spotted cover (COMET "exposed cover", `Client/ExposedCoverEscape.cs`, `Client/CoverExposureAdapter.cs`) —
+   `SAIN/Classes/Bot/ExposedCoverEscape.cs`, `SAINCoverClass` (GetHit, UpdateCover, FindCoverPoint); setting `Cover.EscapeSpottedCover`.
 
 ```
 MIT License
