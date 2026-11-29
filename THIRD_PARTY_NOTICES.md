@@ -113,6 +113,9 @@ Ported so far:
     `SquadStorm` join chance; setting `CloseCombat.RespectGroupRoles`.
 14. Squad grenade suppression (COMET S10, `Client/SquadGrenadeSuppression.cs`) — `SAIN/Classes/Bot/Tactics/SquadGrenade.cs`,
     `EnemyDecisionClass.GetDecision`; setting `SquadCombat.SquadGrenadeSuppression`.
+15. Hand the cover being left from SeekCover to the ShiftCover that follows (COMET "native SeekCover to ShiftCover handoff",
+    `Client/ShiftCoverOrigin.cs`) — `SAINCoverClass.StopSeekingCoverForShift` / `TakeShiftOrigin`, `SeekCoverAction.Stop`,
+    `ShiftCoverAction`, `EnemyDecisionClass.shallShiftCover` (no shift without a taller candidate). A SAIN defect fix, no setting.
 
 ```
 MIT License
@@ -157,6 +160,22 @@ Credit for the original fixes belongs to liquidwarp:
    `SmoothDampenedFloat.GetSinceLastCall`, `PoseClass`, `LeanClass`.
 6. A surgery started outside SAIN is kept or cancelled by SAIN's surgery rule — [`f2c4db5e`](https://github.com/liquidwarp/SPT-SAIN/commit/f2c4db5ee3c2a09328d80324a5bc5694eecc3616),
    `SelfActionDecisionClass.CheckContinueSelfAction`.
+
+Second set, also ported on 2026-11-30:
+
+7. No weapon selection on a dead bot whose weapon manager was disposed — [`82d121c6`](https://github.com/liquidwarp/SPT-SAIN/commit/82d121c6af21ed22bcf2a3bbb9f97fe469bbcef7),
+   `GenericPatches.WeaponTakenAfterDisposePatch`.
+8. Group hostility for groups whose first bot is not active yet, and existing bots for a new group's first bot —
+   [`2a71aa87`](https://github.com/liquidwarp/SPT-SAIN/commit/2a71aa874b84796d429f28be2e3c098ba644dac4), [`9197fca6`](https://github.com/liquidwarp/SPT-SAIN/commit/9197fca6f422f66b9266b7e3f348333aaf01855a), `FixPatches.GroupHostilityPatch`.
+9. A stuck reload is cleared with or without an enemy — [`683c8a9c`](https://github.com/liquidwarp/SPT-SAIN/commit/683c8a9c1ac78350cf54a68f600ad520c5cf5782),
+   `SelfActionDecisionClass.ManualUpdate` (zzap keeps its own reload code; only the clearing is taken).
+10. Switching between SeekCover and Retreat no longer restarts the shared cover action — same commit, `CombatSoloLayer.IsCurrentActionEnding`.
+11. Paths checked with the mover's full corner read and retried when unusable — [`adc097e4`](https://github.com/liquidwarp/SPT-SAIN/commit/adc097e41ef2c46df9934d7e2b5369323ead428a),
+   [`8d651957`](https://github.com/liquidwarp/SPT-SAIN/commit/8d6519577aad946e9f867ae3f08abc7d48d99dbf), `SAINEnemyPath.HasUsablePath`, `SearchPathFinder.CheckEnemyPath`.
+12. Search stops when its path is lost and finishes at the end of a complete path — [`cfa278f5`](https://github.com/liquidwarp/SPT-SAIN/commit/cfa278f5c8698f4188972fa396e9496c57529718),
+   [`c2b38dd1`](https://github.com/liquidwarp/SPT-SAIN/commit/c2b38dd1b8b4105ee61d9f8fdf03400df85a31eb), [`62e36a0b`](https://github.com/liquidwarp/SPT-SAIN/commit/62e36a0bb2cbd1ce142fa9c71b1836d708ef2041), `SearchPathFinder`, `SearchDecider`.
+13. Sighting reports only reach squad members in communication range — [`379d6605`](https://github.com/liquidwarp/SPT-SAIN/commit/379d660500e05ea83eb7bdbd04b3e5be110a1f63),
+   `Squad` sighting report.
 
 ## TwitchPlayers (harmony) — https://github.com/harmonyzt/TwitchPlayers
 
