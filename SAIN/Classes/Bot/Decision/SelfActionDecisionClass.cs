@@ -172,6 +172,10 @@ public class SelfActionDecisionClass : BotBase
                         {
                             return true;
                         }
+                        if (_heldCurrentMag)
+                        {
+                            return false; // the gun holds more than any spare: keep shooting, no pistol
+                        }
                         break;
                 }
             }
@@ -192,7 +196,8 @@ public class SelfActionDecisionClass : BotBase
                 return true;
             }
             if (
-                enemy != null
+                !_heldCurrentMag
+                && enemy != null
                 && enemy.IsVisible
                 && enemy.RealDistance < 10f
                 && !weaponManager.Selector.TryChangeWeapon(true)
@@ -277,6 +282,9 @@ public class SelfActionDecisionClass : BotBase
     // bad item) starts reloading again within a few seconds.
     private const float RELOAD_FAULT_BACKOFF = 10f;
 
+    /// <summary>The last TryReload kept the inserted magazine on purpose (more or as many rounds as the one offered).</summary>
+    private bool _heldCurrentMag;
+
     private float _reloadCheckBlockedUntil;
     private int _reloadFaults;
     private static bool _loggedReloadFault;
@@ -322,8 +330,9 @@ public class SelfActionDecisionClass : BotBase
         // the log says it once instead of 901 times.
         if (Time.time < _reloadCheckBlockedUntil)
         {
-            return false;
+            return false; // _heldCurrentMag stays as the last real check left it
         }
+        _heldCurrentMag = false;
 
         Magazine magazine;
         List<Ammo> list;
@@ -371,6 +380,22 @@ public class SelfActionDecisionClass : BotBase
             // Rounds still in the gun -> ask again in 5s; dry -> 1s (the out-of-ammo fallback swaps guns meanwhile).
             _reloadCheckBlockedUntil = Time.time + (botOwner.WeaponManager?.HaveBullets == true ? 5f : 1f);
             SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("reload.cantReload");
+            return false;
+        }
+
+        // zzap (2026-11-29, from COMET by Chazut, MIT): EFT offers its fullest spare without looking at the inserted magazine -
+        // a tie or a loss keeps the magazine in the gun (WeaponLog.KeepsCurrentMagazine). Not a failed reload: the callers
+        // don't swap guns or draw the knife for it (_heldCurrentMag).
+        if (magazine != null && (list == null || list.Count == 0)
+            && SAIN.SAINComponent.Classes.Tactics.WeaponLog.KeepsCurrentMagazine(botOwner.WeaponManager?.CurrentWeapon, magazine, out int loadedNow, out int offered))
+        {
+            _heldCurrentMag = true;
+            _reloadCheckBlockedUntil = Time.time + 2f;
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("reload.keptCurrentMag");
+            if (SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.LogOn)
+            {
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.LogCloseCombat($"[Reload] [{Bot?.name}] kept the inserted magazine - {loadedNow} rounds vs {offered} in the one offered");
+            }
             return false;
         }
 

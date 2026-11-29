@@ -85,6 +85,8 @@ Ported so far:
 2. Emergency reload only when needed (COMET W04, `Shared/QuickReload.cs` `QuickReloadPolicy.Evaluate`, `Client/QuickReloadAdapter.cs`) —
    `SAIN/Patches/QuickReloadPatch.KeepReason`, `WeaponLog.FeedingSpareMagazines` / `RoundCapacity`; settings
    `CloseCombat.QuickReloadMaxAmmoPercent` (30), `QuickReloadThreatDistance` (35).
+3. Keep the inserted magazine on a tie or a loss (COMET "magazine exchanges without an ammo gain", `Client/ReloadMagazineGain.cs`) —
+   `WeaponLog.KeepsCurrentMagazine` / `FeedableRounds`, `SelfActionDecisionClass.TryReload`.
 
 ```
 MIT License

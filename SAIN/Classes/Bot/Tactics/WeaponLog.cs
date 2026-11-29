@@ -276,6 +276,70 @@ public static class WeaponLog
         return count;
     }
 
+    /// <summary>
+    /// zzap (2026-11-29, from COMET by Chazut, MIT - "magazine exchanges without an ammo gain", Client/ReloadMagazineGain.cs):
+    /// EFT's CanReload picks the fullest reachable spare and compares spares only with one another, never with the inserted
+    /// magazine (COMET Nov 24 raid: a 22-round magazine dropped for a 10-round one; 1st stage Factory: 20 of 124 reloads lost
+    /// rounds). True = keep the inserted magazine, it feeds at least as many rounds as the candidate. Only for detachable-magazine
+    /// guns with no malfunction whose inserted magazine still feeds - an empty gun always reloads.
+    /// </summary>
+    public static bool KeepsCurrentMagazine(Weapon weapon, Magazine candidate, out int loaded, out int replacement)
+    {
+        loaded = replacement = 0;
+        if (weapon == null || candidate == null || weapon.MalfState.State != Weapon.EMalfunctionState.None
+            || weapon.ReloadMode is not (Weapon.EReloadMode.ExternalMagazine or Weapon.EReloadMode.ExternalMagazineWithInternalReloadSupport))
+        {
+            return false;
+        }
+        var current = weapon.GetCurrentMagazine();
+        if (current == null || ReferenceEquals(current, candidate))
+        {
+            return false;
+        }
+        loaded = FeedableRounds(weapon, current);
+        if (loaded == 0)
+        {
+            return false;
+        }
+        replacement = FeedableRounds(weapon, candidate);
+        return replacement <= loaded;
+    }
+
+    /// <summary>Rounds of this magazine that feed this gun (COMET): 0 when the next round doesn't fit the chamber; in a mixed
+    /// magazine only the fitting stacks from the top down to the first one that doesn't (EFT feeds from the last stack).</summary>
+    public static int FeedableRounds(Weapon weapon, Magazine magazine)
+    {
+        var chambers = weapon?.Chambers;
+        if (magazine == null || magazine.Count == 0 || chambers == null || !magazine.IsAmmoCompatible(chambers))
+        {
+            return 0;
+        }
+        var stacks = magazine.Cartridges?._items;
+        if (stacks == null || stacks.Count <= 1 || chambers.Length == 0)
+        {
+            return magazine.Count;
+        }
+        int count = stacks[stacks.Count - 1].StackObjectsCount;
+        for (int i = stacks.Count - 2; i >= 0; i--)
+        {
+            bool fits = false;
+            foreach (var chamber in chambers)
+            {
+                if (chamber.CanAccept(stacks[i]))
+                {
+                    fits = true;
+                    break;
+                }
+            }
+            if (!fits)
+            {
+                break;
+            }
+            count += stacks[i].StackObjectsCount;
+        }
+        return count;
+    }
+
     /// <summary>What the gun holds when full: the inserted magazine's capacity + its chambers (COMET W04's low-ammo test).</summary>
     public static int RoundCapacity(Weapon weapon)
     {
