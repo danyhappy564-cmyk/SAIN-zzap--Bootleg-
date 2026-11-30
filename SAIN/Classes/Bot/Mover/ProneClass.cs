@@ -19,6 +19,11 @@ public class ProneClass : BotBase
 
     public void SetProne(bool value)
     {
+        // zzap 11-30: right after an Advanced Movement dive, no lie/get-up flip-flop (sim-H w011 shaking).
+        if (!SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.ProneToggleAllowed(Bot, value))
+        {
+            return;
+        }
         BotOwner.BotLay.IsLay = value;
     }
 

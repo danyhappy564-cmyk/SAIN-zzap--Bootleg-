@@ -105,8 +105,15 @@ public static class BotSettingsEditor
                 if (lastGroup != null) GUILayout.Space(10f);
                 lastGroup = tactic.Group;
                 GUILayout.Label(ZzapTactics.GroupName(tactic.Group, EditorText.Korean), ZzapUI.Section);
+                // zzap (user 2026-11-30): a client mod's switches are locked while that mod isn't installed (values kept).
+                if (tactic.Group == ZzapTactics.GroupAdvMove && !SAIN.AdvancedMovementInterop.PlayerMoveDetect)
+                {
+                    GUILayout.Label(T("<color=#facc15>Advanced Movement가 설치되어 있지 않아 잠겼습니다. 설치하면 바로 켜고 끌 수 있습니다.</color>",
+                        "<color=#facc15>Locked: Advanced Movement isn't installed. Install it to change these.</color>"), ZzapUI.Small);
+                }
                 GUILayout.Space(2f);
             }
+            bool locked = tactic.Group == ZzapTactics.GroupAdvMove && !SAIN.AdvancedMovementInterop.PlayerMoveDetect;
             bool on = tactic.Get(settings);
             GUILayout.BeginHorizontal(ZzapUI.Panel1, GUILayout.Height(52f));
             GUILayout.BeginVertical();
@@ -115,7 +122,11 @@ public static class BotSettingsEditor
             GUILayout.Label(tactic.Help(EditorText.Korean), ZzapUI.Small);
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
-            bool next = ZzapUI.Switch(on, 30f, T("켬", "On"), T("끔", "Off"));
+            bool next = locked ? on : ZzapUI.Switch(on, 30f, T("켬", "On"), T("끔", "Off"));
+            if (locked)
+            {
+                GUILayout.Label(T("잠김", "Locked"), ZzapUI.Small, GUILayout.Width(60f));
+            }
             GUILayout.EndHorizontal();
             if (next != on)
             {

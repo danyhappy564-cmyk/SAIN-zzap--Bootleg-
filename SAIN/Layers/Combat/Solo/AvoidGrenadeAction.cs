@@ -5,6 +5,7 @@ using SAIN.Models.Enums;
 using SAIN.Preset.Shared.Enums;
 using SAIN.SAINComponent.Classes.EnemyClasses;
 using SAIN.SAINComponent.Classes.Mover;
+using SAIN.SAINComponent.Classes.Tactics;
 using SAIN.SAINComponent.SubComponents.CoverFinder;
 using UnityEngine;
 
@@ -81,7 +82,15 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
         {
             // zzap (2026-11-30): with Advanced Movement installed a bot that is already moving dives away first and
             // lands prone (BotAdvancedMoves); without it, or when no lane is open, it drops prone as before.
-            if (!BotAdvancedMoves.TryGrenadeDive(Bot, escapeDirection))
+            Grenade liveGrenade = reactions.DangerGrenade?.Grenade;
+            // Our own grenade (a short throw that bounced back): no dive right after throwing - it read as the thrower
+            // flopping down for no reason (user review 11-30). It still drops prone below as before.
+            if (liveGrenade != null && liveGrenade.ProfileId == Bot.ProfileId)
+            {
+                TacticDiagnostics.Count("advmove.dive.ownGrenade");
+                liveGrenade = null;
+            }
+            if (!BotAdvancedMoves.TryGrenadeDive(Bot, escapeDirection, liveGrenade != null ? (Vector3?)liveGrenade.transform.position : null))
             {
                 Bot.Mover.Prone.SetProne(true);
             }

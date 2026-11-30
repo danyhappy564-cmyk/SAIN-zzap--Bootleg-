@@ -32,11 +32,93 @@ public class AdvancedMovementSettings : SAINSettingsBase<AdvancedMovementSetting
     [MinMax(0f, 100f, 1f)]
     public float CoverSlideChance = 30f;
 
+    // zzap 11-30 (user): slides when rushing in shooting (#117), when running away, and a dive when it's desperate (#118).
+    [DataMember]
+    [Name("Rush Slide")]
+    [Description("Needs Advanced Movement (by Sage). An aggressive bot (GigaChad, Chad, Wreckless) sprinting at an enemy it just got eyes on, 5.5-12 m ahead, slides at it and shoots from the hip on the way in.")]
+    public bool RushSlide = true;
+
+    [DataMember]
+    [Name("Rush Slide: Chance")]
+    [Description("Percent, rolled once per enemy a rushing bot gets eyes on.")]
+    [MinMax(0f, 100f, 1f)]
+    public float RushSlideChance = 35f;
+
+    [DataMember]
+    [Name("Retreat Slide")]
+    [Description("Needs Advanced Movement (by Sage). A bot sprinting away from an enemy that is on it (shot at in the last 2 s or seen) slides on the way, alternating left and right of its run so a chain of them zig-zags.")]
+    public bool RetreatSlide = true;
+
+    [DataMember]
+    [Name("Retreat Slide: Chance")]
+    [Description("Percent, rolled at most every 1.5 s while the bot runs away under pressure.")]
+    [MinMax(0f, 100f, 1f)]
+    public float RetreatSlideChance = 35f;
+
+    [DataMember]
+    [Name("Desperate Dive")]
+    [Description("Needs Advanced Movement (by Sage). A bot sprinting to cover while badly hurt or taking hits (see below) dives ahead and goes prone - only where the landing spot is out of the enemy's sight and there is room to lie down.")]
+    public bool DesperateDive = true;
+
+    [DataMember]
+    [Name("Desperate Dive: Chance")]
+    [Description("Percent, rolled at most every 1.5 s while it fits.")]
+    [MinMax(0f, 100f, 1f)]
+    public float DesperateDiveChance = 50f;
+
+    [DataMember]
+    [Name("Desperate Dive: Hits In 2 Seconds")]
+    [Description("Hits taken within 2 seconds that count as desperate even when health is still fine. Badly injured or dying always counts.")]
+    [MinMax(1f, 10f, 1f)]
+    public float DesperateDiveHits = 3f;
+
     [DataMember]
     [Name("Cooldown Per Bot")]
     [Description("Seconds. After a slide or dive the same bot waits at least this long before the next one.")]
     [MinMax(2f, 120f, 1f)]
     public float CooldownSeconds = 12f;
+
+    // zzap 11-30 (user): bot types with their own animations never slide/dive (infected incl. zombie Tagilla, Killa,
+    // Tagilla - fixed in code); every other type can be switched off here.
+    [DataMember]
+    [Name("Bot Type: PMCs")]
+    [Description("PMC bots (USEC / BEAR) may slide and dive.")]
+    public bool AllowPmc = true;
+
+    [DataMember]
+    [Name("Bot Type: Scavs")]
+    [Description("Scav bots may slide and dive.")]
+    public bool AllowScav = true;
+
+    [DataMember]
+    [Name("Bot Type: Raiders")]
+    [Description("Raiders may slide and dive.")]
+    public bool AllowRaider = true;
+
+    [DataMember]
+    [Name("Bot Type: Rogues")]
+    [Description("Rogues may slide and dive.")]
+    public bool AllowRogue = true;
+
+    [DataMember]
+    [Name("Bot Type: Boss Guards")]
+    [Description("Boss followers and guards (incl. the Goons' followers) may slide and dive.")]
+    public bool AllowFollowers = true;
+
+    [DataMember]
+    [Name("Bot Type: Bosses")]
+    [Description("Bosses may slide and dive. Off by default. Killa and Tagilla (all variants) never do - they have their own moves.")]
+    public bool AllowBosses = false;
+
+    [DataMember]
+    [Name("Bot Type: Cultists")]
+    [Description("Cultists may slide and dive. Off by default.")]
+    public bool AllowCultists = false;
+
+    [DataMember]
+    [Name("Bot Type: Other Special Bots")]
+    [Description("Event and special bots (Santa, arena fighters, crazy Scavs and the like) may slide and dive. Off by default. Infected (zombies, incl. zombie Tagilla) never do.")]
+    public bool AllowOtherSpecial = false;
 
     [DataMember]
     [Name("TEST MODE: Always Slide/Dive")]

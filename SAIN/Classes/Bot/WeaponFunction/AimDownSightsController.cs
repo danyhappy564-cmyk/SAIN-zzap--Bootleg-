@@ -19,7 +19,8 @@ public class AimDownSightsController : BotComponentClassBase
 
     public override void ManualUpdate()
     {
-        if (Bot.Mover.Running)
+        // zzap 11-30 (INBOX #117): sliding or diving fires from the hip, like sprinting.
+        if (Bot.Mover.Running || SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.IsMoving(Bot.Player))
         {
             AimingDownSights = false;
         }

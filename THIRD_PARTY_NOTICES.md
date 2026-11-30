@@ -181,3 +181,8 @@ Second set, also ported on 2026-11-30:
 
 The bundled zzap presets (`SAINServerMod/Presets/`) use the shooting, aiming and reaction values of the TwitchPlayers (hardcore) preset.
 License: MIT, as stated on its Forge mod page https://sp-mod.com/mod/1895/sain-twitch-players (the GitHub repository has no license file). Credited here and in README. Will be removed on the author's request.
+
+## Advanced Movement (Sage) — https://github.com/SageSPT/Advanced-Movement
+
+Optional link only. When Advanced Movement is installed separately, SAIN plays its slide and dive body animations on bots by calling the installed mod at runtime (`SAIN/Plugin/AdvancedMovementInterop.cs`); the bot's movement itself is SAIN's own code (`SAIN/Classes/Bot/Mover/BotAdvancedMoves.cs`).
+License: All Rights Reserved (Copyright © 2026 Sage). The author allowed use as a dependency / soft dependency as long as their mod is not modified or merged. No code, data or files of Advanced Movement are copied, modified or shipped in this repository or its release archives. Without Advanced Movement installed, nothing changes.

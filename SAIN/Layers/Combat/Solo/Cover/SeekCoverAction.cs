@@ -18,7 +18,7 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
         Enemy enemy = Bot.GoalEnemy;
         Bot.Cover.UpdateCover(enemy);
         // zzap (2026-11-30): with Advanced Movement installed, a sprint to cover under fire may end in a slide.
-        if (BotAdvancedMoves.IsMoving(Bot.Player) || TryCoverSlide(enemy))
+        if (BotAdvancedMoves.IsMoving(Bot.Player) || TryCoverSlide(enemy) || TryEvasive(enemy))
         {
             return;
         }
@@ -119,6 +119,26 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
     // wall, and the busy rule never ran at all. Read the cover it is walking to, and turn back to the threat for the last 3 m.
     private const float FACE_THREAT_NEAR_COVER = 3f;
 
+    /// <summary>zzap 11-30 (user, INBOX #118): on the run under pressure - a desperate dive, or a zig-zag slide when running away.</summary>
+    private bool TryEvasive(Enemy enemy)
+    {
+        if (enemy == null || !AdvancedMovementInterop.BotMotionReady || !Bot.Player.IsSprintEnabled)
+        {
+            return false;
+        }
+        var memory = BotOwner.Memory;
+        bool fire = memory != null && memory.UnderFireTime > 0f && Time.time - memory.UnderFireTime < 2f;
+        bool seen = enemy.IsVisible;
+        if (!fire && !seen)
+        {
+            return false;
+        }
+        Vector3 threat = enemy.KnownPlaces.LastKnownPosition ?? enemy.EnemyPosition;
+        CoverPoint point = Bot.Cover.CoverPoint_MovingTo;
+        float coverDistance = point != null ? (point.Position - Bot.Position).magnitude : 99f;
+        return BotAdvancedMoves.TryEvasiveMove(Bot, threat, coverDistance, fire ? (seen ? "fire+seen" : "fire") : "seen");
+    }
+
     private bool TryCoverSlide(Enemy enemy)
     {
         if (!AdvancedMovementInterop.BotMotionReady || !Bot.Player.IsSprintEnabled)
@@ -131,9 +151,11 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
             return false;
         }
         var memory = BotOwner.Memory;
-        bool pressed = (memory != null && memory.UnderFireTime > 0f && Time.time - memory.UnderFireTime < 3f)
-            || (enemy != null && (enemy.IsVisible || (enemy.Seen && enemy.TimeSinceSeen < 3f)));
-        return pressed && BotAdvancedMoves.TryCoverSlide(Bot, point, point.Position);
+        // Shot at or saw the enemy in the last 3 s. (11-30 this was cut to 2 s / in sight now after w003; the user then said a
+        // slide "for no reason" is fine - w003's problem was the standing body - and cover slides had become rare. Restored.)
+        bool fire = memory != null && memory.UnderFireTime > 0f && Time.time - memory.UnderFireTime < 3f;
+        bool seen = enemy != null && (enemy.IsVisible || (enemy.Seen && enemy.TimeSinceSeen < 3f));
+        return (fire || seen) && BotAdvancedMoves.TryCoverSlide(Bot, point, point.Position, fire ? (seen ? "fire+seen" : "fire") : "seen");
     }
 
     private CoverPoint CoverAhead()

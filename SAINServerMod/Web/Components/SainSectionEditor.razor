@@ -21,7 +21,7 @@ else
         </div>
         @if (!string.IsNullOrWhiteSpace(_query) || _newOnly || _changedOnly)
         {
-            <SettingsFilteredEditor Target="Target" Baseline="@(Defaults??Original)" Search="_query" OnChanged="OnChanged" NewOnly="_newOnly" ChangedOnly="_changedOnly" ShowFilters="false" Keep="@(path => ZzapTactics.TabOf(path) == Scope)" />
+            <SettingsFilteredEditor Target="Target" Baseline="@(Defaults??Original)" Search="_query" OnChanged="OnChanged" NewOnly="_newOnly" ChangedOnly="_changedOnly" ShowFilters="false" Keep="@(path => ZzapTactics.TabOf(path) == Scope && (ClientMods.AdvancedMovementInstalled || !path.StartsWith("General.AdvancedMovement.", StringComparison.Ordinal)))" />
         }
         else
         {
@@ -44,6 +44,11 @@ else
                     else if (active.Name == Overview && Target is SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass globals)
                     {
                         <ZzapOverview Target="globals" References="References" OnChanged="OnChanged" />
+                    }
+                    else if (active.Member?.Member.Name == "AdvancedMovement" && !ClientMods.AdvancedMovementInstalled)
+                    {
+                        @* zzap (user 2026-11-30): settings for a client mod that isn't installed are locked, values kept. *@
+                        <MudAlert Severity="Severity.Warning" Dense="true" Class="my-3 sain-advmove-locked">@T("Advanced Movement가 설치되어 있지 않아 이 묶음은 잠겼습니다. 설치하면 바로 바꿀 수 있습니다(저장된 값은 그대로 둡니다).", "Locked: Advanced Movement isn't installed. Install it to change this section (saved values are kept).")</MudAlert>
                     }
                     else
                     {

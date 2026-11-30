@@ -3,6 +3,7 @@ using EFT;
 using SAIN.Models.Enums;
 using SAIN.Preset.Shared.GlobalSettings;
 using SAIN.SAINComponent.Classes.EnemyClasses;
+using SAIN.SAINComponent.Classes.Mover;
 using SAIN.SAINComponent.Classes.Tactics;
 using UnityEngine;
 using UnityEngine.AI;
@@ -48,6 +49,12 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
 
     private void enemyInSight()
     {
+        // zzap 11-30 (user, INBOX #117, Advanced Movement installed): an aggressive rusher that just got eyes on the enemy may
+        // slide at it instead of dropping the sprint; mid-slide nothing to steer - OnSteeringTicked keeps aiming and firing.
+        if (BotAdvancedMoves.IsMoving(Bot.Player) || BotAdvancedMoves.TryRushSlide(Bot, _enemy))
+        {
+            return;
+        }
         checkJumpEnemyInSight();
         if (Bot.Mover.Running)
         {

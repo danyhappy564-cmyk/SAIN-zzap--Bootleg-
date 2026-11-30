@@ -40,9 +40,12 @@ public static class ZzapTactics
 
     public const string GroupTactics = "tactics";
     public const string GroupSound = "sound";
+    public const string GroupAdvMove = "advmove";
 
     public static string GroupName(string group, bool korean) => group == GroupSound
         ? (korean ? "소리·대사 고침" : "Sound and voice fixes")
+        : group == GroupAdvMove
+        ? (korean ? "슬라이딩·다이빙 (Advanced Movement 필요)" : "Slides and dives (needs Advanced Movement)")
         : (korean ? "전술" : "Tactics");
 
     public const string TabAll = "all";
@@ -123,20 +126,6 @@ public static class ZzapTactics
             Id = "quickreload", NameKo = "빠른 장전", NameEn = "Quick reload",
             HelpKo = "교전 중엔 탄창을 버리고 빠르게 장전 (R 두 번)", HelpEn = "Drop the magazine and reload fast in a fight (double R)",
             Get = g => g.General.CloseCombat.QuickReload, Set = (g, v) => g.General.CloseCombat.QuickReload = v,
-        },
-        new()
-        {
-            Id = "amdive", NameKo = "수류탄 다이브 (Advanced Movement 필요)", NameEn = "Grenade dive (needs Advanced Movement)",
-            HelpKo = "피하지 못할 수류탄에 엎드리는 대신 몸을 날려 피함 — Sage의 Advanced Movement를 깔았을 때만, 없으면 아무 변화 없음",
-            HelpEn = "Dives away from a grenade it can't outrun instead of just dropping prone - only with Sage's Advanced Movement installed, nothing changes without it",
-            Get = g => g.General.AdvancedMovement.GrenadeDive, Set = (g, v) => g.General.AdvancedMovement.GrenadeDive = v,
-        },
-        new()
-        {
-            Id = "amslide", NameKo = "엄폐 슬라이드 (Advanced Movement 필요)", NameEn = "Cover slide (needs Advanced Movement)",
-            HelpKo = "총 맞으며 엄폐로 달릴 때 마지막 몇 m를 미끄러져 들어감 — Sage의 Advanced Movement를 깔았을 때만, 없으면 아무 변화 없음",
-            HelpEn = "Sprinting to cover under fire, slides the last meters in - only with Sage's Advanced Movement installed, nothing changes without it",
-            Get = g => g.General.AdvancedMovement.CoverSlide, Set = (g, v) => g.General.AdvancedMovement.CoverSlide = v,
         },
         new()
         {
@@ -233,6 +222,89 @@ public static class ZzapTactics
             Id = "bait", Group = GroupSound, NameKo = "봇끼리 미끼 소리에 낚임", NameEn = "Bots take bots' sound bait",
             HelpKo = "다른 봇의 장전·치료·수류탄 소리를 빈틈으로 보고 돌진. 끄면 사람 소리만 해당", HelpEn = "Another bot's reload, heal or grenade sound counts as a moment to rush. Off: only a human's sounds count",
             Get = g => g.Hearing.BotsTakeBotBait, Set = (g, v) => g.Hearing.BotsTakeBotBait = v,
+        },
+        new()
+        {
+            Id = "amdive", Group = GroupAdvMove, NameKo = "수류탄 다이브 (Advanced Movement 필요)", NameEn = "Grenade dive (needs Advanced Movement)",
+            HelpKo = "피하지 못할 수류탄에 엎드리는 대신 몸을 날려 피함 — Sage의 Advanced Movement를 깔았을 때만, 없으면 아무 변화 없음",
+            HelpEn = "Dives away from a grenade it can't outrun instead of just dropping prone - only with Sage's Advanced Movement installed, nothing changes without it",
+            Get = g => g.General.AdvancedMovement.GrenadeDive, Set = (g, v) => g.General.AdvancedMovement.GrenadeDive = v,
+        },
+        new()
+        {
+            Id = "amslide", Group = GroupAdvMove, NameKo = "엄폐 슬라이드 (Advanced Movement 필요)", NameEn = "Cover slide (needs Advanced Movement)",
+            HelpKo = "총 맞으며 엄폐로 달릴 때 마지막 몇 m를 미끄러져 들어감 — Sage의 Advanced Movement를 깔았을 때만, 없으면 아무 변화 없음",
+            HelpEn = "Sprinting to cover under fire, slides the last meters in - only with Sage's Advanced Movement installed, nothing changes without it",
+            Get = g => g.General.AdvancedMovement.CoverSlide, Set = (g, v) => g.General.AdvancedMovement.CoverSlide = v,
+        },
+        new()
+        {
+            Id = "amrush", Group = GroupAdvMove, NameKo = "돌격 슬라이드 (Advanced Movement 필요)", NameEn = "Rush slide (needs Advanced Movement)",
+            HelpKo = "공격적인 봇이 돌격하다 적이 보이면 적 쪽으로 미끄러지며 지향 사격",
+            HelpEn = "An aggressive bot rushing in slides at the enemy it just saw, firing from the hip",
+            Get = g => g.General.AdvancedMovement.RushSlide, Set = (g, v) => g.General.AdvancedMovement.RushSlide = v,
+        },
+        new()
+        {
+            Id = "amretreat", Group = GroupAdvMove, NameKo = "도주 슬라이드 (Advanced Movement 필요)", NameEn = "Retreat slide (needs Advanced Movement)",
+            HelpKo = "총 맞으며 도망칠 때 좌우로 번갈아 미끄러짐(와리가리)",
+            HelpEn = "Running away under fire, slides left and right in turn (zig-zag)",
+            Get = g => g.General.AdvancedMovement.RetreatSlide, Set = (g, v) => g.General.AdvancedMovement.RetreatSlide = v,
+        },
+        new()
+        {
+            Id = "amdesperate", Group = GroupAdvMove, NameKo = "급박 다이브 (Advanced Movement 필요)", NameEn = "Desperate dive (needs Advanced Movement)",
+            HelpKo = "빈사이거나 연달아 맞으며 엄폐로 뛸 때, 적 시야 밖으로 몸을 날려 엎드림",
+            HelpEn = "Badly hurt or taking hits on the run to cover, dives out of the enemy's sight and goes prone",
+            Get = g => g.General.AdvancedMovement.DesperateDive, Set = (g, v) => g.General.AdvancedMovement.DesperateDive = v,
+        },
+        new()
+        {
+            Id = "am_pmc", Group = GroupAdvMove, NameKo = "PMC", NameEn = "PMCs",
+            HelpKo = "USEC·BEAR 봇", HelpEn = "USEC / BEAR bots",
+            Get = g => g.General.AdvancedMovement.AllowPmc, Set = (g, v) => g.General.AdvancedMovement.AllowPmc = v,
+        },
+        new()
+        {
+            Id = "am_scav", Group = GroupAdvMove, NameKo = "스캐브", NameEn = "Scavs",
+            HelpKo = "일반 스캐브 봇", HelpEn = "Regular Scav bots",
+            Get = g => g.General.AdvancedMovement.AllowScav, Set = (g, v) => g.General.AdvancedMovement.AllowScav = v,
+        },
+        new()
+        {
+            Id = "am_raider", Group = GroupAdvMove, NameKo = "레이더", NameEn = "Raiders",
+            HelpKo = "레이더 봇", HelpEn = "Raider bots",
+            Get = g => g.General.AdvancedMovement.AllowRaider, Set = (g, v) => g.General.AdvancedMovement.AllowRaider = v,
+        },
+        new()
+        {
+            Id = "am_rogue", Group = GroupAdvMove, NameKo = "로그", NameEn = "Rogues",
+            HelpKo = "로그 봇", HelpEn = "Rogue bots",
+            Get = g => g.General.AdvancedMovement.AllowRogue, Set = (g, v) => g.General.AdvancedMovement.AllowRogue = v,
+        },
+        new()
+        {
+            Id = "am_follower", Group = GroupAdvMove, NameKo = "보스 호위병", NameEn = "Boss guards",
+            HelpKo = "보스 호위병·부하", HelpEn = "Boss followers and guards",
+            Get = g => g.General.AdvancedMovement.AllowFollowers, Set = (g, v) => g.General.AdvancedMovement.AllowFollowers = v,
+        },
+        new()
+        {
+            Id = "am_boss", Group = GroupAdvMove, NameKo = "보스", NameEn = "Bosses",
+            HelpKo = "기본 꺼짐. 킬라·타길라는 전용 동작이 있어 켜도 안 함", HelpEn = "Off by default. Killa and Tagilla never do - own moves",
+            Get = g => g.General.AdvancedMovement.AllowBosses, Set = (g, v) => g.General.AdvancedMovement.AllowBosses = v,
+        },
+        new()
+        {
+            Id = "am_cultist", Group = GroupAdvMove, NameKo = "컬티스트", NameEn = "Cultists",
+            HelpKo = "기본 꺼짐", HelpEn = "Off by default",
+            Get = g => g.General.AdvancedMovement.AllowCultists, Set = (g, v) => g.General.AdvancedMovement.AllowCultists = v,
+        },
+        new()
+        {
+            Id = "am_other", Group = GroupAdvMove, NameKo = "그 밖의 특수 봇", NameEn = "Other special bots",
+            HelpKo = "기본 꺼짐. 산타·아레나·광란 스캐브 등. 감염자(좀비·좀비 타길라)는 켜도 안 함", HelpEn = "Off by default. Santa, arena, crazy Scavs... Infected (zombies, zombie Tagilla) never do",
+            Get = g => g.General.AdvancedMovement.AllowOtherSpecial, Set = (g, v) => g.General.AdvancedMovement.AllowOtherSpecial = v,
         },
     };
 }

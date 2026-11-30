@@ -24,6 +24,8 @@ public class BotHitByEnemyClass : BotBase
 
     public void GetHit(DamageInfo DamageInfo, EBodyPart bodyPart, float floatVal)
     {
+        // zzap 11-30 (INBOX #118): hits in the last 2 s make a run to cover desperate (Advanced Movement dive).
+        SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.NoteHit(Bot.Player);
         var player = DamageInfo.Player?.iPlayer;
         if (player == null)
         {

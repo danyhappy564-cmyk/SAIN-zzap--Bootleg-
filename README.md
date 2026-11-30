@@ -35,7 +35,7 @@
 
 ## 변경 이력
 
-전체 변경 이력 280개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-028.md`](changelog/CHANGELOG-028.md)). 릴리즈별 요약은 [Releases](../../releases).
+전체 변경 이력 281개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-029.md`](changelog/CHANGELOG-029.md)). 릴리즈별 요약은 [Releases](../../releases).
 
 ## SAIN zzap
 
@@ -48,11 +48,12 @@
   - **Chazut** — ORBIT · https://github.com/Chazut/ORBIT (MIT) — 문 끼임 대응 3가지(문 상태 워치독, 문 근처 감속 0.25배, 수평 위치로 정지 감지)를 ORBIT 코드를 보고 SAIN 구조에 맞게 다시 짜서 넣었고, 그 뒤 게임에서 나온 문제에 맞춰 고쳐 씀(워치독 1.2초·맵 전체 문 감시, 급한 이동은 닫힌 문만 1.5m부터 감속 등 — 자세한 경과와 지금 상태는 [`changelog/FIXES.md` 16번](changelog/FIXES.md)). zzap 프리셋의 성격 분포·탈출 설정은 ORBIT 권장값
   - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — COMET 1.2.0이 zzap을 바탕으로 찾아 고친 것과 분대 전술(건물 포위·반복 피킹 대기·보스 호위 경계·수류탄 견제·떨어뜨린 탄창 줍기)을 다시 zzap으로 가져옴(작성자 허락 받음, 봇 발소리 걸음별 거리 등, 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
   - **liquidwarp** — SPT-SAIN · https://github.com/liquidwarp/SPT-SAIN (SAIN 포크, SAIN과 같은 MIT) — 원래 SAIN 코드의 결함 고침 13개(경로 시야 광선이 1m만 검사, 수류탄 떨어질 자리 예측 광선 방향, 적 활성 확인 대상, 경로 캐시, 반동·자세·기울이기가 프레임에 따라 빨라지고 느려지던 것, 게임이 시작한 수술 넘겨받기, 죽은 봇의 무기 고르기, 늦게 활성화된 무리의 적대 판정, 멈춘 재장전, 엄폐↔후퇴 재시작, 걸을 수 없는 경로 다시 찾기, 수색 끝내기, 목격 보고 통신 거리, 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
+  - **Sage** — Advanced Movement · https://github.com/SageSPT/Advanced-Movement (All Rights Reserved) — **선택 연동만**: 이 모드가 따로 설치되어 있으면 봇이 그 모드의 슬라이딩·다이빙 몸 동작을 씁니다. 작성자에게 수정·병합 없이 선택 연동(soft dependency)으로만 쓰는 것을 허락받았고, 그 모드의 코드·파일은 복사·수정·동봉하지 않습니다.
   - **harmony** — TwitchPlayers · https://github.com/harmonyzt/TwitchPlayers · Forge https://sp-mod.com/mod/1895/sain-twitch-players (MIT — Forge 모드 페이지 표기, 저장소에는 라이선스 파일 없음) — zzap 프리셋의 사격·조준·반응 값은 TwitchPlayers(하드코어) 프리셋 값
 
 SAIN(EFT 봇 AI를 통째로 바꾸는 모드)의 비공식 포크입니다. ① 봇이 **문 앞에서 끼는 버그**를 고치고, ② 고인물 플레이를 흉내 낸 **전술 행동**을 더하고, ③ 바로 쓰는 **zzap 프리셋**을 넣었습니다.
 
-**SPT 4.1** · 상류 **SAIN v4.5.1** 기준 · 필수 모드 **BigBrain**, **Waypoints**
+**SPT 4.1** · 상류 **SAIN v4.5.1** 기준 · 필수 모드 **BigBrain**, **Waypoints** · 선택 **Advanced Movement**(Sage, 따로 설치 — 깔려 있으면 봇도 슬라이딩·다이빙)
 
 ## 설치 / 업데이트
 
@@ -84,4 +85,5 @@ SAIN(EFT 봇 AI를 통째로 바꾸는 모드)의 비공식 포크입니다. ①
 원작 Solarint의 라이선스를 따릅니다.
 봇 몸통박치기(`SAIN/Classes/Bot/Doors/BotDoorBreacher.cs`)에는 doordash(bmpq, MIT)와 DualSideDoorBreach(maschine34675, MIT — Copyright (c) 2026 maschine34675)의 코드가,
 문 처리(`DoorOpener.cs`·`BotPathData.cs`)에는 ORBIT(Chazut, MIT)을 본뜬 코드가, 청각·탄창·엄폐·빛 감지 고침 일부와 분대 전술 일부에는 COMET(Chazut, MIT)의 코드가, 원래 SAIN 코드의 결함 고침 13개에는 liquidwarp(SAIN 포크, MIT)의 코드가, zzap 프리셋에는 TwitchPlayers(harmony, MIT)의 값이 들어 있습니다.
+봇 슬라이딩·다이빙은 Advanced Movement(Sage, All Rights Reserved)가 설치되어 있을 때만 그 모드의 몸 동작을 불러 쓰며, 그 모드의 코드·파일은 이 저장소와 배포 파일에 들어 있지 않습니다.
 허가 문구 전문과 출처는 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)에 있습니다.

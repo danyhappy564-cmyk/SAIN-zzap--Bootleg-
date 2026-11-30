@@ -256,6 +256,13 @@ public class SAINSteeringClass : BotComponentClassBase
 
     internal void TickPlayerSteering()
     {
+        // zzap 11-30 (Advanced Movement, optional): while sliding / diving, keep looking where the body faced at the start (the
+        // clip was picked against it) - an upper body swung to the enemy mid-slide looked clumsy (user review of in-game GIFs).
+        if (SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.TryGetMoveLook(Bot.Player, out Vector3 moveLook))
+        {
+            PlayerComponent.CharacterController.SetTargetLookDirection(moveLook, BotOwner, Bot);
+            return;
+        }
         Vector3 dir = _targetLookDirection;
         if (CornerPreAim(out Vector3 preAim))
         {

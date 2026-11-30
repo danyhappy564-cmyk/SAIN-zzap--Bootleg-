@@ -36,6 +36,10 @@
     <Reference Include="Assembly-CSharp">
       <HintPath>..\References\hollowed.dll</HintPath>
     </Reference>
+    <Reference Include="AnimationSystem.Types">
+      <HintPath>..\References\AnimationSystem.Types.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="bsg.console.core">
       <HintPath>..\References\bsg.console.core.dll</HintPath>
     </Reference>
