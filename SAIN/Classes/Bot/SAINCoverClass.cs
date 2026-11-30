@@ -479,25 +479,32 @@ public class SAINCoverClass : BotComponentClassBase
     // zzap (2026-11-30, user "fix the cover ping-pong"; Customs raid: Bot26 shifted (206,8) -> (199,7) and walked back 6 times in
     // 90 s): a ShiftCover that reached its taller point ends, and the SeekCover that follows has no cover in use, so
     // FindCoverPoint - sorting by path lengths still measured from the old spot - walked back to the old cover, where the next
-    // shift began. The point reached is handed to that SeekCover once (same frame or the next, same enemy) and held as its cover.
+    // shift began. The point reached is handed to that SeekCover once (within a second, same enemy) and held as its cover.
     private CoverPoint _shiftedCover;
     private object _shiftedEnemy;
-    private int _shiftedFrame = -10;
+    private float _shiftedTime = -10f;
 
     public void HandOverShiftedCover(CoverPoint point, object enemy)
     {
         _shiftedCover = point;
         _shiftedEnemy = enemy;
-        _shiftedFrame = Time.frameCount;
+        _shiftedTime = Time.time;
     }
 
     public bool TakeShiftedCover(object enemy)
     {
-        CoverPoint point = Time.frameCount - _shiftedFrame <= 1 && ReferenceEquals(enemy, _shiftedEnemy) ? _shiftedCover : null;
+        CoverPoint point = _shiftedCover;
+        string fail = point == null ? "none"
+            : Time.time - _shiftedTime > 1f ? "late"
+            : !ReferenceEquals(enemy, _shiftedEnemy) ? "otherEnemy"
+            : point.CoverData.IsBad ? "bad"
+            : CoverInUse != null ? "held"
+            : null;
         _shiftedCover = null;
         _shiftedEnemy = null;
-        if (point == null || point.CoverData.IsBad || CoverInUse != null)
+        if (fail != null)
         {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("cover.shift.take." + fail);
             return false;
         }
         CoverInUse = point;
