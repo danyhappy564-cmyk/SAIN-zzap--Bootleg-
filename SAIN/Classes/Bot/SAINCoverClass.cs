@@ -476,6 +476,37 @@ public class SAINCoverClass : BotComponentClassBase
         return origin;
     }
 
+    // zzap (2026-11-30, user "fix the cover ping-pong"; Customs raid: Bot26 shifted (206,8) -> (199,7) and walked back 6 times in
+    // 90 s): a ShiftCover that reached its taller point ends, and the SeekCover that follows has no cover in use, so
+    // FindCoverPoint - sorting by path lengths still measured from the old spot - walked back to the old cover, where the next
+    // shift began. The point reached is handed to that SeekCover once (same frame or the next, same enemy) and held as its cover.
+    private CoverPoint _shiftedCover;
+    private object _shiftedEnemy;
+    private int _shiftedFrame = -10;
+
+    public void HandOverShiftedCover(CoverPoint point, object enemy)
+    {
+        _shiftedCover = point;
+        _shiftedEnemy = enemy;
+        _shiftedFrame = Time.frameCount;
+    }
+
+    public bool TakeShiftedCover(object enemy)
+    {
+        CoverPoint point = Time.frameCount - _shiftedFrame <= 1 && ReferenceEquals(enemy, _shiftedEnemy) ? _shiftedCover : null;
+        _shiftedCover = null;
+        _shiftedEnemy = null;
+        if (point == null || point.CoverData.IsBad || CoverInUse != null)
+        {
+            return false;
+        }
+        CoverInUse = point;
+        CoverPoint_MovingTo = null;
+        _shallSprint = false;
+        SetCoverSeekingState(ECoverSeekingState.HoldInCover);
+        return true;
+    }
+
     private void OnStartMoveToCover()
     {
         _startRunCoverTimer = Time.time + (_runToCoverTime * UnityEngine.Random.Range(_runToCoverTimeRandomMin, _runToCoverTimeRandomMax));

@@ -121,6 +121,11 @@ internal class ShiftCoverAction(BotOwner bot) : BotAction(bot, nameof(ShiftCover
     public override void Stop()
     {
         base.Stop();
+        // zzap (2026-11-30): hand the taller point reached to the SeekCover that follows (SAINCoverClass.TakeShiftedCover).
+        if (NewPoint != null && NewPoint.StraightDistanceStatus == CoverStatus.InCover)
+        {
+            Bot.Cover.HandOverShiftedCover(NewPoint, Bot.GoalEnemy);
+        }
         NewPoint = null;
         _origin = null;
         UsedPoints.Clear();
