@@ -4,6 +4,7 @@ using SAIN.Helpers;
 using SAIN.Models.Enums;
 using SAIN.Preset.Shared.Enums;
 using SAIN.SAINComponent.Classes.EnemyClasses;
+using SAIN.SAINComponent.Classes.Mover;
 using SAIN.SAINComponent.SubComponents.CoverFinder;
 using UnityEngine;
 
@@ -45,6 +46,11 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
 
     public override void Update(CustomLayer.ActionData data)
     {
+        // zzap: mid-dive (Advanced Movement installed) - SAIN moves the body, nothing to decide until it lands.
+        if (BotAdvancedMoves.IsMoving(Bot.Player))
+        {
+            return;
+        }
         var reactions = Bot.Grenade.GrenadeReactionClass;
         Vector3? dangerPoint = reactions.GrenadeDangerPoint;
         if (dangerPoint == null)
@@ -73,7 +79,12 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
         float metresStillNeeded = BLAST_URGENT_DISTANCE - distanceToBlast;
         if (!reactions.DangerIsCsGas && metresStillNeeded > 0f && reactions.EstimatedTimeRemaining * SPRINT_SPEED_ESTIMATE < metresStillNeeded)
         {
-            Bot.Mover.Prone.SetProne(true);
+            // zzap (2026-11-30): with Advanced Movement installed a bot that is already moving dives away first and
+            // lands prone (BotAdvancedMoves); without it, or when no lane is open, it drops prone as before.
+            if (!BotAdvancedMoves.TryGrenadeDive(Bot, escapeDirection))
+            {
+                Bot.Mover.Prone.SetProne(true);
+            }
             _destination = null;
             return;
         }

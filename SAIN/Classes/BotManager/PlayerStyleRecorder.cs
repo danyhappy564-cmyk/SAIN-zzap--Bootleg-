@@ -42,6 +42,7 @@ public sealed class PlayerStyleRecorder
     private bool _wasGrounded = true;
     private bool _wasLeaning;
     private bool _wasCrouched;
+    private AdvancedMovementInterop.EPlayerMove _lastAdvMove;
     private bool _wasSprinting;
     private EFT.InventoryLogic.Weapon _lastWeapon;
     private EFT.InventoryLogic.Magazine _lastMag;
@@ -165,8 +166,10 @@ public sealed class PlayerStyleRecorder
         var mc = _player.MovementContext;
         float speed = _player.Velocity.magnitude;
         bool sprinting = _player.IsSprintEnabled;
+        // zzap (2026-11-30): an Advanced Movement slide/dive lowers the pose - counted on its own, not as crouching.
+        var advMove = AdvancedMovementInterop.PlayerMove(_player);
         bool prone = _player.IsInPronePose;
-        bool crouched = !prone && _player.PoseLevel < 0.7f;
+        bool crouched = !prone && advMove == AdvancedMovementInterop.EPlayerMove.None && _player.PoseLevel < 0.7f;
         bool leaning = Mathf.Abs(mc.Tilt) > 0.1f;
         bool grounded = mc.IsGrounded;
         var fc = _player.HandsController as Player.FirearmController;
@@ -193,6 +196,14 @@ public sealed class PlayerStyleRecorder
         if (!_wasLeaning && leaning) _d.LeanPeeks++;
         if (_wasCrouched != crouched) _d.CrouchToggles++;
         if (!_wasSprinting && sprinting) _d.SprintBursts++;
+        if (advMove != _lastAdvMove && advMove != AdvancedMovementInterop.EPlayerMove.None)
+        {
+            if (advMove == AdvancedMovementInterop.EPlayerMove.Slide) _d.Slides++;
+            else _d.Dives++;
+            if (SAIN.SAINComponent.Classes.Tactics.RaidJournal.IsOpen) SAIN.SAINComponent.Classes.Tactics.RaidJournal.Line(
+                $"[Player] {(advMove == AdvancedMovementInterop.EPlayerMove.Slide ? "slide" : "dive")} at {SAIN.SAINComponent.Classes.Tactics.RaidJournal.Pos(_player.Position)} speed={speed:0.0}");
+        }
+        _lastAdvMove = advMove;
         if (_keys == null)
         {
             TrackReload(fc);
@@ -689,6 +700,9 @@ public sealed class PlayerStyleRecorder
             _d.BotsNoInertia = ClassicMovementInterop.BotsNoInertia;
             _d.BotsQuickTilt = ClassicMovementInterop.BotsQuickTilt;
             Logger.LogWarning($"[ClassicMovement] {ClassicMovementInterop.Describe()}");
+            AdvancedMovementInterop.Refresh();
+            SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.Reset();
+            Logger.LogWarning($"[AdvMove] {AdvancedMovementInterop.Describe()}");
             // Which SAIN.dll is actually running (field test ran an old build without noticing - the log alone must tell).
             string build = "?";
             try
@@ -753,7 +767,7 @@ public sealed class PlayerStyleRecorder
         var sb = new StringBuilder();
         sb.Append($"map={d.Map} time={t / 60f:0.0}min | move={Pct(d.MovingSec)} sprint={Pct(d.SprintSec)} crouch={Pct(d.CrouchSec)} prone={Pct(d.ProneSec)} ");
         sb.Append($"lean={Pct(d.LeanSec)} ads={Pct(d.AdsSec)} indoor={Pct(d.IndoorSec)} | jumps/min={perMin(d.Jumps):0.0} leanPeeks/min={perMin(d.LeanPeeks):0.0} ");
-        sb.Append($"crouchToggles/min={perMin(d.CrouchToggles):0.0} | camp spots={d.CampSpots} ({d.CampSec:0}s, longest {d.LongestCampSec:0}s) | ");
+        sb.Append($"crouchToggles/min={perMin(d.CrouchToggles):0.0} slides={d.Slides} dives={d.Dives} | camp spots={d.CampSpots} ({d.CampSec:0}s, longest {d.LongestCampSec:0}s) | ");
         sb.Append($"shots={d.Shots} (moving {Share(d.ShotsMoving, d.Shots)}, ads {Share(d.ShotsAds, d.Shots)}, leaning {Share(d.ShotsLeaning, d.Shots)}, in air {Share(d.ShotsInAir, d.Shots)}, low {Share(d.ShotsLow, d.Shots)}) ");
         sb.Append($"reloads={d.Reloads} (empty {d.ReloadsEmpty}, avg left {(d.Reloads > 0 ? d.ReloadRoundsLeftSum / (float)d.Reloads : 0f):0.0}) grenades={d.Grenades} | ");
         sb.Append($"kills={d.Kills} avgDist={(d.Kills > 0 ? d.KillDistanceSum / d.Kills : 0f):0}m (<10:{d.KillsUnder10m} 10-30:{d.Kills10to30m} 30-80:{d.Kills30to80m} 80+:{d.KillsOver80m}) head={d.KillsHead} unseenByVictim={d.KillsUnseen} ");
@@ -810,6 +824,8 @@ public sealed class PlayerStyleRecorder
         public int LeanPeeks;
         public int CrouchToggles;
         public int SprintBursts;
+        public int Slides;
+        public int Dives;
         public int CampSpots;
         public float CampSec;
         public float LongestCampSec;

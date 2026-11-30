@@ -137,6 +137,7 @@ public class SAINPlugin : BaseUnityPlugin
             SAIN.SimLab.SimLabSceneMark.Mark();
         }
         SAIN.SimLab.SimLabSceneMark.Tick();
+        SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.Tick();
         PresetSyncWebSocket.Resync();
 
         ModDetection.ManualUpdate();

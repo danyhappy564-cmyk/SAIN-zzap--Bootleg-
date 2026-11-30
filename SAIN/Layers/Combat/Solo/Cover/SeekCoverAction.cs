@@ -5,6 +5,7 @@ using SAIN.Helpers;
 using SAIN.Preset.Shared.Enums;
 using SAIN.Preset.Shared.GlobalSettings;
 using SAIN.SAINComponent.Classes.EnemyClasses;
+using SAIN.SAINComponent.Classes.Mover;
 using SAIN.SAINComponent.SubComponents.CoverFinder;
 using UnityEngine;
 
@@ -16,6 +17,11 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
     {
         Enemy enemy = Bot.GoalEnemy;
         Bot.Cover.UpdateCover(enemy);
+        // zzap (2026-11-30): with Advanced Movement installed, a sprint to cover under fire may end in a slide.
+        if (BotAdvancedMoves.IsMoving(Bot.Player) || TryCoverSlide(enemy))
+        {
+            return;
+        }
 
         if (Bot.Cover.CoverInUse == null)
         {
@@ -112,6 +118,23 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
     // walking to the cover (the journal's cover=none) - so the bot faced the walk right into the cover and stood there facing its
     // wall, and the busy rule never ran at all. Read the cover it is walking to, and turn back to the threat for the last 3 m.
     private const float FACE_THREAT_NEAR_COVER = 3f;
+
+    private bool TryCoverSlide(Enemy enemy)
+    {
+        if (!AdvancedMovementInterop.BotMotionReady || !Bot.Player.IsSprintEnabled)
+        {
+            return false;
+        }
+        CoverPoint point = Bot.Cover.CoverPoint_MovingTo;
+        if (point == null || point.BotInThisCover)
+        {
+            return false;
+        }
+        var memory = BotOwner.Memory;
+        bool pressed = (memory != null && memory.UnderFireTime > 0f && Time.time - memory.UnderFireTime < 3f)
+            || (enemy != null && (enemy.IsVisible || (enemy.Seen && enemy.TimeSinceSeen < 3f)));
+        return pressed && BotAdvancedMoves.TryCoverSlide(Bot, point, point.Position);
+    }
 
     private CoverPoint CoverAhead()
     {

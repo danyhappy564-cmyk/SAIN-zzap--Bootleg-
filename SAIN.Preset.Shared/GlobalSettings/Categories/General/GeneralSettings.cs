@@ -68,6 +68,11 @@ public class GeneralSettings : SAINSettingsBase<GeneralSettings>, ISAINSettings
     public RepositionSettings Reposition = new();
 
     [DataMember]
+    [Name("Advanced Movement Slides (zzap, optional)")]
+    [Description("Bot slides and dives - only with Sage's Advanced Movement mod installed (not included). Without it these settings do nothing.")]
+    public AdvancedMovementSettings AdvancedMovement = new();
+
+    [DataMember]
     [Name("Player Style Recorder (zzap)")]
     [Description("Records how you play each raid (log + file) for bot adaptation later. Recording only.")]
     public PlayerStyleSettings PlayerStyle = new();

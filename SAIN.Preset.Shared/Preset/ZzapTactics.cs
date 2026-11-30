@@ -29,7 +29,7 @@ public sealed class ZzapTactic
 public static class ZzapTactics
 {
     /// <summary>GeneralSettings fields shown on the ZZAP tab instead of "Global settings (all)".</summary>
-    public static readonly string[] ZzapSections = { "DoorTactics", "FreezeAmbush", "SquadCombat", "CloseCombat", "Reposition", "PlayerStyle" };
+    public static readonly string[] ZzapSections = { "DoorTactics", "FreezeAmbush", "SquadCombat", "CloseCombat", "Reposition", "PlayerStyle", "AdvancedMovement" };
 
     /// <summary>GeneralSettings fields shown on the Simulation tab.</summary>
     public static readonly string[] SimSections = { "SimLab" };
@@ -123,6 +123,20 @@ public static class ZzapTactics
             Id = "quickreload", NameKo = "빠른 장전", NameEn = "Quick reload",
             HelpKo = "교전 중엔 탄창을 버리고 빠르게 장전 (R 두 번)", HelpEn = "Drop the magazine and reload fast in a fight (double R)",
             Get = g => g.General.CloseCombat.QuickReload, Set = (g, v) => g.General.CloseCombat.QuickReload = v,
+        },
+        new()
+        {
+            Id = "amdive", NameKo = "수류탄 다이브 (Advanced Movement 필요)", NameEn = "Grenade dive (needs Advanced Movement)",
+            HelpKo = "피하지 못할 수류탄에 엎드리는 대신 몸을 날려 피함 — Sage의 Advanced Movement를 깔았을 때만, 없으면 아무 변화 없음",
+            HelpEn = "Dives away from a grenade it can't outrun instead of just dropping prone - only with Sage's Advanced Movement installed, nothing changes without it",
+            Get = g => g.General.AdvancedMovement.GrenadeDive, Set = (g, v) => g.General.AdvancedMovement.GrenadeDive = v,
+        },
+        new()
+        {
+            Id = "amslide", NameKo = "엄폐 슬라이드 (Advanced Movement 필요)", NameEn = "Cover slide (needs Advanced Movement)",
+            HelpKo = "총 맞으며 엄폐로 달릴 때 마지막 몇 m를 미끄러져 들어감 — Sage의 Advanced Movement를 깔았을 때만, 없으면 아무 변화 없음",
+            HelpEn = "Sprinting to cover under fire, slides the last meters in - only with Sage's Advanced Movement installed, nothing changes without it",
+            Get = g => g.General.AdvancedMovement.CoverSlide, Set = (g, v) => g.General.AdvancedMovement.CoverSlide = v,
         },
         new()
         {
