@@ -28,7 +28,7 @@ public class AdvancedMovementSettings : SAINSettingsBase<AdvancedMovementSetting
 
     [DataMember]
     [Name("Cover Slide: Chance")]
-    [Description("Percent, rolled once per cover run that reaches the slide distance.")]
+    [Description("Percent, rolled once per cover run that reaches the slide distance. Doubled in a close face-off (the enemy in sight within 20 m).")]
     [MinMax(0f, 100f, 1f)]
     public float CoverSlideChance = 30f;
 
@@ -43,6 +43,42 @@ public class AdvancedMovementSettings : SAINSettingsBase<AdvancedMovementSetting
     [Description("Percent, rolled once per enemy a rushing bot gets eyes on.")]
     [MinMax(0f, 100f, 1f)]
     public float RushSlideChance = 35f;
+
+    // zzap 12-02 (user: "기존 점프샷도 되고 질주 점프 슬라이딩 샷도 되게"): at a rush jump, a sprint slide shot instead of the jump.
+    [DataMember]
+    [Name("Sprint Slide Shot")]
+    [Description("Needs Advanced Movement (by Sage). When a rushing bot would jump - a jump shot at an enemy in front of it, or a jump around the last corner before the enemy - it may instead slide out of its sprint (fast enough it looks like a leap into the slide) and shoot on the way. Otherwise it jumps as before.")]
+    public bool SprintSlideShot = true;
+
+    [DataMember]
+    [Name("Sprint Slide Shot: Chance")]
+    [Description("Percent, rolled at each rush jump with an open lane; x1.3 when sprinting at 5 m/s or more.")]
+    [MinMax(0f, 100f, 1f)]
+    public float SprintSlideShotChance = 40f;
+
+    // zzap 12-01 (user: "코너 돌 때 슬라이딩 (압박 및 카운터용)", "슬라이딩 점프샷"): more ways to take the corner in a
+    // corner chase (a close enemy just broke sight around a corner and the bot goes after him).
+    [DataMember]
+    [Name("Corner Slide")]
+    [Description("Needs Advanced Movement (by Sage). In a corner chase (a close enemy just broke sight around a corner) an aggressive bot may take the corner with a slide: it sprints in and slides past the corner low, aiming where the enemy went.")]
+    public bool CornerSlide = true;
+
+    [DataMember]
+    [Name("Corner Slide: Weight")]
+    [Description("How often the slide is picked against the other corner styles (prefire, jump shot, lean in, pie). 30 = about as often as the jump shot.")]
+    [MinMax(0f, 100f, 1f)]
+    public float CornerSlideWeight = 30f;
+
+    [DataMember]
+    [Name("Slide Jump Shot")]
+    [Description("Needs Advanced Movement. At the end of a corner slide the bot jumps out of it past the corner, keeping the slide's speed. Shooting in the air follows the bot's air-shot habit (most hold fire until they land).")]
+    public bool SlideJump = true;
+
+    [DataMember]
+    [Name("Slide Jump Shot: Chance")]
+    [Description("Percent, rolled once per corner slide.")]
+    [MinMax(0f, 100f, 1f)]
+    public float SlideJumpChance = 30f;
 
     [DataMember]
     [Name("Retreat Slide")]

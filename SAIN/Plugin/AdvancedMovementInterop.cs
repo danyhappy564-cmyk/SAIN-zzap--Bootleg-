@@ -231,6 +231,43 @@ public static class AdvancedMovementInterop
         }
     }
 
+    private static System.Collections.IDictionary _remote;
+    private static PropertyInfo _animatorActive;
+    private static bool _remoteLooked;
+
+    /// <summary>
+    /// zzap 12-01 (journal only): is the mod's clip really running on this bot right now - its per-player animator table,
+    /// read by reflection. Null when that can't be read (other version).
+    /// </summary>
+    public static bool? ClipActive(Player bot)
+    {
+        if (!_bodyApi || bot == null)
+        {
+            return null;
+        }
+        try
+        {
+            if (!_remoteLooked)
+            {
+                _remoteLooked = true;
+                Type bodyPlayer = AccessTools.TypeByName("AdvancedMovement.Body.BodyPlayer");
+                _remote = bodyPlayer == null ? null : AccessTools.Field(bodyPlayer, "Remote")?.GetValue(null) as System.Collections.IDictionary;
+                Type animator = AccessTools.TypeByName("AdvancedMovement.Body.BodyAnimator");
+                _animatorActive = animator == null ? null : AccessTools.Property(animator, "Active");
+            }
+            if (_remote == null || _animatorActive == null)
+            {
+                return null;
+            }
+            object a = _remote.Contains(bot) ? _remote[bot] : null;
+            return a != null && _animatorActive.GetValue(a) is bool b && b;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private static void Fail(string what, Exception ex)
     {
         _failed = true;

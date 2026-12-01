@@ -33,9 +33,16 @@ public sealed class CornerChase(BotComponent bot)
         JumpShot,
         LeanIn,
         Pie,
+
+        /// <summary>zzap 12-01 (Advanced Movement installed): sprint in and slide past the corner, low, eyes on where he went.</summary>
+        Slide,
     }
 
     private readonly BotComponent Bot = bot;
+    private bool _slid;
+    private bool _slideMissed;
+    private bool _slideJumpOut;
+    private float _nextSprintAsk;
     private float _episodeSeenTime = -1f;
     private EStyle _style;
     private LeanSetting _side;
@@ -44,6 +51,11 @@ public sealed class CornerChase(BotComponent bot)
     private bool _prefireDone;
     private Vector3? _widePoint;
     private bool _wideReached;
+
+    /// <summary>Slide style running in at the corner: look where it runs so the path keeps the sprint (RushEnemyAction steering).</summary>
+    public bool RunInLook { get; private set; }
+    private EStyle _pickedStyle = EStyle.None;
+    private float _pickedSeenTime = -1f;
 
     public EStyle Style
     {
@@ -159,6 +171,7 @@ public sealed class CornerChase(BotComponent bot)
     {
         var settings = Settings;
         LookPoint = null;
+        RunInLook = false;
         if (settings == null || !settings.CornerChase || enemy == null || !enemy.Seen || Bot.Player?.HealthController?.IsAlive != true)
         {
             return false;
@@ -168,7 +181,18 @@ public sealed class CornerChase(BotComponent bot)
         {
             Reset();
             _episodeSeenTime = seenTime;
-            PickStyle(settings, enemy);
+            // 12-01 sim-V: the action restarts (decision flicker) re-rolled the same lost-sight episode - a slide/jump picked
+            // 27 m out was gone by the corner. Same episode (same last-seen time): keep the pick and its progress flags.
+            if (_pickedStyle != EStyle.None && Mathf.Abs(seenTime - _pickedSeenTime) < 0.2f)
+            {
+                _style = _pickedStyle;
+            }
+            else
+            {
+                PickStyle(settings, enemy);
+                _pickedStyle = _style;
+                _pickedSeenTime = seenTime;
+            }
         }
         Vector3? lastKnown = enemy.LastKnownPosition;
         Vector3? cornerOpt = enemy.VisiblePathPoint ?? lastKnown;
@@ -180,6 +204,17 @@ public sealed class CornerChase(BotComponent bot)
         float cornerDist = (corner - Bot.Position).magnitude;
         if (cornerDist > 7f)
         {
+            // Slide style: build up the sprint on the way (look down the run, ask the path to sprint) - by the 3-6 m slide
+            // window it is too late to start one (12-01 sim-U).
+            if (_style == EStyle.Slide && !_slid && !_slideMissed && cornerDist < 20f)
+            {
+                RunInLook = true;
+                if (!Bot.Player.IsSprintEnabled && Time.time > _nextSprintAsk)
+                {
+                    _nextSprintAsk = Time.time + 0.5f;
+                    Bot.Mover.ActivePath?.RequestStartSprint(ESprintUrgency.High, "cornerSlide");
+                }
+            }
             return false;
         }
         if (!_styleCounted)
@@ -204,12 +239,13 @@ public sealed class CornerChase(BotComponent bot)
         }
         LookPoint = SAIN.SAINComponent.Classes.Mover.SAINSteeringClass.PastCorner(Bot.Transform.WeaponRoot, corner, lastKnown, Bot.Transform.LookDirection);
 
-        // Only the jump shot keeps sprinting into the corner.
-        if (_style != EStyle.JumpShot && Bot.Mover.Running)
+        // Only the jump shot (and a slide not yet slid) keeps sprinting into the corner.
+        bool runIn = _style == EStyle.JumpShot || (_style == EStyle.Slide && !_slid && !_slideMissed);
+        if (!runIn && Bot.Mover.Running)
         {
             Bot.Mover.ActivePath?.RequestEndSprint(ESprintUrgency.None, "corner chase");
         }
-        if (_style != EStyle.JumpShot && _side != LeanSetting.None)
+        if (!runIn && _side != LeanSetting.None && !SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.IsMoving(Bot.Player))
         {
             Bot.Mover.Lean.FastLean(_side);
             Bot.Mover.Lean.HoldLean(0.3f);
@@ -226,7 +262,18 @@ public sealed class CornerChase(BotComponent bot)
                 return false;
 
             case EStyle.JumpShot:
-                return TickJumpShot(cornerDist);
+                return TickJumpShot(cornerDist, enemy);
+
+            case EStyle.Slide:
+                // 12-01 sim-U (113 "not sprinting" refusals): SAIN's path drops the sprint while the look is off the run
+                // (BotPathData.GetSprintStatus -> Turning), and the chase held the look on the corner. Run in looking where it
+                // runs; the corner look comes back once the slide starts (TrackEnemy keeps the aim free during it).
+                RunInLook = !_slid && !_slideMissed && !SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.IsMoving(Bot.Player);
+                if (RunInLook)
+                {
+                    LookPoint = null;
+                }
+                return TickSlide(enemy, corner, cornerDist);
 
             case EStyle.Prefire:
                 Bot.Mover.SetTargetMoveSpeed(0.6f);
@@ -251,7 +298,44 @@ public sealed class CornerChase(BotComponent bot)
     private float _landPlantUntil;
     private bool _tooSlowCounted;
 
-    private bool TickJumpShot(float cornerDist)
+    /// <summary>
+    /// zzap 12-01 (user: "코너 돌 때 슬라이딩 (압박 및 카운터용)"): run at the corner and slide past it (BotAdvancedMoves.TryCornerSlide,
+    /// 3-6 m out). Not possible by 2.5 m (too slow, lane blocked, body off the corner): walk it in, leaning, like LeanIn.
+    /// </summary>
+    private bool TickSlide(Enemy enemy, Vector3 corner, float cornerDist)
+    {
+        if (SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.IsMoving(Bot.Player))
+        {
+            return true;
+        }
+        if (_slid || _slideMissed)
+        {
+            Bot.Mover.SetTargetMoveSpeed(0.7f);
+            return false;
+        }
+        Bot.Mover.SetTargetMoveSpeed(1f);
+        // 12-01 sim-R: the chasers reached the corner at 2-2.5 m/s (no sprint) - run it in.
+        if (!Bot.Player.IsSprintEnabled && cornerDist > 3f && Time.time > _nextSprintAsk)
+        {
+            _nextSprintAsk = Time.time + 0.5f;
+            Bot.Mover.ActivePath?.RequestStartSprint(ESprintUrgency.High, "cornerSlide");
+        }
+        if (SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.TryCornerSlide(Bot, enemy, corner, _slideJumpOut))
+        {
+            _slid = true;
+            TacticDiagnostics.Count(_slideJumpOut ? "chase.slide.slidJumpOut" : "chase.slide.slid");
+            return true;
+        }
+        if (cornerDist < 2.5f)
+        {
+            _slideMissed = true;
+            TacticDiagnostics.Count("chase.slide.missed");
+            if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Chase] [{Bot.name}] corner slide missed (speed {Bot.Player.Velocity.magnitude:0.0} m/s at {cornerDist:0.0}m) - walking it in");
+        }
+        return false;
+    }
+
+    private bool TickJumpShot(float cornerDist, Enemy enemy)
     {
         float time = Time.time;
         var player = Bot.Player;
@@ -270,6 +354,10 @@ public sealed class CornerChase(BotComponent bot)
         if (_jumped)
         {
             // landed: plant to shoot
+            if (SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.IsMoving(player))
+            {
+                return true;
+            }
             if (_jumpTime > 0f && time - _jumpTime > 0.25f && player.MovementContext.IsGrounded)
             {
                 _jumpTime = 0f;
@@ -311,6 +399,9 @@ public sealed class CornerChase(BotComponent bot)
         _landPlantUntil = 0f;
         _prefireDone = false;
         _wideReached = false;
+        _slid = false;
+        _slideMissed = false;
+        _slideJumpOut = false;
         _side = Bot.Mover.Lean.FindLeanFromBlindCornerAngle(enemy);
         EPersonality personality = Bot.Info.Personality;
         bool pusher = personality == EPersonality.GigaChad || personality == EPersonality.Chad || personality == EPersonality.Wreckless;
@@ -363,7 +454,9 @@ public sealed class CornerChase(BotComponent bot)
                 reasons.Append("he was shooting at me -> he's holding it, prefire+; ");
             }
         }
-        if (headroom && pusher)
+        // AM test mode (TestModeAlways, sim only): every personality may jump/slide, so the in-game check gets samples
+        bool amTest = GlobalSettingsClass.Instance?.General?.AdvancedMovement?.TestModeAlways == true && AdvancedMovementInterop.BotMotionReady;
+        if (headroom && (pusher || amTest))
         {
             wJump = 1f * settings.CornerChaseJumpChance / 30f;
             if (heHoldsAngle)
@@ -409,12 +502,54 @@ public sealed class CornerChase(BotComponent bot)
         {
             wPie += 0.5f;
         }
-        float total = wPrefire + wJump + wLean + wPie;
+        // zzap 12-01 (user: "코너 돌 때 슬라이딩 (압박 및 카운터용)", Advanced Movement installed): a pusher may slide past the
+        // corner - low and fast under a held angle (counter), or running after a fleeing enemy (pressure). Not hurt (a slide
+        // ends crouched in the open).
+        var am = GlobalSettingsClass.Instance?.General?.AdvancedMovement;
+        float wSlide = 0f;
+        if (am != null && am.CornerSlide && (pusher || amTest) && !hurt && AdvancedMovementInterop.BotMotionReady)
+        {
+            // test mode: often, but the jump shot (and its landing slide) still comes up
+            wSlide = am.TestModeAlways ? 2f : am.CornerSlideWeight / 30f;
+            if (heHoldsAngle)
+            {
+                wSlide += 1f;
+                reasons.Append("he holds the angle -> a low slide under his aim; ");
+            }
+            if (fleeing)
+            {
+                wSlide += 1f;
+                reasons.Append("he's running away -> slide after him; ");
+            }
+            // 12-01 sim-V: picked 2.6 m from the corner standing still -> 0 m/s, missed. A slide needs a run-up.
+            Vector3? at = corner ?? lastKnown;
+            Vector3 vel = Bot.Player.Velocity;
+            vel.y = 0f;
+            float atDist = at != null ? (at.Value - Bot.Position).magnitude : 0f;
+            if (atDist < 6f && vel.magnitude < 2.5f)
+            {
+                wSlide = 0f;
+                reasons.Append($"corner {atDist:0.0}m at {vel.magnitude:0.0} m/s -> no run-up for a slide; ");
+            }
+        }
+        float total = wPrefire + wJump + wLean + wPie + wSlide;
         float roll = Random.value * total;
-        _style = roll < wPrefire ? EStyle.Prefire : roll < wPrefire + wJump ? EStyle.JumpShot : roll < wPrefire + wJump + wLean ? EStyle.LeanIn : EStyle.Pie;
+        _style = roll < wPrefire ? EStyle.Prefire
+            : roll < wPrefire + wJump ? EStyle.JumpShot
+            : roll < wPrefire + wJump + wSlide ? EStyle.Slide
+            : roll < wPrefire + wJump + wSlide + wLean ? EStyle.LeanIn
+            : EStyle.Pie;
+        if (am != null && AdvancedMovementInterop.BotMotionReady)
+        {
+            // Rolled with the style (once per lost-sight episode); the jump needs headroom.
+            if (_style == EStyle.Slide && am.SlideJump && headroom)
+            {
+                _slideJumpOut = TacticDiagnostics.Roll("chase.slideJump", am.TestModeAlways ? 100f : am.SlideJumpChance);
+            }
+        }
         if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat(
-            $"[Chase] [{Bot.name}] [{personality}] enemy broke sight {enemy.TimeSinceSeen:0.0}s ago, corner {(corner != null ? (corner.Value - Bot.Position).magnitude : -1f):0.0}m {_side} -> {_style} "
-                + $"(weights prefire {wPrefire:0.0} / jump {wJump:0.0} / lean {wLean:0.0} / pie {wPie:0.0}; mag {rounds}/{max}, headroom {headroom}) because: {reasons}"
+            $"[Chase] [{Bot.name}] [{personality}] enemy broke sight {enemy.TimeSinceSeen:0.0}s ago, corner {(corner != null ? (corner.Value - Bot.Position).magnitude : -1f):0.0}m {_side} -> {_style}{(_slideJumpOut ? "+jumpOut" : "")} "
+                + $"(weights prefire {wPrefire:0.0} / jump {wJump:0.0} / slide {wSlide:0.0} / lean {wLean:0.0} / pie {wPie:0.0}; mag {rounds}/{max}, headroom {headroom}) because: {reasons}"
         );
     }
 

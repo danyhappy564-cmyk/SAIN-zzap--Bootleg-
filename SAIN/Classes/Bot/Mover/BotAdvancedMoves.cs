@@ -32,6 +32,9 @@ public static class BotAdvancedMoves
     private const float DIVE_LAND_DISTANCE = 1f;
     /// <summary>Seconds a bot stays down (prone, no walking) after a dive before SAIN may get it up.</summary>
     private const float DIVE_PRONE_HOLD = 1.4f;
+    /// <summary>zzap 12-01 (user: "a nearly dead bot lying there under fire just dies"): under fire the bot lies only this long,
+    /// then gets up and runs on to its cover.</summary>
+    private const float DIVE_PRONE_HOLD_UNDER_FIRE = 0.5f;
     /// <summary>A dive goes only where the body already faces (clip dive_*_8): a dive sideways to the body looked like
     /// a diagonal flop (user review 11-30, w005).</summary>
     private const float DIVE_MAX_BODY_ANGLE = 30f;
@@ -58,6 +61,11 @@ public static class BotAdvancedMoves
     /// head must be down near crouch height; if the clip didn't take and the body still stands, the slide is dropped.</summary>
     private const float SLIDE_UPRIGHT_CHECK = 0.25f;
     private const float SLIDE_UPRIGHT_HEAD = 1.3f;
+
+    /// <summary>Experiment switch (env SAIN_ADVMOVE_BODYCHECK=log): bots failing AdvMoveBodyCheck still move, only logged.</summary>
+    private static readonly bool BODY_CHECK_LOG_ONLY = Environment.GetEnvironmentVariable("SAIN_ADVMOVE_BODYCHECK") == "log";
+    /// <summary>Experiment switch (env SAIN_ADVMOVE_TWISTCHECK=log): bots the twist check flags still move, only logged.</summary>
+    private static readonly bool TWIST_CHECK_LOG_ONLY = Environment.GetEnvironmentVariable("SAIN_ADVMOVE_TWISTCHECK") == "log";
 
     // Aim must follow the slide (zzap 11-30, user review of in-game GIFs): a slide looked clumsy when the bot's upper body /
     // aim pointed far off the way it slid (diagonal clips themselves are fine). So a bot slides only when it already looks
@@ -111,6 +119,20 @@ public static class BotAdvancedMoves
 
         /// <summary>Rush slide: the look is not held - the bot keeps aiming at its enemy and fires from the hip.</summary>
         public bool TrackEnemy;
+
+        /// <summary>Desperate dive under fire: short prone hold (DIVE_PRONE_HOLD_UNDER_FIRE).</summary>
+        public bool QuickRise;
+
+        /// <summary>Corner slide with the slide jump shot rolled: jump out of it when it ends normally (JumpOut).</summary>
+        public bool JumpOut;
+
+        // zzap 12-01: how the body really looked during the move, for the journal (crouched glide = head never below ~0.9 m,
+        // twisted = head below the pelvis).
+        public float HeadMin = 9f;
+        public float HeadOverPelvisMin = 9f;
+        public float HeadAt03 = -1f;
+        public string Clip = "?";
+        public string StartDetail;
     }
 
     private static readonly Dictionary<Player, Move> _moves = new();
@@ -212,6 +234,9 @@ public static class BotAdvancedMoves
     /// <summary>A bot started a slide (false) or dive (true) in this direction - for test tools (3rd-person camera).</summary>
     public static event Action<Player, bool, Vector3> MoveStarted;
 
+    /// <summary>Why the move that raised MoveStarted was started ("cover ...", "corner ...", "landing ..."), set just before the event.</summary>
+    public static string LastMoveWhy { get; private set; }
+
     /// <summary>Any bot is moving under our control (cheap check for the per-frame patches).</summary>
     public static bool AnyMoving => _moves.Count > 0;
 
@@ -245,6 +270,9 @@ public static class BotAdvancedMoves
         _skipLogged.Clear();
         _turns.Clear();
         _afterDive.Clear();
+        AdvMoveBodyCheck.Reset();
+        _badBody.Clear();
+        _jumpCarry.Clear();
     }
 
     // ---------------- grenade dive ----------------
@@ -319,7 +347,7 @@ public static class BotAdvancedMoves
     /// SeekCoverAction, every tick of a sprint to cover under pressure: slide the last meters into the cover spot.
     /// Rolled once per cover point.
     /// </summary>
-    public static bool TryCoverSlide(BotComponent bot, object coverKey, Vector3 coverPosition, string why = null)
+    public static bool TryCoverSlide(BotComponent bot, object coverKey, Vector3 coverPosition, string why = null, bool faceOff = false)
     {
         AdvancedMovementSettings s = Settings;
         if (s == null || !s.CoverSlide || !AdvancedMovementInterop.BotMotionReady || bot?.Player == null)
@@ -364,7 +392,7 @@ public static class BotAdvancedMoves
             return false;
         }
         _rolledCover[id] = coverKey;
-        if (!Roll(bot, "advmove.slide", s.TestModeAlways ? 100f : s.CoverSlideChance))
+        if (!Roll(bot, faceOff ? "advmove.slide.faceOff" : "advmove.slide", s.TestModeAlways ? 100f : Mathf.Min(100f, s.CoverSlideChance * (faceOff ? 2f : 1f))))
         {
             return false;
         }
@@ -377,6 +405,7 @@ public static class BotAdvancedMoves
 
     private const float RUSH_SLIDE_MIN_ENEMY = 5.5f;
     private const float RUSH_SLIDE_MAX_ENEMY = 12f;
+    private const float RUSH_SLIDE_MIN_SPEED = 4f;
     /// <summary>The slide stops this far short of the enemy.</summary>
     private const float RUSH_SLIDE_STOP_SHORT = 2.5f;
 
@@ -398,7 +427,10 @@ public static class BotAdvancedMoves
             return false;
         }
         Player player = bot.Player;
-        if (!player.IsSprintEnabled || !CanStart(player, false, bot))
+        // zzap 12-01 (user chose "rush a little wider": 0 rush slides in 7 test raids - the rushers had mostly stopped sprinting
+        // by the time they saw the enemy): sprinting, or running at RUSH_SLIDE_MIN_SPEED+ (not slower - a slide from a walk is
+        // pushed up to speed and looks like a lunge).
+        if ((!player.IsSprintEnabled && player.Velocity.magnitude < RUSH_SLIDE_MIN_SPEED) || !CanStart(player, false, bot))
         {
             return false;
         }
@@ -432,13 +464,276 @@ public static class BotAdvancedMoves
             return false;
         }
         _rolledCover[id] = enemy;
-        if (!Roll(bot, "advmove.rushSlide", s.TestModeAlways ? 100f : s.RushSlideChance))
+        if (!Roll(bot, "advmove.rushSlide", s.TestModeAlways ? 100f : FastBonus(player, s.RushSlideChance)))
         {
             return false;
         }
         float time = Mathf.Max(0.9f, SLIDE_MAX_TIME * length / SLIDE_MAX_DISTANCE);
         Begin(bot, EKind.Slide, dir, time, length, $"rush at {enemy.EnemyName} {distance:0.0}m{shortTag}", trackEnemy: true);
         return true;
+    }
+
+    // ---------------- sprint slide shot at a rush jump (12-02) ----------------
+
+    /// <summary>Not slower: below this a slide is pushed up to speed and reads as a lunge, not a leap.</summary>
+    private const float SPRINT_SLIDE_MIN_SPEED = 3f;
+    /// <summary>12-01 GIF #15: at 5-6 m/s the sprint stride's flight phase makes the slide read as a leap into it.</summary>
+    private const float SPRINT_SLIDE_FAST = 5f;
+    private const float SPRINT_SLIDE_FAST_BONUS = 1.3f;
+    private const float SPRINT_SLIDE_MAX_ENEMY = 30f;
+
+    /// <summary>A fast sprint (SPRINT_SLIDE_FAST+) makes the leap look, so it gets a larger share.</summary>
+    private static float FastBonus(Player player, float chance)
+    {
+        return Flat2(player.Velocity).magnitude >= SPRINT_SLIDE_FAST ? Mathf.Min(100f, chance * SPRINT_SLIDE_FAST_BONUS) : chance;
+    }
+
+    /// <summary>
+    /// zzap 12-02 (user: "기존 점프샷도 되고 질주 점프 슬라이딩 샷도 되게 ... 두 가지 범위로"): RushEnemyAction, at the moment a
+    /// rushing bot would jump - a jump shot at an enemy in front of it (enemyInSight) or a jump around the path's last corner
+    /// before the enemy - it may instead sprint-slide (12-01 GIF #15: a leap into a slide), aiming and firing the whole way
+    /// (TrackEnemy). False = the jump goes ahead as before. Rolled at each jump moment (the rush's 3 s jump timer).
+    /// Lanes: the one the bot looks along first (at the enemy when in sight / the path after the corner), then its run line.
+    /// No turning into it - a jump moment is one tick, the jump is the fallback.
+    /// </summary>
+    public static bool TrySprintSlideShot(BotComponent bot, Enemy enemy, bool enemyInSight, Vector3? lineHint = null)
+    {
+        AdvancedMovementSettings s = Settings;
+        if (s == null || !s.SprintSlideShot || enemy == null || !AdvancedMovementInterop.BotMotionReady || bot?.Player == null)
+        {
+            return false;
+        }
+        Player player = bot.Player;
+        float speed = Flat2(player.Velocity).magnitude;
+        if (speed < SPRINT_SLIDE_MIN_SPEED)
+        {
+            Skip(bot, "sprintSlide.tooSlow", $"{speed:0.0} m/s at a rush jump");
+            return false;
+        }
+        if (!CanStart(player, false, bot))
+        {
+            return false;
+        }
+        Vector3? target = enemyInSight ? enemy.EnemyPosition : enemy.KnownPlaces.LastKnownPosition;
+        if (target == null)
+        {
+            return false;
+        }
+        Vector3 to = target.Value - player.Position;
+        float vertical = Mathf.Abs(to.y);
+        to.y = 0f;
+        float distance = to.magnitude;
+        if (vertical > 1.5f || distance > SPRINT_SLIDE_MAX_ENEMY || distance < RUSH_SLIDE_STOP_SHORT + SLIDE_SHORT_MIN)
+        {
+            Skip(bot, "sprintSlide.range", $"enemy {distance:0.0}m, {vertical:0.0}m up/down");
+            return false;
+        }
+        Vector3 run = Flat(player.Velocity);
+        Vector3 first = enemyInSight ? to / distance : (lineHint != null ? Flat(lineHint.Value) : run);
+        Vector3 dir = Vector3.zero;
+        float length = 0f;
+        string shortTag = null;
+        string refused = "";
+        foreach (Vector3 candidate in new[] { first, run })
+        {
+            if (Vector3.Angle(run, candidate) > CORNER_SLIDE_RUN_ANGLE)
+            {
+                refused += $" {(candidate == run ? "run" : "line")}:{Vector3.Angle(run, candidate):0}deg-off-run";
+                continue;
+            }
+            float look = Vector3.Angle(Flat(player.LookDirection), candidate);
+            float body = Vector3.Angle(Flat(player.Transform.forward), candidate);
+            if (look > SLIDE_MAX_AIM_ANGLE || body > SLIDE_MAX_AIM_ANGLE)
+            {
+                refused += $" {(candidate == run ? "run" : "line")}:look{look:0}/body{body:0}";
+                continue;
+            }
+            // stop short of the enemy on a lane that points at him
+            float along = Vector3.Dot(to, candidate);
+            float l = along > 0f && Vector3.Angle(to, candidate) < 30f ? Mathf.Min(SLIDE_MAX_DISTANCE, along - RUSH_SLIDE_STOP_SHORT) : SLIDE_MAX_DISTANCE;
+            if (l < SLIDE_SHORT_MIN)
+            {
+                refused += $" {(candidate == run ? "run" : "line")}:enemy-too-close";
+                continue;
+            }
+            string tag = ShortenLane(player, candidate, ref l);
+            if (tag == null)
+            {
+                refused += $" {(candidate == run ? "run" : "line")}:blocked";
+                continue;
+            }
+            dir = candidate;
+            length = l;
+            shortTag = tag + (candidate == run && first != run ? " run-line" : "");
+            break;
+        }
+        if (shortTag == null)
+        {
+            Skip(bot, "sprintSlide.noLane", $"enemy {distance:0.0}m ({(enemyInSight ? "in sight" : "corner")}):{refused}");
+            return false;
+        }
+        if (!Roll(bot, enemyInSight ? "advmove.sprintSlide.front" : "advmove.sprintSlide.corner", s.TestModeAlways ? 100f : FastBonus(player, s.SprintSlideShotChance)))
+        {
+            return false;
+        }
+        float time = Mathf.Max(0.9f, SLIDE_MAX_TIME * length / SLIDE_MAX_DISTANCE);
+        return Begin(bot, EKind.Slide, dir, time, length, $"sprint slide shot ({(enemyInSight ? "front" : "corner")}) at {enemy.EnemyName} {distance:0.0}m {speed:0.0}m/s{shortTag}", trackEnemy: true) != null;
+    }
+
+    // ---------------- corner slide / jump into slide / slide jump shot (12-01) ----------------
+
+    private const float CORNER_SLIDE_MAX_START = 6f;
+    /// <summary>12-01 sim-R: chasers slowed to 2-2.5 m/s at the corner; the chase now asks for a sprint, this is the floor.</summary>
+    private const float CORNER_SLIDE_MIN_SPEED = 3.0f;
+    /// <summary>12-01 sim-R (4 of 4 lanes blocked): the straight line to the path's corner point grazes the wall the path bends
+    /// around - the run direction (within this of the corner) is tried first.</summary>
+    private const float CORNER_SLIDE_RUN_ANGLE = 60f;
+    private const float CORNER_SLIDE_PAST = 0.8f;
+    private const float SLIDE_JUMP_SPEED = 4.5f;
+    private const float SLIDE_JUMP_BODY = 1.1f;
+
+    /// <summary>
+    /// zzap 12-01 (user: "코너 돌 때 슬라이딩 (압박 및 카운터용)"): CornerChase Slide style - a pushy bot chasing an enemy that just
+    /// broke sight around a corner sprints at the corner and slides the last meters past it, low, eyes on where he went (the
+    /// chase's look point; it fires as soon as he shows - TrackEnemy). Called every tick of the run-in; false = not yet / not
+    /// possible (the chase walks the corner in instead). Rolled once per corner (the style pick is the chance).
+    /// </summary>
+    public static bool TryCornerSlide(BotComponent bot, Enemy enemy, Vector3 corner, bool jumpOut)
+    {
+        AdvancedMovementSettings s = Settings;
+        if (s == null || !s.CornerSlide || enemy == null || !AdvancedMovementInterop.BotMotionReady || bot?.Player == null)
+        {
+            return false;
+        }
+        Player player = bot.Player;
+        if (!player.IsSprintEnabled && Flat2(player.Velocity).magnitude < CORNER_SLIDE_MIN_SPEED)
+        {
+            Skip(bot, "cornerSlide.tooSlow", $"{Flat2(player.Velocity).magnitude:0.0} m/s, not sprinting");
+            return false;
+        }
+        if (!CanStart(player, false, bot))
+        {
+            return false;
+        }
+        // 12-01 sim-T (63 "1.0-1.2 m up/down" on flat floors): the chase's corner is a visibility node, stacked up to eye height
+        // over the path - compare the floor under it.
+        float cornerFloor = NavMesh.SamplePosition(corner, out NavMeshHit floorHit, 2f, NavMesh.AllAreas) ? floorHit.position.y : corner.y;
+        Vector3 to = corner - player.Position;
+        float vertical = Mathf.Abs(cornerFloor - player.Position.y);
+        to.y = 0f;
+        float distance = to.magnitude;
+        if (distance < SLIDE_MIN_DISTANCE || distance > CORNER_SLIDE_MAX_START)
+        {
+            return false;
+        }
+        if (vertical > GROUND_TOLERANCE + 0.3f)
+        {
+            Skip(bot, "cornerSlide.height", $"corner {distance:0.0}m is {vertical:0.0}m up/down");
+            return false;
+        }
+        Vector3 toCorner = to / distance;
+        Vector3 run = Flat(player.Velocity);
+        if (Vector3.Angle(run, toCorner) > CORNER_SLIDE_RUN_ANGLE)
+        {
+            Skip(bot, "cornerSlide.runOff", $"corner {distance:0.0}m is {Vector3.Angle(run, toCorner):0} deg off the run");
+            return false;
+        }
+        // The run direction first (the path's own line), then straight at the corner point.
+        Vector3 dir = Vector3.zero;
+        float length = 0f;
+        string shortTag = null;
+        foreach (Vector3 candidate in new[] { run, toCorner })
+        {
+            float along = Mathf.Max(SLIDE_MIN_DISTANCE, Vector3.Dot(to, candidate));
+            float l = Mathf.Min(SLIDE_MAX_DISTANCE, along + CORNER_SLIDE_PAST);
+            string tag = ShortenLane(player, candidate, ref l);
+            if (tag != null)
+            {
+                dir = candidate;
+                length = l;
+                shortTag = tag + (candidate == run ? " run-line" : " at-corner");
+                break;
+            }
+        }
+        if (shortTag == null)
+        {
+            Skip(bot, "cornerSlide.noLane", $"corner {distance:0.0}m, run line and corner line blocked within {SLIDE_SHORT_MIN:0.0}m");
+            return false;
+        }
+        if (!Facing(bot, player, dir, "cornerSlide", $"corner {distance:0.0}m"))
+        {
+            return false;
+        }
+        float time = Mathf.Max(0.9f, SLIDE_MAX_TIME * length / SLIDE_MAX_DISTANCE);
+        Move move = Begin(bot, EKind.Slide, dir, time, length, $"corner after {enemy.EnemyName} {distance:0.0}m{(jumpOut ? " jump-out" : "")}{shortTag}", trackEnemy: true);
+        if (move != null)
+        {
+            move.JumpOut = jumpOut;
+        }
+        return move != null;
+    }
+
+    /// <summary>
+    /// zzap 12-01 (user: "슬라이딩 점프샷"): a corner slide that ended normally jumps on past the corner with the slide's speed
+    /// (SLIDE_JUMP_SPEED along the slide) and the mod's slide-jump clip. The jump is the bot's own (SAINMoverClass.TryJump: its
+    /// air-shot habit decides whether it fires in the air); only the take-off speed is set, on EFT's jump state.
+    /// </summary>
+    private static void JumpOut(Move move)
+    {
+        Player player = move.Player;
+        BotComponent bot = move.Bot;
+        string detail;
+        try
+        {
+            player.MovementContext.SetPoseLevel(1f, true);
+            bot?.BotOwner?.Mover?.SetPose(1f);
+        }
+        catch { }
+        if (bot?.Mover == null || !bot.Mover.TryJump())
+        {
+            detail = "jump refused (can't jump now)";
+            TacticDiagnostics.Count("advmove.slideJump.refused");
+        }
+        else
+        {
+            SetJumpSpeed(player, move.Direction);
+            _jumpCarry[player] = new JumpCarry { Dir = move.Direction, Until = Time.time + 0.3f };
+            if (AdvancedMovementInterop.Play(player, "slide_jump_" + move.Suffix, false, 0.1f))
+            {
+                AdvancedMovementInterop.Release(player, 0.35f);
+                _bodyUntil[player] = Time.time + SLIDE_JUMP_BODY;
+            }
+            bot.Mover.MarkJump("slideJump");
+            TacticDiagnostics.Count("advmove.slideJump.jumped");
+            detail = $"jumped, state={player.MovementContext?.CurrentState?.Name}";
+        }
+        if (RaidJournal.IsOpen)
+        {
+            RaidJournal.Line($"[AdvMove] {player.Profile?.Nickname} slide jump-out: {detail} {Context(bot, move.Direction)}");
+        }
+    }
+
+    private struct JumpCarry
+    {
+        public Vector3 Dir;
+        public float Until;
+    }
+
+    private static readonly Dictionary<Player, JumpCarry> _jumpCarry = new();
+
+    /// <summary>EFT's jump keeps the take-off speed it read on entering the jump state; after a slide that is almost nothing.</summary>
+    private static void SetJumpSpeed(Player player, Vector3 dir)
+    {
+        try
+        {
+            if (player.MovementContext?.CurrentState is JumpPlayerState jump && jump._initialMagnitude < SLIDE_JUMP_SPEED - 0.1f)
+            {
+                jump._initialNormalizedDirection = dir;
+                jump._initialMagnitude = SLIDE_JUMP_SPEED;
+                jump._currentMagnitude = SLIDE_JUMP_SPEED;
+            }
+        }
+        catch { }
     }
 
     // ---------------- retreat slide / desperate dive (#118) ----------------
@@ -525,6 +820,8 @@ public static class BotAdvancedMoves
         return s.RetreatSlide && TryRetreatSlide(bot, s, threat, coverDistance, why);
     }
 
+    private const float DESPERATE_SEEN_RANGE = 40f;
+
     private static bool TryDesperateDive(BotComponent bot, AdvancedMovementSettings s, Vector3 threat, string why)
     {
         Player player = bot.Player;
@@ -533,6 +830,15 @@ public static class BotAdvancedMoves
         bool desperate = health == ETagStatus.BadlyInjured || health == ETagStatus.Dying || hits >= Mathf.RoundToInt(s.DesperateDiveHits);
         if (!desperate)
         {
+            return false;
+        }
+        // zzap 12-01 (user chose "A": dying bots dove with nobody shooting for 18-20 s, w018/w023): badly hurt alone is not enough -
+        // shot at (why has "fire") or the enemy in sight within DESPERATE_SEEN_RANGE. Hit hard (DesperateDiveHits) always counts.
+        bool hitHard = hits >= Mathf.RoundToInt(s.DesperateDiveHits);
+        float threatDistance = Vector3.Distance(threat, player.Position);
+        if (!hitHard && (why == null || !why.Contains("fire")) && threatDistance > DESPERATE_SEEN_RANGE)
+        {
+            Skip(bot, "desperateDive.calm", $"{health} hits2s={hits}, not shot at, enemy {threatDistance:0}m > {DESPERATE_SEEN_RANGE:0}m");
             return false;
         }
         if (!CanLieDown(player))
@@ -552,7 +858,10 @@ public static class BotAdvancedMoves
         bool landsInSight = false;
         // A landing out of the enemy's sight first; failing that (sim-H: 14 refusals, some at 7-10 hits in 2 s - user 11-30
         // "too strict") any open landing - lying flat still shrinks the target.
-        for (int pass = 0; pass < 2 && lane == Vector3.zero; pass++)
+        // zzap 12-01 (user chose 1+2: a dying bot lying in the shooter's sight just dies): under fire only a landing out of the
+        // enemy's sight - no hidden landing, no dive (keeps running). The in-sight landing is left to the close, not-yet-shooting case.
+        bool underFire = hitHard || (why != null && why.Contains("fire"));
+        for (int pass = 0; pass < (underFire ? 1 : 2) && lane == Vector3.zero; pass++)
         {
             for (int i = 0; i < DIVE_ANGLES.Length; i++)
             {
@@ -576,14 +885,20 @@ public static class BotAdvancedMoves
         }
         if (lane == Vector3.zero)
         {
-            Skip(bot, "desperateDive.noLane", $"{health} hits2s={hits}: no open lane within {DIVE_MAX_BODY_ANGLE:0} deg of the body with room to lie down");
+            Skip(bot, underFire ? "desperateDive.noHiddenLanding" : "desperateDive.noLane", underFire
+                ? $"{health} hits2s={hits}: under fire and no landing out of the enemy's sight within {DIVE_MAX_BODY_ANGLE:0} deg - keeps running"
+                : $"{health} hits2s={hits}: no open lane within {DIVE_MAX_BODY_ANGLE:0} deg of the body with room to lie down");
             return false;
         }
         if (!Roll(bot, "advmove.desperateDive", s.TestModeAlways ? 100f : s.DesperateDiveChance))
         {
             return false;
         }
-        Begin(bot, EKind.Dive, lane, DIVE_AIR_TIME, DIVE_AIR_DISTANCE, $"desperate {health} hits={hits} {why}{(landsInSight ? " landing-in-sight" : "")}");
+        Begin(bot, EKind.Dive, lane, DIVE_AIR_TIME, DIVE_AIR_DISTANCE, $"desperate {health} hits={hits} {why}{(landsInSight ? " landing-in-sight" : "")}{(underFire ? " quick-rise" : "")}");
+        if (underFire && _moves.TryGetValue(player, out Move begun))
+        {
+            begun.QuickRise = true;
+        }
         return true;
     }
 
@@ -774,6 +1089,34 @@ public static class BotAdvancedMoves
         {
             Skip(bot, (dive ? "dive.role." : "slide.role.") + category, $"bot type '{category}' switched off", player);
             return false;
+        }
+        if (_badBody.Contains(player))
+        {
+            Skip(bot, dive ? "dive.body" : "slide.body", "this bot's body went wrong in an earlier move this raid", player);
+            return false;
+        }
+        // zzap 12-01 (user on sim-J w006/w013/w017/w018 crouched glides, w014 twisted dive): only bots whose skeleton the clips
+        // really reach (AdvMoveBodyCheck) - checked once per bot, the result goes to the journal.
+        AdvMoveBodyCheck.Result body = AdvMoveBodyCheck.Get(player, out bool freshCheck);
+        if (freshCheck && RaidJournal.IsOpen)
+        {
+            RaidJournal.Line($"[AdvMove] {player.Profile?.Nickname} body-check {(body.Ok ? "" : "BAD ")}{body.Detail}");
+        }
+        if (body != null && body.Ok && body.Twist)
+        {
+            Skip(bot, dive ? "dive.twist" : "slide.twist", "clips would be laid twisted on this body: " + body.TwistDetail, player);
+            if (!TWIST_CHECK_LOG_ONLY)
+            {
+                return false;
+            }
+        }
+        if (body != null && !body.Ok)
+        {
+            Skip(bot, dive ? "dive.body" : "slide.body", "clips would not reach this body: " + body.Detail, player);
+            if (!BODY_CHECK_LOG_ONLY)
+            {
+                return false;
+            }
         }
         // Meds out or being used (sim-H w001: a dying bot dove with the first-aid kit in its hands, decision FirstAid) - no slide/dive
         // in the middle of healing (user 11-30 "막고").
@@ -1008,7 +1351,7 @@ public static class BotAdvancedMoves
         return front >= 0.5f && front + back >= 1.8f;
     }
 
-    private static void Begin(BotComponent bot, EKind kind, Vector3 dir, float time, float distance, string why = null, bool trackEnemy = false)
+    private static Move Begin(BotComponent bot, EKind kind, Vector3 dir, float time, float distance, string why = null, bool trackEnemy = false)
     {
         Player player = bot.Player;
         // The situation as it was when SAIN chose the move - before the clip and Mover.Stop() turn the sprint off (sim-H: every START said sprint=0).
@@ -1031,7 +1374,7 @@ public static class BotAdvancedMoves
         }
         if (!ok)
         {
-            return;
+            return null;
         }
         try
         {
@@ -1078,6 +1421,7 @@ public static class BotAdvancedMoves
         TacticDiagnostics.Count($"advmove.{what}.started");
         try
         {
+            LastMoveWhy = why;
             MoveStarted?.Invoke(player, kind == EKind.Dive, dir);
         }
         catch { }
@@ -1089,6 +1433,7 @@ public static class BotAdvancedMoves
         {
             Logger.LogWarning($"[AdvMove] test: {player.Profile?.Nickname} {what}_{suffix} start v={player.Velocity.magnitude:0.0} pose={player.MovementContext?.PoseLevel:0.00} state={player.MovementContext?.CurrentState?.Name} {distance:0.0}m{(why != null ? " why=" + why : "")}");
         }
+        return move;
     }
 
     private static void GoProne(BotComponent bot, Player player)
@@ -1105,8 +1450,22 @@ public static class BotAdvancedMoves
         catch { }
     }
 
+    /// <summary>zzap 12-01: the body animator updates every frame while the clip runs (see AdvMoveBodyPatch postfix).</summary>
+    public static void KeepAnimating(Player player)
+    {
+        try
+        {
+            if (player.BodyAnimatorCommon != null)
+            {
+                player.BodyAnimatorCommon.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
+        }
+        catch { }
+    }
+
     private static void SetMoveBase(Player player)
     {
+        KeepAnimating(player);
         try
         {
             MovementContext mc = player.MovementContext;
@@ -1151,11 +1510,31 @@ public static class BotAdvancedMoves
     /// <summary>Every frame (SAINPlugin.Update).</summary>
     public static void Tick()
     {
-        if (_moves.Count == 0 && _bodyUntil.Count == 0 && _holdProneUntil.Count == 0 && _afterDive.Count == 0)
+        if (_moves.Count == 0 && _bodyUntil.Count == 0 && _holdProneUntil.Count == 0 && _afterDive.Count == 0 && _jumpCarry.Count == 0)
         {
             return;
         }
         float now = Time.time;
+        if (_jumpCarry.Count > 0)
+        {
+            // The jump state may be entered a frame after TryJump and read the (slow) body speed then: set it again.
+            _scratch.Clear();
+            foreach (var pair in _jumpCarry)
+            {
+                if (pair.Key == null || now > pair.Value.Until)
+                {
+                    _scratch.Add(pair.Key);
+                }
+                else
+                {
+                    SetJumpSpeed(pair.Key, pair.Value.Dir);
+                }
+            }
+            foreach (Player player in _scratch)
+            {
+                _jumpCarry.Remove(player);
+            }
+        }
         if (_holdProneUntil.Count > 0)
         {
             _scratch.Clear();
@@ -1237,6 +1616,10 @@ public static class BotAdvancedMoves
     private static void Step(Move move, float now, float dt)
     {
         Player player = move.Player;
+        if (SamplePose(move, player, now))
+        {
+            return;
+        }
         if (player.MovementContext.PoseLevel > 0.05f)
         {
             player.MovementContext.SetPoseLevel(0f, true);
@@ -1348,7 +1731,7 @@ public static class BotAdvancedMoves
                 // the bot stood up as it faded): SAIN's lay flag alone doesn't put EFT's body down. Go prone through the movement
                 // state, the way the mod does it for a player, and hold it (Tick).
                 GoProne(move.Bot, player);
-                _holdProneUntil[player] = Time.time + DIVE_PRONE_HOLD;
+                _holdProneUntil[player] = Time.time + (move.QuickRise ? DIVE_PRONE_HOLD_UNDER_FIRE : DIVE_PRONE_HOLD);
                 _holdBots[player] = move.Bot;
             }
             AdvancedMovementInterop.Release(player, normal ? DIVE_PRONE_HANDOVER : 0f);
@@ -1359,7 +1742,7 @@ public static class BotAdvancedMoves
         }
         // A dive's clip is stopped while the body is still held prone (hold 1.4 s): stopped 0.2 s into EFT's stand-up
         // (old BODY_TAIL 1.6 s) it cut into the get-up animation (sim-H w011 shaking).
-        _bodyUntil[player] = Time.time + (move.Kind == EKind.Dive && normal ? Mathf.Min(BODY_TAIL, DIVE_PRONE_HOLD - 0.2f) : BODY_TAIL);
+        _bodyUntil[player] = Time.time + (move.Kind == EKind.Dive && normal ? Mathf.Min(BODY_TAIL, (move.QuickRise ? DIVE_PRONE_HOLD_UNDER_FIRE : DIVE_PRONE_HOLD) - 0.2f) : BODY_TAIL);
         string what = move.Kind == EKind.Dive ? "dive" : "slide";
         TacticDiagnostics.Count($"advmove.{what}.{(normal ? "done" : "aborted")}");
         if (s?.TestModeAlways == true)
@@ -1372,7 +1755,123 @@ public static class BotAdvancedMoves
         {
             Vector3 net = player.Position - move.StartPos;
             net.y = 0f;
-            RaidJournal.Line($"[AdvMove] {player.Profile?.Nickname} {what} {(normal ? "done" : "aborted")}{(reason != null ? " (" + reason + ")" : "")} {Time.time - move.Started:0.00}s moved={move.Moved:0.0}m net={net.magnitude:0.0}m blocked={move.Blocked} prone={player.IsInPronePose} head={HeadHeight(player):0.00}m pose={player.MovementContext?.PoseLevel:0.00}");
+            RaidJournal.Line($"[AdvMove] {player.Profile?.Nickname} {what} {(normal ? "done" : "aborted")}{(reason != null ? " (" + reason + ")" : "")} {Time.time - move.Started:0.00}s moved={move.Moved:0.0}m net={net.magnitude:0.0}m blocked={move.Blocked} prone={player.IsInPronePose} head={HeadHeight(player):0.00}m pose={player.MovementContext?.PoseLevel:0.00} body: headMin={move.HeadMin:0.00}m head@0.3s={move.HeadAt03:0.00}m headOverPelvisMin={move.HeadOverPelvisMin:0.00}m clip={move.Clip} {move.StartDetail}");
+        }
+        // A blocked slide ends at the obstacle - no jump into it.
+        if (normal && move.JumpOut && move.Kind == EKind.Slide && !move.Blocked)
+        {
+            JumpOut(move);
+        }
+    }
+
+    /// <summary>zzap 12-01 (user: these poses must never show): head this far below the pelvis = the body flipped over (sim-L
+    /// _-novichok-_ -0.24 m, w014); a slide whose head is still this high 0.3 s in did not go down (copied-skeleton glides
+    /// 0.91-0.93 m, normal slides 0.71-0.79 m).</summary>
+    private const float FLIP_HEAD_UNDER_PELVIS = -0.1f;
+    private const float DIVE_LAND_FLIP = -0.3f;
+    private const float SLIDE_NOT_DOWN_HEAD = 0.85f;
+    /// <summary>Only in this window (sim-O: Lvl55Raids934 was cut at 1.24 s - the head rises again as the slide ends).</summary>
+    private const float SLIDE_NOT_DOWN_CHECK = 0.3f;
+
+    /// <summary>zzap 12-01 (narrowing the flips): how the body and the frames the clip is laid on stood when it flipped.</summary>
+    private static string FlipDetail(Player player, Transform pelvis, Move move, float since)
+    {
+        try
+        {
+            MovementContext mc = player.MovementContext;
+            Vector3 charFwd = Flat(mc.TransformForwardVector);
+            Vector3 bodyFwd = Flat(player.Transform.forward);
+            Vector3 pelvisFwd = Flat(pelvis.forward);
+            float camDist = 0f;
+            try
+            {
+                camDist = Camera.main != null ? Vector3.Distance(Camera.main.transform.position, player.Position) : -1f;
+            }
+            catch { camDist = -1f; }
+            return $"| at {since:0.00}s pelvisUp={Vector3.Dot(pelvis.up, Vector3.up):0.00} pelvisRight={Vector3.Dot(pelvis.right, Vector3.up):0.00} "
+                + $"clipFrame-vs-body={Vector3.SignedAngle(bodyFwd, charFwd, Vector3.up):0} pelvis-vs-body={Vector3.SignedAngle(bodyFwd, pelvisFwd, Vector3.up):0} "
+                + $"slideDir-vs-body={Vector3.SignedAngle(bodyFwd, move.Direction, Vector3.up):0} state={mc.CurrentState?.Name} v={player.Velocity.magnitude:0.0} "
+                + $"visible={player.IsVisible} cam={camDist:0}m hands={player.HandsController?.GetType().Name}";
+        }
+        catch (Exception ex)
+        {
+            return "| detail failed: " + ex.Message;
+        }
+    }
+
+    /// <summary>Bots whose body showed a flip or a slide that didn't go down: no more moves for them this raid.</summary>
+    private static readonly HashSet<Player> _badBody = new();
+
+    /// <summary>
+    /// Every step: lowest head, head-over-pelvis (negative = upside down), head 0.3 s in, and whether the mod's clip runs.
+    /// zzap 12-01: a flipped body or a slide that stays crouched is cut at once (clip stopped, move aborted, the bot never moves
+    /// again this raid) - true when the move was ended.
+    /// </summary>
+    private static bool SamplePose(Move move, Player player, float now)
+    {
+        try
+        {
+            Transform head = player.PlayerBones?.Head?.Original;
+            Transform pelvis = player.PlayerBones?.Pelvis?.Original;
+            if (head == null)
+            {
+                return false;
+            }
+            float h = head.position.y - player.Position.y;
+            float since = now - move.Started;
+            if (since >= 0.1f)
+            {
+                move.HeadMin = Mathf.Min(move.HeadMin, h);
+                if (pelvis != null)
+                {
+                    move.HeadOverPelvisMin = Mathf.Min(move.HeadOverPelvisMin, head.position.y - pelvis.position.y);
+                }
+            }
+            if (move.HeadAt03 < 0f && since >= 0.3f)
+            {
+                move.HeadAt03 = h;
+            }
+            if (move.StartDetail == null && since >= 0.09f && pelvis != null)
+            {
+                move.StartDetail = FlipDetail(player, pelvis, move, since);
+            }
+            if (move.Clip == "?" && since >= 0.1f)
+            {
+                bool? active = AdvancedMovementInterop.ClipActive(player);
+                move.Clip = active == null ? "unknown" : active.Value ? "on" : "OFF";
+            }
+            string bad = null;
+            // From the first step on (sim-M: Coco was already 0.23 m upside down at 0.10 s).
+            // 12-01 sim-R w054 (filmed: a normal dive, cut on landing): a dive lands belly-down head first, the head on the
+            // ground 0.15 m under the hips - only past DIVE_LAND_FLIP is a landing body upside down.
+            float flipLimit = move.Kind == EKind.Dive && move.Phase == 1 ? DIVE_LAND_FLIP : FLIP_HEAD_UNDER_PELVIS;
+            if (pelvis != null && head.position.y - pelvis.position.y < flipLimit)
+            {
+                bad = $"body flipped (head {head.position.y - pelvis.position.y:0.00} m under the pelvis) {FlipDetail(player, pelvis, move, since)}";
+            }
+            else if (move.Kind == EKind.Slide && !move.Released && since >= SLIDE_NOT_DOWN_CHECK && since < SLIDE_NOT_DOWN_CHECK + 0.25f && h > SLIDE_NOT_DOWN_HEAD)
+            {
+                bad = $"slide did not go down (head {h:0.00} m after {since:0.00}s)";
+            }
+            if (bad == null)
+            {
+                return false;
+            }
+            _badBody.Add(player);
+            TacticDiagnostics.Count("advmove.badBody");
+            if (RaidJournal.IsOpen)
+            {
+                RaidJournal.Line($"[AdvMove] {player.Profile?.Nickname} {(move.Kind == EKind.Dive ? "dive" : "slide")} cut: {bad} - clip stopped, no more moves for this bot this raid");
+            }
+            AdvancedMovementInterop.Stop(player);
+            _holdProneUntil.Remove(player);
+            Finish(move, false, "bad body pose");
+            _bodyUntil.Remove(player);
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 

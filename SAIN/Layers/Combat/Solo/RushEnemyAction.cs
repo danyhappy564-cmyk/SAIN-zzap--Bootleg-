@@ -55,7 +55,10 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
         {
             return;
         }
-        checkJumpEnemyInSight();
+        if (checkJumpEnemyInSight())
+        {
+            return;
+        }
         if (Bot.Mover.Running)
         {
             Bot.Mover.ActivePath?.RequestEndSprint(ESprintUrgency.None, "enemy in sight");
@@ -68,6 +71,11 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
     {
         if (!Shoot.ShootAnyVisibleEnemies(_enemy))
         {
+            if (_chase?.RunInLook == true && Bot.Steering.LookToMovingDirection(true))
+            {
+                // zzap 12-01: corner slide run-in - eyes down the run so the sprint holds (CornerChase.RunInLook)
+                return;
+            }
             if (_chase?.LookPoint != null)
             {
                 // Corner chase: eyes (and the prefire) on the corner he went around.
@@ -96,6 +104,12 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
             if (cornerCount > 2 && (corners[cornerCount - 2] - Bot.Position).sqrMagnitude < 1f)
             {
                 TryJumpTimer = Time.time + 3f;
+                // zzap 12-02 (user: "기존 점프샷도 되고 질주 점프 슬라이딩 샷도 되게"): Advanced Movement installed - a sprint slide
+                // shot along the path past the corner instead of the jump, sometimes; otherwise the jump as before.
+                if (BotAdvancedMoves.TrySprintSlideShot(Bot, _enemy, false, corners[cornerCount - 1] - corners[cornerCount - 2]))
+                {
+                    return;
+                }
                 if (Bot.Mover.TryJumpMoving(Bot.Player.Velocity, RUSH_JUMP_MIN_SPEED)) Bot.Mover.MarkJump("rush");
             }
         }
@@ -106,11 +120,12 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
     // needs the bot already running (EFT keeps the take-off speed).
     private const float RUSH_JUMP_MIN_SPEED = 2f;
 
-    private void checkJumpEnemyInSight()
+    /// <returns>true = a sprint slide shot started instead of the jump (the caller leaves the bot to it).</returns>
+    private bool checkJumpEnemyInSight()
     {
         if (!Bot.Info.FileSettings.Move.JUMP_TOGGLE || !GlobalSettingsClass.Instance.Move.JUMP_TOGGLE)
         {
-            return;
+            return false;
         }
         if (_shallTryJump)
         {
@@ -121,6 +136,12 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
             else if (TryJumpTimer < Time.time && Bot.Player.IsSprintEnabled)
             {
                 TryJumpTimer = Time.time + 3f;
+                // zzap 12-02 (user: "기존 점프샷도 되고 질주 점프 슬라이딩 샷도 되게"): Advanced Movement installed - a sprint slide
+                // shot at the enemy in front instead of this jump shot, sometimes; otherwise the jump shot as before.
+                if (BotAdvancedMoves.TrySprintSlideShot(Bot, _enemy, true))
+                {
+                    return true;
+                }
                 // zzap (2026-10-20, 1st-stage review): the chance roll ignored CanBunnyHop; disabled personalities must not roll or start it.
                 if (Bot.Info.PersonalitySettings.Rush.CanBunnyHop && !_shallBunnyHop && SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Roll($"bunnyHop.{Bot.Info.Personality}", Bot.Info.PersonalitySettings.Rush.BunnyHopChance))
                 {
@@ -129,6 +150,7 @@ internal class RushEnemyAction(BotOwner bot) : BotAction(bot, nameof(RushEnemyAc
                 if (Bot.Mover.TryJumpMoving(Bot.Player.Velocity, RUSH_JUMP_MIN_SPEED)) Bot.Mover.MarkJump("rush");
             }
         }
+        return false;
     }
 
     private void checkUpdateMove()

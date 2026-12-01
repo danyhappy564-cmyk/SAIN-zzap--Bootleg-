@@ -136,6 +136,17 @@ public class EnemyEvents
         {
             OnEnemyShot?.Invoke(Enemy);
             BookJumpHit();
+            // zzap 12-01: hits while sliding/diving or in the air, against advmove.shot.move / .air (AdvMoveShotPatch)
+            var shooter = Enemy.Bot?.Player;
+            if (shooter != null && SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.CountOn)
+            {
+                if (SAIN.Patches.Movement.AdvMoveShotPatch.LastShot.TryGetValue(shooter.ProfileId, out var shot) && UnityEngine.Time.time - shot.time < 0.6f)
+                {
+                    string k = shot.air ? "advmove.hit.air" : "advmove.hit.move";
+                    SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count(k);
+                    SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count(k + (shot.near ? ".near" : ".far"));
+                }
+            }
         }
     }
 

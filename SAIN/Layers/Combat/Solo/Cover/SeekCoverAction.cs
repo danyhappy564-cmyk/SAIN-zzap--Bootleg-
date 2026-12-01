@@ -139,6 +139,9 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
         return BotAdvancedMoves.TryEvasiveMove(Bot, threat, coverDistance, fire ? (seen ? "fire+seen" : "fire") : "seen");
     }
 
+    private const float COVER_SLIDE_SEEN_RANGE = 50f;
+    private const float COVER_SLIDE_FACEOFF_RANGE = 20f;
+
     private bool TryCoverSlide(Enemy enemy)
     {
         if (!AdvancedMovementInterop.BotMotionReady || !Bot.Player.IsSprintEnabled)
@@ -155,7 +158,17 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
         // slide "for no reason" is fine - w003's problem was the standing body - and cover slides had become rare. Restored.)
         bool fire = memory != null && memory.UnderFireTime > 0f && Time.time - memory.UnderFireTime < 3f;
         bool seen = enemy != null && (enemy.IsVisible || (enemy.Seen && enemy.TimeSinceSeen < 3f));
-        return (fire || seen) && BotAdvancedMoves.TryCoverSlide(Bot, point, point.Position, fire ? (seen ? "fire+seen" : "fire") : "seen");
+        // zzap 12-01 (user chose "A" after the journal review: 12 of 73 cover slides with the enemy 63-119 m off, unseen, no
+        // shots): seeing the enemy alone counts only when it is within COVER_SLIDE_SEEN_RANGE; shots still count at any range.
+        if (!fire && seen && (enemy.EnemyPosition - Bot.Position).sqrMagnitude > COVER_SLIDE_SEEN_RANGE * COVER_SLIDE_SEEN_RANGE)
+        {
+            return false;
+        }
+        // zzap 12-01 (user on factory-air-fix w011 - sliding into cover 15 m from an enemy it is looking at: "이런 상황 좋았는데 잘
+        // 안나오는거 같더라"): a close face-off (enemy in sight now, within COVER_SLIDE_FACEOFF_RANGE) rolls twice the chance.
+        bool faceOff = enemy != null && enemy.IsVisible && (enemy.EnemyPosition - Bot.Position).sqrMagnitude <= COVER_SLIDE_FACEOFF_RANGE * COVER_SLIDE_FACEOFF_RANGE;
+        string why = (fire ? (seen ? "fire+seen" : "fire") : "seen") + (faceOff ? " face-off" : "");
+        return (fire || seen) && BotAdvancedMoves.TryCoverSlide(Bot, point, point.Position, why, faceOff);
     }
 
     private CoverPoint CoverAhead()
