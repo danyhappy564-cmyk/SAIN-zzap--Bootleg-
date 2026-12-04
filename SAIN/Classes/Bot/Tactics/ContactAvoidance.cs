@@ -363,7 +363,15 @@ public sealed class ContactAvoidance
             _until = now + s.WithdrawalTime;
             TacticDiagnostics.Count("withdraw.reachedCover");
         }
-        decision = _arrived || _destination == null ? ECombatDecision.Freeze : ECombatDecision.SeekCover;
+        // Holding still in the withdrawal cover ends when shot at: SeekCover lets SAIN's cover logic hold, shift or escape a
+        // spotted point instead (P10 - a freeze must break on incoming fire).
+        bool underFire = bot.BotOwner.Memory.IsUnderFire || bot.Medical.TimeLastShot > 0f && bot.Medical.TimeSinceShot < 3f;
+        bool hold = (_arrived || _destination == null) && !underFire;
+        if ((_arrived || _destination == null) && underFire)
+        {
+            TacticDiagnostics.Count("withdraw.holdBrokenByFire");
+        }
+        decision = hold ? ECombatDecision.Freeze : ECombatDecision.SeekCover;
         why = "withdraw:" + _reason;
         if (!_announced)
         {
