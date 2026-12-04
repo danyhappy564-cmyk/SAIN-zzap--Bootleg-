@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EFT;
 using SAIN.Components;
 using SAIN.Preset.Shared.Enums;
@@ -49,6 +50,8 @@ public static class SimLabOddity
         public int LastBullets = -1;
         public float LastShotOrReload = -1f;
         public readonly Queue<string> Decisions = new();
+        /// <summary>12-04: "decision/reason" of the same samples as Decisions, so a flip-flop says what it flipped between.</summary>
+        public readonly Queue<string> Steps = new();
         public readonly Dictionary<string, float> Since = new();
         public readonly HashSet<string> Flagged = new();
         public bool HasPos;
@@ -93,6 +96,7 @@ public static class SimLabOddity
             s.Since.Clear();
             s.Flagged.Clear();
             s.Decisions.Clear();
+            s.Steps.Clear();
             s.HasPos = false;
             s.LastBullets = -1;
         }
@@ -121,6 +125,7 @@ public static class SimLabOddity
                 TacticDiagnostics.Count("oddity.flipFlop.goalChangedReset");
             }
             s.Decisions.Clear();
+            s.Steps.Clear();
             s.Since.Remove("flipFlop");
             s.Flagged.Remove("flipFlop");
             s.LastGoalId = goalId;
@@ -130,10 +135,15 @@ public static class SimLabOddity
         if (!squadActing)
         {
             s.Decisions.Enqueue(decision);
+            s.Steps.Enqueue($"{decision}/{reason}");
         }
         while (s.Decisions.Count > 5)
         {
             s.Decisions.Dequeue();
+        }
+        while (s.Steps.Count > 5)
+        {
+            s.Steps.Dequeue();
         }
 
         var enemy = bot.GoalEnemy;
@@ -222,7 +232,15 @@ public static class SimLabOddity
                 continue;
             }
             s.Flagged.Add(kind);
-            Record(kind, player, bot, decision, reason, layer, enemyDist, visible, angle, speed, bullets, now - since);
+            string why = reason;
+            if (kind == "flipFlop")
+            {
+                // 12-04 (8.2 Customs 12 -> 29 flip-flops, the record had only the last decision): keep the whole window, and count
+                // the pair of steps it went back and forth between so the counters show which decisions dither
+                why = string.Join(" > ", s.Steps);
+                TacticDiagnostics.Count("oddity.flipFlop.steps." + string.Join("|", s.Steps.Distinct().OrderBy(x => x)));
+            }
+            Record(kind, player, bot, decision, why, layer, enemyDist, visible, angle, speed, bullets, now - since);
         }
     }
 
