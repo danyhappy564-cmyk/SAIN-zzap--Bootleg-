@@ -708,7 +708,52 @@ public sealed class ContactAvoidance
     private static bool Leaving(BotComponent bot)
     {
         SAINExtract extract = bot.Memory.Extract;
-        return bot.Info.ForceExtract || extract.ExfilPosition.HasValue && extract.ExtractReason != EExtractReason.None;
+        if (bot.Info.ForceExtract || extract.ExfilPosition.HasValue && extract.ExtractReason != EExtractReason.None)
+        {
+            return true;
+        }
+        return OrbitExtracting(bot.ProfileId);
+    }
+
+    // ORBIT's public read-only telemetry (Orbit.Api.OrbitTelemetry.GetBotObjective(profileId).ExtractReason, same lookup as
+    // SimLabProbe and COMET): a bot ORBIT is walking out of the raid counts as leaving. Without ORBIT, or on an API mismatch, off.
+    private static bool _orbitLooked;
+    private static Func<string, object> _orbitObjective;
+    private static System.Reflection.FieldInfo _orbitExtractReason;
+
+    private static bool OrbitExtracting(string profileId)
+    {
+        if (!_orbitLooked)
+        {
+            _orbitLooked = true;
+            try
+            {
+                var method = HarmonyLib.AccessTools.TypeByName("Orbit.Api.OrbitTelemetry")?.GetMethod("GetBotObjective", [typeof(string)]);
+                var field = method?.ReturnType.GetField("ExtractReason");
+                if (field?.FieldType == typeof(string) && !method.ReturnType.IsValueType)
+                {
+                    _orbitObjective = (Func<string, object>)Delegate.CreateDelegate(typeof(Func<string, object>), method);
+                    _orbitExtractReason = field;
+                }
+            }
+            catch
+            {
+                _orbitObjective = null;
+            }
+        }
+        if (_orbitObjective == null || string.IsNullOrEmpty(profileId))
+        {
+            return false;
+        }
+        try
+        {
+            return _orbitObjective(profileId) is { } objective && _orbitExtractReason.GetValue(objective) is string { Length: > 0 };
+        }
+        catch
+        {
+            _orbitObjective = null;
+            return false;
+        }
     }
 
     private static bool IsScav(Enemy enemy)
