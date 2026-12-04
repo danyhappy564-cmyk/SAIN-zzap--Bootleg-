@@ -708,7 +708,12 @@ public sealed class ContactAvoidance
     private static bool Leaving(BotComponent bot)
     {
         SAINExtract extract = bot.Memory.Extract;
-        return bot.Info.ForceExtract || extract.ExfilPosition.HasValue && extract.ExtractReason != EExtractReason.None;
+        if (bot.Info.ForceExtract || extract.ExfilPosition.HasValue && extract.ExtractReason != EExtractReason.None)
+        {
+            return true;
+        }
+        // A bot the overhaul mod is walking out of the raid counts too (read-only, ExtractOrbitBridge.cs).
+        return ExtractObjectiveBridge.Leaving(bot.ProfileId);
     }
 
     private static bool IsScav(Enemy enemy)
