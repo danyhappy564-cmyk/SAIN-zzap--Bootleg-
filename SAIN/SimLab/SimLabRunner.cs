@@ -973,6 +973,10 @@ public sealed class SimLabRunner : MonoBehaviour
         _firstSquadsPending = false;
         _firstSquadsAt = now;
         Logger.LogWarning($"[SimLab] first squads after {waited:0}s (bot profiles loaded {profiles}, ABPS ready {abps})");
+        if (SimLabBundleWarmup.LastNote != null)
+        {
+            _notes.Add($"로딩 화면 번들 미리 불러오기 — {SimLabBundleWarmup.LastNote}");
+        }
         if (!(profiles && abps))
         {
             _notes.Add($"첫 분대를 60초 기다린 뒤 부름 (봇 프로필 준비 {profiles}, ABPS 준비 {abps})");
