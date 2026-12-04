@@ -68,7 +68,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Remake8.1 · 2026-12-02</span><span lang="en">Latest Remake8.1 · 2026-12-02</span></span>
+        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Remake8.2 · 2026-12-04</span><span lang="en">Latest Remake8.2 · 2026-12-04</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
@@ -156,8 +156,8 @@
     <div class="tabs" role="tablist" aria-label="Tactic groups">
       <button role="tab" id="t-door" aria-controls="p-door" aria-selected="true"><span lang="ko">문 전술</span><span lang="en">Doors</span><span class="n">6</span></button>
       <button role="tab" id="t-cqb" aria-controls="p-cqb" aria-selected="false" tabindex="-1"><span lang="ko">근접전</span><span lang="en">Close combat</span><span class="n">6</span></button>
-      <button role="tab" id="t-brain" aria-controls="p-brain" aria-selected="false" tabindex="-1"><span lang="ko">판단</span><span lang="en">Decisions</span><span class="n">6</span></button>
-      <button role="tab" id="t-squad" aria-controls="p-squad" aria-selected="false" tabindex="-1"><span lang="ko">분대</span><span lang="en">Squad</span><span class="n">6</span></button>
+      <button role="tab" id="t-brain" aria-controls="p-brain" aria-selected="false" tabindex="-1"><span lang="ko">판단</span><span lang="en">Decisions</span><span class="n">9</span></button>
+      <button role="tab" id="t-squad" aria-controls="p-squad" aria-selected="false" tabindex="-1"><span lang="ko">분대</span><span lang="en">Squad</span><span class="n">10</span></button>
       <button role="tab" id="t-sound" aria-controls="p-sound" aria-selected="false" tabindex="-1"><span lang="ko">소리·빛</span><span lang="en">Sound &amp; light</span><span class="n">6</span></button>
     </div>
 
@@ -227,6 +227,15 @@
         <div class="card"><h3><span lang="ko">위협 기준 목표 선택</span><span lang="en">Threat-based targeting</span></h3>
           <p><span lang="ko">지금 나를 쏘는 적이 원래 목표보다 위험하면 안 보여도 그쪽으로 바꿉니다. PMC끼리 싸우다 스캐브가 나오면 둘 다 스캐브만 쏘던 "티밍"을 막습니다.</span><span lang="en">If someone shooting at it is a bigger threat than its current target, it switches — even if unseen. Stops two PMCs from both turning on a scav mid-fight.</span></p>
           <div class="meta"><span class="tag who"><span lang="ko">전원</span><span lang="en">All</span></span><span class="tag">Threat Targeting</span></div></div>
+        <div class="card"><h3><span lang="ko">불리하면 후퇴 · 교전 피하기</span><span lang="en">Withdraw · avoid the fight</span></h3>
+          <p><span lang="ko">분대원이 쓰러지거나, 수가 밀리거나, 쏠 탄이 떨어지면 성격별 확률(겁쟁이 75% ~ 공격형 10%)로 위협 반대쪽 엄폐로 빠져 25초 버팁니다. 버티다 맞으면 바로 엄폐 행동으로 바꿉니다. 값진 짐을 들었거나 탈출하러 가는 봇은 먼저 본 적을 지나가게 두기도 합니다. COMET(Chazut)에서 가져왔습니다.</span><span lang="en">After a squadmate goes down, when outnumbered or out of usable ammo, it rolls by personality (Coward 75% to aggressive 10%) to fall back to cover away from the threat and hold 25 s; taking fire while holding switches to cover behaviour at once. A bot with valuable cargo or on its way out may let an enemy it saw first pass. Ported from COMET (Chazut).</span></p>
+          <div class="meta"><span class="tag who">PMC</span><span class="tag">Avoid &amp; Withdraw (zzap)</span><span class="tag">Remake8.2</span></div></div>
+        <div class="card"><h3><span lang="ko">멀리서 기습 · 안 풀리는 수색</span><span lang="en">Distant ambush · stuck searches</span></h3>
+          <p><span lang="ko">본 적 없는 적에게 80m 밖에서 맞으면 3초 동안 엄폐부터 찾습니다. 수색하겠다고 정해 놓고 길이 있는데도 45초 동안 한 자리에 서 있기만 하면 그 접촉을 놓고 다른 일로 넘어갑니다. COMET(Chazut)에서 가져왔습니다.</span><span lang="en">Shot from 80 m+ by an enemy it never saw, it looks for cover first for 3 s. A search that never gets moving — a path is there but the bot stands in one place for 45 s — is dropped so the bot gets on with something else. Ported from COMET (Chazut).</span></p>
+          <div class="meta"><span class="tag who">PMC</span><span class="tag">Distant Hit · Search</span><span class="tag">Remake8.2</span></div></div>
+        <div class="card"><h3><span lang="ko">실내 돌격소총 · 응급처치 정리</span><span lang="en">Indoor rifle · first-aid sense</span></h3>
+          <p><span lang="ko">볼트액션과 돌격소총을 둘 다 든 봇은 실내에서 돌격소총으로 바꾸고, 문턱을 드나들 때마다 총을 바꾸지 않게 최소 15초 유지합니다. 더 고칠 게 없는 부위에 응급처치를 반복하지 않고, 출혈을 못 막는 지혈 용품은 다른 것으로 바꿉니다. COMET(Chazut)에서 가져왔습니다.</span><span lang="en">A bot carrying a bolt-action and an assault rifle takes the rifle indoors and keeps it at least 15 s, so it does not swap at every doorway. No more first aid on a limb that needs nothing, and a bleed kit that can't stop the bleed is swapped. Ported from COMET (Chazut).</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">전원</span><span lang="en">All</span></span><span class="tag">Indoor Rifle · First Aid</span><span class="tag">Remake8.2</span></div></div>
       </div>
     </div>
 
