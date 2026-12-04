@@ -91,6 +91,7 @@ public sealed class SimLabRunner : MonoBehaviour
     private bool _nextIsA = true;
     private bool _reserveEmptyNoted;
     private float _waitingSince = -1f;
+    private int _waitingAlive;
     private bool _firstSquadsPending;
     private bool _probeErrorLogged;
     private bool _waitingNoted;
@@ -994,7 +995,11 @@ public sealed class SimLabRunner : MonoBehaviour
             _waitingSince = -1f;
             return;
         }
-        if (_waitingSince < 0f)
+        // 12-04: with squads called every RespawnSeconds there is nearly always one on its way, so "total > alive for 45 s" also
+        // fired while bots kept arriving. Stuck now means no new bot appeared in those 45 s.
+        bool arrived = alive > _waitingAlive;
+        _waitingAlive = alive;
+        if (_waitingSince < 0f || arrived)
         {
             _waitingSince = now;
             return;
