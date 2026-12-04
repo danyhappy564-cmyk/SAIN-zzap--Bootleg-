@@ -106,6 +106,7 @@ public sealed class ContactAvoidance
     private CoverPoint _rejected;
     private float _nextMove;
     private bool _arrived;
+    private float _fireUntil;
 
     // Avoidance: one personal roll per enemy per minute, declined rolls included.
     private readonly Dictionary<string, Encounter> _encounters = [];
@@ -341,7 +342,9 @@ public sealed class ContactAvoidance
         }
         if (_destination != null)
         {
-            _arrived = _destination.BotInThisCover || (_destination.Position - bot.Position).sqrMagnitude <= 1.5f * 1.5f;
+            // zzap 8.2 (12-04 harness flipFlop 12->29, 22 of them here): once at the cover the bot stays arrived until that
+            // cover is dropped - standing on the 1.5 m line flipped Freeze <-> SeekCover every sample.
+            _arrived = _arrived || _destination.BotInThisCover || (_destination.Position - bot.Position).sqrMagnitude <= 1.5f * 1.5f;
         }
         else if (now >= _nextMove)
         {
@@ -354,6 +357,14 @@ public sealed class ContactAvoidance
         }
         if (_destination == null && !CoverProtects(bot))
         {
+            if (_settled && active)
+            {
+                // zzap 8.2 (12-04): the held cover was lost (spotted or gone) and none is at hand - the withdrawal is over. Before,
+                // it fell back to the normal decision for a second and then withdrew again, over and over.
+                _until = now;
+                TacticDiagnostics.Count("withdraw.end.coverLost");
+                return false;
+            }
             TacticDiagnostics.Count("withdraw.skip.noCover");
             return false;
         }
@@ -366,6 +377,12 @@ public sealed class ContactAvoidance
         // Holding still in the withdrawal cover ends when shot at: SeekCover lets SAIN's cover logic hold, shift or escape a
         // spotted point instead (P10 - a freeze must break on incoming fire).
         bool underFire = bot.BotOwner.Memory.IsUnderFire || bot.Medical.TimeLastShot > 0f && bot.Medical.TimeSinceShot < 3f;
+        // zzap 8.2 (12-04): a broken hold stays broken for 3 s after the last fire, so on-off fire does not flip it every sample.
+        if (underFire)
+        {
+            _fireUntil = now + 3f;
+        }
+        underFire = underFire || now < _fireUntil;
         bool hold = (_arrived || _destination == null) && !underFire;
         if ((_arrived || _destination == null) && underFire)
         {
@@ -433,6 +450,7 @@ public sealed class ContactAvoidance
         _destination = _rejected = null;
         _nextMove = now;
         _arrived = false;
+        _fireUntil = 0f;
         return true;
     }
 
@@ -586,6 +604,7 @@ public sealed class ContactAvoidance
             _destination = _rejected = null;
             _nextMove = now;
             _arrived = false;
+            _fireUntil = 0f;
             if (TryWithdraw(bot, enemy, s, ref decision, ref why))
             {
                 choice.Action = Avoid.None;
