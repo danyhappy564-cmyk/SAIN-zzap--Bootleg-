@@ -107,6 +107,8 @@ public class SAINSelfActionClass : BotComponentClassBase
         if (_firstAidTimer < Time.time && heal.ShallStartUse())
         {
             _firstAidTimer = Time.time + 5f;
+            // zzap 8.2 (COMET 1.3.0 H01): a bleed kit that can't pay for the bleed after the HP it spends is swapped for one that can.
+            SAIN.Patches.Medical.FirstAidCost.FundBleedKit(Bot, heal);
             heal.TryApplyToCurrentPart();
             return true;
         }
