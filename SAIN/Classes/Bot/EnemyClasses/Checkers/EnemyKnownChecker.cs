@@ -85,6 +85,17 @@ public class EnemyKnownChecker(EnemyData enemyData)
             return false;
         }
 
+        // zzap 8.2 (from COMET 1.3.0 P09 by Chazut, MIT): on Reserve a PMC spent over five minutes in Search on an unvisited
+        // contact 29 m away with a complete path and no search movement at all. Search.ForgetUnstartedSearch seconds (45) of that
+        // with the same evidence, spot and destination lets the contact go; seeing or hearing him again brings him back.
+        if (_unstartedSearch.Observe(currentTime, places.TimeLastKnownUpdated, Enemy.Bot.Position, places.LastKnownPlace.Position,
+            SearchNeverStarted(places.LastKnownPlace),
+            SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetUnstartedSearch ?? 0f))
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotUnstartedSearch");
+            return false;
+        }
+
         if (timeSinceUpdate <= forgetEnemyTime)
         {
             return true;
@@ -120,6 +131,35 @@ public class EnemyKnownChecker(EnemyData enemyData)
             && !bot.Mover.Moving && bot.Mover.ActivePath == null
             && Enemy.Path.PathToEnemyStatus != UnityEngine.AI.NavMeshPathStatus.PathComplete
             && !Enemy.Events.OnSearch.Value
+            && bot.Aim.AimStatus == global::AimStatus.NoTarget
+            && !bot.Suppression.IsSuppressed
+            && bot.BotOwner.ShootData?.Shooting != true
+            && bot.BotOwner.Memory?.IsUnderFire != true;
+    }
+
+    private readonly UnreachableContactWatch _unstartedSearch = new();
+
+    /// <summary>COMET 1.3.0 P09's test: the bot's goal enemy, a PMC, hidden, spot not yet visited, Search with no self or squad
+    /// action, SAIN's search on this enemy and this spot but in no search move, a complete path to him, no path running, and not
+    /// aiming, shooting, suppressed or under fire.</summary>
+    private bool SearchNeverStarted(SAIN.SAINComponent.Classes.EnemyClasses.EnemyPlace place)
+    {
+        var bot = Enemy.Bot;
+        if (bot == null || !ReferenceEquals(bot.GoalEnemy, Enemy) || Enemy.IsVisible || !bot.Info.Profile.IsPMC
+            || place.HasArrivedPersonal || place.HasArrivedSquad)
+        {
+            return false;
+        }
+        var decision = bot.Decision;
+        var search = bot.Search;
+        return decision.CurrentCombatDecision == SAIN.Preset.Shared.Enums.ECombatDecision.Search
+            && decision.CurrentSelfDecision == SAIN.Preset.Shared.Enums.ESelfActionType.None
+            && decision.CurrentSquadDecision == SAIN.Preset.Shared.Enums.ESquadDecision.None
+            && search != null && search.SearchActive && search.CurrentState == SAIN.Models.Enums.ESearchMove.None
+            && ReferenceEquals(search.SearchTarget, Enemy) && ReferenceEquals(search.PathFinder?.TargetPlace, place)
+            && bot.CurrentAction is SAIN.Layers.Combat.Solo.SearchAction
+            && !bot.Mover.Moving && bot.Mover.ActivePath == null
+            && Enemy.Path.PathToEnemyStatus == UnityEngine.AI.NavMeshPathStatus.PathComplete
             && bot.Aim.AimStatus == global::AimStatus.NoTarget
             && !bot.Suppression.IsSuppressed
             && bot.BotOwner.ShootData?.Shooting != true

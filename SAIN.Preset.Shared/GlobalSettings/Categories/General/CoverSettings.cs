@@ -63,6 +63,12 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     public float ForgetUnreachableInCover = 45f;
 
     [DataMember]
+    [Name("Forget Enemy When Search Never Starts")]
+    [Description("Seconds. A PMC whose search on an unvisited spot never gets moving this long (a path is there, but it stands still with no news, not seeing, aiming, shooting nor shot at) lets that enemy go - hearing or seeing him again brings him back. 0 = off (from COMET 1.3.0 by Chazut: 45).")]
+    [MinMax(0f, 300f, 5f)]
+    public float ForgetUnstartedSearch = 45f;
+
+    [DataMember]
     [Name("No Bush Cover In Autumn / Winter")]
     [Description("In autumn, late autumn and winter the bushes are bare: a cover point that only a bush covers is not used, and neither is a spot standing inside a bush unless something solid (a trunk, rock or wall) is within 3 m toward the enemy. Summer and spring keep bushes as cover (from COMET by Chazut).")]
     public bool NoBushCoverInBareSeasons = true;
