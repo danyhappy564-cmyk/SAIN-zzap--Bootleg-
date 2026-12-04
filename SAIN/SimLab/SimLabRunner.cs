@@ -951,7 +951,12 @@ public sealed class SimLabRunner : MonoBehaviour
         NoteStuckSpawns(total, alive, now);
         TickBoss(info, now);
         int squad = Math.Max(1, info.SquadSizeMax);
-        if (total + squad > info.MaxAliveBots || now - _lastSpawn < Math.Max(5f, info.RespawnSeconds))
+        // 12-04 (user: "bots come in far too slowly", again): the old test was total + a full squad > MaxAliveBots, and a squad
+        // takes 10-40 s to load mid-raid (bundles one at a time). With one squad loading, a 10-bot Factory stopped calling at 5
+        // alive - the 12-04 induced run held 4-7 alive with calls 50-90 s apart instead of every 20 s. Now: call while alive +
+        // loading is under the cap (the game's own cap is MaxAliveBots + a squad, see SetMaxBots) and at most two squads load.
+        int loading = Math.Max(0, total - alive);
+        if (total >= info.MaxAliveBots || loading >= 2 * squad || now - _lastSpawn < Math.Max(5f, info.RespawnSeconds))
         {
             return;
         }
@@ -1131,7 +1136,8 @@ public sealed class SimLabRunner : MonoBehaviour
             Logger.LogWarning($"[SimLab] squad {_activated}: {wave.BossName} x{wave.BossEscortAmount}+1 in [{wave.BossZone}] (alive bots {_alive}, spawner total {spawner?.AllBotsWithDelayed ?? -1}, abpsOff {SimLab.Raid?.AbpsOff}, gravityOff {SimLab.Raid?.GravityOff})");
             if (TacticDiagnostics.LogOn)
             {
-                RaidJournal.Line($"[SimLab] squad {_activated}: {wave.BossName} x{wave.BossEscortAmount}+1 in [{wave.BossZone}] (alive bots {_alive})");
+                int loading = Math.Max(0, (spawner?.AllBotsWithDelayed ?? _alive) - _alive);
+                RaidJournal.Line($"[SimLab] squad {_activated}: {wave.BossName} x{wave.BossEscortAmount}+1 in [{wave.BossZone}] (alive bots {_alive}, still loading {loading})");
             }
         }
         catch (Exception ex)
