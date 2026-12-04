@@ -346,8 +346,10 @@ public sealed class ContactAvoidance
             // cover is dropped - standing on the 1.5 m line flipped Freeze <-> SeekCover every sample.
             _arrived = _arrived || _destination.BotInThisCover || (_destination.Position - bot.Position).sqrMagnitude <= 1.5f * 1.5f;
         }
-        else if (now >= _nextMove)
+        else if (!_settled && now >= _nextMove)
         {
+            // zzap 8.2 (12-04): a settled withdrawal holds the cover it has (or ends below) - looking for a new one every second
+            // sent a bot in cover back out, Freeze <-> SeekCover.
             _destination = Destination(bot, enemy);
             if (_destination == null)
             {
