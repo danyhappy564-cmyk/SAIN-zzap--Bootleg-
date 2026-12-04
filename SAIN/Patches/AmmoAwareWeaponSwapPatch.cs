@@ -73,9 +73,21 @@ public class NoReturnToEmptyMainPatch : ModulePatch
     public static bool PatchPrefix(BotWeaponSelector __instance)
     {
         BotOwner owner = __instance._owner;
-        if (owner == null || __instance.EquipmentSlot == __instance._mainWeapon || !SAINEnableClass.GetSAIN(owner.ProfileId, out _))
+        if (owner == null || __instance.EquipmentSlot == __instance._mainWeapon || !SAINEnableClass.GetSAIN(owner.ProfileId, out BotComponent bot))
         {
             return true;
+        }
+        // 8.2 in-game induced run (12-04 Factory, Bot8 T-5000M <-> HK 416A5 every ~1.5 s): SAIN drew the assault rifle in the
+        // second slot because the bot is indoors with a bolt-action main gun; with no enemy (or none seen for 30 s) this
+        // method drew the bolt-action straight back, and the indoor rule drew the rifle again. While SAIN holds the second
+        // gun on purpose (indoor rifle / long-range gun with ammo), leave it in hand - CombatWeaponClass puts it away itself.
+        if (bot?.CombatWeapon != null && bot.CombatWeapon.HoldsLongRangeByChoice)
+        {
+            if (_held.Add(owner.ProfileId))
+            {
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("weapon.keptByChoice");
+            }
+            return false;
         }
         var wm = owner.WeaponManager;
         if (wm?.info == null || !wm.info.TryGetValue(__instance._mainWeapon, out BotWeaponInfo main) || main == null)
