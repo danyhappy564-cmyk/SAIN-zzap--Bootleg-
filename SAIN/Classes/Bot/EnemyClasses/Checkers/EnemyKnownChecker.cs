@@ -93,6 +93,11 @@ public class EnemyKnownChecker(EnemyData enemyData)
         {
             // Diagnostic only: how often the idle-search state begins, so a run without any forgetting still shows it was seen.
             SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.unstartedSearch.seen");
+            if (SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.LogOn)
+            {
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.LogCloseCombat(
+                    $"[UnstartedSearch] [{Enemy.Bot.name}] idle in Search on [{Enemy.EnemyName}] {Enemy.KnownPlaces.LastKnownPlace?.DistanceToBot:0}m (path complete, no search move)");
+            }
         }
         _wasNeverStarted = neverStarted;
         if (_unstartedSearch.Observe(currentTime, places.TimeLastKnownUpdated, Enemy.Bot.Position, places.LastKnownPlace.Position,
@@ -100,6 +105,10 @@ public class EnemyKnownChecker(EnemyData enemyData)
             SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetUnstartedSearch ?? 0f))
         {
             SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotUnstartedSearch");
+            if (SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.LogOn)
+            {
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.LogCloseCombat($"[UnstartedSearch] [{Enemy.Bot.name}] forgets [{Enemy.EnemyName}] - search never started");
+            }
             return false;
         }
 

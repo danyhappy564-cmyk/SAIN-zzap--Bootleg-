@@ -78,6 +78,10 @@ public sealed class DistantHitCover
         _shooter = enemy.EnemyProfileId;
         _until = Time.time + 3f;
         TacticDiagnostics.Count("distantHit.noted");
+        if (TacticDiagnostics.LogOn)
+        {
+            TacticDiagnostics.LogCloseCombat($"[DistantHit] [{bot.name}] hit from {Vector3.Distance(shooter.Position, bot.Position):0}m by [{enemy.EnemyName}] (unseen) - cover wanted for 3 s");
+        }
     }
 
     /// <summary>True = seek cover from this enemy now (asked by EnemyDecisionClass for the goal enemy).</summary>
@@ -101,6 +105,10 @@ public sealed class DistantHitCover
         {
             _shooter = null;
             TacticDiagnostics.Count(PersonallySpotted(enemy) ? "distantHit.end.spotted" : "distantHit.end.inCover");
+            if (TacticDiagnostics.LogOn)
+            {
+                TacticDiagnostics.LogCloseCombat($"[DistantHit] [{bot.name}] end: {(PersonallySpotted(enemy) ? "spotted him" : "in cover")}");
+            }
             return false;
         }
         if (bot.EnemyController.VisibleEnemies.Count > 0)
@@ -110,18 +118,31 @@ public sealed class DistantHitCover
                 // diagnostic only, once per hit: another enemy in view keeps the normal fight going
                 _skipCounted = true;
                 TacticDiagnostics.Count("distantHit.skip.otherVisible");
+                if (TacticDiagnostics.LogOn)
+                {
+                    TacticDiagnostics.LogCloseCombat($"[DistantHit] [{bot.name}] skip: another enemy in view ({bot.EnemyController.VisibleEnemies.Count})");
+                }
             }
             return false;
         }
         if (!Usable(cover.CoverPoint_MovingTo) && !Usable(cover.CoverInUse) && !cover.CoverPoints.Exists(Usable))
         {
             TacticDiagnostics.Count("distantHit.skip.noCover");
+            if (TacticDiagnostics.LogOn && !_skipCounted)
+            {
+                _skipCounted = true;
+                TacticDiagnostics.LogCloseCombat($"[DistantHit] [{bot.name}] skip: no usable cover");
+            }
             return false;
         }
         if (!_counted)
         {
             _counted = true;
             TacticDiagnostics.Count("distantHit.cover");
+            if (TacticDiagnostics.LogOn)
+            {
+                TacticDiagnostics.LogCloseCombat($"[DistantHit] [{bot.name}] -> SeekCover from [{enemy.EnemyName}]");
+            }
         }
         return true;
     }
