@@ -86,13 +86,20 @@ public class EnemyKnownChecker(EnemyData enemyData)
         }
 
         // zzap 8.2 (from COMET 1.3.0 P09 by Chazut, MIT): on Reserve a PMC spent over five minutes in Search on an unvisited
-        // contact 29 m away with a complete path and no search movement at all. Search.ForgetUnstartedSearch seconds (45) of that
+        // contact 29 m away with a complete path and no search movement at all. Cover.ForgetUnstartedSearch seconds (45) of that
         // with the same evidence, spot and destination lets the contact go; seeing or hearing him again brings him back.
         if (_unstartedSearch.Observe(currentTime, places.TimeLastKnownUpdated, Enemy.Bot.Position, places.LastKnownPlace.Position,
             SearchNeverStarted(places.LastKnownPlace),
             SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetUnstartedSearch ?? 0f))
         {
             SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotUnstartedSearch");
+            return false;
+        }
+
+        // zzap 8.2 (from COMET 1.3.0 A14): a withdrawal that reached its cover, or an avoided contact, leaves an enemy out of sight
+        // with no news for 1.5 s (ContactAvoidance.LetsGo).
+        if (Enemy.Bot.Decision.Avoidance.LetsGo(Enemy.Bot, Enemy))
+        {
             return false;
         }
 

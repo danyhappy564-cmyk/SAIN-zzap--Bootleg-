@@ -63,6 +63,11 @@ public class GeneralSettings : SAINSettingsBase<GeneralSettings>, ISAINSettings
     public CloseCombatSettings CloseCombat = new();
 
     [DataMember]
+    [Name("Avoid & Withdraw (zzap)")]
+    [Description("Withdraw from a fight after a setback (squadmate down, outnumbered, low ammo) and avoid contacts worth avoiding (valuable cargo, on the way out), by personality (from COMET 1.3.0 by Chazut).")]
+    public ContactAvoidanceSettings ContactAvoidance = new();
+
+    [DataMember]
     [Name("Reposition (zzap)")]
     [Description("Relocate after being spotted, bait peeks, fake reload, fuse selection.")]
     public RepositionSettings Reposition = new();
@@ -115,6 +120,7 @@ public class GeneralSettings : SAINSettingsBase<GeneralSettings>, ISAINSettings
         list.Add(FreezeAmbush);
         list.Add(SquadCombat);
         list.Add(CloseCombat);
+        list.Add(ContactAvoidance);
         list.Add(Reposition);
         list.Add(PlayerStyle);
         list.Add(SimLab);

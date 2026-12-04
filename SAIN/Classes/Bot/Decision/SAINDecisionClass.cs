@@ -105,6 +105,9 @@ public class SAINDecisionClass : BotComponentClassBase
     public EnemyDecisionClass EnemyDecisions { get; }
     public SquadDecisionClass SquadDecisions { get; }
 
+    /// <summary>zzap 8.2 (from COMET 1.3.0 A14): fight withdrawal and contact avoidance for this bot.</summary>
+    public readonly SAIN.SAINComponent.Classes.Tactics.ContactAvoidance Avoidance = new();
+
     public SAINDecisionClass(BotComponent bot)
         : base(bot)
     {

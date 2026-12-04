@@ -283,6 +283,15 @@ public class BotDecisionManager(SAINDecisionClass decisionClass) : BotSubClass<S
             SetDecisions(ECombatDecision.MeleeAttack, ESquadDecision.None, ESelfActionType.None, enemy);
             return;
         }
+        // zzap 8.2 (from COMET 1.3.0 A14 by Chazut, MIT): a withdrawal after a setback or avoiding a contact goes before the
+        // run-to-cover hold (so a withdrawal can turn an ordinary cover run toward cover away from the threat) and before squad
+        // orders (a withdrawing bot is not sent back in to suppress or help). Self actions, dog fight and melee stay first.
+        if (Bot.Decision.Avoidance.Decide(Bot, enemy, out ECombatDecision avoidDecision, out string avoidWhy))
+        {
+            Why(avoidWhy);
+            SetDecisions(avoidDecision, ESquadDecision.None, ESelfActionType.None, enemy);
+            return;
+        }
         if (ContinueMoveToCover())
         {
             // zzap: keep a Retreat/RunAway as it is. Turning it into SeekCover for 0.5s flipped out-of-ammo bots

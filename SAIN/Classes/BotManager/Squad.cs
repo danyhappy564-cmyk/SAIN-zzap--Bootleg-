@@ -576,6 +576,16 @@ public class Squad
         }
 #endif
 
+        // zzap 8.2 (from COMET 1.3.0 A14): squadmates who saw this one fall remember the loss for a withdrawal roll.
+        try
+        {
+            SAIN.SAINComponent.Classes.Tactics.ContactAvoidance.SquadMemberDied(this, player, lastAggressor);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError($"[ContactAvoidance] squad loss: {ex}");
+        }
+
         OnMemberKilled?.Invoke(lastAggressor, lastDamageInfoStruct, Time.time);
 
         if (MemberInfos.TryGetValue(player?.ProfileId, out var member) && member != null)

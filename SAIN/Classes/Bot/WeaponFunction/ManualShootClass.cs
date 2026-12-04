@@ -67,6 +67,12 @@ public class ManualShootClass : BotComponentClassBase
 
     public bool TryShoot(Enemy Enemy, Vector3 targetPos, bool checkFF = true, EShootReason reason = EShootReason.None)
     {
+        // zzap 8.2 (from COMET 1.3.0 A14): the same hold as SAINShootData - let pass / withdrawing.
+        if (Enemy != null && Bot.Decision.Avoidance.HoldsFire(Bot, Enemy))
+        {
+            Reset();
+            return false;
+        }
         if (Enemy != null && ShotIntoGeometry(Enemy, targetPos, reason))
         {
             Reset();

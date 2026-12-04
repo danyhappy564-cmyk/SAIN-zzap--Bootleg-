@@ -514,6 +514,23 @@ public class SAINCoverClass : BotComponentClassBase
         return true;
     }
 
+    /// <summary>
+    /// zzap 8.2 (from COMET 1.3.0 A14 by Chazut, MIT - SourceCoverAccess.FollowWithdrawal): a withdrawing bot runs to the cover
+    /// ContactAvoidance picked away from the threat instead of the nearest one. False = no path there now.
+    /// </summary>
+    public bool FollowWithdrawal(CoverPoint point)
+    {
+        if (point == null || point.CoverData.IsBad || !Bot.Mover.GoToCoverPoint(point, true, ESprintUrgency.High))
+        {
+            return false;
+        }
+        CoverInUse = null;
+        CoverPoint_MovingTo = point;
+        _shallSprint = true;
+        SetCoverSeekingState(ECoverSeekingState.MoveTo);
+        return true;
+    }
+
     private void OnStartMoveToCover()
     {
         _startRunCoverTimer = Time.time + (_runToCoverTime * UnityEngine.Random.Range(_runToCoverTimeRandomMin, _runToCoverTimeRandomMax));

@@ -188,6 +188,11 @@ public class SAINShootData : BotComponentClassBase
 
     private void ShootWhenAimComplete(Enemy Enemy, BotComponent bot, bool AimComplete)
     {
+        // zzap 8.2 (from COMET 1.3.0 A14): no shot at an enemy being let pass, nor at one not shooting at / facing a withdrawing bot.
+        if (bot.Decision.Avoidance.HoldsFire(bot, Enemy))
+        {
+            return;
+        }
         if (AimComplete)
         {
             var shootData = bot.BotOwner.ShootData;
