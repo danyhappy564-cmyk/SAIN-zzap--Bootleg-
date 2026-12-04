@@ -312,11 +312,15 @@ public class CombatWeaponClass : BotComponentClassBase
 
     // zzap 8.2 (from COMET 1.3.0 W05 by Chazut, MIT - HBHellfire on Customs held a 5-round Mosin indoors with a loaded AKS-74UB in
     // the other slot): indoors, a bolt-action in hand and an assault rifle in the other primary slot with at least 10 rounds it can
-    // fire -> the rifle. Back outside for 3 s with no enemy close (seen within 6 s), the bolt-action comes back.
+    // fire -> the rifle. Back outside (see OUTDOOR_BACK) with no enemy close (seen within 6 s), the bolt-action comes back.
     private const int INDOOR_RIFLE_ROUNDS = 10;
+    // 12-04 in-game Ground Zero (Bot1 rifle 64 s, bolt 70 s, rifle 134 s, bolt 143 s, rifle 149 s): doorways, arcades and roofed
+    // walkways flipped the rule every few seconds. Swap in only after 1.5 s indoors, keep the rifle at least 15 s, and go back only
+    // after 6 s outside.
+    private const float INDOOR_CONFIRM = 1.5f, INDOOR_MIN_HOLD = 15f, OUTDOOR_BACK = 6f;
     private bool _indoorByUs;
     private EquipmentSlot _indoorFrom, _indoorRifleSlot;
-    private float _outdoorSince = -1f, _nextIndoorCheck;
+    private float _outdoorSince = -1f, _nextIndoorCheck, _indoorSince = -1f, _indoorSwapTime;
 
     private bool Indoors => Bot.Memory.Location.IsIndoors || Bot.Memory.Location.UnderRoof;
 
@@ -352,7 +356,7 @@ public class CombatWeaponClass : BotComponentClassBase
             }
             bool close = enemy != null && enemy.RealDistance < s.SniperSwapBackDistance
                 && (enemy.IsVisible || enemy.Seen && enemy.TimeSinceSeen < 6f);
-            if (Time.time - _outdoorSince < 3f || close)
+            if (Time.time - _outdoorSince < OUTDOOR_BACK || Time.time - _indoorSwapTime < INDOOR_MIN_HOLD || close)
             {
                 return true;
             }
@@ -372,7 +376,16 @@ public class CombatWeaponClass : BotComponentClassBase
             }
             return true;
         }
-        if (!indoors || Time.time < _nextIndoorCheck
+        if (!indoors)
+        {
+            _indoorSince = -1f;
+            return false;
+        }
+        if (_indoorSince < 0f)
+        {
+            _indoorSince = Time.time;
+        }
+        if (Time.time - _indoorSince < INDOOR_CONFIRM || Time.time < _nextIndoorCheck
             || slot != EquipmentSlot.FirstPrimaryWeapon && slot != EquipmentSlot.SecondPrimaryWeapon)
         {
             return false;
@@ -399,6 +412,7 @@ public class CombatWeaponClass : BotComponentClassBase
         _indoorFrom = slot;
         _indoorRifleSlot = otherSlot;
         _outdoorSince = -1f;
+        _indoorSwapTime = Time.time;
         _longRangeByUs = false;
         TacticDiagnostics.Count("weapon.indoorRifle");
         if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Weapon] [{Bot.name}] indoors: {held.ShortName.Localized()} (bolt-action) -> {other.ShortName.Localized()}");
