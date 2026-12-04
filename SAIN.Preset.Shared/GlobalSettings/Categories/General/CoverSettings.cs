@@ -69,6 +69,12 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     public float ForgetUnstartedSearch = 45f;
 
     [DataMember]
+    [Name("Cover First After A Distant Surprise Hit")]
+    [Description("Meters. A PMC shot from at least this far by an enemy it has never seen prefers running to cover for 3 s after each hit (if it has cover to go to) instead of turning to trade shots. Seeing the shooter, being in cover or seeing any enemy ends it. 0 = off (from COMET 1.3.0 by Chazut: 80).")]
+    [MinMax(0f, 500f, 5f)]
+    public float DistantHitCoverDistance = 80f;
+
+    [DataMember]
     [Name("No Bush Cover In Autumn / Winter")]
     [Description("In autumn, late autumn and winter the bushes are bare: a cover point that only a bush covers is not used, and neither is a spot standing inside a bush unless something solid (a trunk, rock or wall) is within 3 m toward the enemy. Summer and spring keep bushes as cover (from COMET by Chazut).")]
     public bool NoBushCoverInBareSeasons = true;

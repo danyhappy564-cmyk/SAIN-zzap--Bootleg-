@@ -13,6 +13,9 @@ public class BotHitByEnemyClass : BotBase
 {
     public Enemy EnemyWhoLastShotMe { get; private set; }
 
+    /// <summary>zzap 8.2 (COMET 1.3.0 A15): a hit from an unseen shooter far away -> prefer cover for 3 s.</summary>
+    public readonly SAIN.SAINComponent.Classes.Tactics.DistantHitCover DistantHit = new();
+
     public BotHitByEnemyClass(BotComponent bot)
         : base(bot) { }
 
@@ -26,6 +29,7 @@ public class BotHitByEnemyClass : BotBase
     {
         // zzap 11-30 (INBOX #118): hits in the last 2 s make a run to cover desperate (Advanced Movement dive).
         SAIN.SAINComponent.Classes.Mover.BotAdvancedMoves.NoteHit(Bot.Player);
+        DistantHit.Note(Bot, DamageInfo);
         var player = DamageInfo.Player?.iPlayer;
         if (player == null)
         {

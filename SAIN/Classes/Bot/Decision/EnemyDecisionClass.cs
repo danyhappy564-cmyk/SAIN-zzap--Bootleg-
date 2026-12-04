@@ -123,6 +123,14 @@ public class EnemyDecisionClass : BotBase
             return true;
         }
 
+        // zzap 8.2 (from COMET 1.3.0 A15 by Chazut, MIT): hit from 80 m+ by a shooter it never saw -> cover first for 3 s.
+        if (Bot.Medical.HitByEnemy.DistantHit.WantsCover(Bot, enemy))
+        {
+            LastReason = "distantHitCover";
+            result = ECombatDecision.SeekCover;
+            return true;
+        }
+
         bool canTakeAggressiveAction = CanBeAggressive(ref LastReason);
 #if DEBUG
         if (SAINPlugin.DebugMode)
