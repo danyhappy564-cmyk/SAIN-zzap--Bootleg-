@@ -117,6 +117,22 @@ Ported so far:
     `Client/ShiftCoverOrigin.cs`) — `SAINCoverClass.StopSeekingCoverForShift` / `TakeShiftOrigin`, `SeekCoverAction.Stop`,
     `ShiftCoverAction`, `EnemyDecisionClass.shallShiftCover` (no shift without a taller candidate). A SAIN defect fix, no setting.
 
+Ported from COMET 1.3.0 into zzap Remake8.2 on 2026-12-04 (the author gave standing permission for COMET ports). COMET's policy
+code was adapted to zzap's own classes; settings are zzap switches. COMET's wounded-state withdrawal conditions were left out.
+
+16. Release a contact whose search never starts moving (COMET 1.3.0 P09, `Client/SearchAbandonmentAdapter.cs`) —
+    `SAIN/Classes/Bot/EnemyClasses/Checkers/EnemyKnownChecker.cs`, `UnreachableContactWatch.cs`.
+17. Stop repeated first aid on a limb that needs nothing more, swap a bleed kit that cannot pay for the bleed (COMET 1.3.0 H01,
+    `Client/MedicalChoiceAdapter.cs`) — `SAIN/Patches/FirstAidRepeatPatch.cs`.
+18. A PMC hit from 80 m+ by a shooter it never saw prefers cover for 3 s (COMET 1.3.0 A15, `Client/IncomingFireCoverAdapter.cs`) —
+    `SAIN/Classes/Bot/Tactics/DistantHitCover.cs`, `BotHitByEnemyClass`.
+19. Indoors an assault rifle with 10+ usable rounds over a bolt-action (COMET 1.3.0 W05, `Client/WeaponRangeAdapter.cs`) —
+    `CombatWeaponClass`, `SAIN/Classes/Bot/Tactics/WeaponLog.cs`.
+20. Withdraw after a setback in a fight and avoid contacts worth avoiding, by personality (COMET 1.3.0 A14,
+    `Client/FightWithdrawalAdapter.cs`, `Client/ConflictAvoidanceAdapter.cs`) — `SAIN/Classes/Bot/Tactics/ContactAvoidance.cs`,
+    `ContactAvoidanceSettings`. zzap additions: a withdrawal hold in cover breaks on incoming fire; a bot ORBIT is walking out of
+    the raid counts as leaving (read-only, `ExtractOrbitBridge.cs`).
+
 ```
 MIT License
 
