@@ -88,6 +88,11 @@ public class CombatWeaponClass : BotComponentClassBase
         get
         {
             var wm = BotOwner?.WeaponManager;
+            if (_indoorByUs && wm?.Selector != null && wm.Selector.EquipmentSlot == _indoorRifleSlot
+                && SlotWeapon(wm.Selector, _indoorRifleSlot) is Weapon rifle && WeaponLog.HasAmmoFor(Bot.Player, rifle))
+            {
+                return true;
+            }
             return _longRangeByUs && wm?.Selector != null && wm.Selector.EquipmentSlot == EquipmentSlot.SecondPrimaryWeapon
                 && wm.SecondWeaponInfo != null && WeaponLog.HasAmmoFor(Bot.Player, wm.SecondWeaponInfo.weapon);
         }
@@ -229,6 +234,12 @@ public class CombatWeaponClass : BotComponentClassBase
             return;
         }
 
+        // zzap 8.2 (from COMET 1.3.0 W05 by Chazut, MIT): indoors the assault rifle, not the bolt-action.
+        if (IndoorRifleTick(s, selector, enemy, slot))
+        {
+            return;
+        }
+
         if (slot == EquipmentSlot.SecondPrimaryWeapon && _longRangeByUs)
         {
             bool close = enemy != null && enemy.RealDistance < s.SniperSwapBackDistance;
@@ -274,6 +285,12 @@ public class CombatWeaponClass : BotComponentClassBase
         {
             return;
         }
+        // Indoors a bolt-action long-range gun would only be put away again by the indoor rule.
+        if (s.IndoorRifleOverBolt && Indoors && (selector.SecondPrimaryWeaponItem as Weapon)?.BoltAction == true
+            && (selector.FirstPrimaryWeaponItem as Weapon)?.WeapClass == "assaultRifle")
+        {
+            return;
+        }
         var second = wm.SecondWeaponInfo;
         // the 2nd gun isn't in hand here - BulletCount / CheckHaveAmmoForReload would answer for the main gun
         if (second == null || !WeaponLog.HasAmmoFor(Bot.Player, second.weapon))
@@ -292,6 +309,101 @@ public class CombatWeaponClass : BotComponentClassBase
     }
 
     private bool _keptLongRangeNoted;
+
+    // zzap 8.2 (from COMET 1.3.0 W05 by Chazut, MIT - HBHellfire on Customs held a 5-round Mosin indoors with a loaded AKS-74UB in
+    // the other slot): indoors, a bolt-action in hand and an assault rifle in the other primary slot with at least 10 rounds it can
+    // fire -> the rifle. Back outside for 3 s with no enemy close (seen within 6 s), the bolt-action comes back.
+    private const int INDOOR_RIFLE_ROUNDS = 10;
+    private bool _indoorByUs;
+    private EquipmentSlot _indoorFrom, _indoorRifleSlot;
+    private float _outdoorSince = -1f, _nextIndoorCheck;
+
+    private bool Indoors => Bot.Memory.Location.IsIndoors || Bot.Memory.Location.UnderRoof;
+
+    private static Weapon SlotWeapon(BotWeaponSelector selector, EquipmentSlot slot) =>
+        slot == EquipmentSlot.FirstPrimaryWeapon ? selector.FirstPrimaryWeaponItem as Weapon
+        : slot == EquipmentSlot.SecondPrimaryWeapon ? selector.SecondPrimaryWeaponItem as Weapon
+        : null;
+
+    private bool IndoorRifleTick(CloseCombatSettings s, BotWeaponSelector selector, Enemy enemy, EquipmentSlot slot)
+    {
+        if (!s.IndoorRifleOverBolt)
+        {
+            _indoorByUs = false;
+            return false;
+        }
+        bool indoors = Indoors;
+        if (_indoorByUs)
+        {
+            if (slot != _indoorRifleSlot)
+            {
+                // someone else changed the weapon (out of ammo, pistol, EFT) - the rule starts over from what is in hand
+                _indoorByUs = false;
+                return false;
+            }
+            if (indoors)
+            {
+                _outdoorSince = -1f;
+                return true;
+            }
+            if (_outdoorSince < 0f)
+            {
+                _outdoorSince = Time.time;
+            }
+            bool close = enemy != null && enemy.RealDistance < s.SniperSwapBackDistance
+                && (enemy.IsVisible || enemy.Seen && enemy.TimeSinceSeen < 6f);
+            if (Time.time - _outdoorSince < 3f || close)
+            {
+                return true;
+            }
+            var bolt = SlotWeapon(selector, _indoorFrom);
+            if (bolt == null || !WeaponLog.HasAmmoFor(Bot.Player, bolt))
+            {
+                _indoorByUs = false;
+                return false;
+            }
+            if (ForceChange(_indoorFrom))
+            {
+                _indoorByUs = false;
+                // a long-range gun in the second slot goes back under the long-range rule
+                _longRangeByUs = _indoorFrom == EquipmentSlot.SecondPrimaryWeapon && _indoorFrom != selector._mainWeapon;
+                TacticDiagnostics.Count("weapon.indoorRifle.back");
+                if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Weapon] [{Bot.name}] outdoors again -> {bolt.ShortName.Localized()} (bolt-action)");
+            }
+            return true;
+        }
+        if (!indoors || Time.time < _nextIndoorCheck
+            || slot != EquipmentSlot.FirstPrimaryWeapon && slot != EquipmentSlot.SecondPrimaryWeapon)
+        {
+            return false;
+        }
+        _nextIndoorCheck = Time.time + 1f;
+        var held = SlotWeapon(selector, slot);
+        var otherSlot = slot == EquipmentSlot.FirstPrimaryWeapon ? EquipmentSlot.SecondPrimaryWeapon : EquipmentSlot.FirstPrimaryWeapon;
+        var other = SlotWeapon(selector, otherSlot);
+        if (held == null || other == null || !held.BoltAction || other.BoltAction || other.WeapClass != "assaultRifle")
+        {
+            return false;
+        }
+        if (!WeaponLog.HasUsableRounds(Bot.Player, other, INDOOR_RIFLE_ROUNDS))
+        {
+            TacticDiagnostics.Count("weapon.indoorRifle.lowAmmo");
+            return false;
+        }
+        if (!ForceChange(otherSlot))
+        {
+            TacticDiagnostics.Count("weapon.indoorRifle.refused");
+            return false;
+        }
+        _indoorByUs = true;
+        _indoorFrom = slot;
+        _indoorRifleSlot = otherSlot;
+        _outdoorSince = -1f;
+        _longRangeByUs = false;
+        TacticDiagnostics.Count("weapon.indoorRifle");
+        if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat($"[Weapon] [{Bot.name}] indoors: {held.ShortName.Localized()} (bolt-action) -> {other.ShortName.Localized()}");
+        return true;
+    }
 
     // Any known enemy (not only the goal enemy) seen in the last 20 s and still farther than the swap-back distance.
     private bool OtherFarEnemySeen(float minDistance)

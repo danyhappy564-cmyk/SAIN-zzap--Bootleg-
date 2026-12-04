@@ -390,6 +390,83 @@ public static class WeaponLog
         return count;
     }
 
+    private static readonly List<Ammo> _looseRounds = new();
+
+    /// <summary>
+    /// zzap 8.2 (from COMET 1.3.0 W05 by Chazut, MIT - Client/IndoorRifleSupply.cs): true when this gun has at least 'minimum'
+    /// rounds it can actually fire - chambered and feeding rounds in it, rounds that feed from reachable spare magazines its well
+    /// takes, and for an internal-magazine or barrel-only gun loose rounds that fit its chamber. Stops counting at 'minimum'.
+    /// </summary>
+    public static bool HasUsableRounds(Player player, Weapon weapon, int minimum)
+    {
+        if (weapon == null)
+        {
+            return false;
+        }
+        int rounds = LoadedRounds(weapon);
+        if (rounds >= minimum)
+        {
+            return true;
+        }
+        var inventory = player?.InventoryController;
+        if (inventory == null || weapon.Chambers == null || weapon.Chambers.Length == 0)
+        {
+            return false;
+        }
+        if (weapon.ReloadMode is Weapon.EReloadMode.InternalMagazine or Weapon.EReloadMode.OnlyBarrel)
+        {
+            try
+            {
+                _looseRounds.Clear();
+                inventory.GetReachableItemsOfTypeNonAlloc(_looseRounds);
+                foreach (Ammo round in _looseRounds)
+                {
+                    if (round.StackObjectsCount > 0 && weapon.Chambers[0].CanAccept(round))
+                    {
+                        rounds += round.StackObjectsCount;
+                        if (rounds >= minimum)
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                _looseRounds.Clear();
+            }
+            return false;
+        }
+        var slot = weapon.GetMagazineSlot();
+        if (slot == null)
+        {
+            return false;
+        }
+        var current = weapon.GetCurrentMagazine();
+        try
+        {
+            _mags.Clear();
+            inventory.GetReachableItemsOfTypeNonAlloc(_mags);
+            foreach (Magazine mag in _mags)
+            {
+                if (ReferenceEquals(mag, current) || !slot.CanAccept(mag))
+                {
+                    continue;
+                }
+                rounds += FeedableRounds(weapon, mag);
+                if (rounds >= minimum)
+                {
+                    return true;
+                }
+            }
+        }
+        finally
+        {
+            _mags.Clear();
+        }
+        return false;
+    }
+
     /// <summary>What the gun holds when full: the inserted magazine's capacity + its chambers (COMET W04's low-ammo test).</summary>
     public static int RoundCapacity(Weapon weapon)
     {

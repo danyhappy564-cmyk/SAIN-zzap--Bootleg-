@@ -480,6 +480,11 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     public bool SniperSwap = true;
 
     [DataMember]
+    [Name("Indoors: Assault Rifle Over Bolt-Action")]
+    [Description("A bot carrying a bolt-action rifle and an assault rifle uses the assault rifle while indoors, if it has at least 10 rounds it can actually fire (in the gun, in magazines that feed it, or loose rounds for a tube-fed gun). Back outside, the bolt-action comes back once no enemy is close (from COMET 1.3.0 by Chazut).")]
+    public bool IndoorRifleOverBolt = true;
+
+    [DataMember]
     [Name("Long-Range Swap Distance")]
     [Description("Meters. Switch to the DMR/sniper when the enemy is at least this far.")]
     [MinMax(30f, 300f, 1f)]
