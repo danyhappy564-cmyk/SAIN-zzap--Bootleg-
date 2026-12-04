@@ -22,6 +22,7 @@ public sealed class DistantHitCover
     private string _shooter;
     private float _until;
     private bool _counted;
+    private bool _skipCounted;
 
     /// <summary>Called from BotHitByEnemyClass.GetHit before SAIN handles the hit.</summary>
     public void Note(BotComponent bot, DamageInfo hit)
@@ -72,6 +73,7 @@ public sealed class DistantHitCover
         if (_shooter != enemy.EnemyProfileId || Time.time >= _until)
         {
             _counted = false;
+            _skipCounted = false;
         }
         _shooter = enemy.EnemyProfileId;
         _until = Time.time + 3f;
@@ -103,6 +105,12 @@ public sealed class DistantHitCover
         }
         if (bot.EnemyController.VisibleEnemies.Count > 0)
         {
+            if (!_skipCounted)
+            {
+                // diagnostic only, once per hit: another enemy in view keeps the normal fight going
+                _skipCounted = true;
+                TacticDiagnostics.Count("distantHit.skip.otherVisible");
+            }
             return false;
         }
         if (!Usable(cover.CoverPoint_MovingTo) && !Usable(cover.CoverInUse) && !cover.CoverPoints.Exists(Usable))

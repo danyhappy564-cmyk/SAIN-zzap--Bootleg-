@@ -88,8 +88,15 @@ public class EnemyKnownChecker(EnemyData enemyData)
         // zzap 8.2 (from COMET 1.3.0 P09 by Chazut, MIT): on Reserve a PMC spent over five minutes in Search on an unvisited
         // contact 29 m away with a complete path and no search movement at all. Cover.ForgetUnstartedSearch seconds (45) of that
         // with the same evidence, spot and destination lets the contact go; seeing or hearing him again brings him back.
+        bool neverStarted = SearchNeverStarted(places.LastKnownPlace);
+        if (neverStarted && !_wasNeverStarted)
+        {
+            // Diagnostic only: how often the idle-search state begins, so a run without any forgetting still shows it was seen.
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.unstartedSearch.seen");
+        }
+        _wasNeverStarted = neverStarted;
         if (_unstartedSearch.Observe(currentTime, places.TimeLastKnownUpdated, Enemy.Bot.Position, places.LastKnownPlace.Position,
-            SearchNeverStarted(places.LastKnownPlace),
+            neverStarted,
             SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetUnstartedSearch ?? 0f))
         {
             SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotUnstartedSearch");
@@ -145,6 +152,7 @@ public class EnemyKnownChecker(EnemyData enemyData)
     }
 
     private readonly UnreachableContactWatch _unstartedSearch = new();
+    private bool _wasNeverStarted;
 
     /// <summary>COMET 1.3.0 P09's test: the bot's goal enemy, a PMC, hidden, spot not yet visited, Search with no self or squad
     /// action, SAIN's search on this enemy and this spot but in no search move, a complete path to him, no path running, and not
