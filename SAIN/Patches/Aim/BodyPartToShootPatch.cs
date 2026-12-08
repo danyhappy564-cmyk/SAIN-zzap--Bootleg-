@@ -13,6 +13,31 @@ namespace SAIN.Patches.Aim;
 
 public class BodyPartToShootPatch : ModulePatch
 {
+#if SPT5
+    // EnemyInfo._activeParts is an Il2CppSystem HashSet in the 1.3.5 interop - the sets are built native once.
+    private static readonly Il2CppSystem.Collections.Generic.HashSet<BodyPartType> _nonHeadshotBodyPartTypes = NativeSet(
+        BodyPartType.body,
+        BodyPartType.leftLeg,
+        BodyPartType.rightLeg
+    );
+
+    private static readonly Il2CppSystem.Collections.Generic.HashSet<BodyPartType> _upperBodyPartTypes = NativeSet(
+        BodyPartType.head,
+        BodyPartType.rightArm,
+        BodyPartType.leftArm,
+        BodyPartType.body
+    );
+
+    private static Il2CppSystem.Collections.Generic.HashSet<BodyPartType> NativeSet(params BodyPartType[] parts)
+    {
+        var set = new Il2CppSystem.Collections.Generic.HashSet<BodyPartType>();
+        foreach (BodyPartType part in parts)
+        {
+            set.Add(part);
+        }
+        return set;
+    }
+#else
     private static readonly HashSet<BodyPartType> _nonHeadshotBodyPartTypes =
     [
         BodyPartType.body,
@@ -27,6 +52,7 @@ public class BodyPartToShootPatch : ModulePatch
         BodyPartType.leftArm,
         BodyPartType.body,
     ];
+#endif
 
     protected override MethodBase GetTargetMethod()
     {
@@ -67,7 +93,13 @@ public class BodyPartToShootPatch : ModulePatch
                 return false;
             }
 
+#if SPT5
+            // EFT 1.3.5 takes the local offset as an argument (4.1 kept the last shoot-cast offset inside EnemyPart).
+            // Part center until the game's own value is known (native GetVisiblePartToShoot - check in game).
+            __result = __instance.LastPartToShoot.GetPartPositionWithOffset(Vector3.zero);
+#else
             __result = __instance.LastPartToShoot.GetPartPositionWithOffset();
+#endif
             return false;
         }
 

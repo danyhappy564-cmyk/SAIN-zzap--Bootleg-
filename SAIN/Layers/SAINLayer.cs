@@ -119,7 +119,11 @@ public abstract class SAINLayer : CustomLayer
             // Prevents the mover from re-issuing a move command to it's last target in SetPlayerToNavMesh
             mover._prevPosLinkedTime = 0f;
             // Final insurance that the bot is set to the navmesh before we hand over the brain
+#if SPT5
+            mover.SetPlayerToNavMesh(playerPosition, Vector3.zero, out _); // 1.3.5 adds deltaMove, onTerrain
+#else
             mover.SetPlayerToNavMesh(playerPosition);
+#endif
         }
 
         _currentLayerName = newLayerName;

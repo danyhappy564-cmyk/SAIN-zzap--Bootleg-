@@ -228,7 +228,12 @@ namespace SAIN.Patches.Generic
     {
         protected override MethodBase GetTargetMethod()
         {
+#if SPT5
+            // EFT 1.3.5: 4.1 method_11 (boss painkiller / metabolism / regeneration effects) = ApplyEffects()
+            return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.ApplyEffects));
+#else
             return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.method_11));
+#endif
         }
 
         [PatchPrefix]

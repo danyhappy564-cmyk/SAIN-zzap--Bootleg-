@@ -115,7 +115,12 @@ public static class SAINEditor
 
             CursorSettings.SetUnlockCursor(0, true);
             GUIUtility.ScaleAroundPivot(ScaledPivot, Vector2.zero);
+#if SPT5
+            // interop GUI.WindowFunction converts from System.Action<int>, not from a method group
+            MainWindow = GUI.Window(0, MainWindow, (System.Action<int>)MainWindowFunc, EditorText.UI("SAIN AI Settings Editor"), GetStyle(Style.window));
+#else
             MainWindow = GUI.Window(0, MainWindow, MainWindowFunc, EditorText.UI("SAIN AI Settings Editor"), GetStyle(Style.window));
+#endif
             UnityInput.Current.ResetInputAxes();
             ConfigEditingTracker.Update();
         }

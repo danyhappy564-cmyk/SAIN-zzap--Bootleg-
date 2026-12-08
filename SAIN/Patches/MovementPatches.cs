@@ -201,7 +201,11 @@ public class BotMoverManualUpdatePatch : ModulePatch
 
         //__instance.method_16();
         //__instance.method_15();
+#if SPT5
+        __instance.CheckPause(); // 4.1 method_14
+#else
         __instance.method_14();
+#endif
         //__instance.LocalAvoidance.ManualUpdate();
         return false;
     }

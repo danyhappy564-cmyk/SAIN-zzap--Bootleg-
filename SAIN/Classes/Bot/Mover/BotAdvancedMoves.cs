@@ -1720,7 +1720,11 @@ public static class BotAdvancedMoves
         // Re-link to the navmesh where the move ended, so BotMover doesn't pull the bot back to where it started.
         try
         {
+#if SPT5
+            move.Bot?.BotOwner?.Mover?.SetPlayerToNavMesh(player.Position, Vector3.zero, out _); // 1.3.5 adds deltaMove, onTerrain
+#else
             move.Bot?.BotOwner?.Mover?.SetPlayerToNavMesh(player.Position);
+#endif
         }
         catch { }
         if (move.Kind == EKind.Dive)

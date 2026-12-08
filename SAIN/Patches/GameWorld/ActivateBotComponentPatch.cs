@@ -13,7 +13,12 @@ public class ActivateBotComponentPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // EFT 1.3.5 names it: 4.1 method_10 (components activate, PreActive -> Active) = Activate()
+        return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.Activate));
+#else
         return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.method_10));
+#endif
     }
 
     [PatchPostfix]

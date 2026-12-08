@@ -339,7 +339,12 @@ public class DeathRescuePatch : ModulePatch
         Try(() => __instance._characterController.isEnabled = false);
         Try(() => CorpseRef(__instance) = __instance.CreateCorpse());
         Try(() => __instance.ApplyCorpseImpulse());
+#if SPT5
+        // EFT 1.3.5: OnDeadCoroutine(needDropItem); 4.1's always dropped the item in hands
+        Try(() => __instance.StartCoroutine(__instance.OnDeadCoroutine(true)));
+#else
         Try(() => __instance.StartCoroutine(__instance.OnDeadCoroutine()));
+#endif
         TacticDiagnostics.Count(CorpseRef(__instance) != null ? "deadBug.rescued" : "deadBug.rescueFailed");
         return null;
     }
