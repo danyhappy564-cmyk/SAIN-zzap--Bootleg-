@@ -21,12 +21,27 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
     public override void Init()
     {
         GameWorldComponent.Instance.PlayerTracker.OnPlayerRemoved += RemoveEnemy;
+#if SPT5
+        // EFT 1.3.5 (SPT 5.0): BotMemory.OnAddEnemy(IPlayer, EBotEnemyCause) -> OnAddEnemyInfo(IPlayer), and the group's
+        // enemy events moved to BotsGroup.BotGroupHostility. Interop events take Il2CppSystem.Action - each conversion makes
+        // a new native delegate, so keep the converted ones to unsubscribe the same objects.
+        _onAddEnemyIl2Cpp = (System.Action<IPlayer>)enemyAdded;
+        _onRemoveEnemyIl2Cpp = (System.Action<IPlayer>)RemoveEnemy;
+        BotOwner.Memory.OnAddEnemyInfo += _onAddEnemyIl2Cpp;
+        var hostility = BotOwner.BotsGroup?.BotGroupHostility;
+        if (hostility != null)
+        {
+            hostility.OnEnemyAdd += _onAddEnemyIl2Cpp;
+            hostility.OnEnemyRemove += _onRemoveEnemyIl2Cpp;
+        }
+#else
         BotOwner.Memory.OnAddEnemy += enemyAdded;
         if (BotOwner.BotsGroup is BotsGroup botsGroup)
         {
             botsGroup.OnEnemyAdd += enemyAdded;
             botsGroup.OnEnemyRemove += RemoveEnemy;
         }
+#endif
         compareEnemyLists();
         base.Init();
     }
@@ -92,6 +107,24 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
         {
             tracker.OnPlayerRemoved -= RemoveEnemy;
         }
+#if SPT5
+        if (_onAddEnemyIl2Cpp != null)
+        {
+            BotMemory memory = BotOwner?.Memory;
+            if (memory != null)
+            {
+                memory.OnAddEnemyInfo -= _onAddEnemyIl2Cpp;
+            }
+            var hostility = BotOwner?.BotsGroup?.BotGroupHostility;
+            if (hostility != null)
+            {
+                hostility.OnEnemyAdd -= _onAddEnemyIl2Cpp;
+                hostility.OnEnemyRemove -= _onRemoveEnemyIl2Cpp;
+            }
+            _onAddEnemyIl2Cpp = null;
+            _onRemoveEnemyIl2Cpp = null;
+        }
+#else
         BotMemory memory = BotOwner?.Memory;
         if (memory != null)
         {
@@ -102,6 +135,7 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
             botsGroup.OnEnemyAdd -= enemyAdded;
             botsGroup.OnEnemyRemove -= RemoveEnemy;
         }
+#endif
 
         foreach (var enemy in EnemiesArray)
         {
@@ -178,10 +212,15 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
         tryAddEnemy(player);
     }
 
+#if SPT5
+    private Il2CppSystem.Action<IPlayer> _onAddEnemyIl2Cpp;
+    private Il2CppSystem.Action<IPlayer> _onRemoveEnemyIl2Cpp;
+#else
     private void enemyAdded(IPlayer player, EBotEnemyCause cause)
     {
         tryAddEnemy(player);
     }
+#endif
 
     public bool IsBotInBotsGroup(BotOwner botOwner)
     {

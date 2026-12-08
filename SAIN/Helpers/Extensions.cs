@@ -9,7 +9,12 @@ namespace SAIN.Helpers;
 
 public static class Extensions
 {
+#if SPT5
+    // SPT 5.0: JetBrains.Annotations comes from the game interop there, where NotNullAttribute is not a C# attribute.
+    public static float CalcPathLength(this List<BotPathCorner> path)
+#else
     public static float CalcPathLength([NotNull] this List<BotPathCorner> path)
+#endif
     {
         float result = 0;
         for (int i = 0; i < path.Count; i++)

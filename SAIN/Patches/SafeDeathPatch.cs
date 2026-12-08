@@ -17,6 +17,11 @@ namespace SAIN.Patches.Generic;
 /// controller still on, sliding around. This calls every subscriber on its own (one throwing no longer stops the others
 /// or OnDead) and logs which one threw as [DeadBug].
 /// </summary>
+#if SPT5
+// SPT 5.0 (IL2CPP): OnDead is native code, its delegate calls can't be rewritten (no transpilers). Off there; DeathRescuePatch
+// and UnprocessedDeathRescue still catch a death that never finished.
+[IgnoreAutoPatch]
+#endif
 public class SafeDeathEventsPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -24,6 +29,7 @@ public class SafeDeathEventsPatch : ModulePatch
         return AccessTools.Method(typeof(Player), nameof(Player.OnDead));
     }
 
+#if !SPT5
     [PatchTranspiler]
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -52,6 +58,7 @@ public class SafeDeathEventsPatch : ModulePatch
             yield return ins;
         }
     }
+#endif
 
     public static void Safe1<TD, T1>(TD handlers, T1 a)
         where TD : Delegate
@@ -107,6 +114,10 @@ public class SafeDeathEventsPatch : ModulePatch
 /// fired from ActiveHealthController.Kill - one subscriber before them throwing (EFT can swallow that into its own log)
 /// skips the rest. Same cure as inside OnDead: every subscriber is called on its own, a thrower is logged as [DeadBug].
 /// </summary>
+#if SPT5
+// SPT 5.0 (IL2CPP): same as SafeDeathEventsPatch - no transpilers on native code, off there.
+[IgnoreAutoPatch]
+#endif
 public class SafeDiedEventPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -114,11 +125,13 @@ public class SafeDiedEventPatch : ModulePatch
         return AccessTools.Method(typeof(EFT.HealthSystem.ActiveHealthController), nameof(EFT.HealthSystem.ActiveHealthController.Kill));
     }
 
+#if !SPT5
     [PatchTranspiler]
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         return SafeDeathEventsPatch.Transpiler(instructions);
     }
+#endif
 }
 
 /// <summary>

@@ -33,7 +33,10 @@ public static class SAINEditor
         get { return PresetHandler.EditorDefaults.AdvancedBotConfigs; }
     }
 
+#if !SPT5
+    // SPT 5.0: the game's ConsoleCommandAttribute is an interop class, not a C# attribute - the F6 shortcut still toggles it.
     [ConsoleCommand("Toggle SAIN GUI Editor")]
+#endif
     private static void ToggleGUI()
     {
         if (!DisplayingWindow && !PresetHandler.CanEditCurrentPreset)

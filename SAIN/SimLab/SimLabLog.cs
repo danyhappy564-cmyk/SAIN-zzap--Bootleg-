@@ -209,6 +209,11 @@ public sealed class SimLogListener : ILogListener
         }
     }
 
+#if SPT5
+    // BepInEx 6: a listener declares the levels it wants; this one filters errors itself, so it takes all of them.
+    public LogLevel LogLevelFilter => LogLevel.All;
+#endif
+
     public void LogEvent(object sender, LogEventArgs eventArgs)
     {
         try

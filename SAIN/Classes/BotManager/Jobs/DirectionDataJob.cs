@@ -18,7 +18,13 @@ public struct PlayerTickData(PlayerComponent inOwner)
     public Vector3 OwnerLookDirection = inOwner.LookDirection;
 
     public List<OtherPlayerData> OtherPlayerData = [];
+#if SPT5
+    // SPT 5.0 (IL2CPP): Unity's NativeArray/IJobFor are interop types there and can't carry SAIN's managed structs -
+    // a plain array, reused while the player count stays the same (no allocation per frame).
+    public PlayerDirectionData[] OtherPlayerDirectionData = [];
+#else
     public NativeArray<PlayerDirectionData> OtherPlayerDirectionData = [];
+#endif
 
     public void Prepare(PlayerComponent Owner)
     {
@@ -28,7 +34,14 @@ public struct PlayerTickData(PlayerComponent inOwner)
 
         OtherPlayerData.Clear();
         List<OtherPlayerData> OtherPlayers = Owner.OtherPlayersData.DataList;
+#if SPT5
+        if (OtherPlayerDirectionData == null || OtherPlayerDirectionData.Length != OtherPlayers.Count)
+        {
+            OtherPlayerDirectionData = new PlayerDirectionData[OtherPlayers.Count];
+        }
+#else
         OtherPlayerDirectionData = new NativeArray<PlayerDirectionData>(OtherPlayers.Count, Allocator.TempJob);
+#endif
         for (int j = 0; j < OtherPlayers.Count; j++)
         {
             OtherPlayerData otherPlayer = OtherPlayers[j];
@@ -55,10 +68,13 @@ public struct PlayerTickData(PlayerComponent inOwner)
             OtherPlayerData[i].DistanceData.SetPlayerDirectionData(OtherPlayerDirectionData[i]);
         }
         OtherPlayerData.Clear();
+#if !SPT5
         OtherPlayerDirectionData.Dispose();
+#endif
     }
 }
 
+#if !SPT5
 public struct PlayerTickJob : IJobFor
 {
     [ReadOnly]
@@ -87,11 +103,14 @@ public struct PlayerTickJob : IJobFor
         }
     }
 }
+#endif
 
 public class DirectionDataJob : BotManagerBase
 {
+#if !SPT5
     private JobHandle _PlayerTickJobHandle;
     private PlayerTickJob _PlayerTickJob;
+#endif
     private readonly List<PlayerTickData> _playerTickData = [];
 
     public DirectionDataJob(BotManagerComponent botController)
@@ -121,6 +140,22 @@ public class DirectionDataJob : BotManagerBase
             }
 
             int jobCount = _playerTickData.Count;
+#if SPT5
+            if (jobCount > 0)
+            {
+                // SPT 5.0: the job's math on the main thread (a few dot products per player pair). 4.1 reads the job a frame
+                // after scheduling it, so the loop runs every second frame - the extra yield keeps that rate.
+                for (int i = 0; i < jobCount; i++)
+                {
+                    PlayerTickData data = _playerTickData[i];
+                    data.Execute();
+                    data.ReadData();
+                    data.currentOwner.SetTickData(data);
+                }
+                _playerTickData.Clear();
+                yield return null;
+            }
+#else
             if (jobCount > 0)
             {
                 _PlayerTickJob = new()
@@ -155,13 +190,16 @@ public class DirectionDataJob : BotManagerBase
                 _PlayerTickJob.Dispose();
                 _playerTickData.Clear();
             }
+#endif
             yield return null;
         }
     }
 
     public void Dispose()
     {
+#if !SPT5
         _PlayerTickJobHandle.Complete();
         _PlayerTickJob.Dispose();
+#endif
     }
 }

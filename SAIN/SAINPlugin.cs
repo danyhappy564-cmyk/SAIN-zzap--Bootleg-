@@ -13,6 +13,10 @@ using SAIN.Preset.Shared.GlobalSettings.Categories.General;
 using SPT.Reflection.Patching;
 using UnityEngine;
 using static SAIN.AssemblyInfoClass;
+#if SPT5
+using BepInEx.Unity.IL2CPP;
+using BepInEx.Unity.IL2CPP.Configuration;
+#endif
 
 namespace SAIN;
 
@@ -22,8 +26,26 @@ namespace SAIN;
 [BepInProcess(EscapeFromTarkov)]
 [BepInIncompatibility("com.dvize.BushNoESP")]
 [BepInIncompatibility("com.dvize.NoGrenadeESP")]
+#if SPT5
+public class SAINPlugin : BasePlugin
+#else
 public class SAINPlugin : BaseUnityPlugin
+#endif
 {
+#if SPT5
+    /// <summary>SPT 5.0 (IL2CPP): the plugin is not a MonoBehaviour any more - SAINPluginRunner forwards Unity's
+    /// Update/Start/LateUpdate/OnGUI/OnDestroy to this instance.</summary>
+    public static SAINPlugin Instance { get; private set; }
+
+    public override void Load()
+    {
+        Instance = this;
+        // Added before Awake like 4.1, where the plugin's own Update ran even when the startup was aborted.
+        AddComponent<SAINPluginRunner>();
+        Awake();
+    }
+#endif
+
     private PatchManager _patchManager;
 
     public static DebugSettings DebugSettings
@@ -75,7 +97,11 @@ public class SAINPlugin : BaseUnityPlugin
         _patchManager.EnablePatches();
         BigBrainHandler.Init();
         // zzap SimLab: map rotation runner (idle unless the simulation preset is loaded)
+#if SPT5
+        AddComponent<SAIN.SimLab.SimLabRunner>();
+#else
         gameObject.AddComponent<SAIN.SimLab.SimLabRunner>();
+#endif
     }
 
     /// <summary>

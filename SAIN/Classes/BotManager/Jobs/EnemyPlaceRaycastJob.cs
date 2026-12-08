@@ -9,6 +9,12 @@ namespace SAIN.Components;
 
 public class EnemyPlaceRaycastJob : BotManagerBase
 {
+#if SPT5
+    // SPT 5.0 (IL2CPP): IJobFor is an interop interface there, a managed struct can't be a Unity job. The two distances per
+    // place are computed on the main thread into these (reused) arrays; the raycasts stay a RaycastCommand batch.
+    private float[] _placeDistancesToBot = [];
+    private float[] _placeDistancesToEnemy = [];
+#else
     public struct CalcEnemyPlaceJob : IJobFor
     {
         [ReadOnly]
@@ -63,6 +69,7 @@ public class EnemyPlaceRaycastJob : BotManagerBase
             }
         }
     }
+#endif
 
     public EnemyPlaceRaycastJob(BotManagerComponent botcontroller)
         : base(botcontroller)
@@ -70,8 +77,10 @@ public class EnemyPlaceRaycastJob : BotManagerBase
         botcontroller.StartCoroutine(EnemyPlaceJobLoop());
     }
 
+#if !SPT5
     private JobHandle EnemyPlaceJobHandle;
     private CalcEnemyPlaceJob EnemyPlaceJob;
+#endif
     private readonly List<EnemyPlace> PlacesToCheck = new();
 
     private IEnumerator EnemyPlaceJobLoop()
@@ -138,6 +147,20 @@ public class EnemyPlaceRaycastJob : BotManagerBase
                 continue;
             }
 
+#if SPT5
+            if (_placeDistancesToBot.Length < Count)
+            {
+                _placeDistancesToBot = new float[Count * 2];
+                _placeDistancesToEnemy = new float[Count * 2];
+            }
+            for (int i = 0; i < Count; i++)
+            {
+                EnemyPlace Place = PlacesToCheck[i];
+                Vector3 placePosition = Place.Position;
+                _placeDistancesToBot[i] = (Place.PlaceData.Owner.Transform.Position - placePosition).magnitude;
+                _placeDistancesToEnemy[i] = (Place.PlaceData.OwnerEnemy.EnemyTransform.Position - placePosition).magnitude;
+            }
+#else
             NativeArray<Vector3> PlacePositions = new(Count, Allocator.TempJob);
             NativeArray<Vector3> BotPositions = new(Count, Allocator.TempJob);
             NativeArray<Vector3> EnemyPositions = new(Count, Allocator.TempJob);
@@ -159,6 +182,7 @@ public class EnemyPlaceRaycastJob : BotManagerBase
             };
 
             EnemyPlaceJobHandle = EnemyPlaceJob.Schedule(Count, new JobHandle());
+#endif
 
             _commands = new NativeArray<RaycastCommand>(Count, Allocator.TempJob);
             _hits = new NativeArray<RaycastHit>(Count, Allocator.TempJob);
@@ -183,6 +207,7 @@ public class EnemyPlaceRaycastJob : BotManagerBase
 
             RaycastJobHandle = handle;
 
+#if !SPT5
             handle = EnemyPlaceJobHandle;
             if (!handle.IsCompleted)
             {
@@ -190,6 +215,7 @@ public class EnemyPlaceRaycastJob : BotManagerBase
             }
 
             EnemyPlaceJobHandle = handle;
+#endif
 
             for (int i = 0; i < Count; i++)
             {
@@ -197,13 +223,19 @@ public class EnemyPlaceRaycastJob : BotManagerBase
                 if (Place != null)
                 {
                     RaycastHit Hit = _hits[i];
+#if SPT5
+                    Place.SetDistances(_placeDistancesToBot[i], _placeDistancesToEnemy[i], Place.PlaceData.Owner);
+#else
                     Place.SetDistances(EnemyPlaceJob.PlaceDistancesToBot[i], EnemyPlaceJob.PlaceDistancesToEnemy[i], Place.PlaceData.Owner);
+#endif
                     Place.SetVisibilityOfPlace(Hit.collider == null, Place.PlaceData.Owner);
                 }
             }
 
             PlacesToCheck.Clear();
+#if !SPT5
             EnemyPlaceJob.Dispose();
+#endif
             _commands.Dispose();
             _hits.Dispose();
         }
@@ -216,12 +248,14 @@ public class EnemyPlaceRaycastJob : BotManagerBase
             RaycastJobHandle.Complete();
         }
 
+#if !SPT5
         if (!EnemyPlaceJobHandle.IsCompleted)
         {
             EnemyPlaceJobHandle.Complete();
         }
 
         EnemyPlaceJob.Dispose();
+#endif
         if (_commands.IsCreated)
         {
             _commands.Dispose();

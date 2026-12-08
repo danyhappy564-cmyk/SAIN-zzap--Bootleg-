@@ -18,9 +18,19 @@ public class RemoveSkillIssueController : ModulePatch
         return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.ShouldApplyDamage));
     }
 
+#if SPT5
+    // SPT 5.0 (IL2CPP): game methods are native code, transpilers can't rewrite them - a prefix that always says "apply" instead.
+    [PatchPrefix]
+    public static bool Prefix(ref bool __result)
+    {
+        __result = true;
+        return false;
+    }
+#else
     [PatchTranspiler]
     public static IEnumerable<CodeInstruction> Transpile()
     {
         return [new CodeInstruction(OpCodes.Ldc_I4_1), new CodeInstruction(OpCodes.Ret)];
     }
+#endif
 }
