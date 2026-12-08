@@ -921,7 +921,7 @@ public sealed class SimLabService(
         cap = Math.Max(cap, 2);
         location.BotMax = cap + squadMax;
         location.BotMaxPvE = cap + squadMax;
-        location.MaxBotPerZone = Math.Max(location.MaxBotPerZone ?? 0, cap);
+        location.MaxBotPerZone = Math.Max(location.MaxBotPerZone, cap); // 5.0: int? → int
         // Raid timer: the sim ends the raid itself after `minutes`; leave room so the game's own timer never runs out first.
         location.EscapeTimeLimit = minutes + 15;
         location.EscapeTimeLimitPVE = (int)Math.Ceiling(minutes + 15);
@@ -941,7 +941,7 @@ public sealed class SimLabService(
     /// </summary>
     private static void FindArena(LocationBase location, SimRaidInfo info, bool onA)
     {
-        var points = (location.SpawnPointParams ?? []).Where(p => p.Position.HasValue).ToList();
+        var points = (location.SpawnPointParams ?? []).ToList(); // 5.0: Position이 빈 값 없는 Vector3
         Vector3? Center(string zones)
         {
             var set = new HashSet<string>(zones.Split(',', StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
@@ -949,7 +949,7 @@ public sealed class SimLabService(
             {
                 return null;
             }
-            var inZone = points.Where(p => set.Contains(p.BotZoneName ?? string.Empty)).Select(p => p.Position!.Value).ToList();
+            var inZone = points.Where(p => set.Contains(p.BotZoneName ?? string.Empty)).Select(p => p.Position).ToList();
             if (inZone.Count == 0)
             {
                 return null;
@@ -996,7 +996,7 @@ public sealed class SimLabService(
     private static void PickSpectatorPoint(LocationBase location, SimRaidInfo info)
     {
         var zonesA = new HashSet<string>(info.ZonesA.Split(',', StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
-        var points = (location.SpawnPointParams ?? []).Where(p => p.Position.HasValue).ToList();
+        var points = (location.SpawnPointParams ?? []).ToList(); // 5.0: Position이 빈 값 없는 Vector3
         var inZone = zonesA.Count == 0 ? points : points.Where(p => zonesA.Contains(p.BotZoneName ?? string.Empty)).ToList();
         if (inZone.Count == 0)
         {
@@ -1005,7 +1005,7 @@ public sealed class SimLabService(
         var pick = inZone.FirstOrDefault(p => p.Categories != null && p.Categories.Contains("Player"))
             ?? inZone.FirstOrDefault(p => p.Categories != null && p.Categories.Contains("Bot"))
             ?? inZone[0];
-        var pos = pick.Position!.Value;
+        var pos = pick.Position; // 5.0: Vector3? → Vector3
         info.HasSpectatorPos = true;
         info.SpectatorX = pos.X;
         info.SpectatorY = pos.Y + 0.3f;
