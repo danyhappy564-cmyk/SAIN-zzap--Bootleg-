@@ -56,7 +56,11 @@ public static class WeaponInfoSync
             {
                 continue;
             }
+#if SPT5
+            var fresh = new BotWeaponInfo(owner, gun, slot, (System.Func<Weapon.EFireMode, bool>)wm.ChangeToMode);
+#else
             var fresh = new BotWeaponInfo(owner, gun, slot, wm.ChangeToMode);
+#endif
             wm.info[slot] = fresh;
             TacticDiagnostics.Count(has ? "weapon.infoSync.replaced" : "weapon.infoSync.added");
             if (has && TacticDiagnostics.LogOn)

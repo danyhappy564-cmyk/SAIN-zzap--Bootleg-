@@ -165,12 +165,17 @@ public class DebugGizmos
 
     private static float GetScreenScale()
     {
+#if SPT5
+        // EFT 1.3.5 moved the upscaler to Il2CppSystems.Tools.SSAACameraManager; debug labels use the raw scale for now.
+        return 1f;
+#else
         if (_nextCheckScreenTime < Time.time && CameraManager.Instance.SSAA.isActiveAndEnabled)
         {
             _nextCheckScreenTime = Time.time + 10f;
             _screenScale = (float)CameraManager.Instance.SSAA.GetOutputWidth() / (float)CameraManager.Instance.SSAA.GetInputWidth();
         }
         return _screenScale;
+#endif
     }
 
     public static GameObject DrawSphere(Vector3 position, float size, Color color, float expiretime = -1f, string label = null)

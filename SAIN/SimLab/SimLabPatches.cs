@@ -138,7 +138,18 @@ public class SimLabSpawnPointPatch : ModulePatch
             {
                 return true;
             }
+#if SPT5
+            // EFT 1.3.5 interop: the spawn helpers take Il2CppSystem collections.
+            var players = new Il2CppSystem.Collections.Generic.List<IPlayer>(alive.Count);
+            var zonePoints = new Il2CppSystem.Collections.Generic.List<EFT.Game.Spawning.ISpawnPoint>();
+            foreach (var point in zone.SpawnPoints)
+            {
+                zonePoints.Add(point);
+            }
+#else
             var players = new System.Collections.Generic.List<IPlayer>(alive.Count);
+            var zonePoints = zone.SpawnPoints;
+#endif
             foreach (var p in alive)
             {
                 if (p != null)
@@ -146,7 +157,7 @@ public class SimLabSpawnPointPatch : ModulePatch
                     players.Add(p);
                 }
             }
-            filteredPoints.InsertRange(zone.SpawnPoints);
+            filteredPoints.InsertRange(zonePoints);
             filteredPoints.ApplyFilter(sp => EFT.Game.Spawning.SpawnCategoryExtension.ContainBotPmcCategory(sp.Categories));
             if (filteredPoints.ValidPointsCount == 0 && IsSimZone(zone.name))
             {
@@ -154,7 +165,7 @@ public class SimLabSpawnPointPatch : ModulePatch
                 // squad's pmcUSEC/pmcBEAR escorts waited forever (leader 1, escorts 12 in the delay queue for 20 min). In a sim
                 // zone with no PMC point the zone's own points are used; every other filter stays.
                 filteredPoints.Clear();
-                filteredPoints.InsertRange(zone.SpawnPoints);
+                filteredPoints.InsertRange(zonePoints);
                 SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("sim.spawn.noPmcPointZone");
                 if (_noted.Add(zone.name))
                 {

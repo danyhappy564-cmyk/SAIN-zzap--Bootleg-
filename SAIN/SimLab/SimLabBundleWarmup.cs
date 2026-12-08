@@ -24,6 +24,12 @@ namespace SAIN.SimLab;
 /// those PMC profiles, at most <see cref="SimLabBundleWarmup.MaxSeconds"/>. Only while the sim runs (armed and not paused);
 /// nothing is spawned, capped or changed - the squads later take the same profiles and find their bundles loaded.
 /// </summary>
+#if SPT5
+// SPT 5.0 (EFT 1.3.5): not ported. LoadBundlesAndCreatePools now takes a native ICollection + yield delegate and returns an
+// Il2CppSystem Task (no managed await wrap of __result), and the profile cache is read by reflection on interop fields (always
+// null there). Sim squads load their bundles on spawn, as in 4.1 before #121.
+[IgnoreAutoPatch]
+#endif
 public class SimLabBundleWarmupPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -34,11 +40,13 @@ public class SimLabBundleWarmupPatch : ModulePatch
     [PatchPostfix]
     public static void PatchPostfix(LocalGame __instance, BotControllerSettings controllerSettings, ref Task __result)
     {
+#if !SPT5
         if (__result == null || !controllerSettings.IsEnabled || !SimLabBundleWarmup.Wanted())
         {
             return;
         }
         __result = SimLabBundleWarmup.After(__result, __instance);
+#endif
     }
 }
 
@@ -55,6 +63,7 @@ public static class SimLabBundleWarmup
         return SimLab.Active && plan != null && plan.Armed && !plan.Paused;
     }
 
+#if !SPT5
     public static async Task After(Task native, LocalGame game)
     {
         await native; // the game's own setup: its failure or cancel goes through unchanged
@@ -129,4 +138,5 @@ public static class SimLabBundleWarmup
         return cache.Where(p => p?.Info?.Settings != null
             && (p.Info.Settings.Role == WildSpawnType.pmcUSEC || p.Info.Settings.Role == WildSpawnType.pmcBEAR)).ToList();
     }
+#endif
 }

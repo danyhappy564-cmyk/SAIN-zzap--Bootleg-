@@ -1,4 +1,6 @@
+using Comfort.Common;
 using EFT;
+using Il2CppInterop.Runtime.InteropTypes;
 
 /// <summary>
 /// 4.1 (EFT 0.16) cause argument of BotsGroup.AddEnemy. EFT 1.3.5 has no such enum - the group's hostility moved to
@@ -52,6 +54,45 @@ namespace SAIN
         public static void RemoveEnemy(this BotsGroup group, IPlayer player)
         {
             group?.BotGroupHostility?.RemoveEnemyAction(player);
+        }
+    }
+
+    /// <summary>
+    /// SPT 5.0 (EFT 1.3.5): players are found by an int raid id where 4.1 passed the profile id string (grenade owner,
+    /// grenade explosion event). Lookups go through GameWorld's ever-existed table so a dead thrower still resolves.
+    /// </summary>
+    public static class Spt5Players
+    {
+        public static Player ByRaidId(int raidId)
+        {
+            GameWorld world = Singleton<GameWorld>.Instance;
+            return world == null ? null : world.GetEverExistedPlayerByID(raidId);
+        }
+
+        public static string ProfileIdFromRaidId(int raidId) => ByRaidId(raidId)?.ProfileId;
+
+        /// <summary>
+        /// 1.3.5 BotsGroup.Member returns the IBotOwner interface (an interop proxy), 4.1 returned BotOwner itself.
+        /// </summary>
+        public static BotOwner AsBotOwner(this IBotOwner owner)
+        {
+            return owner switch
+            {
+                null => null,
+                BotOwner botOwner => botOwner,
+                Il2CppObjectBase native => native.TryCast<BotOwner>(),
+                _ => null,
+            };
+        }
+
+        /// <summary>Game clocks return Il2CppSystem.DateTime in 1.3.5; SAIN's math keeps System.DateTime.</summary>
+        public static System.DateTime ToManaged(this Il2CppSystem.DateTime value) =>
+            new System.DateTime(value.Ticks, (System.DateTimeKind)(int)value.Kind);
+
+        extension(Grenade grenade)
+        {
+            /// <summary>4.1 Grenade.ProfileId - 1.3.5 keeps only the thrower's raid id.</summary>
+            public string ProfileId => ProfileIdFromRaidId(grenade.PlayerRaidId);
         }
     }
 }

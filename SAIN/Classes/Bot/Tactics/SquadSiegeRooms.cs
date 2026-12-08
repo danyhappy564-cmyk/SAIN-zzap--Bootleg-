@@ -8,6 +8,12 @@ using SAIN.Components;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+#if SPT5
+// EFT 1.3.5 interop: the room lists are Il2CppSystem lists.
+using RoomList = Il2CppSystem.Collections.Generic.List<global::SpatialAudioRoom>;
+#else
+using RoomList = System.Collections.Generic.List<global::SpatialAudioRoom>;
+#endif
 
 namespace SAIN.SAINComponent.Classes.Tactics;
 
@@ -22,10 +28,12 @@ namespace SAIN.SAINComponent.Classes.Tactics;
 public sealed class SquadSiegeRooms : ISiegeMap
 {
     // EFT keeps its initialized rooms here even when unloading an additive group clears AllCrossGroups (COMET).
+#if !SPT5
     private static readonly FieldInfo StorageField = typeof(SpatialAudioSystem).GetField(
         "_audioRoomStorage", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+#endif
 
-    private readonly List<(List<SpatialAudioRoom> rooms, int count)> _sources = new();
+    private readonly List<(RoomList rooms, int count)> _sources = new();
     private readonly HashSet<SpatialAudioRoom> _rooms = new();
     private readonly Dictionary<SpatialAudioRoom, (House house, string reason)> _buildings = new();
     private int _scenes = -1;
@@ -93,7 +101,12 @@ public sealed class SquadSiegeRooms : ISiegeMap
             _buildings.Clear();
         }
         var system = SpatialAudioSystem.Instance;
+#if SPT5
+        // Interop exposes the field as a property - reflection GetField finds nothing there.
+        var storage = system == null ? null : system._audioRoomStorage;
+#else
         var storage = system == null ? null : StorageField?.GetValue(system) as AudioRoomStorage;
+#endif
         var validated = storage?._validSpatialAudioRooms;
         var groups = SpatialAudioCrossSceneGroup.AllCrossGroups;
         int sceneCount = SceneManager.sceneCount;
@@ -118,7 +131,7 @@ public sealed class SquadSiegeRooms : ISiegeMap
     }
 
     // The same room can be in both EFT registries; visit its geometry once per lookup.
-    private void AddSource(List<SpatialAudioRoom> source)
+    private void AddSource(RoomList source)
     {
         _sources.Add((source, source?.Count ?? 0));
         if (source != null)
@@ -133,8 +146,15 @@ public sealed class SquadSiegeRooms : ISiegeMap
         }
     }
 
-    private bool Matches(int index, List<SpatialAudioRoom> rooms) =>
+#if SPT5
+    // Interop wrappers are not guaranteed to be the same managed object for the same native list - compare the native pointer.
+    private bool Matches(int index, RoomList rooms) =>
+        index < _sources.Count && (_sources[index].rooms?.Pointer ?? IntPtr.Zero) == (rooms?.Pointer ?? IntPtr.Zero)
+        && _sources[index].count == (rooms?.Count ?? 0);
+#else
+    private bool Matches(int index, RoomList rooms) =>
         index < _sources.Count && ReferenceEquals(_sources[index].rooms, rooms) && _sources[index].count == (rooms?.Count ?? 0);
+#endif
 
     /// <summary>The smallest active indoor room holding the point (instance id breaks ties, as Unity's scene order did).</summary>
     private SpatialAudioRoom RoomAt(Vector3 point)

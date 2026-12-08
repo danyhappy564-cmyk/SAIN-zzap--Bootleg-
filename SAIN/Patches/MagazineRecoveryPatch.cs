@@ -155,7 +155,13 @@ public sealed class MagazineLootPicker : IMagazinePicker
             return EMagazinePick.Working;
         }
         var inventory = player.InventoryController;
+#if SPT5
+        var equipmentOnly = new Il2CppSystem.Collections.Generic.List<CompoundItem>(); // EFT 1.3.5 takes an Il2CppSystem IEnumerable
+        equipmentOnly.Add(inventory.Inventory.Equipment);
+        var place = ItemManipulator.QuickFindAppropriatePlace(loot.Loot.Item, inventory, equipmentOnly, ItemManipulator.EMoveItemOrder.PickUp, true);
+#else
         var place = ItemManipulator.QuickFindAppropriatePlace(loot.Loot.Item, inventory, new[] { inventory.Inventory.Equipment }, ItemManipulator.EMoveItemOrder.PickUp, true);
+#endif
         if (!place.Succeeded)
         {
             why = "noSpace";

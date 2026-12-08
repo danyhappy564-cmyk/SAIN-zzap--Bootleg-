@@ -37,7 +37,11 @@ public class TimeClass : BotManagerBase
             }
             _visUpdateTime = currentTime + TIME_CALC_FREQ;
 
+#if SPT5
+            DateTime = gameDateTime.Calculate().ToManaged(); // Il2CppSystem.DateTime in 1.3.5
+#else
             DateTime = gameDateTime.Calculate();
+#endif
             float time = calcTime(DateTime.Value);
             TimeOfDay = getTimeEnum(time);
             TimeVisionDistanceModifier = getModifier(time, TimeOfDay, out float visibilityRatio);

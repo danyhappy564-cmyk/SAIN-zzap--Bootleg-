@@ -27,6 +27,12 @@ namespace SAIN
             return options[UnityEngine.Random.Range(0, options.Count)];
         }
 
+        /// <summary>4.1 game Dictionary.Random(): one entry at random (BotExtractManager's exfil pick).</summary>
+        public static KeyValuePair<TKey, TValue> Random<TKey, TValue>(this Dictionary<TKey, TValue> dictionary)
+        {
+            return dictionary.ElementAt(UnityEngine.Random.Range(0, dictionary.Count));
+        }
+
         public static void ExecuteForEach<T>(this IEnumerable<T> collection, Action<T> action)
         {
             foreach (T item in collection)

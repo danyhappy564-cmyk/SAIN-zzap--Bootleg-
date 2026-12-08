@@ -2337,7 +2337,12 @@ public partial class DoorTacticClass : BotComponentClassBase
         _fakeDrawPending = true;
         _fakeDrawPendingUntil = Time.time + 2.5f;
         _lastFakeNadeTime = Time.time;
+#if SPT5
+        // EFT 1.3.5 interop: Callback<T> is a native delegate; SetInHands has a managed System.Action<Result<T>> overload.
+        System.Action<Result<IGrenadeController>> callback = result =>
+#else
         Callback<IGrenadeController> callback = result =>
+#endif
         {
             _fakeDrawPending = false;
             if (LogOn) Log($"{Who()} fake grenade drawn: {(result.Value != null ? "in hands" : "FAILED")}");
@@ -2471,7 +2476,11 @@ public partial class DoorTacticClass : BotComponentClassBase
             if (LogOn) Log($"{Who()} fake stim skipped: no stim or already using one");
             return false;
         }
+#if SPT5
+        System.Action<Result<IMedsController>> callback = result =>
+#else
         Callback<IMedsController> callback = result =>
+#endif
         {
             if (LogOn) Log($"{Who()} fake stim in hands: {(result.Value != null ? "yes" : "FAILED")}");
         };

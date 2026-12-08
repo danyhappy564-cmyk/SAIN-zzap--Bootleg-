@@ -244,7 +244,11 @@ public static class SimLabProbe
 
     // 04:55 sim: every "enemy within 4 m unknown" sample was a pair fighting each other at that moment - EFT keys spawned
     // bots by their BotOwner (BotSpawner.SetBotAsEnemy), not the Player, so ContainsKey(player) missed. Match the profile.
+#if SPT5
+    private static bool KnowsProfile<T>(Il2CppSystem.Collections.Generic.Dictionary<IPlayer, T> map, string profileId) // EFT 1.3.5 interop dictionary
+#else
     private static bool KnowsProfile<T>(System.Collections.Generic.Dictionary<IPlayer, T> map, string profileId)
+#endif
     {
         if (map == null)
         {

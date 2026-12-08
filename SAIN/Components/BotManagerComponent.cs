@@ -102,7 +102,18 @@ public class BotManagerComponent : MonoBehaviour
         SAIN.SAINComponent.Classes.Tactics.EnemyRoles.RaidProgress = () =>
         {
             var timer = Comfort.Common.Singleton<EFT.AbstractGame>.Instance?.GameTimer;
+#if SPT5
+            // 1.3.5: Il2CppSystem.Nullable<Il2CppSystem.TimeSpan> - no pattern matching on it.
+            var sessionTime = timer?.SessionTime;
+            if (sessionTime == null || !sessionTime.HasValue || sessionTime.Value.TotalSeconds <= 0)
+            {
+                return null;
+            }
+            var duration = System.TimeSpan.FromTicks(sessionTime.Value.Ticks);
+            if (duration.TotalSeconds <= 0)
+#else
             if (timer?.SessionTime is not System.TimeSpan duration || duration.TotalSeconds <= 0)
+#endif
             {
                 return null;
             }

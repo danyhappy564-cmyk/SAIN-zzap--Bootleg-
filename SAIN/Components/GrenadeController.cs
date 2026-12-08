@@ -22,6 +22,42 @@ public class GrenadeController(BotManagerComponent controller) : BotManagerBase(
 
     public event Action<Grenade, Vector3> OnGrenadeDangerUpdated;
 
+#if SPT5
+    // Interop events: `+=` wraps the handler in a new native delegate every call, so `-=` never matches (kb 11.21). One
+    // native delegate per handler is kept and passed to add_/remove_ directly.
+    private GlobalEventDispatcher.GrenadeThrow _grenadeThrowNative;
+    private GlobalEventDispatcher.GrenadeExplosive _grenadeExplosiveNative;
+
+    public void Subscribe(GlobalEventDispatcher eventHandler)
+    {
+        _grenadeThrowNative ??= Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<GlobalEventDispatcher.GrenadeThrow>(
+            new Action<Grenade, Vector3, Vector3, float>(GrenadeThrown)
+        );
+        _grenadeExplosiveNative ??= Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<GlobalEventDispatcher.GrenadeExplosive>(
+            new Action<Vector3, int, bool, float, float, int>(GrenadeExplosionByRaidId)
+        );
+        eventHandler.add_OnGrenadeThrow(_grenadeThrowNative);
+        eventHandler.add_OnGrenadeExplosive(_grenadeExplosiveNative);
+    }
+
+    public void UnSubscribe(GlobalEventDispatcher eventHandler)
+    {
+        if (_grenadeThrowNative != null)
+        {
+            eventHandler.remove_OnGrenadeThrow(_grenadeThrowNative);
+        }
+        if (_grenadeExplosiveNative != null)
+        {
+            eventHandler.remove_OnGrenadeExplosive(_grenadeExplosiveNative);
+        }
+    }
+
+    // EFT 1.3.5 passes the thrower's raid id where 4.1 passed the profile id.
+    private void GrenadeExplosionByRaidId(Vector3 explosionPosition, int playerRaidId, bool isSmoke, float smokeRadius, float smokeLifeTime, int throwableId)
+    {
+        GrenadeExplosion(explosionPosition, Spt5Players.ProfileIdFromRaidId(playerRaidId), isSmoke, smokeRadius, smokeLifeTime, throwableId);
+    }
+#else
     public void Subscribe(GlobalEventDispatcher eventHandler)
     {
         eventHandler.OnGrenadeThrow += GrenadeThrown;
@@ -33,6 +69,7 @@ public class GrenadeController(BotManagerComponent controller) : BotManagerBase(
         eventHandler.OnGrenadeThrow -= GrenadeThrown;
         eventHandler.OnGrenadeExplosive -= GrenadeExplosion;
     }
+#endif
 
     public void GrenadeCollided(Grenade grenade, float maxRange)
     {

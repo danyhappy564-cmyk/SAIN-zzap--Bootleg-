@@ -46,7 +46,11 @@ public class Squad
     }
 
     public float TimeThatLeaderDied { get; private set; }
+#if SPT5
+    public Il2CppSystem.Collections.Generic.List<PlaceForCheck> GroupPlacesForCheck // EFT 1.3.5 interop list
+#else
     public List<PlaceForCheck> GroupPlacesForCheck
+#endif
     {
         get { return BotsGroup?.PlacesForCheck; }
     }

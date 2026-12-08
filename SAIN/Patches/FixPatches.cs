@@ -90,7 +90,7 @@ internal class RunToEnemyUpdatePatch : ModulePatch
                                 : ((goalEnemy.Distance > __instance.MID_DIST) ? __instance.midRecalc : __instance.closeRecalc);
                     }
                     __instance._runPathCheck = Time.time + num;
-                    if (!__instance.CanRunToEnemyToHit(goalEnemy, out Vector3[] way))
+                    if (!__instance.CanRunToEnemyToHit(goalEnemy, out var way))
                     {
                         __instance.ShallEndRun = true;
                         return false;
@@ -107,7 +107,7 @@ internal class RunToEnemyUpdatePatch : ModulePatch
             }
             else
             {
-                if (!__instance.CanRunToEnemyToHit(goalEnemy, out Vector3[] way2))
+                if (!__instance.CanRunToEnemyToHit(goalEnemy, out var way2))
                 {
                     __instance.ShallEndRun = true;
                     return false;

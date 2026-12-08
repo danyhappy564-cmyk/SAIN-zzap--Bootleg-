@@ -19,9 +19,14 @@ public class BotWeightManagement : BotComponentClassBase
         if (GlobalSettingsClass.Instance.General.BOT_INERTIA_TOGGLE)
         {
             GetSlots();
+#if SPT5
+            // Interop exposes the field as a property (Traverse.Field finds nothing there); the native Func wraps a managed one.
+            Player.InventoryController.Inventory.TotalWeight = new Deferred<float>((System.Func<float>)GetBotTotalWeight);
+#else
             Traverse.Create(Player.InventoryController.Inventory).Field<Deferred<float>>("TotalWeight").Value = new Deferred<float>(
                 GetBotTotalWeight
             );
+#endif
             Player.Physical.EncumberDisabled = false;
         }
         base.Init();
@@ -44,7 +49,11 @@ public class BotWeightManagement : BotComponentClassBase
         return result;
     }
 
+#if SPT5
+    private readonly Il2CppSystem.Collections.Generic.List<Slot> _slots = new(); // EFT 1.3.5 GetTotalWeight takes an Il2CppSystem IEnumerable
+#else
     private readonly List<Slot> _slots = [];
+#endif
 
     public static readonly EquipmentSlot[] _botEquipmentSlots =
     [

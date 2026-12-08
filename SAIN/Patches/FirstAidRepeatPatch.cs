@@ -101,10 +101,20 @@ public static class FirstAidCost
     /// </summary>
     public static void FundBleedKit(BotComponent bot, BotFirstAid first)
     {
+#if SPT5
+        // 1.3.5: _bodyPartToHeal is an Il2CppSystem.Nullable - no pattern matching on it.
+        var partToHeal = first._bodyPartToHeal;
+        if (!first.IsBleeding || partToHeal == null || !partToHeal.HasValue || first.CurUsingMeds is not Meds current)
+        {
+            return;
+        }
+        EBodyPart part = partToHeal.Value;
+#else
         if (!first.IsBleeding || first._bodyPartToHeal is not EBodyPart part || first.CurUsingMeds is not Meds current)
         {
             return;
         }
+#endif
         var health = bot.Player.HealthController;
         bool heavy = health.FindActiveEffect<IHeavyBleeding>(part) != null;
         bool light = !heavy && health.FindActiveEffect<ILightBleeding>(part) != null;

@@ -483,7 +483,11 @@ public sealed class SimLabRunner : MonoBehaviour
         hour = -1f;
         try
         {
+#if SPT5
+            DateTime now = app.Session.GetCurrentLocationTime.ToManaged(); // Il2CppSystem.DateTime in 1.3.5
+#else
             DateTime now = app.Session.GetCurrentLocationTime;
+#endif
             float curr = (float)now.TimeOfDay.TotalHours;
             float past = (curr + 12f) % 24f;
             bool pickPast = dayOnly && Mathf.Abs(past - 13f) < Mathf.Abs(curr - 13f);

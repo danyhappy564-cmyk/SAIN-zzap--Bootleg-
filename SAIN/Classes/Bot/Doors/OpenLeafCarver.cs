@@ -203,7 +203,7 @@ public static class OpenLeafCarver
         {
             return;
         }
-        List<NavMeshDoorLink> links = BotDoorsController.CreateOrFind(doErrorMsg: false)?._navMeshDoorLinks;
+        var links = BotDoorsController.CreateOrFind(doErrorMsg: false)?._navMeshDoorLinks; // Il2CppSystem list in 5.0
         if (links == null)
         {
             return;

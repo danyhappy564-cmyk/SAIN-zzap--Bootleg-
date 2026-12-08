@@ -93,7 +93,11 @@ public class BotSquads(BotManagerComponent botController) : BotManagerBase(botCo
 
             for (int i = 0; i < groupCount; i++)
             {
+#if SPT5
+                var defaultMember = group.Member(i).AsBotOwner(); // 1.3.5 returns IBotOwner
+#else
                 var defaultMember = group.Member(i);
+#endif
                 if (
                     defaultMember != null
                     && defaultMember.ProfileId != botOwner.ProfileId

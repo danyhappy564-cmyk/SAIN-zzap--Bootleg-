@@ -179,7 +179,11 @@ public static class SimLabAbpsSpawn
         return result;
     }
 
+#if SPT5
+    private static float MinDistance(Vector3 pos, Il2CppSystem.Collections.Generic.List<Player> alive) // EFT 1.3.5 interop list
+#else
     private static float MinDistance(Vector3 pos, List<Player> alive)
+#endif
     {
         float best = float.MaxValue;
         if (alive == null)

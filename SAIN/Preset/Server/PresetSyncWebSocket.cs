@@ -54,7 +54,11 @@ public sealed class PresetSyncWebSocket
         string host = RequestHandler.Host.Replace("http", "ws");
         string url = $"{host}/sain/websocket/";
 
+#if SPT5
+        _webSocket = new WebSocket(url) { WaitTime = Il2CppSystem.TimeSpan.FromSeconds(15), EmitOnPing = true };
+#else
         _webSocket = new WebSocket(url) { WaitTime = TimeSpan.FromSeconds(15), EmitOnPing = true };
+#endif
 
         _webSocket.OnMessage += onMessage;
         _webSocket.OnError += (sender, e) => Logger.LogDebug($"[SAIN] Preset sync socket error: {e.Message}");

@@ -7,6 +7,13 @@ using SAIN.Helpers;
 using SAIN.Plugin;
 using SAIN.Preset;
 using SAIN.Preset.Shared.Enums;
+#if SPT5
+// EFT 1.3.5 interop: the template type tables hold Il2CppSystem.Type, and an interop wrapper's GetType() is the declared type
+// (Mod), not the item's real class - the native type is compared instead.
+using ModType = Il2CppSystem.Type;
+#else
+using ModType = System.Type;
+#endif
 
 namespace SAIN.SAINComponent.Classes.Info;
 
@@ -129,7 +136,11 @@ public class WeaponInfo
         {
             foreach (Mod mod in mods)
             {
+#if SPT5
+                var modType = CheckItemType(mod.GetIl2CppType());
+#else
                 var modType = CheckItemType(mod.GetType());
+#endif
                 switch (modType)
                 {
                     case EModType.RedDot:
@@ -169,7 +180,7 @@ public class WeaponInfo
         return SAINPlugin.LoadedPreset.GlobalSettings.Hearing.SuppressorModifier;
     }
 
-    private static EModType CheckItemType(Type type)
+    private static EModType CheckItemType(ModType type)
     {
         if (CheckTemplateType(type, _flashHiderTypeId))
         {
@@ -196,9 +207,19 @@ public class WeaponInfo
         return EModType.None;
     }
 
-    private static bool CheckTemplateType(Type modType, string id)
+    private static bool CheckTemplateType(ModType modType, string id)
     {
-        if (JsonTypes.TypeTable.TryGetValue(id, out Type result) && result == modType)
+#if SPT5
+        if (JsonTypes.TypeTable.TryGetValue(id, out ModType result) && result != null && result.Equals(modType))
+        {
+            return true;
+        }
+        if (JsonTypes.TemplateTypeTable.TryGetValue(id, out result) && result != null && result.Equals(modType))
+        {
+            return true;
+        }
+#else
+        if (JsonTypes.TypeTable.TryGetValue(id, out ModType result) && result == modType)
         {
             return true;
         }
@@ -206,6 +227,7 @@ public class WeaponInfo
         {
             return true;
         }
+#endif
         return false;
     }
 

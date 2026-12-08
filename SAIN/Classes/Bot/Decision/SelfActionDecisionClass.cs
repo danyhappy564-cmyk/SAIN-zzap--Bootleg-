@@ -360,7 +360,11 @@ public class SelfActionDecisionClass : BotBase
         _heldCurrentMag = false;
 
         Magazine magazine;
+#if SPT5
+        Il2CppSystem.Collections.Generic.List<Ammo> list; // EFT 1.3.5 interop list
+#else
         List<Ammo> list;
+#endif
         bool canReload;
 
         try

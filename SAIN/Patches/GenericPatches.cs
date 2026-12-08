@@ -535,7 +535,11 @@ namespace SAIN.Patches.Generic
         [PatchPrefix]
         public static bool Patch(BotRequest request, AIDataRequestController __instance, ref bool __result)
         {
+#if SPT5
+            if (!SAINEnableClass.IsBotInCombat(__instance._aiData?.Player))
+#else
             if (!SAINEnableClass.IsBotInCombat(__instance._aiData?._player))
+#endif
             {
                 return true;
             }

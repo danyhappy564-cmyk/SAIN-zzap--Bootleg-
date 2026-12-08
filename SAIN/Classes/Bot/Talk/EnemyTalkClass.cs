@@ -26,7 +26,14 @@ public class EnemyTalk : BotBase
     {
         if (Singleton<GlobalEventDispatcher>.Instance != null)
         {
+#if SPT5
+            _grenadeExplosiveNative ??= Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<GlobalEventDispatcher.GrenadeExplosive>(
+                new System.Action<Vector3, int, bool, float, float, int>(tryFakeDeathGrenadeByRaidId)
+            );
+            Singleton<GlobalEventDispatcher>.Instance.add_OnGrenadeExplosive(_grenadeExplosiveNative);
+#else
             Singleton<GlobalEventDispatcher>.Instance.OnGrenadeExplosive += tryFakeDeathGrenade;
+#endif
         }
         BotManagerComponent.Instance.BotHearing.PlayerTalk += playerTalked;
         Bot.EnemyController.Events.OnEnemyKilled += enemyKilled;
@@ -104,7 +111,14 @@ public class EnemyTalk : BotBase
     {
         if (Singleton<GlobalEventDispatcher>.Instance != null)
         {
+#if SPT5
+            if (_grenadeExplosiveNative != null)
+            {
+                Singleton<GlobalEventDispatcher>.Instance.remove_OnGrenadeExplosive(_grenadeExplosiveNative);
+            }
+#else
             Singleton<GlobalEventDispatcher>.Instance.OnGrenadeExplosive -= tryFakeDeathGrenade;
+#endif
         }
         var hearing = BotManagerComponent.Instance?.BotHearing;
         if (hearing != null)
@@ -205,6 +219,20 @@ public class EnemyTalk : BotBase
         }
         return false;
     }
+
+#if SPT5
+    // EFT 1.3.5 passes the thrower's raid id (4.1: profile id). One native delegate per bot so remove_ matches (kb 11.21).
+    private GlobalEventDispatcher.GrenadeExplosive _grenadeExplosiveNative;
+
+    private void tryFakeDeathGrenadeByRaidId(Vector3 grenadeExplosionPosition, int playerRaidId, bool isSmoke, float smokeRadius, float smokeLifeTime, int throwableId)
+    {
+        if (!FakeDeathOn || isSmoke)
+        {
+            return;
+        }
+        tryFakeDeathGrenade(grenadeExplosionPosition, Spt5Players.ProfileIdFromRaidId(playerRaidId), isSmoke, smokeRadius, smokeLifeTime, throwableId);
+    }
+#endif
 
     private void tryFakeDeathGrenade(
         Vector3 grenadeExplosionPosition,

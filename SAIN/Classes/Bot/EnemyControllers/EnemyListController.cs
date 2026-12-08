@@ -228,7 +228,11 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
         int count = BotOwner.BotsGroup.MembersCount;
         for (int i = 0; i < count; i++)
         {
+#if SPT5
+            var member = BotOwner.BotsGroup.Member(i).AsBotOwner(); // 1.3.5 returns IBotOwner
+#else
             var member = BotOwner.BotsGroup.Member(i);
+#endif
             if (member == null)
             {
                 continue;

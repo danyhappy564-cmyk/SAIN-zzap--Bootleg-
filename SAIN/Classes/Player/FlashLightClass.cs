@@ -14,7 +14,11 @@ public class FlashLightClass(PlayerComponent component) : PlayerComponentBase(co
 
     public event Action<bool> OnLaserToggle;
 
+#if SPT5
+    public Il2CppSystem.Collections.Generic.List<TacticalComboVisualController> TacticalDevices { get; private set; } // EFT 1.3.5 interop list
+#else
     public List<TacticalComboVisualController> TacticalDevices { get; private set; }
+#endif
 
     public bool UsingLight { get; private set; }
     public bool UsingLaser { get; private set; }

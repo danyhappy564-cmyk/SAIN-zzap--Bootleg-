@@ -316,11 +316,20 @@ public static class CorpseCleanup
     // textures are left to CorpseDecalRelease (frees destroyed renderers' textures back to the pool every 5s).
     private static void ForgetDecals(Player player)
     {
+#if SPT5
+        // EFT 1.3.5 interop: the game's Systems namespace is renamed Il2CppSystems.
+        if (!Comfort.Common.Singleton<Il2CppSystems.Effects.Effects>.Instantiated)
+        {
+            return;
+        }
+        TextureDecalsPainter painter = Comfort.Common.Singleton<Il2CppSystems.Effects.Effects>.Instance.TexDecals;
+#else
         if (!Comfort.Common.Singleton<Systems.Effects.Effects>.Instantiated)
         {
             return;
         }
         TextureDecalsPainter painter = Comfort.Common.Singleton<Systems.Effects.Effects>.Instance.TexDecals;
+#endif
         if (painter == null)
         {
             return;
