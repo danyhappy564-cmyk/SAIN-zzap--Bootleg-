@@ -3,7 +3,11 @@ using EFT.Ballistics;
 using HarmonyLib;
 using SAIN.Components;
 using SPT.Reflection.Patching;
+#if SPT5
+using Il2CppSystems.Effects; // SPT 5.0: interop이 System* 게임 네임스페이스에 Il2Cpp를 붙임
+#else
 using Systems.Effects;
+#endif
 
 namespace SAIN.Patches.BotHearing;
 
