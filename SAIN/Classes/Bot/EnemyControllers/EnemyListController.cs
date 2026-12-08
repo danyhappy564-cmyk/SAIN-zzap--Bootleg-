@@ -23,16 +23,17 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
         GameWorldComponent.Instance.PlayerTracker.OnPlayerRemoved += RemoveEnemy;
 #if SPT5
         // EFT 1.3.5 (SPT 5.0): BotMemory.OnAddEnemy(IPlayer, EBotEnemyCause) -> OnAddEnemyInfo(IPlayer), and the group's
-        // enemy events moved to BotsGroup.BotGroupHostility. Interop events take Il2CppSystem.Action - each conversion makes
-        // a new native delegate, so keep the converted ones to unsubscribe the same objects.
+        // enemy events moved to BotsGroup.BotGroupHostility. The interop "event" (+= / -=) converts the managed delegate to a
+        // new Il2CppSystem.Action on every call, so -= never finds what += added. Convert once, keep it, and call the native
+        // add_/remove_ methods with that same object.
         _onAddEnemyIl2Cpp = (System.Action<IPlayer>)enemyAdded;
         _onRemoveEnemyIl2Cpp = (System.Action<IPlayer>)RemoveEnemy;
-        BotOwner.Memory.OnAddEnemyInfo += _onAddEnemyIl2Cpp;
+        BotOwner.Memory.add_OnAddEnemyInfo(_onAddEnemyIl2Cpp);
         var hostility = BotOwner.BotsGroup?.BotGroupHostility;
         if (hostility != null)
         {
-            hostility.OnEnemyAdd += _onAddEnemyIl2Cpp;
-            hostility.OnEnemyRemove += _onRemoveEnemyIl2Cpp;
+            hostility.add_OnEnemyAdd(_onAddEnemyIl2Cpp);
+            hostility.add_OnEnemyRemove(_onRemoveEnemyIl2Cpp);
         }
 #else
         BotOwner.Memory.OnAddEnemy += enemyAdded;
@@ -113,13 +114,13 @@ public class EnemyListController : BotSubClass<SAINEnemyController>, IBotClass
             BotMemory memory = BotOwner?.Memory;
             if (memory != null)
             {
-                memory.OnAddEnemyInfo -= _onAddEnemyIl2Cpp;
+                memory.remove_OnAddEnemyInfo(_onAddEnemyIl2Cpp);
             }
             var hostility = BotOwner?.BotsGroup?.BotGroupHostility;
             if (hostility != null)
             {
-                hostility.OnEnemyAdd -= _onAddEnemyIl2Cpp;
-                hostility.OnEnemyRemove -= _onRemoveEnemyIl2Cpp;
+                hostility.remove_OnEnemyAdd(_onAddEnemyIl2Cpp);
+                hostility.remove_OnEnemyRemove(_onRemoveEnemyIl2Cpp);
             }
             _onAddEnemyIl2Cpp = null;
             _onRemoveEnemyIl2Cpp = null;

@@ -216,6 +216,20 @@ internal class RotateClampPatch : ModulePatch
 
 internal class BotGroupAddEnemyPatch : ModulePatch
 {
+#if SPT5
+    // EFT 1.3.5: a group's enemies are added by BotGroupHostility.AddEnemyAction(player, info). IL2CPP Harmony needs the
+    // original argument name, so the prefix takes "player" there.
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGroupHostility), nameof(BotGroupHostility.AddEnemyAction));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(IPlayer player)
+    {
+        return !(player == null || player.IsAI && player.AIData?.BotOwner?.GetPlayer == null);
+    }
+#else
     protected override MethodBase GetTargetMethod()
     {
         return AccessTools.Method(typeof(BotsGroup), nameof(BotsGroup.AddEnemy));
@@ -231,6 +245,7 @@ internal class BotGroupAddEnemyPatch : ModulePatch
 
         return true;
     }
+#endif
 }
 
 /// <summary>
@@ -238,7 +253,10 @@ internal class BotGroupAddEnemyPatch : ModulePatch
 /// active member. A group whose first bot is spawned but not active yet never got bots that spawned in between as enemies, and
 /// a new group's first bot did not get the bots already in the raid. When a bot activates, it is added (if hostile) to those
 /// waiting groups, and the first bot of a new group adds the bots already alive. Humans are handled by EFT at group creation.
+/// SPT 5.0: off - EFT 1.3.5 rebuilt group hostility (BotGroupHostility + rule service; _isFirstMemberAdded and
+/// _recheckPersonsAfterInit are gone). Whether the late-group gap still exists there has to be seen in game first.
 /// </summary>
+#if !SPT5
 internal class GroupHostilityPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -377,12 +395,18 @@ internal class GroupHostilityPatch : ModulePatch
         return false;
     }
 }
+#endif
 
 internal class BotMemoryAddEnemyPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // EFT 1.3.5: BotMemory.AddEnemy -> AddEnemyInfo(IPlayer enemy, BotGroupEnemyInfo groupInfo, bool onActivation)
+        return AccessTools.Method(typeof(BotMemory), nameof(BotMemory.AddEnemyInfo));
+#else
         return AccessTools.Method(typeof(BotMemory), nameof(BotMemory.AddEnemy));
+#endif
     }
 
     [PatchPrefix]

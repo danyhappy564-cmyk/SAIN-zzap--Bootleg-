@@ -30,6 +30,19 @@ public class SimLabMenuReadyPatch : ModulePatch
 /// </summary>
 public class SimLabSpectatorEnemyPatch : ModulePatch
 {
+#if SPT5
+    // EFT 1.3.5: every way into a group's enemies ends in BotGroupHostility.AddEnemyAction(player, info) (void).
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGroupHostility), nameof(BotGroupHostility.AddEnemyAction));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(IPlayer player)
+    {
+        return !SimLab.SpectatorActive || !SimLab.IsSpectatorPlayer(player);
+    }
+#else
     protected override MethodBase GetTargetMethod()
     {
         return AccessTools.Method(typeof(BotsGroup), nameof(BotsGroup.AddEnemy), new[] { typeof(IPlayer), typeof(EBotEnemyCause) });
@@ -45,6 +58,7 @@ public class SimLabSpectatorEnemyPatch : ModulePatch
         __result = false;
         return false;
     }
+#endif
 }
 
 /// <summary>
