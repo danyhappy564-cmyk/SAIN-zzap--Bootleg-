@@ -21,8 +21,15 @@ public class TreeSoundPatch : ModulePatch
     }
 
     [PatchPostfix]
+#if SPT5
+    // IL2CPP Harmony injects no ____fields - read them from __instance (kb 11.19).
+    public static void Patch(TreeInteractive __instance, Vector3 soundPosition, BetterSource source, IObserverToPlayerBridge player)
+    {
+        SoundBank ____soundBank = __instance._soundBank;
+#else
     public static void Patch(Vector3 soundPosition, BetterSource source, IObserverToPlayerBridge player, SoundBank ____soundBank)
     {
+#endif
         if (player.iPlayer != null)
         {
             float baseRange = 50f;
@@ -77,8 +84,14 @@ public class DoorBreachSoundPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static void PatchPrefix(MovementContext __instance)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPrefix(Player ____player)
     {
+#endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.DOOR_KICK_SOUND_RANGE;
         BotManagerComponent.Instance?.BotHearing.PlayAISound(____player.ProfileId, SAINSoundType.Door, ____player.Position, baseRange, 1f);
     }
@@ -92,8 +105,14 @@ public class DryShotPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static void PatchPrefix(Player.FirearmController __instance)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPrefix(Player ____player)
     {
+#endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_DryFire;
         BotManagerComponent.Instance?.BotHearing.PlayAISound(
             ____player.ProfileId,
@@ -116,8 +135,14 @@ public class PlaySwitchHeadlightSoundPatch : ModulePatch
     }
 
     [PatchPostfix]
+#if SPT5
+    public static void PatchPostfix(Player.FirearmController __instance, ref bool __result)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPostfix(ref bool __result, Player ____player)
     {
+#endif
         if (__result)
         {
             BotManagerComponent.Instance?.BotHearing.PlayAISound(
@@ -165,8 +190,14 @@ public class AimSoundPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static void PatchPrefix(Player.FirearmController __instance)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPrefix(Player.FirearmController __instance, Player ____player)
     {
+#endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_AimingandGearRattle;
         BotManagerComponent.Instance?.BotHearing.PlayAISound(
             ____player.ProfileId,

@@ -19,8 +19,14 @@ public class RegisterShotPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static void PatchPrefix(Player.FirearmController __instance, Item weapon, Shot shot)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPrefix(Player ____player, Item weapon, Shot shot)
     {
+#endif
         GameWorldComponent.Instance?.RegisterShot(____player, shot, weapon);
     }
 }

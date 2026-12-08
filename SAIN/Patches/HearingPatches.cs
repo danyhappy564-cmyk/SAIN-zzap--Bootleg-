@@ -22,8 +22,14 @@ public class GrenadeCollisionPatch : ModulePatch
     }
 
     [PatchPostfix]
+#if SPT5
+    public static void Patch(Grenade __instance)
+    {
+        SoundBank ____collisionSoundBank = __instance._collisionSoundBank; // no ____field injection under IL2CPP
+#else
     public static void Patch(Grenade __instance, SoundBank ____collisionSoundBank)
     {
+#endif
         ____collisionSoundBank.Rolloff = _defaultRolloff * ROLLOFF_MULTI;
         //Logger.LogDebug($"Rolloff {_defaultRolloff} after {___soundBank_0.Rolloff}");
         BotManagerComponent.Instance?.GrenadeController.GrenadeCollided(__instance, 35);
@@ -70,8 +76,14 @@ public class OnWeaponModifiedPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static void PatchPrefix(Player.FirearmController __instance)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPrefix(Player.FirearmController __instance, Player ____player)
     {
+#endif
         if (GameWorldComponent.TryGetPlayerComponent(____player, out PlayerComponent PlayerComponent))
         {
             PlayerComponent.Equipment.WeaponModified(__instance.Weapon);

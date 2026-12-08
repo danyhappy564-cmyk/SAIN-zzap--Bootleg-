@@ -507,8 +507,14 @@ public class CheckFlashlightPatch : ModulePatch
     }
 
     [PatchPostfix]
+#if SPT5
+    public static void PatchPostfix(Player.FirearmController __instance)
+    {
+        Player ____player = __instance._player; // no ____field injection under IL2CPP
+#else
     public static void PatchPostfix(Player ____player)
     {
+#endif
         PlayerComponent playerComponent = GameWorldComponent.Instance?.PlayerTracker.GetPlayerComponent(____player?.ProfileId);
         if (playerComponent != null)
         {
