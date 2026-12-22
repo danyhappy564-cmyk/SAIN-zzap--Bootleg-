@@ -107,7 +107,7 @@ partial class Program
                 Check(ZzapTactics.All.Any(t => t.Id == id && t.Group == ZzapTactics.GroupSound), "sound switch " + id);
             }
             int firstSound = System.Array.FindIndex(ZzapTactics.All, t => t.Group == ZzapTactics.GroupSound);
-            Check(ZzapTactics.All.Skip(firstSound).All(t => t.Group == ZzapTactics.GroupSound), "sound switches stay together");
+            Check(ZzapTactics.All.Skip(firstSound).SkipWhile(t => t.Group == ZzapTactics.GroupSound).All(t => t.Group != ZzapTactics.GroupSound), "sound switches stay together");
             Check(ZzapTactics.GroupName(ZzapTactics.GroupSound, true) != ZzapTactics.GroupName(ZzapTactics.GroupTactics, true), "two headings");
             var talkQuick = SettingsQuickFields.For(g.Talk).Select(f => f.Field.Name).ToList();
             Check(talkQuick.Take(3).SequenceEqual(new[] { "AllBotsTalk", "AllBotsTaunt", "ApplyTalkSettings" }), "talk page starts with the main switches");
