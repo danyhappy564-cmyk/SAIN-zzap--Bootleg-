@@ -483,6 +483,12 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
     /// <summary>
     /// Cancel the move immedietly.
     /// </summary>
+    /// <summary>Ends the path right away, for when nothing ticks it any more and a requested cancel would never be carried out.</summary>
+    public void End(string reason)
+    {
+        Stop(false, reason);
+    }
+
     private void Stop(bool success, string reason)
     {
         Status = EBotMoveStatus.Complete;

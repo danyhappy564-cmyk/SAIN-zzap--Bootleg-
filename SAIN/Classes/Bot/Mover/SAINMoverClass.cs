@@ -57,8 +57,13 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
         Lean.ManualUpdate();
         BlindFire.ManualUpdate();
 
-        if (Bot.SAINLayersActive)
+        if (!Bot.SAINLayersActive)
         {
+            DropLeftoverPath();
+        }
+        else
+        {
+            _layersOffSince = -1f;
 #if DEBUG
             if (Bot.CurrentAction == null)
             {
@@ -74,6 +79,27 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
         }
         UpdateStance(Time.time);
         base.ManualUpdate();
+    }
+
+    private const float LEFTOVER_PATH_TIME = 0.5f;
+    private float _layersOffSince = -1f;
+
+    // Stop() only asks for a cancel, and the cancel is carried out while the path is ticked. Nothing ticks it once no SAIN
+    // layer is active, so the path of the last fight stayed "Moving" for as long as the bot patrolled: the stuck watchdog
+    // took a bot resting at a patrol point for a stuck one and made it jump or hop along the old path (12-22 game sim,
+    // Lighthouse: 12 times in 4 min, all "0m to go (bsg)"). The short wait keeps a path alive while SAIN swaps layers.
+    private void DropLeftoverPath()
+    {
+        float time = Time.time;
+        if (_layersOffSince < 0f)
+        {
+            _layersOffSince = time;
+        }
+        if (_activePath == null || time - _layersOffSince < LEFTOVER_PATH_TIME || time - _activePath.TimeStarted < LEFTOVER_PATH_TIME)
+        {
+            return;
+        }
+        _activePath.End("no SAIN layer");
     }
 
     private const float OFF_NAVMESH_GRACE_TIME = 0.5f;
