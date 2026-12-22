@@ -120,6 +120,15 @@
                 <button type="button" class="sain-refchip @((IsBatch?_factionVanilla==true:_selectedView.Ai.UsesVanilla) ? "on" : null)" aria-pressed="@(IsBatch?_factionVanilla==true:_selectedView.Ai.UsesVanilla)" disabled="@(!TargetViews().Any(v=>v.Ai.CanChooseAI))" @onclick="() => SetBotAI(true)">@T("게임 기본 (바닐라)", "EFT's own (vanilla)")</button>
                 <span class="sain-ai-help">@T("AI 변경은 게임 재시작 후 적용", "Applies after a game restart")</span>
             </div>
+            var unitBots = TargetViews().Where(v => RoleFactions.HasFactionLayers(v.Type) && v.Ai.CanEditSain).ToArray();
+            if (unitBots.Length > 0) {
+            <div class="sain-bot-ai">
+                <b>@T("SAIN이 맡는 일", "SAIN takes over")</b>
+                <button type="button" class="sain-refchip @(unitBots.All(v=>!v.Group.FullSainAI) ? "on" : null)" aria-pressed="@(unitBots.All(v=>!v.Group.FullSainAI))" @onclick="() => SetFullSain(false)">@T("전투만", "Fights only")</button>
+                <button type="button" class="sain-refchip @(unitBots.All(v=>v.Group.FullSainAI) ? "on" : null)" aria-pressed="@(unitBots.All(v=>v.Group.FullSainAI))" @onclick="() => SetFullSain(true)">@T("전부", "Everything")</button>
+                <span class="sain-ai-help">@T("전투만: 순찰·건물 지키기·숨기는 게임 AI 그대로", "Fights only: patrols, holding buildings and hiding stay with the game's AI")</span>
+            </div>
+            }
             @if (_selectedView.Ai.UsesVanilla) {
             <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@T("현재 적용: ", "Effective: ") @AiText(_selectedView.Ai)
                 @if (_selectedView.Ai.Mode == BotAiMode.AlwaysVanilla) { <span> · @T("이 봇은 SAIN을 쓰지 않습니다.", "This bot never runs SAIN.")</span> }
@@ -744,6 +753,12 @@
     {
         var views=TargetViews().Where(v=>v.Ai.CanChooseAI && v.Group.UseVanillaAI!=vanilla).ToArray();
         foreach(var view in views) view.Group.UseVanillaAI=vanilla;
+        return views.Length==0?Task.CompletedTask:NotifyBotsChanged(views.Select(v=>v.Type));
+    }
+    private Task SetFullSain(bool full)
+    {
+        var views=TargetViews().Where(v=>RoleFactions.HasFactionLayers(v.Type) && v.Ai.CanEditSain && v.Group.FullSainAI!=full).ToArray();
+        foreach(var view in views) view.Group.FullSainAI=full;
         return views.Length==0?Task.CompletedTask:NotifyBotsChanged(views.Select(v=>v.Type));
     }
     private Task ApplyBotLevel(EBotLevel level)

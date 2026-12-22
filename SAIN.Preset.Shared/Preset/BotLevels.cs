@@ -600,7 +600,8 @@ public static class BotLevels
             }
         }
         group.DifficultyLevel = EBotLevel.None;
-        group.UseVanillaAI = false;
+        group.UseVanillaAI = RoleFactions.StartsOnGameAI(group.WildSpawnType);
+        group.FullSainAI = false;
         group.LevelBase?.Clear();
     }
 
@@ -614,6 +615,7 @@ public static class BotLevels
         CopyGroup(saved, group);
         group.DifficultyLevel = saved.DifficultyLevel;
         group.UseVanillaAI = saved.UseVanillaAI;
+        group.FullSainAI = saved.FullSainAI;
         group.LevelBase = saved.LevelBase != null ? new Dictionary<string, float>(saved.LevelBase) : new Dictionary<string, float>();
     }
 
@@ -628,6 +630,7 @@ public static class BotLevels
         CopyGroup(group, copy);
         copy.DifficultyLevel = group.DifficultyLevel;
         copy.UseVanillaAI = group.UseVanillaAI;
+        copy.FullSainAI = group.FullSainAI;
         copy.LevelBase = group.LevelBase != null ? new Dictionary<string, float>(group.LevelBase) : new Dictionary<string, float>();
         return copy;
     }

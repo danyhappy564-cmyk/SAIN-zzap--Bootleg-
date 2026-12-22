@@ -262,6 +262,11 @@ public static class BigBrainHandler
             {
                 return;
             }
+            // Same for a "Vanilla ..." group toggle: taking the game's layers off here would leave a bot that can't fight at all.
+            if (VanillaByGroupSetting(role, out _))
+            {
+                return;
+            }
             // zzap (2026-10-23): a modded type set to EFT's own AI keeps its vanilla layers.
             var presetBots = SAINPlugin.LoadedPreset?.BotSettings?.SAINSettings;
             if (presetBots != null && presetBots.TryGetValue(role, out var roleSettings) && roleSettings?.UseVanillaAI == true)
@@ -289,6 +294,10 @@ public static class BigBrainHandler
             if (botType.LayersToRemove != null)
             {
                 layers.AddRange(botType.LayersToRemove);
+            }
+            if (botType.FactionLayers != null && UsesFullSain(role))
+            {
+                layers.AddRange(botType.FactionLayers);
             }
             string before = first ? DescribeBrainLayers(owner, layers) : null;
             BrainManager.RemoveLayers(layers, [brain], [role]);

@@ -116,6 +116,7 @@ var lost=Enum.GetValues<ESainWildSpawnType>().Where(r=>!listed.ContainsKey(r)&&!
 Check(lost.Count==0,"bot types SAIN doesn't know: "+string.Join(", ",lost));
 foreach(var type in listed.Values.Where(t=>t.FactionLayers!=null||t.CombatLayerPriority>0))
     Check(type.BrainsToApply is {Count:>0},type.Name+" has layer settings but no brain");
+Check(listed.Values.Where(t=>t.FactionLayers is {Count:>0}).Select(t=>t.WildSpawnType).ToHashSet().SetEquals(listed.Keys.Where(RoleFactions.HasFactionLayers)),"the 'SAIN takes over' choice and the unit layer lists name different types");
 foreach(var role in Enum.GetValues<ESainWildSpawnType>().Where(RoleFactions.IsFactionSoldier))
 {
     Check(listed.TryGetValue(role,out var type)&&type.BrainsToApply is {Count:>0},role+" is a faction soldier without a brain entry");

@@ -62,6 +62,13 @@ public static class RoleFactions
                 or ESainWildSpawnType.followerScourgeEventLab;
 
     /// <summary>
+    /// The game gave this type its own layers for holding a building, hiding and patrolling as a unit. They stay on with SAIN
+    /// ("SAIN fights only") unless SAINSettingsGroupClass.FullSainAI takes them off. Layer names: DefaultBotTypes on the server.
+    /// </summary>
+    public static bool HasFactionLayers(ESainWildSpawnType role) =>
+        role is ESainWildSpawnType.blackDivision or ESainWildSpawnType.vsRF or ESainWildSpawnType.vsRFFight;
+
+    /// <summary>
     /// Starts on the game's own AI (the bot type page can switch it): the room-by-room fight of Wedge is written for his arenas,
     /// and his lab guards and Scourge run the same brain. The Russian army's sniper holds a perch like the scav snipers, who are never on SAIN.
     /// </summary>

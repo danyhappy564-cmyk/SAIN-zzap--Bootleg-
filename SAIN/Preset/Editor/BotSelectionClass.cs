@@ -908,6 +908,25 @@ public static class BotSelectionClass
         GUILayout.EndHorizontal();
     }
 
+    /// <summary>Only for types the game gave its own unit layers (Black Division, Russian army): how much SAIN takes over.</summary>
+    private static void FullSainRow(SAINSettingsGroupClass group, string name)
+    {
+        GUILayout.BeginHorizontal(ZzapUI.DarkFrame);
+        GUILayout.Label("<b>" + T("SAIN이 맡는 일", "SAIN takes over") + "</b>", ZzapUI.Name, GUILayout.Width(110f), GUILayout.Height(28f));
+        bool full = group.FullSainAI;
+        if (GUILayout.Button(T("전투만", "Fights only"), !full ? ZzapUI.Pill : ZzapUI.Button, GUILayout.Width(90f), GUILayout.Height(28f)) && full)
+        {
+            Write(() => { group.FullSainAI = false; ConfigEditingTracker.Add(name, "SAIN fights only"); });
+        }
+        if (GUILayout.Button(T("전부", "Everything"), full ? ZzapUI.Pill : ZzapUI.Button, GUILayout.Width(150f), GUILayout.Height(28f)) && !full)
+        {
+            Write(() => { group.FullSainAI = true; ConfigEditingTracker.Add(name, "SAIN for everything"); });
+        }
+        GUILayout.FlexibleSpace();
+        GUILayout.Label(T("전투만: 순찰·건물 지키기·숨기는 게임 AI 그대로", "Fights only: patrols, holding buildings and hiding stay with the game's AI"), _wrapSmall, GUILayout.Height(28f), GUILayout.ExpandWidth(false));
+        GUILayout.EndHorizontal();
+    }
+
     private static void LevelRow(Action<EBotLevel> pick)
     {
         ZzapUI.StepHeading("01", T("난이도 고르기", "Choose Level"), T("고르면 아래 값이 해당 단계로 바뀝니다", "Sets the values below to this Level"));
@@ -980,6 +999,10 @@ public static class BotSelectionClass
             GUILayout.Label(T("보관 중인 봇별 선택: ", "Stored per-bot choice: ") + (group.UseVanillaAI ? T("바닐라", "Vanilla") : "SAIN"), _wrapSmall);
             GUILayout.Label(T("SAIN 값은 보관됩니다. 전역 바닐라를 끄거나 이 봇을 SAIN으로 바꾸면 다시 편집·적용됩니다.", "Stored SAIN values resume when the vanilla override is removed."), _wrapSmall);
             return;
+        }
+        if (RoleFactions.HasFactionLayers(group.WildSpawnType))
+        {
+            FullSainRow(group, bot.Name);
         }
         Color old = GUI.color;
         if (_view.Vanilla)
