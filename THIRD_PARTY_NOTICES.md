@@ -209,6 +209,15 @@ tracing why some bot behaviour depended on the frame rate, and liquidwarp for fi
 8. Calm first shot, local light at first contact, grenade arc budget, door claims per squad — `CalmFirstShot`, `SceneExposure`,
    `GrenadeThrowDecider`, `DoorTacticClass`.
 
+SAIN 5.0 RC3 (same authors, same licenses), reworked after Rebuild 1.0.0:
+
+9. Sieges skip windows and accept doorways set deep in a wall — `SquadSiegeRooms`.
+10. Loading round by round (SKS, tube shotguns, fixed magazines) is cut short when an enemy is in front of the bot — `CombatReload`.
+11. Single shots that never finished, and surgery that was cancelled but kept the hands busy — `SingleShotRecovery`, `BotSurgery`.
+12. Squad roles check distance, approach time and who is suppressing — `SquadCombatClass`.
+13. Bullet drop is no longer added when a bot shoots at another bot — `AimClass`.
+14. Smaller fixes: fewer allocations in cover paths and player data, sounds with empty hands, unknown map names logged once.
+
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
 The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was
