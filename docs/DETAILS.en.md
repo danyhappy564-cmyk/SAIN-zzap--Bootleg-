@@ -2,6 +2,18 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.0.1 (SPT 5.0)
+
+Coming from 1.0.0, extract `SAIN.REBUILD.1.0.1.7z` over it. Your presets and slots carry over as they are.
+
+These are the fixes from SAIN 5.0 RC3 (Chazut · ArchangelWTF) that zzap needed.
+
+- **Building sieges:** windows are no longer picked as doors, and doorways set deep in a thick wall now count as doors.
+- **Guns loaded round by round (SKS, pump shotguns and the like):** the bot stops loading and shoots when an enemy is in front of it.
+- **Stuck guns and hands:** single shots that never finished no longer lock the gun, and a cancelled surgery no longer keeps the hands busy.
+- **Squad roles:** a role goes only to a teammate who can take it, judged by distance and suppression. Bots already on their way get a little longer.
+- **Bots shooting at bots:** an unneeded bullet-drop correction is gone. Shots at the player are unchanged, so the difficulty stays the same.
+
 ## Rebuild 1.0.0 (SPT 5.0)
 
 This release is for **SPT 5.0 only**. The rest of this document was written up to Remake8.2, so where they differ, this section wins. On SPT 4.1, use Remake8.2.

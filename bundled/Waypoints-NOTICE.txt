@@ -1,4 +1,4 @@
-﻿Waypoints - unofficial SPT 5.0 build, bundled with SAIN ZZAP Rebuild 1.0.0
+﻿Waypoints - unofficial SPT 5.0 build, bundled with SAIN ZZAP Rebuild 1.0.1
 
 Original author: DrakiaXYZ
 Copyright (c) 2023-2026 DrakiaXYZ
@@ -23,6 +23,6 @@ Get it, and leave your thanks, here: https://github.com/DrakiaXYZ/SPT-Waypoints
 
 ------------------------------------------------------------
 
-원작자의 모드를 SPT 5.0에서 돌아가게 옮긴 비공식판입니다. SAIN ZZAP Rebuild 1.0.0에만 같이 넣었습니다.
+원작자의 모드를 SPT 5.0에서 돌아가게 옮긴 비공식판입니다. 공식 5.0판이 나올 때까지만 SAIN ZZAP Rebuild 1에 같이 넣습니다.
 문제가 생겨도 원작자분께 문의하지 마시고, SAIN ZZAP을 받은 곳에 알려 주세요.
 원작자의 SPT 5.0판이 나오면 그쪽을 써 주세요.

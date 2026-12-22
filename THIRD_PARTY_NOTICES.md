@@ -209,7 +209,7 @@ tracing why some bot behaviour depended on the frame rate, and liquidwarp for fi
 8. Calm first shot, local light at first contact, grenade arc budget, door claims per squad — `CalmFirstShot`, `SceneExposure`,
    `GrenadeThrowDecider`, `DoorTacticClass`.
 
-SAIN 5.0 RC3 (same authors, same licenses), reworked after Rebuild 1.0.0:
+SAIN 5.0 RC3 (same authors, same licenses), reworked in Rebuild 1.0.1:
 
 9. Sieges skip windows and accept doorways set deep in a wall — `SquadSiegeRooms`.
 10. Loading round by round (SKS, tube shotguns, fixed magazines) is cut short when an enemy is in front of the bot — `CombatReload`.
@@ -220,8 +220,8 @@ SAIN 5.0 RC3 (same authors, same licenses), reworked after Rebuild 1.0.0:
 
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
-The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was
-made. They were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon; please do not contact them about these builds.
+The Rebuild 1.0.0 and 1.0.1 archives include unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when
+they were made. They were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon; please do not contact them about these builds.
 Later SAIN releases are meant to leave them out and use the official versions.
 
 - **BigBrain** (from 1.5.0): built for IL2CPP and .NET 10, custom layers and logics registered as game types, layer order and
