@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
@@ -39,8 +40,13 @@ public sealed class PresetSyncWebSocket
     }
 
     private readonly WebSocket _webSocket;
+#if SPT5
+    /// <summary>When the next reconnect is due (Environment.TickCount64), 0 = none. Set by the socket's own thread, read by <see cref="reconnectIfDue"/>.</summary>
+    private long _reconnectAt;
+#else
     private bool _reconnecting;
-    private bool _closing;
+#endif
+    private volatile bool _closing;
 
     public bool Connected
     {
@@ -69,11 +75,20 @@ public sealed class PresetSyncWebSocket
         };
         _webSocket.OnClose += (sender, e) =>
         {
+#if SPT5
+            // The socket is a game (IL2CPP) object. A .NET worker thread is unknown to the game, and touching the socket there
+            // crashed the game whenever the server was not reachable. The next attempt is made from Update instead.
+            if (!_closing)
+            {
+                Interlocked.Exchange(ref _reconnectAt, Environment.TickCount64 + RECONNECT_DELAY_MS);
+            }
+#else
             if (_closing || _reconnecting)
             {
                 return;
             }
             Task.Run(reconnect);
+#endif
         };
 
         try
@@ -128,6 +143,9 @@ public sealed class PresetSyncWebSocket
 
     public static void Resync()
     {
+#if SPT5
+        Instance?.reconnectIfDue();
+#endif
         if (_resyncRequested)
         {
             _resyncRequested = false;
@@ -164,6 +182,33 @@ public sealed class PresetSyncWebSocket
         }
     }
 
+#if SPT5
+    /// <summary>Main thread, every frame. ConnectAsync does not block; if it fails, OnClose schedules the next attempt.</summary>
+    private void reconnectIfDue()
+    {
+        long due = Interlocked.Read(ref _reconnectAt);
+        if (due == 0 || Environment.TickCount64 < due)
+        {
+            return;
+        }
+        Interlocked.Exchange(ref _reconnectAt, 0);
+        if (_closing)
+        {
+            return;
+        }
+        try
+        {
+            if (_webSocket.ReadyState == WebSocketState.Closed)
+            {
+                _webSocket.ConnectAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogDebug($"[SAIN] Preset sync reconnect failed: {ex.Message}");
+        }
+    }
+#else
     private async Task reconnect()
     {
         _reconnecting = true;
@@ -194,4 +239,5 @@ public sealed class PresetSyncWebSocket
         }
         _reconnecting = false;
     }
+#endif
 }
