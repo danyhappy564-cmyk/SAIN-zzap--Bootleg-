@@ -1440,22 +1440,6 @@ public class EnemyDecisionClass : BotBase
             reason = "outOfRange";
             return false;
         }
-        if (enemy.IsZombie)
-        {
-            bool hasShooterContact = false;
-            foreach (var knownEnemy in KnownEnemies)
-            {
-                if (knownEnemy?.IsZombie != true)
-                {
-                    hasShooterContact = true;
-                }
-            }
-            if (!hasShooterContact)
-            {
-                reason = "shootZombie";
-                return true;
-            }
-        }
         if (ShallFightCloseInsteadOfCover(enemy))
         {
             reason = "closeFightNoCoverRun";

@@ -325,6 +325,10 @@ public class SelfActionDecisionClass : BotBase
         return TryReload(BotOwner, reload);
     }
 
+    private static bool HasRoomForLooseAmmo(Weapon weapon) =>
+        weapon != null
+        && (weapon.ChamberAmmoCount == 0 || (weapon.GetCurrentMagazine() is { } magazine && magazine.MaxCount > magazine.Count));
+
     private bool TryReload(BotOwner botOwner, BotReload reload)
     {
         // 2026-09-15 raid log: 901 identical exceptions in seven minutes, roughly two a
@@ -396,6 +400,12 @@ public class SelfActionDecisionClass : BotBase
             }
 
             return false;
+        }
+
+        // zzap Rebuild (SAIN rc2 faaa6898): EFT's loose ammo reload starts nothing and calls nothing back when the gun has no room.
+        if (canReload && magazine == null && !HasRoomForLooseAmmo(botOwner.WeaponManager?.CurrentWeapon))
+        {
+            canReload = false;
         }
 
         if (!canReload)
@@ -1080,7 +1090,8 @@ public class SelfActionDecisionClass : BotBase
             {
                 int currentAmmo = reload.BulletCount;
                 int maxAmmo = reload.MaxBulletCount;
-                ratio = (float)currentAmmo / maxAmmo;
+                // The game reports a capacity of 0 when no firearm is in the hands
+                ratio = maxAmmo > 0 ? (float)currentAmmo / maxAmmo : 0f;
             }
         }
         catch

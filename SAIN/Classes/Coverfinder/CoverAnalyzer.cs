@@ -11,6 +11,13 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
 {
     // Reused for path checks so failed candidates don't allocate a throwaway PathData (+ NavMeshPath).
     // On success the instance is handed to the retained CoverPoint and replaced with a fresh scratch.
+    private const float STAND_OFF = 0.6f;
+    private const float SAMPLE_RANGE = 0.5f;
+    private const float FLOOR_SEARCH_UP_MIN = 1f;
+    private const float FLOOR_SEARCH_UP_MAX = 2.5f;
+    private const float FLOOR_SEARCH_DOWN = 1f;
+    private const float MAX_PROTECTED_HEIGHT = 1.6f;
+
     private PathData _scratchPathData = new();
 
     public bool CheckCreateNewCoverPoint(
@@ -62,47 +69,66 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
         return true;
     }
 
-    private static bool FindNavMesh(
-        Vector3 colliderSize,
-        out string reason,
-        Vector3 colliderPosition,
-        Vector3 targetPosition,
-        out NavMeshHit navMeshHit
-    )
+    // zzap Rebuild (SAIN rc2 2e8384f8): the spot behind an object is worked out from its real box, not its pivot, so long walls and
+    // sheds give cover right behind them.
+    // Distance from the centre of a box to its side along a flat direction
+    private static float ExtentAlong(Vector3 extents, Vector3 flatDirection)
     {
-        Vector3 target2ColliderNormal = (colliderPosition - targetPosition).normalized;
-        Vector3 colliderWidth = new(colliderSize.x, 0, colliderSize.z);
-        Vector3 oppositeDirectionToTarget = (target2ColliderNormal * (colliderWidth.magnitude + 0.5f));
-        if (!NavMesh.SamplePosition(colliderPosition + oppositeDirectionToTarget, out navMeshHit, 0.25f, -1))
+        float x = Mathf.Abs(flatDirection.x);
+        float z = Mathf.Abs(flatDirection.z);
+        float alongX = x > 0.0001f ? extents.x / x : float.MaxValue;
+        float alongZ = z > 0.0001f ? extents.z / z : float.MaxValue;
+        return Mathf.Min(alongX, alongZ);
+    }
+
+    // The point lies just past the far side of the collider as seen from the target, at the height of its base
+    private static bool FindSamplePoint(Bounds bounds, Vector3 targetPosition, out Vector3 samplePoint)
+    {
+        Vector3 center = bounds.center;
+        Vector3 away = center - targetPosition;
+        away.y = 0f;
+        float flatDistance = away.magnitude;
+        if (flatDistance < 0.1f)
         {
-            // Check for navmesh at point between collider's top and bottom
-            float colliderHeight = colliderSize.y;
-            Vector3 midPointColliderPosition = Vector3.Lerp(colliderPosition, colliderPosition + (Vector3.up * colliderHeight), 0.5f);
-            if (!NavMesh.SamplePosition(midPointColliderPosition + oppositeDirectionToTarget, out navMeshHit, 0.25f, -1))
-            {
-                // Raycast from the middle point between the collider's top and bottom to find ground
-                if (
-                    !Physics.Raycast(
-                        midPointColliderPosition + oppositeDirectionToTarget,
-                        Vector3.down,
-                        out RaycastHit raycastHit,
-                        colliderHeight * 0.55f,
-                        LayersMaskController.HighPolyWithTerrainNoGrassMask
-                    )
-                )
-                {
-                    reason = "canFindGround";
-                    return false;
-                }
-                // We found ground, now check if there's a NavMesh at that point
-                if (!NavMesh.SamplePosition(raycastHit.point, out navMeshHit, 0.25f, -1))
-                {
-                    reason = "noNavMeshAtPosition";
-                    return false;
-                }
-            }
+            samplePoint = default;
+            return false;
         }
+
+        away /= flatDistance;
+        float reach = ExtentAlong(bounds.extents, away) + STAND_OFF;
+        samplePoint = new Vector3(center.x + away.x * reach, bounds.min.y, center.z + away.z * reach);
+        return true;
+    }
+
+    private static bool FindFloor(Vector3 samplePoint, float searchUp, out string reason, out NavMeshHit navMeshHit)
+    {
         reason = string.Empty;
+        if (NavMesh.SamplePosition(samplePoint, out navMeshHit, SAMPLE_RANGE, -1))
+        {
+            return true;
+        }
+
+        // The base of a collider can sit under the floor or hang over it, so the floor is looked for from above the base
+        if (
+            !Physics.Raycast(
+                samplePoint + Vector3.up * searchUp,
+                Vector3.down,
+                out RaycastHit raycastHit,
+                searchUp + FLOOR_SEARCH_DOWN,
+                LayersMaskController.HighPolyWithTerrainNoGrassMask
+            )
+        )
+        {
+            reason = "canFindGround";
+            return false;
+        }
+
+        if (!NavMesh.SamplePosition(raycastHit.point, out navMeshHit, SAMPLE_RANGE, -1))
+        {
+            reason = "noNavMeshAtPosition";
+            return false;
+        }
+
         return true;
     }
 
@@ -122,7 +148,30 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
             navMeshHit = default;
             return false;
         }
-        if (!FindNavMesh(collider.bounds.size, out reason, collider.transform.position, targetPosition, out navMeshHit))
+        Bounds bounds = collider.bounds;
+        if (!FindSamplePoint(bounds, targetPosition, out Vector3 samplePoint))
+        {
+            navMeshHit = default;
+            reason = "targetOnCollider";
+            return false;
+        }
+        // The floor is found within this distance of the sample point, so a point past it fails the same checks below
+        float searchUp = Mathf.Clamp(bounds.size.y, FLOOR_SEARCH_UP_MIN, FLOOR_SEARCH_UP_MAX);
+        float landingMargin = searchUp + 2f * SAMPLE_RANGE;
+        Vector3 targetToSample = samplePoint - targetPosition;
+        if (targetToSample.magnitude + landingMargin <= CoverFinderComponent.CoverMinEnemyDist)
+        {
+            navMeshHit = default;
+            reason = "tooCloseToTarget";
+            return false;
+        }
+        if (Vector3.Dot(-targetDirectionNormal, targetToSample) < -landingMargin)
+        {
+            navMeshHit = default;
+            reason = "coverBehindTarget";
+            return false;
+        }
+        if (!FindFloor(samplePoint, searchUp, out reason, out navMeshHit))
         {
             return false;
         }
@@ -136,7 +185,14 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
             reason = "coverBehindTarget";
             return false;
         }
-        if (!CheckLineOfSightToTarget(navMeshHit.position, targetPosition, collider, 5))
+        // What counts is how far the collider rises above the floor the bot stands on, not its full size
+        float protectedHeight = bounds.max.y - navMeshHit.position.y;
+        if (protectedHeight < CoverFinderComponent.CoverMinHeight)
+        {
+            reason = "tooLowFromHere";
+            return false;
+        }
+        if (!CheckLineOfSightToTarget(navMeshHit.position, targetPosition, collider, Mathf.Min(protectedHeight, MAX_PROTECTED_HEIGHT), 5))
         {
             reason = "pointVisibleToTarget";
             return false;
@@ -242,12 +298,13 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
             {
                 if (member != null && member.ProfileId != profileID)
                 {
-                    foreach (var coverPoint in member.Cover.CoverPoints)
+                    // Only the cover a squadmate holds or heads for is taken. Their whole list would rule out everything they share.
+                    if (
+                        isDistanceTooClose(member.Cover.CoverInUse, position)
+                        || isDistanceTooClose(member.Cover.CoverPoint_MovingTo, position)
+                    )
                     {
-                        if (isDistanceTooClose(coverPoint, position))
-                        {
-                            return false;
-                        }
+                        return false;
                     }
                 }
             }
@@ -308,12 +365,17 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
     }
 
     /// <returns> false if the collider does not block LoS to the target Position</returns>
-    private static bool CheckLineOfSightToTarget(Vector3 position, Vector3 targetPosition, Collider collider, int maxIterations = 5)
+    private static bool CheckLineOfSightToTarget(
+        Vector3 position,
+        Vector3 targetPosition,
+        Collider collider,
+        float colliderHeight,
+        int maxIterations = 5
+    )
     {
         const float RANDOM_SPHERE_RADIUS = 0.25f;
         const float RAY_MAX_DISTANCE = 3f;
 
-        float colliderHeight = collider.bounds.size.y;
         float heightOffset = colliderHeight - RANDOM_SPHERE_RADIUS;
 
         Vector3 offset = Vector3.up * heightOffset;

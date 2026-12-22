@@ -142,7 +142,7 @@ public class SAINShootData : BotComponentClassBase
             return false;
         }
 
-        if (Enemy.Player?.HealthController?.IsAlive == false)
+        if (Enemy.EnemyPlayer?.HealthController?.IsAlive == false)
         {
             return false;
         }

@@ -184,6 +184,12 @@ public class CoverPointBotDataClass
         bool islegs = partHit.IsLegs();
 
         var hits = _hitsInCover;
+        // Old hits stop counting, or a point would be given up over hits it took long ago
+        if (!hits.Spotted && Time.time - hits.TimeLastHit > CoverHitCounts.HIT_MEMORY_TIME)
+        {
+            hits.Reset();
+        }
+        hits.TimeLastHit = Time.time;
         LastHitInCoverTime = Time.time;
         hits.Total += hitCount;
 
@@ -319,7 +325,7 @@ public class CoverPointBotDataClass
 
         float num = max - min;
         float diff = received - min;
-        float result = Mathf.Lerp(min, max, diff / num);
+        float result = Mathf.Lerp(minCoef, maxCoef, diff / num);
         return Mathf.RoundToInt(result);
     }
 
@@ -505,6 +511,12 @@ public class CoverPoint
         bool islegs = partHit.IsLegs();
 
         var hits = _hitsInCover;
+        // Old hits stop counting, or a point would be given up over hits it took long ago
+        if (!hits.Spotted && Time.time - hits.TimeLastHit > CoverHitCounts.HIT_MEMORY_TIME)
+        {
+            hits.Reset();
+        }
+        hits.TimeLastHit = Time.time;
         LastHitInCoverTime = Time.time;
         hits.Total += hitCount;
 
@@ -581,7 +593,8 @@ public class CoverPoint
     private void updateDirAndPos(Vector3 coverPosition)
     {
         CoverData.Position = coverPosition;
-        Vector3 dir = Collider.transform.position - coverPosition;
+        // A pivot can sit far from the geometry it belongs to. The centre of the bounds cannot.
+        Vector3 dir = Collider.bounds.center - coverPosition;
         dir.y = 0;
         CoverData.ProtectionDirection = dir.normalized;
         CoverData.TimeLastUpdated = Time.time;
@@ -662,7 +675,7 @@ public class CoverPoint
 
         float num = max - min;
         float diff = received - min;
-        float result = Mathf.Lerp(min, max, diff / num);
+        float result = Mathf.Lerp(minCoef, maxCoef, diff / num);
         return Mathf.RoundToInt(result);
     }
 

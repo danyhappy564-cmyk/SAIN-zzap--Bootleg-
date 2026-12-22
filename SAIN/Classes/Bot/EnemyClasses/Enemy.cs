@@ -117,7 +117,8 @@ public class Enemy : BotBase, ISPlayer
             IsSniper = RealDistance > Bot.Info.PersonalitySettings.General.ENEMYSNIPER_DISTANCE_END;
         }
 
-        KnownChecker.TickEnemy(currentTime, forgetEnemyTime, botSearching);
+        // Zombies are not searched for, so one that stays out of sight and quiet is dropped soon
+        KnownChecker.TickEnemy(currentTime, IsZombie ? Mathf.Min(forgetEnemyTime, ZOMBIE_FORGET_TIME) : forgetEnemyTime, botSearching);
         Vision.TickEnemy(currentTime);
         Hearing.TickEnemy(currentTime);
         KnownPlaces.TickEnemy(currentTime);
@@ -140,14 +141,22 @@ public class Enemy : BotBase, ISPlayer
     public Player EnemyPlayer { get; private set; }
     public PlayerTransformClass EnemyTransform { get; }
     public OtherPlayerData EnemyPlayerData { get; }
+    private const float ZOMBIE_FORGET_TIME = 30f;
+
     public bool IsAI
     {
         get { return EnemyPlayer.IsAI; }
     }
 
-    public bool IsZombie
+    // Infected Tagilla uses the normal skeleton, so the role is checked as well
+    public bool IsZombie { get; }
+
+    /// <summary>
+    ///     Distance to the enemy while it is visible, otherwise to where the bot last knew it was
+    /// </summary>
+    public float KnownDistance
     {
-        get { return EnemyPlayer.UsedSimplifiedSkeleton; }
+        get { return IsVisible ? RealDistance : KnownPlaces.BotDistanceFromLastKnown; }
     }
 
     /// <summary>
@@ -331,6 +340,7 @@ public class Enemy : BotBase, ISPlayer
     {
         EnemyPlayerComponent = enemyComponent;
         EnemyPlayer = enemyComponent.Player;
+        IsZombie = EnemyPlayer.UsedSimplifiedSkeleton || (EnemyPlayer.IsAI && EnemyPlayer.Profile?.Info?.Settings?.Role.IsInfected() == true);
         EnemyTransform = enemyComponent.Transform;
         EnemyName = $"{enemyComponent.Name} ({enemyComponent.Player.Profile.Nickname})";
         EnemyInfo = enemyInfo;
