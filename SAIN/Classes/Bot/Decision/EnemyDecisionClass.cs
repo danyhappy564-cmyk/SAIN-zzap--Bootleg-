@@ -1465,7 +1465,13 @@ public class EnemyDecisionClass : BotBase
         float holdGroundInterval = Bot.Info.HoldGroundDelay;
         if (searchingForEnemy)
         {
-            holdGroundInterval = Mathf.Max(holdGroundInterval, 0.5f) * UnityEngine.Random.Range(0.66f, 1.33f);
+            // zzap Rebuild (SAIN rc2 8d3b5f84): one roll per sighting; a new roll every check made the bot flip between stay and leave.
+            if (_holdGroundSighting != enemy.Vision.VisibleStartTime)
+            {
+                _holdGroundSighting = enemy.Vision.VisibleStartTime;
+                _holdGroundRoll = UnityEngine.Random.Range(0.66f, 1.33f);
+            }
+            holdGroundInterval = Mathf.Max(holdGroundInterval, 0.5f) * _holdGroundRoll;
         }
         if (holdGroundInterval <= 0.0f)
         {
@@ -1535,6 +1541,8 @@ public class EnemyDecisionClass : BotBase
         get { return CoverSettings.ShiftCoverResetTime; }
     }
 
+    private float _holdGroundSighting = -1f;
+    private float _holdGroundRoll = 1f;
     private float _nextShootDistTargetTime;
     private float _endShootDistTargetTime;
     private float TimeForNewShift;

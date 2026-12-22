@@ -180,6 +180,14 @@ public struct RaycastJob : IRaycastJob, IBotRaycastJobSingleOwner, IBotRaycastJo
 
 public struct PathVisionJob
 {
+    // zzap Rebuild (SAIN rc2 8b5ca791): Unity needs a direction of unit length. A full length direction with a range of 1 only checks 1 m.
+    internal static RaycastCommand PathRay(Vector3 origin, Vector3 target, QueryParameters query)
+    {
+        Vector3 delta = target - origin;
+        float distance = delta.magnitude;
+        return new RaycastCommand(origin, distance > 0f ? delta / distance : Vector3.zero, query, distance);
+    }
+
     public PathVisionJob(BotVisiblePathNode[] allPathNodes, int nodeCount, Vector3 origin, Enemy enemy, QueryParameters queryParameters)
     {
         Enemy = enemy;

@@ -13,7 +13,12 @@ public class Recoil(BotComponent sain) : BotBase(sain)
 {
     public float ArmInjuryModifier
     {
-        get { return calcModFromInjury(Bot.Medical.HitReaction.LeftArmInjury) * calcModFromInjury(Bot.Medical.HitReaction.RightArmInjury); }
+        get
+        {
+            // zzap Rebuild (SAIN rc2 8d3b5f84): this read two values nothing ever filled in, so arm wounds never made recoil worse.
+            var hitEffect = Bot.Medical.HitReaction.BodyHitEffect;
+            return calcModFromInjury(hitEffect.LeftArmInjury) * calcModFromInjury(hitEffect.RightArmInjury);
+        }
     }
 
     private static bool _debugRecoilLogs

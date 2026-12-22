@@ -153,6 +153,25 @@ public class BotSquads(BotManagerComponent botController) : BotManagerBase(botCo
         }
     }
 
+    internal void Dispose()
+    {
+        foreach (Squad squad in SquadArray)
+        {
+            squad.OnSquadEmpty -= RemoveSquad;
+            try
+            {
+                squad.Dispose();
+            }
+            catch (System.Exception ex)
+            {
+                Logger.LogError($"Dispose squad error: {ex}");
+            }
+        }
+        SquadArray.Clear();
+        Squads.Clear();
+        _squadsToRemove.Clear();
+    }
+
     private readonly HashSet<Squad> _squadsToRemove = [];
     private float DebugTimer = 0f;
 }
