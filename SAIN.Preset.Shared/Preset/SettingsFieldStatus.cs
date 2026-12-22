@@ -15,6 +15,9 @@ public static class SettingsFieldStatus
     {
         if(string.IsNullOrWhiteSpace(release)) return 0;
         release=release.Trim();
+        // Rebuild 번호는 1부터 다시 세므로 remake와 겹치지 않게 100을 더합니다.
+        if(release.StartsWith("rebuild",StringComparison.OrdinalIgnoreCase))
+            return int.TryParse(release.Substring(7).Trim().Split('.')[0],out int rebuild)?100+rebuild:0;
         string number=release.StartsWith("remake",StringComparison.OrdinalIgnoreCase)?release.Substring(6)
             :release.StartsWith("remix",StringComparison.OrdinalIgnoreCase)?release.Substring(5):"";
         string major=number.Split('.')[0];

@@ -202,6 +202,12 @@ public class DoorTacticSettings : SAINSettingsBase<DoorTacticSettings>, ISAINSet
     [NewIn("remake7")]
     public bool CarveOpenLeaves = true;
 
+    [DataMember]
+    [Name("Stuck Bots Step Around An Open Leaf")]
+    [Description("When a stuck bot is pressed against an open door leaf, it walks round the free end of the leaf instead of asking for the same path again. After two tries at the same spot it shuts the leaf.")]
+    [NewIn("rebuild1")]
+    public bool WalkRoundOpenLeaves = true;
+
     // zzap (2026-10-13): bot sprint ram - SAIN's own (ported from doordash + DualSideDoorBreach), no other mod needed. doordash's
     // config only affects the player; installed or not, bots use the values below.
 

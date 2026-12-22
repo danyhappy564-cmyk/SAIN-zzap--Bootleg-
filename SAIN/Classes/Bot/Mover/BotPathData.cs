@@ -362,6 +362,7 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
     private float _madeAt;
 
     private float _lastCheckStuckTime;
+    private Vector3 _lastStuckPosition;
     private float _timeNotMoving;
     private float _doorBlockedSince = -1f;
 
@@ -643,6 +644,14 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
         if (Time.time - activeCorner.TimeStarted > 1f)
         {
             var currentMoveData = CurrentCornerMoveData;
+            // zzap Rebuild (SAIN rc2 a24f30ac): a bot pressed against a leaf sits off its path line, and a new path leads into it again
+            Vector3 here = BotPosition();
+            bool stationary = (here - _lastStuckPosition).sqrMagnitude < 0.1f * 0.1f;
+            _lastStuckPosition = here;
+            if (stationary && Bot.DoorOpener.Detour.TryStart(activeCorner.Position, Time.time))
+            {
+                return true;
+            }
             if (currentMoveData.Dot < 0.75f)
             {
                 //Logger.LogDebug($"[{Bot.name}]:[{Id}]: recalc from Dot MoveData: " +

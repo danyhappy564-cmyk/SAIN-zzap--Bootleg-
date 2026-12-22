@@ -25,6 +25,9 @@ public sealed class PlayerNavData
     /// </summary>
     public NavMeshHit LastValidHit { get; set; }
 
+    /// <summary>Where the player last stood on the walkable mesh.</summary>
+    public Vector3 LastOnNavMeshPosition { get; set; }
+
     public float TimeLastOnNavMesh { get; set; }
     public bool IsOnNavMesh { get; set; }
     public float NextCheckTime { get; set; }
