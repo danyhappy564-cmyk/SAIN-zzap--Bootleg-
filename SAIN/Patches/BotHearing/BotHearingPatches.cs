@@ -87,11 +87,17 @@ public class DoorSoundPatch : ModulePatch
         switch (interactionResult.InteractionType)
         {
             case EInteractionType.Open:
+                // The Terminal final mission opens a door without a player. An exception here would keep the game from opening it.
+                IPlayer player = __instance.InteractingPlayer;
+                if (player == null)
+                {
+                    return;
+                }
                 float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.DOOR_OPEN_SOUND_RANGE;
                 BotManagerComponent.Instance?.BotHearing.PlayAISound(
-                    __instance.InteractingPlayer.ProfileId,
+                    player.ProfileId,
                     SAINSoundType.Door,
-                    __instance.InteractingPlayer.Position,
+                    player.Position,
                     baseRange,
                     1f
                 );
@@ -193,11 +199,17 @@ public class LootingSoundPatch : ModulePatch
         switch (interactionResult.InteractionType)
         {
             case EInteractionType.Open:
+                // Opened by the game without a player (see DoorSoundPatch)
+                IPlayer player = __instance.InteractingPlayer;
+                if (player == null)
+                {
+                    return;
+                }
                 float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_Looting;
                 BotManagerComponent.Instance?.BotHearing.PlayAISound(
-                    __instance.InteractingPlayer.ProfileId,
+                    player.ProfileId,
                     SAINSoundType.Looting,
-                    __instance.InteractingPlayer.Position,
+                    player.Position,
                     baseRange,
                     1f
                 );
