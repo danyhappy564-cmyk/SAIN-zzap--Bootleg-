@@ -211,7 +211,8 @@ tracing why some bot behaviour depended on the frame rate, and liquidwarp for fi
 
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
-The release archive includes both mods, changed only where SPT 5.0 needs it; the navmesh bundles are the originals. Waypoints is based on
+The release archive includes both mods, changed only where SPT 5.0 needs it; the navmesh bundles are the originals (the one
+for Interchange is left out, because it does not cover the area added in SPT 5.0). Waypoints is based on
 1.10.0 by rootdarkarchon (https://github.com/rootdarkarchon/SPT-Waypoints), which carves event props out of the navmesh and stops idle door
 obstacles from costing frame time. Both are MIT:
 
