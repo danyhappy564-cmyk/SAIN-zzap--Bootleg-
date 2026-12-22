@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SAIN zzap — 문 앞에서 멈추지 않고 고인물처럼 싸우는 봇</title>
-<meta name="description" content="SPT 4.1용 SAIN 포크. 문 끼임 수정, 실제 고인물 플레이를 흉내 낸 전술 행동, 바로 쓰는 zzap 프리셋.">
+<meta name="description" content="SPT 5.0용 SAIN 포크. 문 끼임 수정, 실제 고인물 플레이를 흉내 낸 전술 행동, 바로 쓰는 zzap 프리셋.">
 <meta name="theme-color" content="#0c0e0b">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SAIN zzap">
-<meta property="og:description" content="SAIN fork for SPT 4.1 — door fixes, veteran-style bot tactics, zzap presets. 한국어 / English.">
+<meta property="og:description" content="SAIN fork for SPT 5.0 — door fixes, veteran-style bot tactics, zzap presets. 한국어 / English.">
 <meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f2c230'/%3E%3Cpath d='M9 9h14L11 23h12' fill='none' stroke='%231a1500' stroke-width='3.4' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E">
@@ -35,7 +35,7 @@
   <div class="wrap">
     <a class="brand" href="#">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#f2c230"/><path d="M9 9h14L11 23h12" fill="none" stroke="#1a1500" stroke-width="3.4"/></svg>
-      <span>SAIN zzap <small>SPT 4.1</small></span>
+      <span>SAIN zzap <small>SPT 5.0</small></span>
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#core"><span lang="ko">핵심</span><span lang="en">Core</span></a>
@@ -68,14 +68,14 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Remake8.2 · 2026-12-04</span><span lang="en">Latest Remake8.2 · 2026-12-04</span></span>
+        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Rebuild 1.0.0 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.0.0 · SPT 5.0 only</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
         </h1>
         <p class="lede">
-          <span lang="ko">SAIN zzap은 Solarint의 봇 AI 모드 <b>SAIN</b>(v4.5.1, SPT 4.1)을 고친 포크입니다. 봇이 문 앞에서 낑기는 버그를 고치고, 실제 고인물 플레이를 흉내 낸 전술을 넣고, 바로 쓰는 프리셋을 같이 담았습니다.</span>
-          <span lang="en">SAIN zzap is a fork of Solarint's bot AI mod <b>SAIN</b> (v4.5.1, SPT 4.1). It fixes bots getting stuck at doors, adds tactics modelled on how veteran players actually fight, and ships presets you can use right away.</span>
+          <span lang="ko">SAIN zzap은 Solarint의 봇 AI 모드 <b>SAIN</b>(v4.5.1)을 고쳐 SPT 5.0으로 옮긴 포크입니다. 봇이 문 앞에서 낑기는 버그를 고치고, 실제 고인물 플레이를 흉내 낸 전술을 넣고, 바로 쓰는 프리셋을 같이 담았습니다.</span>
+          <span lang="en">SAIN zzap is a fork of Solarint's bot AI mod <b>SAIN</b> (v4.5.1), rebuilt for SPT 5.0. It fixes bots getting stuck at doors, adds tactics modelled on how veteran players actually fight, and ships presets you can use right away.</span>
         </p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-/releases/latest">
@@ -86,9 +86,9 @@
           <a class="btn" href="https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-/releases"><span lang="ko">릴리즈 노트</span><span lang="en">Release notes</span></a>
         </div>
         <div class="chips">
-          <span class="chip">SPT <b>4.1.6</b></span>
+          <span class="chip">SPT <b>5.0</b></span>
           <span class="chip">SAIN <b>v4.5.1</b> <span lang="ko">기반</span><span lang="en">base</span></span>
-          <span class="chip">ORBIT <b><span lang="ko">호환</span><span lang="en">compatible</span></b></span>
+          <span class="chip">BigBrain · Waypoints <b><span lang="ko">포함</span><span lang="en">included</span></b></span>
           <span class="chip">F6 · Web <b>KO / EN</b></span>
         </div>
       </div>
@@ -149,18 +149,32 @@
       <div class="sec-no"><b>02</b><span lang="ko">전술</span><span lang="en">Tactics</span></div>
       <div>
         <h2><span lang="ko">봇이 하는 일</span><span lang="en">What the bots do</span></h2>
-        <p><span lang="ko">대표 전술을 다섯 묶음으로 골랐습니다. 카드 아래 초록 표시는 그 행동을 하는 성격, 회색은 F6 설정 위치입니다. 전체 목록은 README 기능 표에 있습니다.</span><span lang="en">A selection in five groups. The green tag on each card is who does it, the grey one is where to find it in F6. The full list is the feature table in the README.</span></p>
+        <p><span lang="ko">대표 전술을 여섯 묶음으로 골랐습니다. 카드 아래 초록 표시는 그 행동을 하는 성격, 회색은 F6 설정 위치입니다. 전체 목록은 README 기능 표에 있습니다.</span><span lang="en">A selection in six groups. The green tag on each card is who does it, the grey one is where to find it in F6. The full list is the feature table in the README.</span></p>
       </div>
     </div>
 
     <div class="tabs" role="tablist" aria-label="Tactic groups">
-      <button role="tab" id="t-door" aria-controls="p-door" aria-selected="true"><span lang="ko">문 전술</span><span lang="en">Doors</span><span class="n">6</span></button>
+      <button role="tab" id="t-door" aria-controls="p-door" aria-selected="true"><span lang="ko">문 전술</span><span lang="en">Doors</span><span class="n">7</span></button>
       <button role="tab" id="t-cqb" aria-controls="p-cqb" aria-selected="false" tabindex="-1"><span lang="ko">근접전</span><span lang="en">Close combat</span><span class="n">6</span></button>
-      <button role="tab" id="t-brain" aria-controls="p-brain" aria-selected="false" tabindex="-1"><span lang="ko">판단</span><span lang="en">Decisions</span><span class="n">9</span></button>
+      <button role="tab" id="t-brain" aria-controls="p-brain" aria-selected="false" tabindex="-1"><span lang="ko">판단</span><span lang="en">Decisions</span><span class="n">10</span></button>
       <button role="tab" id="t-squad" aria-controls="p-squad" aria-selected="false" tabindex="-1"><span lang="ko">분대</span><span lang="en">Squad</span><span class="n">10</span></button>
       <button role="tab" id="t-sound" aria-controls="p-sound" aria-selected="false" tabindex="-1"><span lang="ko">소리·빛</span><span lang="en">Sound &amp; light</span><span class="n">6</span></button>
+      <button role="tab" id="t-faction" aria-controls="p-faction" aria-selected="false" tabindex="-1"><span lang="ko">5.0 팩션</span><span lang="en">5.0 factions</span><span class="n">3</span></button>
     </div>
 
+    <div class="tab-panel" role="tabpanel" id="p-faction" aria-labelledby="t-faction" hidden>
+      <div class="cards">
+        <div class="card"><h3><span lang="ko">게임에 기본으로 들어온 팩션</span><span lang="en">Factions that ship with the game</span></h3>
+          <p><span lang="ko">블랙 디비전, 러시아군, 평화유지군, 쇄빙선의 레샬라 무리, 등대의 새 로그가 SAIN으로 싸웁니다. 따로 모드를 깔 필요가 없습니다. 봇 종류마다 성격·난이도·맵별 보정 칸이 있습니다.</span><span lang="en">Black Division, the Russian army, the peacekeepers, Reshala's crew on the Icebreaker and the new Lighthouse rogues fight with SAIN, no extra mod needed. Each type has its own personality, difficulty and per-map settings.</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">새 팩션</span><span lang="en">New factions</span></span><span class="tag">Bot types</span><span class="tag">Rebuild 1.0.0</span></div></div>
+        <div class="card"><h3><span lang="ko">전투만 맡기, 전부 맡기</span><span lang="en">Combat only, or everything</span></h3>
+          <p><span lang="ko">블랙 디비전과 러시아군은 게임이 만든 순찰·건물 지키기 동작이 있습니다. 기본은 싸움만 SAIN이 맡고 나머지는 게임 동작을 그대로 둡니다. 봇 종류 화면에서 "전부"로 바꿀 수 있습니다.</span><span lang="en">Black Division and the Russian army come with their own patrol and building-guard behaviour. By default SAIN takes over the fighting and leaves the rest to the game. The bot type page can switch that to "everything".</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">블랙 디비전 · 러시아군</span><span lang="en">Black Division · Russian army</span></span><span class="tag">Rebuild 1.0.0</span></div></div>
+        <div class="card"><h3><span lang="ko">웨지와 스커지는 게임 AI로 시작</span><span lang="en">Wedge and Scourge start on the game AI</span></h3>
+          <p><span lang="ko">방 구조를 알고 싸우는 전용 AI가 있어서 처음에는 게임에 맡깁니다. 봇 종류 화면에서 SAIN으로 바꿀 수 있고, 게임 AI로 고정된 봇에는 그 이유가 적혀 있습니다.</span><span lang="en">They have dedicated AI that knows the rooms they fight in, so the game keeps them at first. You can hand them to SAIN on the bot type page, and types locked to the game AI say why.</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">보스</span><span lang="en">Bosses</span></span><span class="tag">Rebuild 1.0.0</span></div></div>
+      </div>
+    </div>
     <div class="tab-panel" role="tabpanel" id="p-door" aria-labelledby="t-door">
       <div class="cards">
         <div class="card"><h3><span lang="ko">점프 피킹</span><span lang="en">Jump peek</span></h3>
@@ -181,6 +195,9 @@
         <div class="card"><h3><span lang="ko">몸통박치기</span><span lang="en">Sprint ram</span></h3>
           <p><span lang="ko">방 진입·도망·돌격·수색 중 닫힌 문을 달려와 박차 열고 그대로 지나갑니다. doordash·DualSideDoorBreach 코드를 봇 전용으로 옮겨 와서 두 모드가 없어도 됩니다.</span><span lang="en">Bursts through closed doors at a sprint while clearing, escaping, rushing or searching. Code ported bot-only from doordash and DualSideDoorBreach, so neither mod is needed.</span></p>
           <div class="meta"><span class="tag who"><span lang="ko">전원</span><span lang="en">All</span></span><span class="tag">Bot Sprint Ram</span></div></div>
+        <div class="card"><h3><span lang="ko">막힌 문짝 돌아 나가기</span><span lang="en">Stepping around a stuck leaf</span></h3>
+          <p><span lang="ko">열린 문짝에 몸이 막힌 봇이 같은 길을 다시 찾는 대신 문짝 끝을 돌아서 지나갑니다. 같은 자리에서 두 번 해도 안 되면 그 문을 닫습니다. 문을 맡은 봇 때문에 반대편 분대까지 멈춰 서지도 않습니다.</span><span lang="en">A bot pinned by an open door leaf walks around its free end instead of asking for the same path again. After two tries at the same spot it shuts the door. A bot working a door no longer holds up the squad on the other side.</span></p>
+          <div class="meta"><span class="tag who"><span lang="ko">전원</span><span lang="en">All</span></span><span class="tag">Door Tactics (zzap)</span><span class="tag">Rebuild 1.0.0</span></div></div>
       </div>
     </div>
 
@@ -236,6 +253,9 @@
         <div class="card"><h3><span lang="ko">실내 돌격소총 · 응급처치 정리</span><span lang="en">Indoor rifle · first-aid sense</span></h3>
           <p><span lang="ko">볼트액션과 돌격소총을 둘 다 든 봇은 실내에서 돌격소총으로 바꾸고, 문턱을 드나들 때마다 총을 바꾸지 않게 최소 15초 유지합니다. 더 고칠 게 없는 부위에 응급처치를 반복하지 않고, 출혈을 못 막는 지혈 용품은 다른 것으로 바꿉니다. COMET(Chazut)에서 가져왔습니다.</span><span lang="en">A bot carrying a bolt-action and an assault rifle takes the rifle indoors and keeps it at least 15 s, so it does not swap at every doorway. No more first aid on a limb that needs nothing, and a bleed kit that can't stop the bleed is swapped. Ported from COMET (Chazut).</span></p>
           <div class="meta"><span class="tag who"><span lang="ko">전원</span><span lang="en">All</span></span><span class="tag">Indoor Rifle · First Aid</span><span class="tag">Remake8.2</span></div></div>
+        <div class="card"><h3><span lang="ko">침착한 첫 발</span><span lang="en">Calm first shot</span></h3>
+          <p><span lang="ko">자기를 아직 못 본 봇을 먼저 발견한 PMC는 조준을 가다듬고 첫 발을 쏩니다. 상대가 이쪽을 보거나 쏘기 시작하면 바로 평소대로 싸웁니다. SAIN 5.0 RC2(Chazut · ArchangelWTF)에서 가져왔습니다.</span><span lang="en">A PMC that spots a bot looking elsewhere steadies its aim before the first shot. Once the other side looks back or opens fire it fights as usual. Ported from SAIN 5.0 RC2 (Chazut, ArchangelWTF).</span></p>
+          <div class="meta"><span class="tag who">PMC</span><span class="tag">Senses &amp; First Shot (zzap)</span><span class="tag">Rebuild 1.0.0</span></div></div>
       </div>
     </div>
 
@@ -466,6 +486,13 @@
         <div class="fix rv"><span class="was">EFT</span><h3><span lang="ko">피 자국 메모리 누적</span><span lang="en">Blood-decal memory</span></h3><p><span lang="ko">시체의 피·총알 자국 텍스처를 레이드 끝까지 들고 있어 20분에 약 3GB가 쌓였습니다. 죽은 지 30초 뒤 반납합니다.</span><span lang="en">Corpse blood and bullet-hole textures were kept all raid — about 3 GB in 20 minutes. They're returned 30 s after death.</span></p></div>
         <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">프리셋 섞임</span><span lang="en">Preset mix-up</span></h3><p><span lang="ko">목록을 불러올 때 마지막으로 읽은 프리셋의 전역 설정이 적용되던 것. 고른 프리셋으로 고정합니다.</span><span lang="en">Loading the list applied the global settings of whichever preset was read last. The chosen preset now sticks.</span></p></div>
       </div>
+    </div>
+    <div class="clips-head rv"><h3><span lang="ko">Rebuild 1.0.0에서 고친 것</span><span lang="en">Fixed in Rebuild 1.0.0</span></h3></div>
+    <div class="fixes" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">저장해도 안 먹던 설정 19개</span><span lang="en">19 settings that did nothing</span></h3><p><span lang="ko">기본 시야 거리, 조준 시간, 탄 퍼짐, 소리 반응 지연 같은 칸이 저장만 되고 봇에게 전해지지 않았습니다. 이제 적용됩니다. 기본 프리셋은 지금까지 실제로 돌던 값으로 맞춰서 난이도가 갑자기 바뀌지 않습니다.</span><span lang="en">Base vision distance, aim time, spread, hearing delays and others were saved but never reached the bots. They do now. The bundled presets carry the values that were really in use, so difficulty does not jump.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">적을 알아보는 시간 계산</span><span lang="en">How long a bot has seen you</span></h3><p><span lang="ko">적을 본 시간이 거의 쌓이지 않고 프레임에 따라 달라지던 계산을 실제로 지난 시간으로 바꿨습니다. 조준과 몸을 돌리는 속도도 프레임과 무관해졌습니다.</span><span lang="en">Time on target barely added up and depended on the frame rate; it now counts real elapsed time. Turning and aiming no longer depend on the frame rate either.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">한 명 때문에 모두 눈이 멂</span><span lang="en">One error blinding every bot</span></h3><p><span lang="ko">시야 계산에서 오류가 한 번 나면 그 판이 끝날 때까지 모든 봇이 앞을 못 봤습니다. 문제가 된 적만 건너뜁니다.</span><span lang="en">A single error in the vision job left every bot blind for the rest of the raid. Now only the enemy that caused it is skipped.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">치료하다 말고 나가기</span><span lang="en">Leaving mid-treatment</span></h3><p><span lang="ko">상처가 남았는데도 응급처치 사이 짧은 틈에 엄폐에서 나가던 것. 이제 남은 상처까지 이어서 치료합니다(최대 60초).</span><span lang="en">Bots stepped out of cover in the short pause between two first aids. They now stay and treat the remaining wounds (60 s at most).</span></p></div>
     </div>
   </div>
 </section>
@@ -721,7 +748,7 @@
       <div class="sec-no"><b>09</b><span lang="ko">설치</span><span lang="en">Install</span></div>
       <div>
         <h2><span lang="ko">설치 · 업데이트</span><span lang="en">Install · update</span></h2>
-        <p><span lang="ko">릴리즈의 <code>SAIN.REMIX.&lt;버전&gt;.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 같이 들어 있습니다. 필수 모드: BigBrain, Waypoints.</span><span lang="en">Each release has one <code>SAIN.REMIX.&lt;version&gt;.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). Requires BigBrain and Waypoints.</span></p>
+        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.0.0.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>), 필수 모드인 BigBrain·Waypoints의 5.0판까지 들어 있습니다. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.0.0.7z</code> holding the client mod (<code>BepInEx</code>), the server mod (<code>SPT_Runtime</code>) and the 5.0 builds of the required BigBrain and Waypoints. On SPT 4.1, stay on Remake8.2.</span></p>
       </div>
     </div>
     <div class="install">
@@ -740,8 +767,8 @@
       </div>
       <div class="rv">
         <div class="panel">
-          <div class="panel-title"><span lang="ko">바로 전 판에서 올리기</span><span lang="en">Updating from the previous release</span></div>
-          <p style="margin:0;color:#cfd3c3"><span lang="ko">새 7z를 SPT 폴더에 <b>덮어쓰기</b>만 하면 됩니다. 설정·프리셋·내 설정 슬롯은 그대로입니다. 더 예전 판이면 그 사이 릴리즈 노트의 설치 순서를 따르세요.</span><span lang="en">Just extract the new 7z <b>over</b> your SPT folder. Settings, presets and slots are kept. From older releases, follow the install steps in the release notes in between.</span></p>
+          <div class="panel-title"><span lang="ko">Remake8.2(SPT 4.1)에서 넘어올 때</span><span lang="en">Coming from Remake8.2 (SPT 4.1)</span></div>
+          <p style="margin:0;color:#cfd3c3"><span lang="ko">SPT 4.1 파일을 5.0 폴더에 복사하지 마세요. 새로 풀고, 직접 만든 프리셋과 내 설정 슬롯만 옮깁니다. 전에는 안 먹던 설정이 이제 적용되므로 옮긴 프리셋은 시야·조준·소리 반응 값을 한 번 확인해 주세요.</span><span lang="en">Don't copy SPT 4.1 files into a 5.0 folder. Extract fresh and bring over only your own presets and slots. Some settings that used to do nothing now work, so check the vision, aiming and hearing values in presets you bring along.</span></p>
         </div>
         <div class="note warn"><span lang="ko"><b>공식 판이 아닙니다.</b> 이 포크는 AI 도움으로 만든 비공식 판입니다. 다른 곳에 다시 올리지 말아 주시고, 이 포크의 문제는 원작자(Solarint · ArchangelWTF)에게 제보하지 마세요.</span><span lang="en"><b>Unofficial.</b> This is an unofficial, AI-assisted port. Please don't re-upload it elsewhere, and never report this fork's issues to the original authors (Solarint · ArchangelWTF).</span></div>
         <div class="note"><span lang="ko"><b>시뮬레이션 랩</b>은 <code>zzap TEST [시뮬 전용]</code> 프리셋에서만 작동합니다. 웹 <code>/sain/sim</code>에서 시작하면 맵을 돌며 봇끼리 싸우게 하고 결과를 분석합니다. 다른 프리셋에서는 아무 부담이 없습니다.</span><span lang="en"><b>The Simulation Lab</b> only runs with the <code>zzap TEST [sim only]</code> preset. Start it from <code>/sain/sim</code> on the web page to cycle maps, let bots fight and analyse the results. Other presets carry no cost from it.</span></div>
@@ -760,9 +787,12 @@
         <p><span lang="ko">직접 확인한 것만 적었습니다. <span class="ok game">게임</span> = 같이 깔고 레이드를 돌려 오류 없음, <span class="ok code">코드</span> = 두 모드 코드를 맞대어 겹치는 곳 없음. 여기 없다고 안 되는 것은 아닙니다.</span><span lang="en">Only what was actually checked. <span class="ok game">Game</span> = raided together with no errors, <span class="ok code">Code</span> = both mods' code compared with nothing overlapping. Missing from the list doesn't mean broken.</span></p>
       </div>
     </div>
+    <div class="note rv" style="margin-bottom:18px"><span lang="ko"><b>SPT 5.0에서 확인한 것은 맨 위 두 줄입니다.</b> 그 아래는 SPT 4.1판(Remake8.2까지)에서 확인한 기록이고, 5.0용이 나오면 다시 확인합니다.</span><span lang="en"><b>The first two rows were checked on SPT 5.0.</b> The rest was checked on the SPT 4.1 releases (up to Remake8.2) and will be checked again as 5.0 versions come out.</span></div>
     <table class="tbl rv">
       <thead><tr><th><span lang="ko">모드 (확인한 버전)</span><span lang="en">Mod (version checked)</span></th><th><span lang="ko">확인</span><span lang="en">Checked</span></th><th><span lang="ko">메모</span><span lang="en">Notes</span></th></tr></thead>
       <tbody>
+        <tr><td>BigBrain · Waypoints (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">SAIN 필수 모드, 릴리즈에 포함</span><span lang="en">Required by SAIN, included in the release</span></td></tr>
+        <tr><td>Gravity 2.0.0 (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">자동 시험 판마다 같이 깔고 돌림</span><span lang="en">Installed in every automated raid</span></td></tr>
         <tr><td>ORBIT 3.1.0</td><td><span class="ok game">GAME</span> <span class="ok code">CODE</span></td><td class="m"><span lang="ko">zzap 프리셋 넷 모두 ORBIT 권장 설정 포함(탈출은 ORBIT)</span><span lang="en">All four zzap presets include ORBIT's recommended settings (ORBIT handles extraction)</span></td></tr>
         <tr><td>Black Division 1.3.1 · RUAF Come Home 1.2.1 (MoreBotsAPI 2.1.1)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">SAIN이 이 봇들에 전투 레이어를 붙입니다. 블랙 디비전은 원본 모드 그대로</span><span lang="en">SAIN adds its combat layers to these bots; use Black Division as released</span></td></tr>
         <tr><td>ABPS 2.1.0 · APBS 2.4.1</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">시뮬 판에서만 zzap이 스폰을 맡고, 보통 판은 그대로</span><span lang="en">zzap takes over spawning only in sim raids; normal raids are unchanged</span></td></tr>
@@ -819,6 +849,9 @@
       <div class="credit rv"><b>Chazut</b><span lang="ko">ORBIT (MIT) — 문 끼임 대응 3가지(문 상태 워치독·문 근처 감속·수평 정지 감지)를 보고 SAIN에 맞게 다시 짜서 고쳐 씀, zzap 프리셋의 성격 분포·탈출 설정</span><span lang="en">ORBIT (MIT) — three door-stuck fixes (door-state watchdog, slow-down near doors, horizontal stillness check) rewritten for SAIN and tuned since, the zzap presets' personality mix and extraction settings</span><a href="https://github.com/Chazut/ORBIT">github.com/Chazut/ORBIT</a></div>
       <div class="credit rv"><b>Chazut</b><span lang="ko">COMET (MIT) — COMET 1.2.0이 zzap을 바탕으로 찾아 고친 것(봇 발소리 걸음별 거리 등)과 분대 전술(건물 포위·반복 피킹 대기·보스 호위 경계·수류탄 견제·탄창 줍기)을 작성자 허락을 받아 다시 zzap으로 가져옴. Remake8.2: COMET 1.3.0의 성격별 후퇴·교전 피하기, 원거리 피격 엄폐, 실내 돌격소총, 응급처치 반복 멈춤·지혈대 교체, 수색 접촉 놓기</span><span lang="en">COMET (MIT) — fixes COMET 1.2.0 found and made on top of zzap (bot footstep range by gait and more) and its squad tactics (building siege, waiting for a repeated peek, boss-escort caution, grenade suppression, magazine pickup), brought back into zzap with the author's permission. Remake8.2: from COMET 1.3.0, withdrawal and contact avoidance by personality, cover after a distant hit, an assault rifle indoors, no repeated first aid and a bleed-kit swap, letting go of a stalled search contact</span><a href="https://github.com/Chazut/COMET">github.com/Chazut/COMET</a></div>
       <div class="credit rv"><b>liquidwarp</b><span lang="ko">SPT-SAIN (SAIN 포크, MIT) — 원래 SAIN 코드의 결함 고침 13개(경로 시야 광선, 수류탄 예측 광선, 적 활성 확인, 경로 캐시, 프레임에 따라 달라지던 반동·자세·기울이기, 게임이 시작한 수술 넘겨받기, 죽은 봇 무기, 무리 적대 판정, 멈춘 재장전, 엄폐↔후퇴 재시작, 경로 다시 찾기, 수색 끝내기, 목격 보고 통신 거리)</span><span lang="en">SPT-SAIN (a SAIN fork, MIT) — thirteen fixes to inherited SAIN code (path-visibility rays, grenade prediction ray, enemy-active check, path cache, frame-rate dependent recoil / pose / lean, taking over a surgery the game started, dead-bot weapons, group hostility, stuck reloads, cover / retreat restarts, path retries, ending searches, sighting-report range)</span><a href="https://github.com/liquidwarp/SPT-SAIN">github.com/liquidwarp/SPT-SAIN</a></div>
+      <div class="credit rv"><b>Chazut · ArchangelWTF</b><span lang="ko">SAIN 5.0 RC2 (MIT) — 적 발견 시간, 안 먹던 설정, 시야 광선, 엄폐·재장전·치료, 문짝 끼임 고침과 침착한 첫 발을 zzap에 맞게 다시 짜서 가져옴. 프레임에 따라 달라지던 동작의 원인을 찾은 ODT, 고침을 제공한 liquidwarp께도 감사드립니다</span><span lang="en">SAIN 5.0 RC2 (MIT) — spotting time, settings that did nothing, vision rays, cover, reload, healing and door-leaf fixes plus the calm first shot, reworked for zzap. Thanks also to ODT for tracing the frame-rate dependence and to liquidwarp for the fixes RC2 builds on</span><a href="https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5">github.com/ArchangelWTF/SAIN</a></div>
+      <div class="credit rv"><b>DrakiaXYZ</b><span lang="ko">BigBrain · Waypoints (MIT) — SAIN이 쓰는 봇 두뇌 연결과 길 지도. SPT 5.0에서 돌게 옮긴 판을 릴리즈에 같이 넣음</span><span lang="en">BigBrain · Waypoints (MIT) — the bot-brain hooks and navmeshes SAIN runs on. Versions moved to SPT 5.0 are included in the release</span><a href="https://github.com/DrakiaXYZ/SPT-BigBrain">github.com/DrakiaXYZ/SPT-BigBrain</a><br><a href="https://github.com/DrakiaXYZ/SPT-Waypoints">github.com/DrakiaXYZ/SPT-Waypoints</a></div>
+      <div class="credit rv"><b>rootdarkarchon</b><span lang="ko">Waypoints 1.10.0 (MIT) — 행사 소품을 길에서 빼고 문 장애물 비용을 없앤 고침</span><span lang="en">Waypoints 1.10.0 (MIT) — event props carved out of the navmesh, idle door obstacles no longer costing frame time</span><a href="https://github.com/rootdarkarchon/SPT-Waypoints">github.com/rootdarkarchon/SPT-Waypoints</a></div>
       <div class="credit rv"><b>Sage</b><span lang="ko">Advanced Movement (All Rights Reserved) — 선택 연동만: 설치되어 있으면 봇이 그 모드의 슬라이딩·다이빙 몸 동작을 씀. 작성자 허락을 받은 선택 연동이고, 그 모드의 코드·파일은 들어 있지 않습니다</span><span lang="en">Advanced Movement (All Rights Reserved) — optional link only: when installed, bots use its slide and dive body animations. Used as a soft dependency with the author's permission; none of its code or files are included</span><a href="https://github.com/SageSPT/Advanced-Movement">github.com/SageSPT/Advanced-Movement</a></div>
       <div class="credit rv"><b>harmony</b><span lang="ko">TwitchPlayers (MIT) — zzap 프리셋의 사격·조준·반응 값</span><span lang="en">TwitchPlayers (MIT) — the zzap presets' shooting, aiming and reaction values</span><a href="https://github.com/harmonyzt/TwitchPlayers">github.com/harmonyzt/TwitchPlayers</a><br><a href="https://sp-mod.com/mod/1895/sain-twitch-players">sp-mod.com/mod/1895/sain-twitch-players</a></div>
     </div>

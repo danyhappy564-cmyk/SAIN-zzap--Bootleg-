@@ -193,6 +193,52 @@ Second set, also ported on 2026-11-30:
 13. Sighting reports only reach squad members in communication range — [`379d6605`](https://github.com/liquidwarp/SPT-SAIN/commit/379d660500e05ea83eb7bdbd04b3e5be110a1f63),
    `Squad` sighting report.
 
+## SAIN 5.0 RC2 (Chazut, ArchangelWTF) — https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5
+
+SAIN 5.0 RC2 merges COMET (Chazut) into ArchangelWTF's SAIN and is distributed under SAIN's MIT license (Copyright (c) 2026 Solarint, the
+text in this repository's `LICENSE`) and COMET's MIT license (Copyright (c) 2026 Chazut, reproduced above). Its credits also thank ODT for
+tracing why some bot behaviour depended on the frame rate, and liquidwarp for fixes. Reworked for zzap's own classes in Rebuild 1.0.0:
+
+1. Spotting time from the real time between look checks (`8cc9506b`, `0e7bc6c2`) — `EnemyLookClock`.
+2. Saved settings that never reached the bots (`3f8ce506`) — `SainSettingsExtensions`, hearing, mover and grenade settings.
+3. Ray length and vision job faults, bot state and cleanup (`8b5ca791`, `8d3b5f84`) — raycast jobs, `Recoil`, `Squad`, `SAINEnemyStatus`.
+4. Perception, reload, cover, foliage, zombie and recoil fixes (`9342ca02`, `faaa6898`, `2e8384f8`, `3e7a3736`, `f521909e`, `875210db`).
+5. Bots stuck behind open door leaves or off the navmesh (`a24f30ac`, `f312ecad`) — `DoorDetour`, `DoorSwing`.
+6. Movement and aiming timing across frame rates (part of `89aacba3`) — `MovementAimTimingPatch` (a prefix instead of a transpiler).
+7. Finishing first aid before moving on, stale first-aid timers (`44743551`) — `BotSurgery`, `StaleFirstAidTimerPatch`.
+8. Calm first shot, local light at first contact, grenade arc budget, door claims per squad — `CalmFirstShot`, `SceneExposure`,
+   `GrenadeThrowDecider`, `DoorTacticClass`.
+
+## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
+
+The release archive includes both mods, changed only where SPT 5.0 needs it; the navmesh bundles are the originals. Waypoints is based on
+1.10.0 by rootdarkarchon (https://github.com/rootdarkarchon/SPT-Waypoints), which carves event props out of the navmesh and stops idle door
+obstacles from costing frame time. Both are MIT:
+
+```
+MIT License
+
+Copyright (c) 2023-2026 DrakiaXYZ
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## TwitchPlayers (harmony) — https://github.com/harmonyzt/TwitchPlayers
 
 The bundled zzap presets (`SAINServerMod/Presets/`) use the shooting, aiming and reaction values of the TwitchPlayers (hardcore) preset.
