@@ -123,6 +123,8 @@ public static class BotLevels
         G("Core", "VisibleDistance", l => l.VisibleDist, 1.2f),
         G("Core", "GainSightCoef", l => l.GainSight, 1.5f),
         G("Shoot", "AUTOMATIC_FIRE_SCATTERING_COEF", l => l.Scattering, 0.7f),
+        G("Core", "ScatteringPerMeter", l => l.Scattering, 0.7f),
+        G("Core", "ScatteringClosePerMeter", l => l.Scattering, 0.7f),
         G("Aiming", "COEF_IF_MOVE", l => l.Scattering, 0.7f),
         G("Core", "HearingDistanceMulti", l => l.Hearing, 1.2f),
         G("Core", "AccuratySpeed", l => l.AccuracySpeed),

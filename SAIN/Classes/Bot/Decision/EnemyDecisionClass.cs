@@ -1180,23 +1180,23 @@ public class EnemyDecisionClass : BotBase
             return true;
         }
 
+        float waitFactor = Bot.Info.PersonalitySettings.Cover.ShiftCoverTimeMultiplier;
         if (
             Bot.Cover.CoverInUse != null
-            && Bot.Info.PersonalitySettings.Cover.CanShiftCoverPosition
-            && Bot.Decision.TimeSinceChangeDecision > ShiftCoverChangeDecisionTime
+            && Bot.Decision.TimeSinceChangeDecision > ShiftCoverChangeDecisionTime * waitFactor
             && TimeForNewShift < Time.time
         )
         {
             if (enemy != null)
             {
-                if (enemy.Seen && !enemy.IsVisible && enemy.TimeSinceSeen > ShiftCoverTimeSinceSeen)
+                if (enemy.Seen && !enemy.IsVisible && enemy.TimeSinceSeen > ShiftCoverTimeSinceSeen * waitFactor)
                 {
                     TimeForNewShift = Time.time + ShiftCoverNewCoverTime;
                     ShiftResetTimer = Time.time + ShiftCoverResetTime;
                     reason = "enemyNotSeen";
                     return true;
                 }
-                if (!enemy.Seen && enemy.KnownPlaces.TimeSinceLastKnownUpdated > ShiftCoverTimeSinceEnemyCreated)
+                if (!enemy.Seen && enemy.KnownPlaces.TimeSinceLastKnownUpdated > ShiftCoverTimeSinceEnemyCreated * waitFactor)
                 {
                     TimeForNewShift = Time.time + ShiftCoverNewCoverTime;
                     ShiftResetTimer = Time.time + ShiftCoverResetTime;
@@ -1204,7 +1204,7 @@ public class EnemyDecisionClass : BotBase
                     return true;
                 }
             }
-            if (enemy == null && Bot.Decision.TimeSinceChangeDecision > ShiftCoverNoEnemyResetTime)
+            if (enemy == null && Bot.Decision.TimeSinceChangeDecision > ShiftCoverNoEnemyResetTime * waitFactor)
             {
                 TimeForNewShift = Time.time + ShiftCoverNewCoverTime;
                 ShiftResetTimer = Time.time + ShiftCoverResetTime;

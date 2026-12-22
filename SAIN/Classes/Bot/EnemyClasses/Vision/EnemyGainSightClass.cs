@@ -184,7 +184,10 @@ public static class EnemyGainSightClass
         //        "");
         //}
 
-        return result;
+        return InitialSight.AdjustDelay(
+            result,
+            enemy.Seen || underFire || flareEnabled || enemy.EnemyKnown || enemy.Heard || enemy.KnownPlaces.LastKnownPlace != null
+        );
     }
 
     private static float PoseModifier(Enemy enemy)

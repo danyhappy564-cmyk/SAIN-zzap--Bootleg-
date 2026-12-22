@@ -238,8 +238,8 @@
         "BulletImpact": 12.5,
         "Land": 12.5
       },
-      "HEAR_DISPERSION_BULLET_FELT_MOD": 2,
-      "HEAR_DISPERSION_MIN": 0.5,
+      "HEAR_DISPERSION_BULLET_FELT_MOD": 1,
+      "HEAR_DISPERSION_MIN": 0,
       "HEAR_DISPERSION_MIN_DISTANCE_THRESH": 10,
       "HEAR_DISPERSION_MAX_DISPERSION": 50,
       "HEAR_DISPERSION_ANGLE_MULTI_MAX": 1.5,
@@ -289,39 +289,14 @@
       "BaseSoundRange_EatDrink": 40,
       "MaxRangeToReportEnemyActionNoHeadset": 50,
       "BaseHearingDelaySettings": {
-        "AtPeace": 0.5,
-        "ActiveEnemy": 0.1,
-        "OtherEnemy_Known": 0.25,
-        "OtherEnemy_Unknown": 0.66,
-        "RandomizationMin": 0.75,
-        "RandomizationMax": 1.25
+        "AtPeace": 0.2,
+        "ActiveEnemy": 0.2,
+        "OtherEnemy_Known": 0.2,
+        "OtherEnemy_Unknown": 0.2,
+        "RandomizationMin": 1.0,
+        "RandomizationMax": 1.0
       },
-      "HEARINGDELAY_SETTINGS": {
-        "Shot": {
-          "AtPeace": 0.25,
-          "ActiveEnemy": 0.1,
-          "OtherEnemy_Known": 0.2,
-          "OtherEnemy_Unknown": 0.6,
-          "RandomizationMin": 0.75,
-          "RandomizationMax": 1.25
-        },
-        "SuppressedShot": {
-          "AtPeace": 0.3,
-          "ActiveEnemy": 0.1,
-          "OtherEnemy_Known": 0.25,
-          "OtherEnemy_Unknown": 0.65,
-          "RandomizationMin": 0.75,
-          "RandomizationMax": 1.25
-        },
-        "BulletImpact": {
-          "AtPeace": 0.25,
-          "ActiveEnemy": 0.1,
-          "OtherEnemy_Known": 0.2,
-          "OtherEnemy_Unknown": 0.6,
-          "RandomizationMin": 0.75,
-          "RandomizationMax": 1.25
-        }
-      },
+      "HEARINGDELAY_SETTINGS": {},
       "GunshotAudioMultiplier": 1,
       "FootstepAudioMultiplier": 1,
       "SuppressorModifier": 0.5,
@@ -495,7 +470,7 @@
           "PARTS_VISIBLE_MIN_COEF": 0.9
         },
         "Peripheral": {
-          "Description": "Adds additional vision speed reduction to targets in a bot\u0027s peripheral vision.Scales with the angle from their look direction.",
+          "Description": "Adds additional vision speed reduction to targets in a bot's peripheral vision.Scales with the angle from their look direction.",
           "Enabled": true,
           "PERIPHERAL_VISION_START_ANGLE": 30,
           "PERIPHERAL_VISION_MAX_REDUCTION_COEF": 2
@@ -697,10 +672,10 @@
       "BotSprintNotMovingCheckFreq": 0.5,
       "BOT_NOMOVE_TRYVAULT_TIME": 0.5,
       "BOT_NOMOVE_TRYJUMP_TIME": 1,
-      "BOT_NOMOVE_RECALC_TIME": 3,
+      "BOT_NOMOVE_RECALC_TIME": 2,
       "BotSprintCornerReachDist": 0.3,
       "BotWalkCornerReachDist": 0.1,
-      "BotSprintCurrentCornerAngleMax": 25
+      "BotSprintCurrentCornerAngleMax": 45
     },
     "Steering": {
       "MaxPathLengthPathVision": 75,
@@ -965,10 +940,10 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 110,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
+            "ScatteringPerMeter": 0.07,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
@@ -1006,7 +981,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1076,11 +1051,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 120,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -1117,7 +1092,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1187,11 +1162,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 130,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -1228,7 +1203,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1298,11 +1273,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 130,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -1339,7 +1314,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1457,7 +1432,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1568,7 +1543,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1679,7 +1654,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1790,7 +1765,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1867,10 +1842,10 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 137,
             "GainSightCoef": 1,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
@@ -1908,7 +1883,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -1978,10 +1953,10 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 137,
             "GainSightCoef": 1,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
@@ -2019,7 +1994,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2089,10 +2064,10 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 137,
             "GainSightCoef": 1,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
@@ -2130,7 +2105,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2200,10 +2175,10 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
+            "VisibleDistance": 137,
             "GainSightCoef": 1,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
@@ -2241,7 +2216,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2318,9 +2293,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -2359,7 +2334,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2429,9 +2404,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -2470,7 +2445,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2540,9 +2515,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -2581,7 +2556,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2651,9 +2626,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -2692,7 +2667,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2769,9 +2744,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -2810,7 +2785,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2880,9 +2855,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -2921,7 +2896,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -2991,9 +2966,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -3032,7 +3007,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3102,9 +3077,9 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.15,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
@@ -3143,7 +3118,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3220,8 +3195,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 132,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.12,
             "ScatteringClosePerMeter": 0.12,
@@ -3261,7 +3236,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3331,8 +3306,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.12,
             "ScatteringClosePerMeter": 0.12,
@@ -3372,7 +3347,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3442,8 +3417,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 147,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.1,
             "ScatteringClosePerMeter": 0.12,
@@ -3483,7 +3458,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3553,8 +3528,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 147,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.12,
@@ -3594,7 +3569,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3671,10 +3646,10 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 100,
+            "VisibleDistance": 122,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.07,
+            "ScatteringPerMeter": 0.12,
             "ScatteringClosePerMeter": 0.12,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
@@ -3712,7 +3687,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3782,11 +3757,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 125,
+            "VisibleDistance": 127,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringPerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -3823,7 +3798,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -3896,8 +3871,8 @@
             "VisibleDistance": 150,
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringPerMeter": 0.1,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -3934,7 +3909,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4008,7 +3983,7 @@
             "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -4045,7 +4020,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4122,8 +4097,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -4163,7 +4138,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4233,8 +4208,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -4274,7 +4249,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4344,8 +4319,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -4385,7 +4360,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4455,8 +4430,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -4496,7 +4471,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4573,11 +4548,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 170,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -4614,7 +4589,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4684,11 +4659,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 170,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -4725,7 +4700,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4795,11 +4770,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 170,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -4836,7 +4811,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -4906,11 +4881,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 170,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -4947,7 +4922,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5024,8 +4999,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 250,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5065,7 +5040,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5135,8 +5110,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 250,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5176,7 +5151,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5247,7 +5222,7 @@
           "Core": {
             "VisibleAngle": 180,
             "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5287,7 +5262,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5357,8 +5332,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 250,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5398,7 +5373,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5475,8 +5450,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 222,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5516,7 +5491,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5586,8 +5561,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 222,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5627,7 +5602,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5697,8 +5672,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 222,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5738,7 +5713,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5808,8 +5783,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 222,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5849,7 +5824,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -5926,8 +5901,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -5967,7 +5942,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6037,8 +6012,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6078,7 +6053,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6148,8 +6123,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6189,7 +6164,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6259,8 +6234,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6300,7 +6275,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 2.5,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6377,8 +6352,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6418,7 +6393,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6488,8 +6463,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6529,7 +6504,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6599,8 +6574,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6640,7 +6615,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6710,8 +6685,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6751,7 +6726,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6828,8 +6803,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6869,7 +6844,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -6939,8 +6914,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -6980,7 +6955,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7050,8 +7025,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -7091,7 +7066,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7161,8 +7136,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -7202,7 +7177,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7279,8 +7254,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -7320,7 +7295,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7390,8 +7365,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -7431,7 +7406,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7501,8 +7476,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -7542,7 +7517,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7612,8 +7587,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -7653,7 +7628,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7730,11 +7705,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -7771,7 +7746,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7841,11 +7816,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -7882,7 +7857,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -7952,11 +7927,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -7993,7 +7968,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8063,11 +8038,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -8104,7 +8079,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8181,8 +8156,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
@@ -8222,7 +8197,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8292,8 +8267,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
@@ -8333,7 +8308,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8403,8 +8378,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
@@ -8444,7 +8419,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8514,8 +8489,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.02,
             "ScatteringClosePerMeter": 0.12,
@@ -8555,7 +8530,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8632,8 +8607,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -8673,7 +8648,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8743,8 +8718,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -8784,7 +8759,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8854,8 +8829,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -8895,7 +8870,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -8965,8 +8940,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9006,7 +8981,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9083,8 +9058,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9124,7 +9099,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9194,8 +9169,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9235,7 +9210,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9305,8 +9280,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9346,7 +9321,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9416,8 +9391,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9457,7 +9432,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9534,8 +9509,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9575,7 +9550,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9645,8 +9620,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9686,7 +9661,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9756,8 +9731,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9797,7 +9772,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9867,8 +9842,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 162,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -9908,7 +9883,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -9985,11 +9960,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10026,7 +10001,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10096,11 +10071,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10137,7 +10112,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10207,11 +10182,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10248,7 +10223,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10318,11 +10293,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10359,7 +10334,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10436,11 +10411,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.1,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10477,7 +10452,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10547,11 +10522,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.1,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10588,7 +10563,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10658,11 +10633,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.1,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10699,7 +10674,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10769,11 +10744,11 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
-            "AccuratySpeed": 0.3,
-            "ScatteringPerMeter": 0.05,
-            "ScatteringClosePerMeter": 0.12,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
+            "AccuratySpeed": 0.2,
+            "ScatteringPerMeter": 0.1,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10810,7 +10785,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10887,11 +10862,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -10928,7 +10903,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -10998,11 +10973,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11039,7 +11014,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11109,11 +11084,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11150,7 +11125,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11220,11 +11195,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11261,7 +11236,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11338,11 +11313,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11379,7 +11354,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11449,11 +11424,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11490,7 +11465,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11560,11 +11535,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11601,7 +11576,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11671,11 +11646,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11712,7 +11687,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11789,11 +11764,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11830,7 +11805,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -11900,11 +11875,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -11941,7 +11916,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12011,11 +11986,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -12052,7 +12027,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12122,11 +12097,11 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 137,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.1,
-            "ScatteringClosePerMeter": 0.12,
+            "ScatteringClosePerMeter": 0.1,
             "HearingDistanceMulti": 1,
             "CanGrenade": true
           },
@@ -12163,7 +12138,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12240,8 +12215,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12281,7 +12256,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12351,8 +12326,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12392,7 +12367,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12462,8 +12437,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12503,7 +12478,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12573,8 +12548,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12614,7 +12589,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12691,8 +12666,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12732,7 +12707,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12802,8 +12777,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12843,7 +12818,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -12913,8 +12888,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -12954,7 +12929,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13024,8 +12999,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.1,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -13065,7 +13040,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13142,8 +13117,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -13183,7 +13158,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13253,8 +13228,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -13294,7 +13269,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13364,8 +13339,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -13405,7 +13380,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13475,8 +13450,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -13516,7 +13491,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13594,7 +13569,7 @@
           "Core": {
             "VisibleAngle": 180,
             "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.12,
@@ -13634,7 +13609,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13705,7 +13680,7 @@
           "Core": {
             "VisibleAngle": 180,
             "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.12,
@@ -13745,7 +13720,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13816,7 +13791,7 @@
           "Core": {
             "VisibleAngle": 180,
             "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.12,
@@ -13856,7 +13831,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -13927,7 +13902,7 @@
           "Core": {
             "VisibleAngle": 180,
             "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.12,
@@ -13967,7 +13942,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14044,8 +14019,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14085,7 +14060,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14155,8 +14130,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14196,7 +14171,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14266,8 +14241,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14307,7 +14282,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14377,8 +14352,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14418,7 +14393,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14495,8 +14470,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14536,7 +14511,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14606,8 +14581,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14647,7 +14622,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14717,8 +14692,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14758,7 +14733,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14828,8 +14803,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14869,7 +14844,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -14946,8 +14921,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -14987,7 +14962,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15057,8 +15032,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -15098,7 +15073,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15168,8 +15143,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -15209,7 +15184,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15279,8 +15254,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -15320,7 +15295,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15397,8 +15372,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 392,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -15438,7 +15413,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15508,8 +15483,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 392,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -15549,7 +15524,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15619,8 +15594,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 392,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -15660,7 +15635,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15730,8 +15705,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 392,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -15771,7 +15746,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15848,8 +15823,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 380,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -15889,7 +15864,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -15959,8 +15934,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 380,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -16000,7 +15975,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16070,8 +16045,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 380,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -16111,7 +16086,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16181,8 +16156,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 380,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.002,
             "ScatteringClosePerMeter": 0.12,
@@ -16222,7 +16197,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16299,8 +16274,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -16340,7 +16315,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16410,8 +16385,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -16451,7 +16426,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16521,8 +16496,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -16562,7 +16537,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16632,8 +16607,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -16673,7 +16648,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16750,8 +16725,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -16791,7 +16766,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16861,8 +16836,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -16902,7 +16877,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -16972,8 +16947,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17013,7 +16988,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17083,8 +17058,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17124,7 +17099,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17201,8 +17176,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17242,7 +17217,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17312,8 +17287,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17353,7 +17328,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17423,8 +17398,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17464,7 +17439,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17534,8 +17509,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17575,7 +17550,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17652,8 +17627,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17693,7 +17668,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17763,8 +17738,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17804,7 +17779,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17874,8 +17849,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -17915,7 +17890,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -17985,8 +17960,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -18026,7 +18001,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18103,8 +18078,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 147,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.1,
             "ScatteringClosePerMeter": 0.12,
@@ -18144,7 +18119,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18214,8 +18189,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 147,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.1,
             "ScatteringClosePerMeter": 0.12,
@@ -18255,7 +18230,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18325,8 +18300,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 147,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.1,
             "ScatteringClosePerMeter": 0.12,
@@ -18366,7 +18341,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18436,8 +18411,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 147,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.1,
             "ScatteringClosePerMeter": 0.12,
@@ -18477,7 +18452,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18554,8 +18529,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -18595,7 +18570,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18665,8 +18640,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -18706,7 +18681,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18776,8 +18751,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -18817,7 +18792,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -18887,8 +18862,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -18928,7 +18903,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19005,8 +18980,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19046,7 +19021,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19116,8 +19091,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19157,7 +19132,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19227,8 +19202,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19268,7 +19243,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19338,8 +19313,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19379,7 +19354,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19456,8 +19431,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19497,7 +19472,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19567,8 +19542,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19608,7 +19583,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19678,8 +19653,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19719,7 +19694,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19789,8 +19764,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19830,7 +19805,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -19907,8 +19882,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -19948,7 +19923,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20018,8 +19993,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -20059,7 +20034,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20129,8 +20104,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -20170,7 +20145,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20240,8 +20215,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 142,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.2,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -20281,7 +20256,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20358,8 +20333,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 120,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.1,
@@ -20399,7 +20374,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20469,8 +20444,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 225,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 120,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.1,
@@ -20510,7 +20485,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20580,8 +20555,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 250,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 120,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.1,
@@ -20621,7 +20596,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20691,8 +20666,8 @@
           },
           "Core": {
             "VisibleAngle": 180,
-            "VisibleDistance": 275,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 120,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.3,
             "ScatteringPerMeter": 0.05,
             "ScatteringClosePerMeter": 0.1,
@@ -20732,7 +20707,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20809,8 +20784,8 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 262,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -20850,7 +20825,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -20920,8 +20895,8 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 262,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -20961,7 +20936,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -21031,8 +21006,8 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 262,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -21072,7 +21047,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -21142,8 +21117,8 @@
           },
           "Core": {
             "VisibleAngle": 160,
-            "VisibleDistance": 150,
-            "GainSightCoef": 0.2,
+            "VisibleDistance": 262,
+            "GainSightCoef": 1,
             "AccuratySpeed": 0.15,
             "ScatteringPerMeter": 0.045,
             "ScatteringClosePerMeter": 0.12,
@@ -21183,7 +21158,7 @@
           "Grenade": {
             "CanThrowWhileSprinting": false,
             "CAN_THROW_STRAIGHT_CONTACT": false,
-            "TimeSinceSeenBeforeThrow": 4,
+            "TimeSinceSeenBeforeThrow": 3,
             "ThrowGrenadeFrequency": 5,
             "ThrowGrenadeFrequency_MAX": 10,
             "MinFriendlyDistance": 8,
@@ -22065,7 +22040,7 @@
     },
     "Wreckless": {
       "Name": "Wreckless",
-      "Description": "This personality can only be assigned to Twitch Players and some of the Bosses. Bunny hopping, insta-kills, jumping over corners. They\u0027ll do everything to kill you. More Aggressive than Gigachads.",
+      "Description": "This personality can only be assigned to Twitch Players and some of the Bosses. Bunny hopping, insta-kills, jumping over corners. They'll do everything to kill you. More Aggressive than Gigachads.",
       "Assignment": {
         "Enabled": true,
         "CanBeRandomlyAssigned": true,

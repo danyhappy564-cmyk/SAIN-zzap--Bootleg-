@@ -34,7 +34,7 @@ public class SAINMindSettings : SAINSettingsBase<SAINMindSettings>, ISAINSetting
 
     [DataMember]
     [Category("Personality")]
-    [Name("Global Aggression Multiplier")]
+    [Name("Aggression Multiplier")]
     [Description(
         "How quickly bots will move to search for enemies after losing sight, and how carefully they will search. Higher number equals higher aggression."
     )]

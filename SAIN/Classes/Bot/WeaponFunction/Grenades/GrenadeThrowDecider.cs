@@ -89,7 +89,6 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
     private bool _canThrowGrenades = true;
     private bool _canThrowAtVisEnemies = false;
     private bool _canThrowWhileSprint = false;
-    private float _timeSinceSeenBeforeThrow = 3f;
     private float _maxTimeSinceUpdatedCanThrow = 120f;
     private float _minEnemyDistToThrow = 8f;
     private float _throwGrenadeFreq = 5f;
@@ -358,18 +357,18 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
 
     private bool CanThrowAtEnemy(Enemy enemy, out string reason)
     {
-        if (!_canThrowAtVisEnemies)
+        if (enemy.IsVisible || enemy.InLineOfSight)
         {
-            if (enemy.IsVisible || enemy.InLineOfSight)
+            if (!_canThrowAtVisEnemies)
             {
                 reason = "enemyVisible";
                 return false;
             }
-            if (enemy.TimeSinceSeen < _timeSinceSeenBeforeThrow)
-            {
-                reason = "enemySeenRecent";
-                return false;
-            }
+        }
+        else if (enemy.TimeSinceSeen < Bot.Info.FileSettings.Grenade.TimeSinceSeenBeforeThrow)
+        {
+            reason = "enemySeenRecent";
+            return false;
         }
         if (enemy.TimeSinceLastKnownUpdated > _maxTimeSinceUpdatedCanThrow)
         {

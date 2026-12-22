@@ -148,7 +148,7 @@ public static class BotQuickSettings
 
     private static BotKnob Spotting(BotKnob knob)
     {
-        knob.SliderMax = 1f;
+        knob.SliderMax = 3f;
         return Finish(knob, knob.Text.Change);
     }
 
@@ -157,9 +157,9 @@ public static class BotQuickSettings
         Number("aimSpeed", "aim", "조준 속도", "Aim speed", "적을 보고 쏘기까지 걸리는 시간", "Time from seeing an enemy to shooting", false, "초", " s",
             QuickSettings.Diff("초", " s", "느림", "빠름", "slower", "faster"),
             P("Aiming", "MAX_AIM_TIME"), P("Aiming", "DistanceAimTimeMultiplier"), P("Aiming", "AngleAimTimeMultiplier"), P("Aiming", "FIRST_CONTACT_ADD_SEC")),
-        Number("scatter", "aim", "탄 퍼짐", "Bullet scatter", "연사·이동 중 총이 흔들리는 정도", "How much the gun wanders in full auto and on the move", false, "배", "x",
+        Number("scatter", "aim", "탄 퍼짐", "Bullet scatter", "총알이 퍼지는 정도(이동 중 포함)", "How far shots spread, on the move too", false, "배", "x",
             QuickSettings.Ratio("큼", "작음", "wider", "tighter"),
-            P("Shoot", "AUTOMATIC_FIRE_SCATTERING_COEF"), P("Aiming", "COEF_IF_MOVE")),
+            P("Difficulty", "ScatteringCoef"), P("Aiming", "COEF_IF_MOVE")),
         Finish(new BotKnob
         {
             Id = "headshot", Group = "aim", NameKo = "머리 노리기", NameEn = "Aim for the head", HelpKo = "헤드샷을 노릴 확률", HelpEn = "Chance to go for headshots",
@@ -168,7 +168,7 @@ public static class BotQuickSettings
         }, QuickSettings.Diff("%p", " pp", "더", "덜", "more", "less")),
         Number("sight", "sense", "시야 거리", "Sight distance", "적을 볼 수 있는 기본 거리", "Base distance at which enemies can be seen", true, "m", " m",
             QuickSettings.Diff("m", " m", "김", "짧음", "farther", "shorter"), P("Core", "VisibleDistance")),
-        // GainSightCoef's [MinMax] runs to 10 while zzap uses about 0.2-0.3: the slider stops at 1 so zzap isn't jammed at the left.
+        // GainSightCoef's [MinMax] runs to 10 while 1 is the normal speed: the slider stops at 3 so 1 isn't jammed at the left.
         Spotting(Number("spotting", "sense", "발견 속도", "Spotting speed", "보이는 적을 알아채는 빠르기", "How fast a visible enemy is noticed", true, "", "",
             QuickSettings.Ratio("빨리", "늦게", "sooner", "later"), P("Core", "GainSightCoef"))),
         Number("hearing", "sense", "소리 듣기 거리", "Hearing distance", "발소리·총소리를 듣는 거리 배율", "Multiplier on how far steps and shots are heard", true, "배", "x",

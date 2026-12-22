@@ -11,6 +11,7 @@ public class PersonalityGeneralSettings : SAINSettingsBase<PersonalityGeneralSet
     [Name("Aggression Multiplier")]
     [Description("Linearly increases or decreases search time and hold ground time.")]
     [MinMax(0.01f, 5f, 100)]
+    [Hidden]
     public float AggressionMultiplier = 1f;
 
     [DataMember]

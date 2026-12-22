@@ -634,7 +634,8 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
 
     private bool CheckStuck(bool canTryVault, BotPathCorner activeCorner)
     {
-        if (Time.time - _lastCheckStuckTime < 0.5f)
+        var movement = GlobalSettingsClass.Instance.Move;
+        if (Time.time - _lastCheckStuckTime < movement.BotSprintNotMovingCheckFreq)
         {
             return false;
         }
@@ -703,8 +704,7 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
                     return true;
                 }
                 float timeSinceNoMove = Time.time - _timeNotMoving;
-                if (timeSinceNoMove > 2)
-                //if (timeSinceNoMove > GlobalSettingsClass.Instance.Move.BOT_NOMOVE_RECALC_TIME)
+                if (timeSinceNoMove > movement.BOT_NOMOVE_RECALC_TIME)
                 {
                     //Logger.LogDebug($"[{Bot.name}]:[{Id}]: recalc from no move: " +
                     //    $"{currentMoveData.CornerDirectionFromBot}:" +
@@ -714,11 +714,11 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
                     PathRecalcRequested = true;
                     return true;
                 }
-                else if (timeSinceNoMove > GlobalSettingsClass.Instance.Move.BOT_NOMOVE_TRYJUMP_TIME)
+                else if (timeSinceNoMove > movement.BOT_NOMOVE_TRYJUMP_TIME)
                 {
                     Bot.Mover.TryJump();
                 }
-                else if (canTryVault && timeSinceNoMove > GlobalSettingsClass.Instance.Move.BOT_NOMOVE_TRYVAULT_TIME)
+                else if (canTryVault && timeSinceNoMove > movement.BOT_NOMOVE_TRYVAULT_TIME)
                 {
                     Bot.Mover.TryVault();
                 }
@@ -816,11 +816,6 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
     private const float START_SPRINT_CORNER_MIN_DIST = 0.25f;
 
     /// <summary>
-    /// Angle from the direction a bot is looking to the direction of the corner, if the angle is greater than this, the bot is "turning" and stops sprinting.
-    /// </summary>
-    private const float SPRINT_CORNER_DIR_ANGLE_MAX = 45f;
-
-    /// <summary>
     /// Move speed multiplier (0-1) applied whenever DoorOpener.DoorsNearby is true, regardless of
     /// sprint being off already - a full-speed walk straight into an unopened door still carries
     /// enough momentum to bounce off the swinging leaf. Matches ORBIT's MovementSystem.HandleDoors
@@ -892,7 +887,7 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
             Vector3 cornerDir = CurrentCornerMoveData.CornerDirectionFromBotNormal;
             cornerDir.y = 0;
 
-            if (Vector3.Angle(lookDir.normalized, cornerDir.normalized) > SPRINT_CORNER_DIR_ANGLE_MAX)
+            if (Vector3.Angle(lookDir.normalized, cornerDir.normalized) > GlobalSettingsClass.Instance.Move.BotSprintCurrentCornerAngleMax)
             {
                 return EBotSprintStatus.Turning;
             }
