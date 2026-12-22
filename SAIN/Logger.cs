@@ -154,14 +154,7 @@ internal static class Logger
         {
             SAINLogger = BepInEx.Logging.Logger.CreateLogSource("SAIN");
         }
-        if (level == LogLevel.Error || level == LogLevel.Fatal)
-        {
-            //NotifyError(data);
-            if (MonoBehaviourSingleton<PreloaderUI>.Instance?.Console != null)
-            {
-                //ConsoleScreen.LogError(data.ToString());
-            }
-        }
+        // No game (IL2CPP) object here: this also runs on worker and socket threads.
         SAINLogger.Log(level, result);
     }
 
