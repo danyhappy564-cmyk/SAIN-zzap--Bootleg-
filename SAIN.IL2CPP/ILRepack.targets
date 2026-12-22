@@ -3,6 +3,19 @@
     The game brings its own assembly named "Newtonsoft.Json" (same version and namespaces), so a managed copy next to the plugin
     binds to the wrong one. The managed copy goes inside SAIN.dll, internal. Ship only bin/<Configuration>/repacked/SAIN.dll.
   -->
+  <!--
+    Simple Unity math stays in C# instead of going into the game (FastMathWeaver/Program.cs says why). Works on the copy in bin;
+    the compiler output in obj stays as it was, so every build starts from an unchanged file.
+  -->
+  <Target Name="FastMathWeave" AfterTargets="Build" BeforeTargets="ILRepacker">
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)FastMathWeaver/FastMathWeaver.csproj&quot; -c Release -nologo -v q" StandardOutputImportance="low" />
+    <Copy SourceFiles="@(IntermediateAssembly->'%(FullPath)')" DestinationFiles="$(TargetPath)" />
+    <ItemGroup>
+      <WeaveReferenceFolder Include="@(ReferencePath->'%(RootDir)%(Directory)'->Distinct())" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)weave-folders.txt" Lines="@(WeaveReferenceFolder)" Overwrite="true" />
+    <Exec Command="dotnet &quot;$(MSBuildThisFileDirectory)FastMathWeaver/bin/Release/net10.0/FastMathWeaver.dll&quot; &quot;$(TargetPath)&quot; &quot;$(IntermediateOutputPath)weave-folders.txt&quot;" StandardOutputImportance="high" />
+  </Target>
   <Target Name="ILRepacker" AfterTargets="Build">
     <ItemGroup>
       <RepackInput Include="$(TargetPath)" />
