@@ -1,0 +1,25 @@
+﻿BigBrain - unofficial SPT 5.0 build, bundled with SAIN ZZAP Rebuild 1.0.0
+
+Original author: DrakiaXYZ
+Copyright (c) 2023-2026 DrakiaXYZ
+License: MIT (see the LICENSE file in this folder)
+
+This is NOT an official release. R_F adapted it to SPT 5.0 because no official 5.0 version existed yet.
+Please do not contact the original authors about problems with this build. Report them where you got SAIN ZZAP:
+https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-
+
+Based on: BigBrain 1.5.0
+
+Changes from the original:
+- Built for the IL2CPP game and .NET 10
+- Custom layers and logics are registered as game types
+- Layer order and layer exclusion follow the bot brains of the 5.0 game
+
+When the author releases an official SPT 5.0 version, use that one instead.
+Get it, and leave your thanks, here: https://github.com/DrakiaXYZ/SPT-BigBrain
+
+------------------------------------------------------------
+
+원작자의 모드를 SPT 5.0에서 돌아가게 옮긴 비공식판입니다. SAIN ZZAP Rebuild 1.0.0에만 같이 넣었습니다.
+문제가 생겨도 원작자분께 문의하지 마시고, SAIN ZZAP을 받은 곳에 알려 주세요.
+원작자의 SPT 5.0판이 나오면 그쪽을 써 주세요.

@@ -49,7 +49,7 @@ The full changelog (285 entries) is in the [`changelog/`](changelog/) folder, 10
   - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — fixes and squad tactics COMET 1.2.0 made on top of zzap (building siege, waiting for a repeated peek, boss-escort caution, grenade suppression, picking a dropped magazine back up), brought back into zzap with the author's permission (bot footstep range by gait and more). Remake8.2 adds five more from COMET 1.3.0: withdrawing after a setback and avoiding contacts worth avoiding, by personality; 3 s of cover after an unseen 80 m+ hit; an assault rifle over a bolt-action indoors; no repeated first aid on the same limb and a bleed-kit swap; letting go of a search contact that never moves (wounded conditions left out). List in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   - **liquidwarp** — SPT-SAIN · https://github.com/liquidwarp/SPT-SAIN (a SAIN fork, same MIT as SAIN) — thirteen fixes to inherited SAIN code (path-visibility rays that checked only the first metre, the grenade landing ray direction, the enemy-active check target, the path cache, recoil / pose / lean speed following the frame rate, taking over a surgery the game started, weapon selection on dead bots, hostility for late-activating groups, stuck reloads, cover / retreat restarts, retrying unwalkable paths, ending searches, sighting-report range; list in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
   - **Chazut · ArchangelWTF** — SAIN 5.0 RC2 · https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5 (MIT) — spotting time, settings that did nothing, vision rays, cover, reload, healing and door-leaf fixes plus the calm first shot, reworked for zzap. Includes the work RC2 thanks **ODT** (tracing the frame-rate dependence) and **liquidwarp** (fixes) for
-  - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain , Waypoints · https://github.com/DrakiaXYZ/SPT-Waypoints (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — versions moved to SPT 5.0 are included in the release archive
+  - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain , Waypoints · https://github.com/DrakiaXYZ/SPT-Waypoints (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — **unofficial builds** moved to SPT 5.0, included only in the Rebuild 1.0.0 archive because no official 5.0 versions exist yet. Report problems with them to me, not to the author
   - **rootdarkarchon** — Waypoints 1.10.0 · https://github.com/rootdarkarchon/SPT-Waypoints (MIT) — event props carved out of the navmesh, idle door obstacles no longer costing frame time
   - **Sage** — Advanced Movement · https://github.com/SageSPT/Advanced-Movement (All Rights Reserved) — **optional link only**: when that mod is installed separately, bots use its slide and dive body animations. Used as a soft dependency with the author's permission (no merging or modifying); none of its code or files are copied, changed or shipped.
   - **harmony** — TwitchPlayers · https://github.com/harmonyzt/TwitchPlayers · Forge https://sp-mod.com/mod/1895/sain-twitch-players (MIT — as stated on its Forge page; the repository has no license file) — the zzap presets' shooting, aiming and reaction values come from the TwitchPlayers (hardcore) preset
@@ -60,7 +60,7 @@ An unofficial fork of SAIN (the mod that replaces EFT's bot AI). It ① fixes **
 
 ## Install / update
 
-Each [release](../../releases/latest) has one `SAIN.REBUILD.<version>.7z` holding the client mod (`BepInEx`), the server mod (`SPT_Runtime`) and the 5.0 builds of BigBrain and Waypoints.
+Each [release](../../releases/latest) has one `SAIN.REBUILD.<version>.7z` holding the client mod (`BepInEx`), the server mod (`SPT_Runtime`) and unofficial 5.0 builds of BigBrain and Waypoints. The two are included only in Rebuild 1.0.0; once the author releases official 5.0 versions, use those.
 
 **Coming from Remake on SPT 4.1:** don't copy 4.1 files into a 5.0 folder. Install fresh and bring over only your own presets and slots. Settings that used to do nothing (vision distance, aim time, spread, hearing delays) now work, so check those values in presets you bring along.
 
@@ -74,7 +74,7 @@ Each [release](../../releases/latest) has one `SAIN.REBUILD.<version>.7z` holdin
 ## Reporting bugs / lag
 
 Always include `BepInEx/LogOutput.log`. How to turn on the raid journal, diagnostic logs and scene marks (F8) is in the [report section of the site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en#report).
-**Never report this fork's issues to the original authors (Solarint / ArchangelWTF).**
+**Never report this fork's issues to the original authors (Solarint / ArchangelWTF / DrakiaXYZ / rootdarkarchon).**
 
 ## More
 

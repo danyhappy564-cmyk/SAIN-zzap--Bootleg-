@@ -211,8 +211,17 @@ tracing why some bot behaviour depended on the frame rate, and liquidwarp for fi
 
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
-The release archive includes both mods, changed only where SPT 5.0 needs it; the navmesh bundles are the originals (the one
-for Interchange is left out, because it does not cover the area added in SPT 5.0). Waypoints is based on
+The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was
+made. They were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon; please do not contact them about these builds.
+Later SAIN releases are meant to leave them out and use the official versions.
+
+- **BigBrain** (from 1.5.0): built for IL2CPP and .NET 10, custom layers and logics registered as game types, layer order and
+  exclusion adapted to the bot brains of the 5.0 game.
+- **Waypoints** (from 1.10.0): built for IL2CPP and .NET 10, navmesh loading, door links and door events adapted to the 5.0 game.
+  The navmesh bundles are the originals. The one for Interchange is left out, because it does not cover the area added in
+  SPT 5.0. Blackout Labs uses the Labs bundle.
+
+Each folder in the archive holds the original `LICENSE` and a `NOTICE.txt` with the same information. Waypoints is based on
 1.10.0 by rootdarkarchon (https://github.com/rootdarkarchon/SPT-Waypoints), which carves event props out of the navmesh and stops idle door
 obstacles from costing frame time. Both are MIT:
 
