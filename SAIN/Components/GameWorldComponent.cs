@@ -126,6 +126,7 @@ public class GameWorldComponent : MonoBehaviour
         float currentTime = Time.time;
         ManualUpdate(currentTime, deltaTime);
         SAINBotController.ManualUpdate(currentTime, deltaTime);
+        SAIN.SAINComponent.Classes.EnemyClasses.SceneExposure.Tick(this, currentTime);
     }
 
     protected void ManualUpdate(float CurrentTime, float DeltaTime)

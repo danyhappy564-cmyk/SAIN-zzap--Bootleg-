@@ -1170,6 +1170,12 @@ public static class KoreanSettingText
         { "Squad engagement in a live firefight: crossfire angles, covering a reloading/healing teammate, trading a downed teammate.", "실제 총격전 중 분대 교전: 교차 사격 각, 재장전·치료 중인 아군 엄호, 쓰러진 아군 복수(트레이드)." },
         { "Close Combat (zzap)", "근접 교전 (zzap)" },
         { "Close-range standoff: don't sprint away showing the back to an enemy that was just seen nearby.", "근거리 대치: 방금 근처에서 본 적에게 등 보이며 도망가지 않기." },
+        { "Senses & First Shot (zzap)", "감각·첫 발 (zzap)" },
+        { "The calm first shot at an unaware bot, and local light when a bot first notices someone.", "이쪽을 못 본 봇에게 쏘는 침착한 첫 발, 그리고 누군가를 처음 알아챌 때의 주변 밝기." },
+        { "Calm First Shot", "첫 발 침착하게" },
+        { "A PMC bot that has just spotted another bot looking elsewhere, and is not under pressure, steadies its aim for 1 second (2 seconds at 100 m) before the first shot. Any threat, or 1.5 seconds past that time, and it fires as usual. Never used against players.", "다른 곳을 보는 봇을 막 발견한 PMC 봇이 위협받지 않는 상태면 첫 발 전에 1초(100 m면 2초) 동안 조준을 가다듬습니다. 위협이 생기거나 그 시간에서 1.5초가 지나면 평소처럼 쏩니다. 플레이어에게는 쓰지 않습니다." },
+        { "Local Light At First Contact", "처음 알아챌 때 주변 밝기 반영" },
+        { "A bot takes up to 35 percent longer to first notice someone standing in the dark, judged by the lamps and the sun at that spot. No effect within 6 m, on someone already seen in the last 10 seconds, with night vision, or against a white light. Off by default.", "어두운 곳에 선 상대를 처음 알아채는 데 최대 35% 더 걸립니다. 그 자리의 조명과 햇빛으로 판단합니다. 6 m 안, 최근 10초 안에 본 상대, 야간 투시경을 쓴 봇, 흰 손전등을 켠 상대에게는 영향이 없습니다. 기본은 꺼짐입니다." },
         // zzap 8.2 (COMET 1.3.0 A14): fight withdrawal / contact avoidance
         { "Avoid & Withdraw (zzap)", "교전 회피·철수 (zzap)" },
         { "Withdraw from a fight after a setback (squadmate down, outnumbered, low ammo) and avoid contacts worth avoiding (valuable cargo, on the way out), by personality (from COMET 1.3.0 by Chazut).", "교전에서 불리해지면(분대원 사망·수적 열세·탄 부족) 물러나고, 피할 만한 적(값진 짐을 들었거나 탈출 중일 때)은 피함. 성격에 따라 다름(COMET 1.3.0, Chazut)." },

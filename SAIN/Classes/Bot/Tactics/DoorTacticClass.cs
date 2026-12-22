@@ -492,7 +492,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         session.FromHold = holdStance;
         session.FromSearch = searchClear;
         _session = session;
-        _doorClaims[geo.Data.Id] = new DoorClaim(Bot.ProfileId, Bot.name, Time.time + SESSION_MAX_TIME);
+        _doorClaims[ClaimKey(geo.Data.Id)] = new DoorClaim(Bot.ProfileId, Bot.name, Time.time + SESSION_MAX_TIME);
         if (TacticDiagnostics.CountOn) TacticDiagnostics.Count(holdStance ? $"door.start.hold.{session.Plan}" : searchClear ? $"door.start.search.{session.Plan}" : $"door.start.{personality}.{session.Plan}");
         if (LogOn) Log(
             $"{Who()} START plan={session.Plan}{(holdStance ? " (hold stance)" : searchClear ? " (search: clear before entering)" : "")} door={geo.Data.Id} doorState={geo.Data.Door.DoorState} "
@@ -2591,23 +2591,28 @@ public partial class DoorTacticClass : BotComponentClassBase
     }
 
     /// <summary>
-    /// One bot per door at a time, shared by every bot in the raid (static), so two squadmates don't
-    /// both close the door, throw grenades at it or peek it together.
+    /// One bot per door and squad at a time (static), so two squadmates don't both close the door, throw grenades at it or
+    /// peek it together. Rebuild (SAIN rc2): per squad - before, a bot at a door took it away from the squad on the other side too.
     /// </summary>
-    private static readonly Dictionary<int, DoorClaim> _doorClaims = new();
+    private static readonly Dictionary<(int, string), DoorClaim> _doorClaims = new();
+
+    private (int, string) ClaimKey(int doorId)
+    {
+        return (doorId, Bot.Squad.SquadInfo?.GUID ?? Bot.ProfileId);
+    }
 
     private float _nextSquadCheckTime;
 
     private bool DoorClaimedByOther(int doorId, out string holder)
     {
         holder = string.Empty;
-        if (!_doorClaims.TryGetValue(doorId, out DoorClaim claim))
+        if (!_doorClaims.TryGetValue(ClaimKey(doorId), out DoorClaim claim))
         {
             return false;
         }
         if (claim.ProfileId == Bot.ProfileId || claim.Until < Time.time)
         {
-            _doorClaims.Remove(doorId);
+            _doorClaims.Remove(ClaimKey(doorId));
             return false;
         }
         holder = claim.Name;
@@ -3215,9 +3220,9 @@ public partial class DoorTacticClass : BotComponentClassBase
         Bot.Mover.SetTargetMoveSpeed(1f);
         Bot.Mover.SetTargetPose(1f);
         CancelFakeHeal("sessionEnd");
-        if (_doorClaims.TryGetValue(s.Door.Id, out DoorClaim claim) && claim.ProfileId == Bot.ProfileId)
+        if (_doorClaims.TryGetValue(ClaimKey(s.Door.Id), out DoorClaim claim) && claim.ProfileId == Bot.ProfileId)
         {
-            _doorClaims.Remove(s.Door.Id);
+            _doorClaims.Remove(ClaimKey(s.Door.Id));
         }
         string resultKey = result.Contains("(") ? result.Substring(0, result.IndexOf('(')) : result.Split(':')[0];
         if (TacticDiagnostics.CountOn) TacticDiagnostics.Count($"door.end.{s.Plan}.{resultKey}");
