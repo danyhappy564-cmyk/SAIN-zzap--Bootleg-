@@ -44,6 +44,22 @@ public class StaleFirstAidTimerPatch : ModulePatch
     private const float GAME_TIMER = 30f;
     private const float TIMER_SLACK = 0.5f;
 
+    private static BotFirstAid _stopping;
+
+    /// <summary>SAIN's own stop (a fake heal at a door). rc2 lacks this, so there its own patch refuses the cancel.</summary>
+    internal static void StopNow(BotFirstAid aid)
+    {
+        _stopping = aid;
+        try
+        {
+            aid.StopUse();
+        }
+        finally
+        {
+            _stopping = null;
+        }
+    }
+
     protected override MethodBase GetTargetMethod()
     {
         return AccessTools.Method(typeof(BotFirstAid), nameof(BotFirstAid.StopUse));
@@ -52,6 +68,10 @@ public class StaleFirstAidTimerPatch : ModulePatch
     [PatchPrefix]
     public static bool PatchPrefix(BotFirstAid __instance)
     {
+        if (ReferenceEquals(_stopping, __instance))
+        {
+            return true;
+        }
         bool current = __instance.Using && FirstAidStartPatch.TimeSinceStart(__instance) >= GAME_TIMER - TIMER_SLACK;
         if (!current)
         {

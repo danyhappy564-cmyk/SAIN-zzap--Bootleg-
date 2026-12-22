@@ -2535,7 +2535,7 @@ public partial class DoorTacticClass : BotComponentClassBase
             // BSG's own cancel: TakePrevWeapon + heal cooldown. The cooldown (Mind.HEAL_DELAY_SEC) would also hold back
             // the REAL heal SAIN decides on later, so give it back right away.
             float before = firstAid._nextPosibleUseTime;
-            firstAid.StopUse();
+            SAIN.Patches.Fixes.StaleFirstAidTimerPatch.StopNow(firstAid);
             firstAid._nextPosibleUseTime = Mathf.Min(firstAid._nextPosibleUseTime, Mathf.Max(before, Time.time + 0.5f));
             if (LogOn) Log($"{Who()} fake heal cancelled ({why})");
         }
