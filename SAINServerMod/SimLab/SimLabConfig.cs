@@ -143,8 +143,8 @@ public sealed class SimLabConfig
     /// <summary>Minutes for a map that is not in the rotation list (a raid you started yourself).</summary>
     public float DefaultMinutes = 20f;
 
-    /// <summary>Location ids containing any of these are never touched (custom maps like the Icebreaker port).</summary>
-    public List<string> ExcludedMapKeywords = ["icebreaker", "hideout", "develop", "privatearea", "suburbs", "terminal", "town"];
+    /// <summary>Location ids containing any of these are never touched (places that are not raid maps). Icebreaker and Terminal are game maps here, so they are allowed.</summary>
+    public List<string> ExcludedMapKeywords = ["hideout", "develop", "privatearea", "suburbs", "town"];
 
     public List<SimMapEntry> Rotation = [];
 

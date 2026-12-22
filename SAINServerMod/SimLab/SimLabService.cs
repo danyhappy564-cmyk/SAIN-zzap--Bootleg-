@@ -288,6 +288,12 @@ public sealed class SimLabService(
             }
             config.DefaultsVersion = 6;
         }
+        // Icebreaker and Terminal used to be other mods' maps (left alone); they are game maps now, so an older config lets go of them once.
+        if (config.DefaultsVersion < 7)
+        {
+            config.ExcludedMapKeywords?.RemoveAll(k => k is "icebreaker" or "terminal");
+            config.DefaultsVersion = 7;
+        }
         // Built-in sim presets: always the current definitions (user-saved ones are kept as they are).
         config.Presets ??= [];
         config.Presets.RemoveAll(x => x == null || x.BuiltIn);
@@ -295,10 +301,6 @@ public sealed class SimLabService(
         config.Personalities ??= string.Empty;
         config.ActivePreset ??= string.Empty;
         config.ExcludedMapKeywords ??= [];
-        if (!config.ExcludedMapKeywords.Contains("icebreaker", StringComparer.OrdinalIgnoreCase))
-        {
-            config.ExcludedMapKeywords.Add("icebreaker");
-        }
         config.MaxAliveBots = Math.Clamp(config.MaxAliveBots, 2, 40);
         config.SquadSizeMin = Math.Clamp(config.SquadSizeMin, 1, 6);
         config.SquadSizeMax = Math.Clamp(config.SquadSizeMax, config.SquadSizeMin, 6);
