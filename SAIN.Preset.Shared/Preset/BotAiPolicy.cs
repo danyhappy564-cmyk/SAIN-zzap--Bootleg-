@@ -31,6 +31,26 @@ public static class BotAiPolicy
         ESainWildSpawnType.infectedScreamer, ESainWildSpawnType.civilian,
         ESainWildSpawnType.sentry, ESainWildSpawnType.assaultTutorial,
     ];
+    /// <summary>Why a bot type is fixed on the game's own AI, or why it starts there; null for every other type.</summary>
+    public static string VanillaReason(ESainWildSpawnType role, bool korean) => role switch
+    {
+        ESainWildSpawnType.bossZryachiy or ESainWildSpawnType.followerZryachiy or ESainWildSpawnType.peacefullZryachiyEvent
+            or ESainWildSpawnType.ravangeZryachiyEvent => korean
+            ? "섬을 지키는 장거리 사격은 게임 AI가 더 정확합니다." : "The game's AI is the better long-range shot from the island.",
+        ESainWildSpawnType.marksman or ESainWildSpawnType.vsRFSniper => korean
+            ? "정해진 저격 자리를 지키는 봇입니다." : "Holds a fixed sniper perch.",
+        ESainWildSpawnType.shooterBTR => korean ? "BTR 사수라 걸어 다니지 않습니다." : "The BTR gunner never leaves the vehicle.",
+        ESainWildSpawnType.infectedAssault or ESainWildSpawnType.infectedCivil or ESainWildSpawnType.infectedLaborant
+            or ESainWildSpawnType.infectedPmc or ESainWildSpawnType.infectedScreamer => korean
+            ? "감염자는 엄폐와 총격전을 하지 않습니다." : "Infected don't take cover or hold a firefight.",
+        ESainWildSpawnType.civilian => korean ? "싸우지 않는 민간인입니다." : "A civilian who doesn't fight.",
+        ESainWildSpawnType.sentry => korean ? "초소를 지키는 역할이라 자리를 옮기면 안 됩니다." : "Has to stay at the checkpoint.",
+        ESainWildSpawnType.assaultTutorial => korean ? "튜토리얼 전용 봇입니다." : "Only used in the tutorial.",
+        _ when RoleFactions.StartsOnGameAI(role) => korean
+            ? "방 구조를 아는 전용 전투 AI가 있어 게임 AI로 시작합니다." : "Starts on the game's AI, which knows the rooms this boss fights in.",
+        _ => null,
+    };
+
     private static readonly ESainWildSpawnType[] Scavs =
     [
         ESainWildSpawnType.assault,

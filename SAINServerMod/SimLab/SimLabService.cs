@@ -1,4 +1,5 @@
 using System.Reflection;
+using SAIN.Preset.Shared.Preset;
 using SAIN.Preset.Shared.SimLab;
 using SAINServerMod.Utils;
 using SPTarkov.DI.Annotations;
@@ -548,21 +549,23 @@ public sealed class SimLabService(
     }
 
     /// <summary>
-    /// zzap (2026-10-23) modded bot check: bot-db names of the types other mods registered with SAIN (they carry brain info),
+    /// zzap (2026-10-23) modded bot check: bot-db names of the types with a brain entry of their own (other mods' and the game's own factions),
     /// bosses left out - a faction squad is a leader plus escorts of the same role.
     /// </summary>
     private List<string> ModdedFactionRoles()
     {
         var types = presetGeneration
             .AllBotTypes()
-            .Where(t => (t.BrainsToApply is { Count: > 0 } || !string.IsNullOrEmpty(t.BaseBrain)) && !string.IsNullOrEmpty(t.BotDbKey))
-            .Where(t => !t.BotDbKey.StartsWith("boss", StringComparison.OrdinalIgnoreCase))
+            .Where(t => t.BrainsToApply is { Count: > 0 } || !string.IsNullOrEmpty(t.BaseBrain))
+            .Where(t => !RoleFactions.StartsOnGameAI(t.WildSpawnType))
+            .Select(t => (Key: t.BotDbKey ?? t.WildSpawnType.ToString(), t.Section))
+            .Where(t => !t.Key.StartsWith("boss", StringComparison.OrdinalIgnoreCase))
             .ToList();
         // One mod's roles stay one side in the sim (Black Division doesn't fight Black Division); the section is the mod's group.
         SimLabFactions.ModdedFamilies = types
-            .GroupBy(t => t.BotDbKey, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(t => t.Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Section ?? string.Empty, StringComparer.OrdinalIgnoreCase);
-        return types.Select(t => t.BotDbKey).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        return types.Select(t => t.Key).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>Copies a preset's lineup / pace / personality mix / mod item switch into the live settings and saves.</summary>
@@ -893,7 +896,7 @@ public sealed class SimLabService(
         info.ZzapBehaviour = Config.ZzapCrossCheck;
         try
         {
-            SimLabFactions.AddFactionWaves(location, info, Config, escorts, Config.ModdedBotCheckInSim ? ModdedFactionRoles() : null);
+            SimLabFactions.AddFactionWaves(location, info, Config, escorts, Config.ModdedBotCheckInSim ? ModdedFactionRoles() : null, presetGeneration.HasBotData);
         }
         catch (Exception ex)
         {

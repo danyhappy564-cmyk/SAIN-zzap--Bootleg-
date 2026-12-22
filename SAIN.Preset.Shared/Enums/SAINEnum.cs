@@ -145,6 +145,8 @@ public enum ELocation
     Terminal = 12,
     Town = 13,
     Labyrinth = 14,
+    Icebreaker = 15,
+    LabsDark = 16,
 }
 
 public enum EPathDistance

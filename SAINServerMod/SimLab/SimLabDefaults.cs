@@ -22,6 +22,9 @@ public static class SimLabDefaults
         ["sandbox_high"] = "그라운드 제로 (21+)",
         ["laboratory"] = "연구소",
         ["labyrinth"] = "미궁",
+        ["laboratory_dark"] = "정전 연구소",
+        ["icebreaker"] = "쇄빙선",
+        ["terminal"] = "터미널",
     };
 
     public static readonly Dictionary<string, string> MapNamesEn = new(StringComparer.OrdinalIgnoreCase)
@@ -39,6 +42,9 @@ public static class SimLabDefaults
         ["sandbox_high"] = "Ground Zero (21+)",
         ["laboratory"] = "The Lab",
         ["labyrinth"] = "The Labyrinth",
+        ["laboratory_dark"] = "The Lab (blackout)",
+        ["icebreaker"] = "Icebreaker",
+        ["terminal"] = "Terminal",
     };
 
     /// <summary>Korean map name (stored in records and the summary file).</summary>
@@ -85,6 +91,9 @@ public static class SimLabDefaults
             Paced("sandbox_high", false),
             Paced("laboratory", false),
             Paced("labyrinth", false),
+            Paced("laboratory_dark", false),
+            Paced("icebreaker", false),
+            Paced("terminal", false),
         ];
     }
 
@@ -98,6 +107,9 @@ public static class SimLabDefaults
         ["factory4_night"] = (10, 25, 2, 3),
         ["labyrinth"] = (8, 20, 2, 3),
         ["laboratory"] = (10, 30, 2, 3),
+        ["laboratory_dark"] = (10, 30, 2, 3),
+        ["icebreaker"] = (10, 30, 2, 3),
+        ["terminal"] = (12, 45, 3, 4),
         ["bigmap"] = (12, 45, 3, 4),
         ["interchange"] = (12, 40, 3, 4),
         ["rezervbase"] = (12, 40, 3, 4),

@@ -109,6 +109,8 @@ public static class KoreanValueText
         { "ELocation.Terminal", "터미널" },
         { "ELocation.Town", "타운" },
         { "ELocation.Labyrinth", "미궁(Labyrinth)" },
+        { "ELocation.Icebreaker", "쇄빙선(Icebreaker)" },
+        { "ELocation.LabsDark", "정전 연구소" },
 
         // Bot look modes
         { "EBotLookMode.Peace", "평화" },

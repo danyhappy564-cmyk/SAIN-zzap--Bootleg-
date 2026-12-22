@@ -23,7 +23,7 @@ public class SAINLocationSettingsClass : SAINSettingsBase<SAINLocationSettingsCl
                 continue;
             }
 
-            if (type == ELocation.None || type == ELocation.Terminal || type == ELocation.Town)
+            if (type == ELocation.None || type == ELocation.Town)
             {
                 continue;
             }

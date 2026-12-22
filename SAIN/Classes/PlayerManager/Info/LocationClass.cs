@@ -127,6 +127,14 @@ public class LocationClass : GameWorldBase, IGameWorldClass
                 Location = ELocation.Labyrinth;
                 break;
 
+            case "icebreaker":
+                Location = ELocation.Icebreaker;
+                break;
+
+            case "laboratory_dark":
+                Location = ELocation.LabsDark;
+                break;
+
             default:
                 Logger.LogError($"{locationString}");
                 Location = ELocation.None;

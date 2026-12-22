@@ -991,12 +991,16 @@ public static class BotSelectionClass
         {
             if (_view.Ai.Mode == BotAiMode.AlwaysVanilla)
             {
-                GUILayout.Label(T("현재 적용: ", "Effective AI: ") + AiLabel(_view.Ai), _wrapSmall);
+                GUILayout.Label(T("현재 적용: ", "Effective AI: ") + AiLabel(_view.Ai) + " · " + BotAiPolicy.VanillaReason(group.WildSpawnType, Korean), _wrapSmall);
                 return;
             }
             SlotsRow();
             GUILayout.Label(T("현재 적용: ", "Effective AI: ") + AiLabel(_view.Ai), _wrapSmall);
             GUILayout.Label(T("보관 중인 봇별 선택: ", "Stored per-bot choice: ") + (group.UseVanillaAI ? T("바닐라", "Vanilla") : "SAIN"), _wrapSmall);
+            if (BotAiPolicy.VanillaReason(group.WildSpawnType, Korean) is { } why)
+            {
+                GUILayout.Label(why, _wrapSmall);
+            }
             GUILayout.Label(T("SAIN 값은 보관됩니다. 전역 바닐라를 끄거나 이 봇을 SAIN으로 바꾸면 다시 편집·적용됩니다.", "Stored SAIN values resume when the vanilla override is removed."), _wrapSmall);
             return;
         }

@@ -239,6 +239,7 @@ partial class Program
                 var state=Call("BotAiPolicy","Resolve",role,new VanillaBotSettings(),Group(Fixture()),false);
                 Check(Member(state,"Mode").ToString()=="AlwaysVanilla", role+" not protected");
                 Check(!(bool)Member(state,"CanChooseAI"),role+" may be changed to SAIN");
+                Check(BotAiPolicy.VanillaReason(role,true)!=null,role+" has no reason to show");
             }
         });
         Test("Smugglers are an ordinary SAIN type, not fixed vanilla", () =>
@@ -271,6 +272,14 @@ partial class Program
                 Check(Pool(role,new SAINMindSettings()).SequenceEqual(new[]{EPersonality.Chad,EPersonality.GigaChad}),"wrong default pool for "+role);
             foreach(var role in new[]{ESainWildSpawnType.bossWedge,ESainWildSpawnType.bossWedgeLab})
                 Check(Pool(role,new SAINMindSettings()).SequenceEqual(new[]{EPersonality.GigaChad}),role+" must start GigaChad");
+        });
+        Test("every type fixed or started on the game's AI says why", () =>
+        {
+            foreach(var role in Enum.GetValues<ESainWildSpawnType>())
+            {
+                bool want=BotAiPolicy.AlwaysVanillaRoles.Contains(role)||RoleFactions.StartsOnGameAI(role);
+                Check(BotAiPolicy.VanillaReason(role,true)!=null==want&&BotAiPolicy.VanillaReason(role,false)!=null==want,role+" reason");
+            }
         });
         Test("new event and scenery types stay on the game's AI, the free rogue follows the rogue switch", () =>
         {

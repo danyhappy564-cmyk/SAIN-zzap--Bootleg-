@@ -131,9 +131,10 @@
             }
             @if (_selectedView.Ai.UsesVanilla) {
             <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@T("현재 적용: ", "Effective: ") @AiText(_selectedView.Ai)
-                @if (_selectedView.Ai.Mode == BotAiMode.AlwaysVanilla) { <span> · @T("이 봇은 SAIN을 쓰지 않습니다.", "This bot never runs SAIN.")</span> }
+                @if (_selectedView.Ai.Mode == BotAiMode.AlwaysVanilla) { <span> · @T("이 봇은 SAIN을 쓰지 않습니다.", "This bot never runs SAIN.") @BotAiPolicy.VanillaReason(_selectedView.Type, WebText.Korean)</span> }
                 else {
                 @T(" · 보관 중인 봇별 선택: ", " · Stored per-bot choice: ") @(_group.UseVanillaAI ? T("바닐라", "Vanilla") : "SAIN")
+                @if (BotAiPolicy.VanillaReason(_selectedView.Type, WebText.Korean) is { } why) { <span> · @why</span> }
                 <span> · @T("SAIN 값은 보관됩니다. 바닐라를 끄면 다시 적용됩니다.", "Stored SAIN values resume when vanilla is disabled.")</span>
                 }
             </MudAlert>
@@ -1111,7 +1112,7 @@
     private static string SectionName(string section) => section switch {
         "Scavs"=>T("스캐브","Scavs"), "PMCs"=>T("PMC","PMCs"), "Goons"=>T("군즈","Goons"),
         "Bosses"=>T("보스","Bosses"), "Followers"=>T("추종자","Followers"), "Other"=>T("기타","Other"),
-        "Black Division"=>T("블랙 디비전","Black Division"), "RUAF"=>T("러시아군","RUAF"), "Remnant"=>T("잔당","Remnant"), _=>Setting(section) };
+        "Black Division"=>T("블랙 디비전","Black Division"), "RUAF"=>T("러시아군","RUAF"), "UNTAR"=>T("평화유지군","UNTAR"), "Remnant"=>T("잔당","Remnant"), _=>Setting(section) };
     private string FactionCount(BotSection section) {
         int selected=section.Bots.Count(b=>_selection.Contains(b.Type));
         return selected>0?$"{selected}/{section.Bots.Count}":section.Bots.Count.ToString();

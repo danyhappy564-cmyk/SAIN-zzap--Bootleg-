@@ -34,7 +34,7 @@ public static class SimLabFactions
     private static readonly string[] Maps =
     [
         "bigmap", "factory4_day", "factory4_night", "interchange", "laboratory", "lighthouse", "rezervbase", "shoreline", "tarkovstreets",
-        "woods", "sandbox", "sandbox_high", "labyrinth",
+        "woods", "sandbox", "sandbox_high", "labyrinth", "laboratory_dark", "icebreaker", "terminal",
     ];
 
     private static readonly HashSet<string> VanillaRoles = new(Enum.GetNames(typeof(ESainWildSpawnType)), StringComparer.OrdinalIgnoreCase);
@@ -52,7 +52,7 @@ public static class SimLabFactions
         return name.Length > 0 && !VanillaRoles.Contains(name);
     }
 
-    public static void AddFactionWaves(LocationBase location, SimRaidInfo info, SimLabConfig config, string escorts, List<string>? moddedRoles = null)
+    public static void AddFactionWaves(LocationBase location, SimRaidInfo info, SimLabConfig config, string escorts, List<string>? moddedRoles = null, Func<string, bool>? hasBotData = null)
     {
         var roles = (config.FactionRoles ?? []).Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r.Trim()).Distinct().ToList();
         float share = config.FactionShare;
@@ -71,6 +71,15 @@ public static class SimLabFactions
             if (config.ModdedBotCheckInSim)
             {
                 info.Note = (info.Note + " 모드 봇 점검: SAIN에 등록된 모드 봇 종류가 없음(서버 로그 'Registered modded bot type' 확인) — 일반 팩션 분대 설정으로 돎.").Trim();
+            }
+        }
+        if (hasBotData != null)
+        {
+            var missing = roles.Where(r => !hasBotData(r)).ToList();
+            if (missing.Count > 0)
+            {
+                roles.RemoveAll(missing.Contains);
+                info.Note = (info.Note + " 서버에 봇 자료가 없어 뺀 역할: " + string.Join(", ", missing) + ".").Trim();
             }
         }
         // zzap (2026-10-23 sim 15:54): the modded check is its own switch. The 'faction squads' switch was off in the sim settings,

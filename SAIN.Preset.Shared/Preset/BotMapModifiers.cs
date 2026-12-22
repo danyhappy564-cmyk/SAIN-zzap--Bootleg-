@@ -34,11 +34,12 @@ public static class BotMapModifiers
     public const float MIN = 0.1f;
     public const float MAX = 3f;
 
-    /// <summary>The maps offered (same as the global per-map modifiers: no Terminal, no Town).</summary>
+    /// <summary>The maps offered (same as the global per-map modifiers: no Town).</summary>
     public static readonly ELocation[] Maps =
     {
         ELocation.Factory, ELocation.FactoryNight, ELocation.Customs, ELocation.Woods, ELocation.Shoreline, ELocation.Interchange,
         ELocation.Reserve, ELocation.Labs, ELocation.Lighthouse, ELocation.Streets, ELocation.GroundZero, ELocation.Labyrinth,
+        ELocation.LabsDark, ELocation.Icebreaker, ELocation.Terminal,
     };
 
     public static string MapName(ELocation map, bool korean)
@@ -49,6 +50,7 @@ public static class BotMapModifiers
             {
                 ELocation.FactoryNight => "Factory (night)",
                 ELocation.GroundZero => "Ground Zero",
+                ELocation.LabsDark => "Labs (blackout)",
                 _ => map.ToString(),
             };
         }
@@ -66,6 +68,9 @@ public static class BotMapModifiers
             ELocation.Streets => "타르코프 시내",
             ELocation.GroundZero => "그라운드 제로",
             ELocation.Labyrinth => "미궁",
+            ELocation.LabsDark => "정전 연구소",
+            ELocation.Icebreaker => "쇄빙선",
+            ELocation.Terminal => "터미널",
             _ => map.ToString(),
         };
     }

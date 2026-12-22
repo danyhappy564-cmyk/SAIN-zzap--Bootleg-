@@ -147,6 +147,12 @@ public sealed class PresetGenerationService(
         return result;
     }
 
+    /// <summary>The server can make this bot (it has a bots/types file). Without one a spawn call never ends and blocks every squad after it.</summary>
+    public bool HasBotData(string role)
+    {
+        return botTable.Types.TryGetValue(role.ToLowerInvariant(), out var type) && type is not null;
+    }
+
     private DifficultyCategories? GetDefaults(BotTypeInfo botType, ESainBotDifficulty difficulty)
     {
         string key = botType.BotDbKey ?? botType.WildSpawnType.ToString().ToLowerInvariant();
