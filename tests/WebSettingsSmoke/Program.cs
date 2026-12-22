@@ -106,6 +106,21 @@ foreach(int id in new[]{848420,848421,848422,848423,848424,848426})
     var expected=id==848424?new[]{EPersonality.GigaChad}:new[]{EPersonality.Chad,EPersonality.GigaChad};
     Check(generated.BotSettings[(ESainWildSpawnType)id].Settings.Values.All(v=>BotPersonalityPool.Candidates((ESainWildSpawnType)id,v.Mind).SequenceEqual(expected)),"real server defaults for Black Division role "+id);
 }
+// Every bot type the game knows has to be listed, or be on the fixed list of types SAIN leaves alone: a type that is in neither
+// spawns with "does not exist in SAINSettings Dictionary" and fights on half a brain (SPT raid 2026-12-22, 14 types).
+var listed=generation.AllBotTypes().ToDictionary(t=>t.WildSpawnType);
+var noBots=new[]{ESainWildSpawnType.test,ESainWildSpawnType.bossTest,ESainWildSpawnType.followerTest,ESainWildSpawnType.spiritSpring,ESainWildSpawnType.spiritWinter,
+    // Unlisted long before this check (season event types, they use the fallback settings).
+    ESainWildSpawnType.arenaFighter,ESainWildSpawnType.sectactPriestEvent,ESainWildSpawnType.skier,ESainWildSpawnType.sectantPredvestnik,ESainWildSpawnType.sectantPrizrak,ESainWildSpawnType.sectantOni};
+var lost=Enum.GetValues<ESainWildSpawnType>().Where(r=>!listed.ContainsKey(r)&&!DefaultBotTypes.StrictExclusionList.Contains(r)&&!noBots.Contains(r)).ToList();
+Check(lost.Count==0,"bot types SAIN doesn't know: "+string.Join(", ",lost));
+foreach(var type in listed.Values.Where(t=>t.FactionLayers!=null||t.CombatLayerPriority>0))
+    Check(type.BrainsToApply is {Count:>0},type.Name+" has layer settings but no brain");
+foreach(var role in Enum.GetValues<ESainWildSpawnType>().Where(RoleFactions.IsFactionSoldier))
+{
+    Check(listed.TryGetValue(role,out var type)&&type.BrainsToApply is {Count:>0},role+" is a faction soldier without a brain entry");
+    Check(generated.BotSettings[role].UseVanillaAI==RoleFactions.StartsOnGameAI(role),role+" starts on the wrong AI");
+}
 Console.WriteLine($"web smoke: {count} passed, 0 failed; static HTML: {outDir}");
 
 sealed class JsStub:IJSRuntime

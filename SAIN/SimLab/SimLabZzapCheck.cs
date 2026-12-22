@@ -148,10 +148,10 @@ public static class SimFaction
 {
     public static string Of(WildSpawnType role)
     {
-        int id = (int)role;
-        if (id >= 848420 && id <= 848426)
+        var faction = SAIN.Preset.Shared.Preset.RoleFactions.Of((SAIN.Preset.Shared.Enums.ESainWildSpawnType)(int)role);
+        if (faction != SAIN.Preset.Shared.Preset.ERoleFaction.None)
         {
-            return "BlackDivision";
+            return faction.ToString();
         }
         if (role is WildSpawnType.pmcUSEC or WildSpawnType.pmcBEAR)
         {

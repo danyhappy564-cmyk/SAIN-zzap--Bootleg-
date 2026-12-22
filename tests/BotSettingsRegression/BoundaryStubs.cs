@@ -104,7 +104,7 @@ namespace SAIN.Components
 namespace SAIN.Components.BotController { public class BotSpawnController { public static bool IsExcluded(EFT.WildSpawnType type) => false; public Dictionary<string, SAIN.Components.BotComponent> BotDictionary = new(); } }
 namespace SAIN.Preset
 {
-    public class BotType { public EFT.WildSpawnType WildSpawnType; public string Name; public string BaseBrain; public List<string> BrainsToApply; public List<string> LayersToRemove; }
+    public class BotType { public EFT.WildSpawnType WildSpawnType; public string Name; public string BaseBrain; public int CombatLayerPriority; public List<string> FactionLayers; public List<string> BrainsToApply; public List<string> LayersToRemove; }
     public static class BotTypeDefinitions { public static Dictionary<EFT.WildSpawnType, BotType> BotTypes = new(); public static List<BotType> BotTypesList => BotTypes.Values.ToList(); public static bool IsModded(EFT.WildSpawnType t) => (int) t > 1000; }
     public class SettingsHolder { public Dictionary<EFT.WildSpawnType, SAINSettingsGroupClass> SAINSettings = new(); }
     public class PersonalityHolder { public Dictionary<EPersonality, PersonalitySettingsClass> PersonalityDictionary = new(); }

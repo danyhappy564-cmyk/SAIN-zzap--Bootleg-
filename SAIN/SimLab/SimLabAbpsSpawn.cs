@@ -62,7 +62,7 @@ public static class SimLabAbpsSpawn
         _tried = true;
         try
         {
-            var hook = AccessTools.TypeByName(ABPS_HOOK);
+            var hook = SAIN.Helpers.ModTypes.Find(ABPS_HOOK);
             var picker = hook == null ? null : AccessTools.Method(hook, "GetValidSpawnPoints");
             if (picker == null)
             {
@@ -78,7 +78,7 @@ public static class SimLabAbpsSpawn
             harmony.Patch(trySpawn, prefix: new HarmonyMethod(typeof(SimLabAbpsSpawn), nameof(RememberWave)) { priority = Priority.First });
             harmony.Patch(picker, postfix: new HarmonyMethod(typeof(SimLabAbpsSpawn), nameof(PickInZone)));
             Active = true;
-            _abpsReady = AccessTools.Field(AccessTools.TypeByName("BotPlacementSystemClient.Spawning.PmcGroupSpawner"), "Initialized");
+            _abpsReady = AccessTools.Field(SAIN.Helpers.ModTypes.Find("BotPlacementSystemClient.Spawning.PmcGroupSpawner"), "Initialized");
             Logger.LogWarning("[SimLab] ABPS found - sim squads are spawned by ABPS in the sim zones");
 #endif
         }

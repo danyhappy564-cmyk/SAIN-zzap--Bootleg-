@@ -17,6 +17,8 @@ public sealed class BotType
     public List<string> BrainsToApply;
     public List<string> LayersToRemove;
     public string BaseBrain;
+    public int CombatLayerPriority;
+    public List<string> FactionLayers;
 }
 
 public class BotTypeDefinitions
@@ -96,6 +98,8 @@ public class BotTypeDefinitions
                     BrainsToApply = info.BrainsToApply,
                     LayersToRemove = info.LayersToRemove,
                     BaseBrain = info.BaseBrain,
+                    CombatLayerPriority = info.CombatLayerPriority,
+                    FactionLayers = info.FactionLayers,
                 }
             );
         }

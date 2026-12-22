@@ -1,5 +1,6 @@
 using SAIN.Preset.Shared.BotSettings;
 using SAIN.Preset.Shared.Enums;
+using SAIN.Preset.Shared.Preset;
 using SAIN.Preset.Shared.Models.Preset.Personalities;
 using SAIN.Preset.Shared.Personalities.BasePersonality;
 using SAINServerMod.Generators;
@@ -510,5 +511,6 @@ internal static class PersonalityDefaultsExtensions
         allowedTypes.Remove(ESainWildSpawnType.arenaFighter);
         allowedTypes.Remove(ESainWildSpawnType.exUsec);
         allowedTypes.Remove(ESainWildSpawnType.pmcBot);
+        allowedTypes.RemoveAll(RoleFactions.IsFactionSoldier);
     }
 }

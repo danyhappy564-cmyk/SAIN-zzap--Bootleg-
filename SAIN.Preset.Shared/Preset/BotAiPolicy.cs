@@ -28,6 +28,8 @@ public static class BotAiPolicy
         ESainWildSpawnType.shooterBTR, ESainWildSpawnType.marksman,
         ESainWildSpawnType.infectedAssault, ESainWildSpawnType.infectedCivil,
         ESainWildSpawnType.infectedLaborant, ESainWildSpawnType.infectedPmc,
+        ESainWildSpawnType.infectedScreamer, ESainWildSpawnType.civilian,
+        ESainWildSpawnType.sentry, ESainWildSpawnType.assaultTutorial,
     ];
     private static readonly ESainWildSpawnType[] Scavs =
     [
@@ -56,6 +58,10 @@ public static class BotAiPolicy
         ESainWildSpawnType.bossBoar,
         ESainWildSpawnType.bossKolontay,
         ESainWildSpawnType.bossPartisan,
+        ESainWildSpawnType.bossBullyBlackDiv,
+        ESainWildSpawnType.bossWedge,
+        ESainWildSpawnType.bossWedgeLab,
+        ESainWildSpawnType.bossScourgeEventLab,
     ];
     private static readonly ESainWildSpawnType[] NormalFollowers =
     [
@@ -71,6 +77,9 @@ public static class BotAiPolicy
         ESainWildSpawnType.followerBoarClose2,
         ESainWildSpawnType.followerKolontayAssault,
         ESainWildSpawnType.followerKolontaySecurity,
+        ESainWildSpawnType.followerBullyBlackDiv,
+        ESainWildSpawnType.followerWedgeLab,
+        ESainWildSpawnType.followerScourgeEventLab,
     ];
     private static readonly ESainWildSpawnType[] LabyrinthBots =
     [
@@ -101,7 +110,7 @@ public static class BotAiPolicy
         if (global.VanillaFollowers && NormalFollowers.Contains(role)) return "Vanilla Boss Followers";
         if (global.VanillaGoons && Goons.Contains(role)) return "Vanilla Goons";
         if (global.VanillaCultists && role.ToString().StartsWith("sectant", StringComparison.OrdinalIgnoreCase)) return "Vanilla Cultists";
-        if (global.VanillaRogues && role == ESainWildSpawnType.exUsec) return "Vanilla Rogues";
+        if (global.VanillaRogues && RoleFactions.Of(role) == ERoleFaction.Rogue) return "Vanilla Rogues";
         if (global.VanillaRaiders && role == ESainWildSpawnType.pmcBot) return "Vanilla Raiders";
         if (global.VanillaBloodHounds && (role == ESainWildSpawnType.arenaFighter || role == ESainWildSpawnType.arenaFighterEvent)) return "Vanilla Bloodhounds";
         if (global.VanillaLabyrinthBots && LabyrinthBots.Contains(role)) return "Vanilla Labyrinth Bots";

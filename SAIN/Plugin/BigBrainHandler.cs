@@ -36,6 +36,11 @@ public static class BigBrainHandler
         "PushAndSup", // Used by Scavs and Shadow of Tagilla's followers
         "Pursuit",
         "Kill logic",
+        // EFT 1.3.5 renamed the scav brain's copies of these layers (names read from the running game, 2026-12-22).
+        "AdvAssaultTargetExtended",
+        "Simple Target Extended",
+        "AssaultHaveEnemyExtended",
+        "PursuitExtended",
     ];
 
     private static readonly string[] _commonVanillaBossAndFollowerLayersToRemove =
@@ -57,7 +62,7 @@ public static class BigBrainHandler
 
     // zzap (2026-10-23): the rest of the list MoreBotsAPI asks for on its bots (Black Division's fork, verified in a raid,
     // excluded the same 16). Modded bot types only, so the raid-start check also restores these.
-    private static readonly string[] _moddedExtraVanillaLayersToRemove = ["Help", "Hit", "Assault Building", "Enemy Building"];
+    private static readonly string[] _moddedExtraVanillaLayersToRemove = ["Help", "HelpExtended", "Hit", "Assault Building", "Enemy Building"];
 
     private static readonly List<Type> _SAINLayers = [];
     private static readonly List<string> _SAINLayerNames = [];
@@ -163,7 +168,12 @@ public static class BigBrainHandler
             foreach (BotType botType in BotTypeDefinitions.BotTypes.Values)
             {
                 WildSpawnType role = botType.WildSpawnType;
-                if (!all.TryGetValue(role, out var group) || group == null || !group.UseVanillaAI || VanillaByGroupSetting(role, out _))
+                if (!all.TryGetValue(role, out var group) || group == null)
+                {
+                    continue;
+                }
+                // The group toggles above only know the brains they list; a type with its own brain entry is switched here for both.
+                if (VanillaByGroupSetting(role, out _) ? !BotTypeDefinitions.IsModded(role) : !group.UseVanillaAI)
                 {
                     continue;
                 }
@@ -383,7 +393,19 @@ public static class BigBrainHandler
                     }
                 }
 
-                AddCustomLayersToBrainsAndRoles(brains, roles, false);
+                if (botType.FactionLayers != null)
+                {
+                    if (UsesFullSain(botType.WildSpawnType))
+                    {
+                        layers.AddRange(botType.FactionLayers);
+                    }
+                    else
+                    {
+                        BrainManager.RestoreLayers(botType.FactionLayers, brains, roles);
+                    }
+                }
+
+                AddCustomLayersToBrainsAndRoles(brains, roles, false, botType.CombatLayerPriority);
                 ToggleVanillaLayersForBrainsAndRoles(brains, roles, layers, false);
 
                 Logger.LogInfo($"[SAIN] Applied SAIN layers to modded bot '{botType.Name}' ({botType.WildSpawnType}).");
@@ -396,6 +418,13 @@ public static class BigBrainHandler
                         + $"combat layer re-added {layersMissing}, vanilla layer exclusions re-applied {exclusionsMissing}"
                 );
             }
+        }
+
+        /// <summary>This type is set to "SAIN for everything": the game's own patrol / building / ambush layers come off as well.</summary>
+        private static bool UsesFullSain(WildSpawnType role)
+        {
+            var all = SAINPlugin.LoadedPreset?.BotSettings?.SAINSettings;
+            return all != null && all.TryGetValue(role, out var group) && group?.FullSainAI == true;
         }
 
         private static bool HasCustomLayer(Type layerType, string brain, WildSpawnType role)
@@ -453,7 +482,7 @@ public static class BigBrainHandler
         {
             List<string> brainList = GetBrainList(AIBrains.Scavs);
 
-            List<string> LayersToToggle = ["Help", "AssaultEnemyFar", .. _commonVanillaLayersToRemove];
+            List<string> LayersToToggle = ["Help", "HelpExtended", "AssaultEnemyFar", .. _commonVanillaLayersToRemove];
 
             ToggleVanillaLayers(brainList, LayersToToggle, useVanillaLayers);
 
@@ -604,6 +633,7 @@ public static class BigBrainHandler
                 "Assault Building", // Used by Knight, Big Pipe, and Birdeye
                 "Enemy Building", // Used by Knight, Big Pipe, and Birdeye
                 "BirdHold", // Used by Birdeye
+                "BigPFight", // Used by Big Pipe (EFT 1.3.5)
                 .. _commonVanillaLayersToRemove,
                 .. _commonVanillaBossAndFollowerLayersToRemove,
             ];
@@ -656,17 +686,26 @@ public static class BigBrainHandler
             }
         }
 
-        public static void AddCustomLayersToBrainsAndRoles(List<string> brainList, List<WildSpawnType> roles, bool withExtract)
+        public static void AddCustomLayersToBrainsAndRoles(List<string> brainList, List<WildSpawnType> roles, bool withExtract) =>
+            AddCustomLayersToBrainsAndRoles(brainList, roles, withExtract, 0);
+
+        /// <param name="combatPriority">Priority of the solo combat layer, the squad layer sits 2 above it; 0 = the global setting.</param>
+        public static void AddCustomLayersToBrainsAndRoles(List<string> brainList, List<WildSpawnType> roles, bool withExtract, int combatPriority)
         {
             var settings = SAINPlugin.LoadedPreset.GlobalSettings.General.Layers;
+            int solo = combatPriority > 0 ? combatPriority : settings.SAINCombatSoloLayerPriority;
+            int squad = combatPriority > 0 ? combatPriority + 2 : settings.SAINCombatSquadLayerPriority;
+            // Getting away from a grenade or a flash always beats the fight, also where the fight sits above 80.
+            int avoidThreat = Math.Max(80, combatPriority > 0 ? squad + 1 : 0);
+            int flashed = Math.Max(85, combatPriority > 0 ? squad + 2 : 0);
 
             // zzap (2026-10-23): only where missing. MoreBotsAPI calls this again from TarkovApplication.Init and the
             // raid-start reassert calls it every raid; BigBrain stacks a second copy of a layer on every repeat call.
             AddCustomLayerWhereMissing(typeof(DebugLayer), brainList, 99, roles);
-            AddCustomLayerWhereMissing(typeof(SAINAvoidThreatLayer), brainList, 80, roles);
-            AddCustomLayerWhereMissing(typeof(SAINFlashedLayer), brainList, 85, roles);
-            AddCustomLayerWhereMissing(typeof(CombatSquadLayer), brainList, settings.SAINCombatSquadLayerPriority, roles);
-            AddCustomLayerWhereMissing(typeof(CombatSoloLayer), brainList, settings.SAINCombatSoloLayerPriority, roles);
+            AddCustomLayerWhereMissing(typeof(SAINAvoidThreatLayer), brainList, avoidThreat, roles);
+            AddCustomLayerWhereMissing(typeof(SAINFlashedLayer), brainList, flashed, roles);
+            AddCustomLayerWhereMissing(typeof(CombatSquadLayer), brainList, squad, roles);
+            AddCustomLayerWhereMissing(typeof(CombatSoloLayer), brainList, solo, roles);
 
             if (withExtract)
             {

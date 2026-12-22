@@ -95,6 +95,106 @@ public static class DefaultBotTypes
             new("Zombie PMC", ESainWildSpawnType.infectedPmc, 0.5f, "Other", "Infection event. Always runs EFT's own AI"),
             new("Zombie Civilian", ESainWildSpawnType.infectedCivil, 0.5f, "Other", "Infection event. Always runs EFT's own AI"),
             new("Zombie Laborant", ESainWildSpawnType.infectedLaborant, 0.5f, "Other", "Infection event. Always runs EFT's own AI"),
+            new("Zombie Screamer", ESainWildSpawnType.infectedScreamer, 0.5f, "Other", "Infection event. Always runs EFT's own AI"),
+            new("Civilian", ESainWildSpawnType.civilian, 0.3f, "Other", "Terminal. Always runs EFT's own AI"),
+            new("Sentry", ESainWildSpawnType.sentry, 0.5f, "Other", "Terminal and Shoreline checkpoints. Always runs EFT's own AI"),
+            .. GameFactions(),
+        ];
+    }
+
+    // zzap Rebuild: brain and layer names read from the running game (sim raid 2026-12-22). These types have brains of their own,
+    // so they are wired up one by one like a modded type instead of through the brain groups. A layer in LayersToRemove fights in
+    // SAIN's place; FactionLayers (patrol, holding a building, hiding) stay and only come off with "SAIN for everything".
+    private const int ABOVE_FACTION_LAYERS = 62;
+    private const int ABOVE_HOLD_POSITION = 102; // the Russian army holds its ground at 100, in a fight too
+
+    private static List<BotTypeInfo> GameFactions()
+    {
+        List<string> wedgeFight =
+        [
+            "WedgeGr", "wedgeFR", "wedgeAmbush", "WedgeRooms", "WedgeFar", "WedgeMid", "WedgeClose", "WdgTarget", "VSRFTrg",
+        ];
+        return
+        [
+            new("Black Division", ESainWildSpawnType.blackDivision, 0.9f, "Black Division", "Terminal, Icebreaker. Moves and holds buildings as a unit")
+            {
+                BrainsToApply = ["BlackDiv"],
+                LayersToRemove = ["Enemy Building", "Pursuit", "BDAtSup", "BDass", "BDflnk", "BDfght"],
+                FactionLayers = ["BDdef", "BDHide", "BD_DB", "BDptrDef"],
+                CombatLayerPriority = ABOVE_FACTION_LAYERS,
+            },
+            new("Black Division Raider", ESainWildSpawnType.pmcBotBlackDiv, 0.9f, "Black Division", "Blackout Labs. Raider-style Black Division squad")
+            {
+                BrainsToApply = ["PmcBotBlackDiv"],
+            },
+            new("Black Division Raider (season)", ESainWildSpawnType.pmcBotBlackDivSeason, 0.9f, "Black Division", "Season event version of the Black Division squad")
+            {
+                BrainsToApply = ["PmcBotBlackDivSeason", "PmcBotBlackDiv"],
+            },
+            new("Wedge", ESainWildSpawnType.bossWedge, 1f, "Black Division", "Icebreaker boss. Starts on EFT's own AI, which knows his rooms")
+            {
+                BrainsToApply = ["Wedge"],
+                LayersToRemove = wedgeFight,
+            },
+            new("Wedge (Labs)", ESainWildSpawnType.bossWedgeLab, 1f, "Black Division", "Blackout Labs boss. Starts on EFT's own AI, which knows his rooms")
+            {
+                BrainsToApply = ["WedgeLab"],
+                LayersToRemove = wedgeFight,
+            },
+            new("Wedge Guard (Labs)", ESainWildSpawnType.followerWedgeLab, 0.9f, "Black Division", "Blackout Labs boss follower. Starts on EFT's own AI like Wedge")
+            {
+                BrainsToApply = ["WedgeLab"],
+                LayersToRemove = wedgeFight,
+            },
+            new("Rashala (Icebreaker)", ESainWildSpawnType.bossBullyBlackDiv, 0.75f, "Bosses", "Icebreaker. Rashala with Black Division gear")
+            {
+                BrainsToApply = ["BossBullyBlackDiv"],
+                LayersToRemove = ["Bully Layer", "GTTrg"],
+                CombatLayerPriority = ABOVE_FACTION_LAYERS,
+            },
+            new("Rashala Guard (Icebreaker)", ESainWildSpawnType.followerBullyBlackDiv, 0.55f, "Followers", "Icebreaker. Rashala's guards with Black Division gear")
+            {
+                BrainsToApply = ["FollowerBullyBlackDiv"],
+                LayersToRemove = ["Follower bully", "GTTrg"],
+                CombatLayerPriority = ABOVE_FACTION_LAYERS,
+            },
+            new("Russian Army", ESainWildSpawnType.vsRF, 0.8f, "RUAF", "Terminal. Russian army soldier")
+            {
+                BrainsToApply = ["VSRF"],
+                LayersToRemove = ["VSRFfght", "VSRFTrg"],
+                FactionLayers = ["VSdef"],
+                CombatLayerPriority = ABOVE_HOLD_POSITION,
+            },
+            new("Russian Army (assault)", ESainWildSpawnType.vsRFFight, 0.8f, "RUAF", "Terminal. Russian army soldier on the attack")
+            {
+                BrainsToApply = ["VSRF"],
+                LayersToRemove = ["VSRFfght", "VSRFTrg"],
+                FactionLayers = ["VSdef"],
+                CombatLayerPriority = ABOVE_HOLD_POSITION,
+            },
+            new("Russian Army Sniper", ESainWildSpawnType.vsRFSniper, 0.8f, "RUAF", "Terminal. Starts on EFT's own AI like the scav snipers")
+            {
+                BrainsToApply = ["VSRFSnipe"],
+                LayersToRemove = ["MarksmanEnemy"],
+            },
+            new("Peacekeeper (UNTAR)", ESainWildSpawnType.peacemaker, 0.66f, "UNTAR", "UN peacekeeper")
+            {
+                BrainsToApply = ["Assault"],
+            },
+            new("Rogue (free)", ESainWildSpawnType.exUsecFree, 0.8f, "Other", "Rogue away from the water treatment plant")
+            {
+                BrainsToApply = ["ExUsecFree"],
+            },
+            new("Scourge", ESainWildSpawnType.bossScourgeEventLab, 1f, "Bosses", "Labs event boss. Runs Wedge's brain, starts on EFT's own AI")
+            {
+                BrainsToApply = ["WedgeLab"],
+                LayersToRemove = wedgeFight,
+            },
+            new("Scourge Guard", ESainWildSpawnType.followerScourgeEventLab, 0.9f, "Followers", "Labs event boss follower. Runs Wedge's brain, starts on EFT's own AI")
+            {
+                BrainsToApply = ["WedgeLab"],
+                LayersToRemove = wedgeFight,
+            },
         ];
     }
 
@@ -105,6 +205,9 @@ public static class DefaultBotTypes
         ESainWildSpawnType.infectedPmc,
         ESainWildSpawnType.infectedCivil,
         ESainWildSpawnType.infectedLaborant,
+        ESainWildSpawnType.infectedScreamer,
+        ESainWildSpawnType.civilian,
+        ESainWildSpawnType.sentry,
     ];
 
     public static List<ESainWildSpawnType> StrictExclusionList { get; } =
@@ -119,5 +222,9 @@ public static class DefaultBotTypes
         ESainWildSpawnType.infectedCivil,
         ESainWildSpawnType.infectedLaborant,
         ESainWildSpawnType.infectedPmc,
+        ESainWildSpawnType.infectedScreamer,
+        ESainWildSpawnType.civilian,
+        ESainWildSpawnType.sentry,
+        ESainWildSpawnType.assaultTutorial,
     ];
 }

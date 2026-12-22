@@ -13,8 +13,8 @@ public static class BotPersonalityPool
 {
     public static List<EPersonality> DefaultFor(ESainWildSpawnType role)
     {
-        if ((int)role == 848424) return [EPersonality.GigaChad];
-        return (int)role is 848420 or 848421 or 848422 or 848423 or 848426
+        if (RoleFactions.IsWedge(role)) return [EPersonality.GigaChad];
+        return RoleFactions.Of(role) == ERoleFaction.BlackDivision && (int)role != 848425
             ? [EPersonality.Chad, EPersonality.GigaChad] : [];
     }
 

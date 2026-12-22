@@ -27,7 +27,7 @@ public class SAINMindSettings : SAINSettingsBase<SAINMindSettings>, ISAINSetting
     // zzap (2026-10-23): use role IDs so Black Division defaults need no dependency on its DLL.
     public static EPersonality DefaultPersonalityOverride(ESainWildSpawnType type)
     {
-        return (int)type == 848424
+        return SAIN.Preset.Shared.Preset.RoleFactions.IsWedge(type)
             ? EPersonality.GigaChad
             : EPersonality.None;
     }

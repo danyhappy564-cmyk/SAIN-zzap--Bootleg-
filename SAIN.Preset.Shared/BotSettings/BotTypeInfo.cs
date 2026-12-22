@@ -34,6 +34,14 @@ public sealed class BotTypeInfo
     [DataMember]
     public string BaseBrain;
 
+    /// <summary>zzap Rebuild: priority of SAIN's combat layer on this type's brain (the squad layer gets 2 more). 0 = the global setting.</summary>
+    [DataMember]
+    public int CombatLayerPriority;
+
+    /// <summary>zzap Rebuild: the game's own patrol, building and ambush layers of this type. Kept unless the type is set to "SAIN for everything".</summary>
+    [DataMember]
+    public List<string> FactionLayers;
+
     public BotTypeInfo() { }
 
     public BotTypeInfo(

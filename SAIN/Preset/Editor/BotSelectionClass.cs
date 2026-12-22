@@ -391,6 +391,7 @@ public static class BotSelectionClass
         "Followers" => T("추종자 <color=#71717a>Followers</color>", "Followers"),
         "Black Division" => T("블랙 디비전 <color=#71717a>Black Division</color>", "Black Division"),
         "RUAF" => T("러시아군 <color=#71717a>RUAF</color>", "RUAF"),
+        "UNTAR" => T("평화유지군 <color=#71717a>UNTAR</color>", "UNTAR"),
         "Remnant" => T("잔당 <color=#71717a>Remnant</color>", "Remnant"),
         _ => section,
     };

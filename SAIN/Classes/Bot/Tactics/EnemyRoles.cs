@@ -89,7 +89,10 @@ public readonly struct EnemyIdentity
         if (Starts(role, "chaosInsurgency") || Starts(role, "Chaos Insurgency")) return EContactFaction.ChaosInsurgency;
         return role switch
         {
-            "exUsec" => EContactFaction.Rogue,
+            "exUsec" or "exUsecFree" => EContactFaction.Rogue,
+            "vsRF" or "vsRFSniper" or "vsRFFight" => EContactFaction.RUAF,
+            "peacemaker" => EContactFaction.UNTAR,
+            "pmcBotBlackDiv" or "pmcBotBlackDivSeason" or "bossWedge" or "bossWedgeLab" or "followerWedgeLab" => EContactFaction.BlackDivision,
             "pmcBot" => EContactFaction.Raider,
             "arenaFighterEvent" => EContactFaction.Bloodhound,
             "Faction" or "Factions" => EContactFaction.OtherFaction,

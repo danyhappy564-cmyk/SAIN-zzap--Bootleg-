@@ -1,5 +1,6 @@
 ﻿using SAIN.Preset.Shared.BotSettings.SAINSettings;
 using SAIN.Preset.Shared.Enums;
+using SAIN.Preset.Shared.Preset;
 using SAIN.Preset.Shared.GlobalSettings;
 using SAIN.Preset.Shared.Helpers;
 
@@ -88,6 +89,7 @@ public static class PresetTunerExtensions
             }
             if (
                 botsetting.Key.IsPMC()
+                || RoleFactions.IsFactionSoldier(botsetting.Key)
                 || botsetting.Key == ESainWildSpawnType.exUsec
                 || botsetting.Key == ESainWildSpawnType.pmcBot
                 || botsetting.Key == ESainWildSpawnType.arenaFighter
@@ -170,6 +172,7 @@ public static class PresetTunerExtensions
             }
             if (
                 botsetting.Key.IsPMC()
+                || RoleFactions.IsFactionSoldier(botsetting.Key)
                 || botsetting.Key == ESainWildSpawnType.exUsec
                 || botsetting.Key == ESainWildSpawnType.pmcBot
                 || botsetting.Key == ESainWildSpawnType.arenaFighter
@@ -378,6 +381,7 @@ public static class PresetTunerExtensions
                 case ESainWildSpawnType.arenaFighterEvent:
                 case ESainWildSpawnType.pmcBot:
                 case ESainWildSpawnType.exUsec:
+                case var soldier when RoleFactions.IsFactionSoldier(soldier):
 
                     easy.Move.STRAFE_SPEED = 0.55f;
                     normal.Move.STRAFE_SPEED = 0.75f;
@@ -622,6 +626,7 @@ public static class PresetTunerExtensions
             }
             if (
                 botsetting.Key.IsPMC()
+                || RoleFactions.IsFactionSoldier(botsetting.Key)
                 || botsetting.Key == ESainWildSpawnType.exUsec
                 || botsetting.Key == ESainWildSpawnType.pmcBot
                 || botsetting.Key == ESainWildSpawnType.arenaFighter
@@ -709,6 +714,7 @@ public static class PresetTunerExtensions
             }
             if (
                 botsetting.Key.IsPMC()
+                || RoleFactions.IsFactionSoldier(botsetting.Key)
                 || botsetting.Key == ESainWildSpawnType.exUsec
                 || botsetting.Key == ESainWildSpawnType.pmcBot
                 || botsetting.Key == ESainWildSpawnType.arenaFighter

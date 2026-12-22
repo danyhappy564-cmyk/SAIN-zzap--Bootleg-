@@ -54,6 +54,7 @@ public class MindSettings : SAINSettingsBase<MindSettings>, ISAINSettings
         { ESainWildSpawnType.bossKojaniy, EPersonality.Rat },
         { ESainWildSpawnType.bossPartisan, EPersonality.Rat },
         { ESainWildSpawnType.bossBully, EPersonality.Coward },
+        { ESainWildSpawnType.bossBullyBlackDiv, EPersonality.Coward },
         { ESainWildSpawnType.bossSanitar, EPersonality.Coward },
         { ESainWildSpawnType.bossBoar, EPersonality.Coward },
         { ESainWildSpawnType.gifter, EPersonality.GigaChad },

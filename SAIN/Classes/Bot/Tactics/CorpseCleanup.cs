@@ -278,7 +278,7 @@ public static class CorpseCleanup
             if (!_orbitLooked)
             {
                 _orbitLooked = true;
-                System.Type type = AccessTools.TypeByName("Orbit.Core.OrbitManager");
+                System.Type type = SAIN.Helpers.ModTypes.Find("Orbit.Core.OrbitManager");
                 if (type != null)
                 {
                     _orbitManager = AccessTools.Property(typeof(Comfort.Common.Singleton<>).MakeGenericType(type), "Instance");

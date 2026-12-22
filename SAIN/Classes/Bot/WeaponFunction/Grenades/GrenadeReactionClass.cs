@@ -186,7 +186,27 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     /// </summary>
     private static readonly HashSet<int> BLACK_DIVISION_ROLES = [848420, 848421, 848422, 848423, 848424, 848426];
 
-    private bool IsBlackDivision => BLACK_DIVISION_ROLES.Contains((int)Bot.Info.Profile.WildSpawnType);
+    /// <summary>
+    /// zzap Rebuild: the game's own Black Division bots don't all wear a mask (face gear chance 74-97%), so apart from that mod's
+    /// roles the mask on the bot's face decides, for any bot type. Ids: M53A1, SOTR, GP-5, GP-7, MRC, Respirator.
+    /// </summary>
+    private static readonly HashSet<string> GAS_MASKS =
+    [
+        "689b880fff8b4adc420f5b56",
+        "689b404db49f27df1c0873f6",
+        "5b432c305acfc40019478128",
+        "60363c0c92ec1c31037959f5",
+        "6a83168651cfbe231b091a0f",
+        "59e7715586f7742ee5789605",
+    ];
+
+    private bool IsGasProof => BLACK_DIVISION_ROLES.Contains((int)Bot.Info.Profile.WildSpawnType) || WearsGasMask();
+
+    private bool WearsGasMask()
+    {
+        var mask = Bot.Player?.InventoryController?.Inventory?.Equipment?.GetSlot(EFT.InventoryLogic.EquipmentSlot.FaceCover)?.ContainedItem;
+        return mask != null && GAS_MASKS.Contains(mask.TemplateId.ToString());
+    }
 
     public GrenadeTrackerClass DangerGrenade { get; private set; }
     public Vector3? GrenadeDangerPoint
@@ -224,7 +244,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         // Everything this method tracks is CS gas by definition (see the IsCsGasGrenade filter
         // below) - Black Division is fully immune to it, so there is nothing for them to catch up
         // on here at all.
-        if (IsBlackDivision)
+        if (IsGasProof)
         {
             return;
         }
@@ -284,7 +304,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     /// </summary>
     private void TickGasExposure()
     {
-        if (IsBlackDivision)
+        if (IsGasProof)
         {
             return;
         }
@@ -557,7 +577,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     {
         if (IsCsGasGrenade(tracker.Grenade))
         {
-            return IsBlackDivision || tracker.TimeSinceThrown >= GAS_DODGE_WINDOW;
+            return IsGasProof || tracker.TimeSinceThrown >= GAS_DODGE_WINDOW;
         }
         return Il2.Is<SmokeGrenade>(tracker.Grenade)
             || tracker.Grenade.GrenadeSettings.CollisionSound == GrenadeSettings.CollisionSounds.smoke;
@@ -647,7 +667,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         {
             // Black Division's concept mandates a full gas mask (BLACK_DIVISION_ROLES) - they don't
             // even dodge, let alone get the exposure debuff in TickGasExposure.
-            if (IsBlackDivision)
+            if (IsGasProof)
             {
                 return EGrenadeReaction.None;
             }
@@ -822,7 +842,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         }
         // Black Division is fully immune to CS gas (gas mask) - never worth tracking it for them at
         // all. Every other grenade type still gets tracked normally.
-        if (IsCsGasGrenade(grenade) && IsBlackDivision)
+        if (IsCsGasGrenade(grenade) && IsGasProof)
         {
             return;
         }

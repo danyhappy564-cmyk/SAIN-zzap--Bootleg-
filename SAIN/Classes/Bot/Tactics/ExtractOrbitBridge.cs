@@ -23,7 +23,7 @@ public static class ExtractObjectiveBridge
             _looked = true;
             try
             {
-                var method = HarmonyLib.AccessTools.TypeByName("Orbit.Api.OrbitTelemetry")?.GetMethod("GetBotObjective", [typeof(string)]);
+                var method = SAIN.Helpers.ModTypes.Find("Orbit.Api.OrbitTelemetry")?.GetMethod("GetBotObjective", [typeof(string)]);
                 var field = method?.ReturnType.GetField("ExtractReason");
                 if (field?.FieldType == typeof(string) && !method.ReturnType.IsValueType)
                 {

@@ -64,6 +64,10 @@ public class BotSpawnController : BotManagerBase
         ESainWildSpawnType.infectedCivil,
         ESainWildSpawnType.infectedLaborant,
         ESainWildSpawnType.infectedPmc,
+        ESainWildSpawnType.infectedScreamer,
+        ESainWildSpawnType.civilian,
+        ESainWildSpawnType.sentry,
+        ESainWildSpawnType.assaultTutorial,
     ];
 
     public static void LoadExclusionList()

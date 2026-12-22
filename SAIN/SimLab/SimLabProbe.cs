@@ -326,7 +326,7 @@ public static class SimLabProbe
             _orbitLooked = true;
             try
             {
-                var type = HarmonyLib.AccessTools.TypeByName("Orbit.Api.OrbitTelemetry");
+                var type = SAIN.Helpers.ModTypes.Find("Orbit.Api.OrbitTelemetry");
                 _isDormant = type?.GetMethod("IsBotDormant", new[] { typeof(string) });
                 _getObjective = type?.GetMethod("GetBotObjective", new[] { typeof(string) });
                 var obj = _getObjective?.ReturnType;

@@ -127,6 +127,7 @@ public sealed class PresetGenerationService(
                 Name = botType.Name,
                 WildSpawnType = botType.WildSpawnType,
                 DifficultyModifier = botType.DefaultDifficultyModifier,
+                UseVanillaAI = RoleFactions.StartsOnGameAI(botType.WildSpawnType),
             };
 
             foreach (KeyValuePair<ESainBotDifficulty, SAINSettingsClass> pair in group.Settings)

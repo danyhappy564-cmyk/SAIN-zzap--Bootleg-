@@ -109,9 +109,9 @@ public static class AdvancedMovementInterop
             Installed = true;
             Version = info.Metadata?.Version?.ToString() ?? "?";
 
-            Type bodyPlayer = AccessTools.TypeByName("AdvancedMovement.Body.BodyPlayer");
-            _opType = AccessTools.TypeByName("AdvancedMovement.Sync.BodyOp");
-            _opKindType = AccessTools.TypeByName("AdvancedMovement.Sync.BodyOpType");
+            Type bodyPlayer = SAIN.Helpers.ModTypes.Find("AdvancedMovement.Body.BodyPlayer");
+            _opType = SAIN.Helpers.ModTypes.Find("AdvancedMovement.Sync.BodyOp");
+            _opKindType = SAIN.Helpers.ModTypes.Find("AdvancedMovement.Sync.BodyOpType");
             _receive = bodyPlayer == null || _opType == null ? null : AccessTools.Method(bodyPlayer, "Receive", new[] { typeof(Player), _opType });
             _applyRemote = bodyPlayer == null ? null : AccessTools.Method(bodyPlayer, "ApplyRemote", new[] { typeof(Player) });
             _opKind = _opType == null ? null : AccessTools.Field(_opType, "Type");
@@ -128,7 +128,7 @@ public static class AdvancedMovementInterop
                 && _opLoop != null
                 && _opValue != null;
 
-            Type settings = AccessTools.TypeByName("AdvancedMovement.Settings");
+            Type settings = SAIN.Helpers.ModTypes.Find("AdvancedMovement.Settings");
             _bodyEnabled = settings == null ? null : AccessTools.Field(settings, "BodyEnabled")?.GetValue(null) as ConfigEntryBase;
 
             if (!_bodyApi)
@@ -250,9 +250,9 @@ public static class AdvancedMovementInterop
             if (!_remoteLooked)
             {
                 _remoteLooked = true;
-                Type bodyPlayer = AccessTools.TypeByName("AdvancedMovement.Body.BodyPlayer");
+                Type bodyPlayer = SAIN.Helpers.ModTypes.Find("AdvancedMovement.Body.BodyPlayer");
                 _remote = bodyPlayer == null ? null : AccessTools.Field(bodyPlayer, "Remote")?.GetValue(null) as System.Collections.IDictionary;
-                Type animator = AccessTools.TypeByName("AdvancedMovement.Body.BodyAnimator");
+                Type animator = SAIN.Helpers.ModTypes.Find("AdvancedMovement.Body.BodyAnimator");
                 _animatorActive = animator == null ? null : AccessTools.Property(animator, "Active");
             }
             if (_remote == null || _animatorActive == null)

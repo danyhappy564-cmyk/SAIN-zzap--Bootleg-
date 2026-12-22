@@ -61,6 +61,10 @@ public class SAINSettingsGroupClass
     [DataMember]
     public bool UseVanillaAI;
 
+    /// <summary>zzap Rebuild: only for types with BotTypeInfo.FactionLayers - true takes the game's patrol, building and ambush layers off too.</summary>
+    [DataMember]
+    public bool FullSainAI;
+
     /// <summary>
     /// zzap (2026-10-23): for a bot type with no reference preset entry (modded bots), the values the first level pick started
     /// from, so going between levels never drifts. Empty when a reference exists.

@@ -253,6 +253,32 @@ partial class Program
                 Check(Pool((ESainWildSpawnType)role,new SAINMindSettings()).SequenceEqual(new[]{EPersonality.Chad,EPersonality.GigaChad}),"wrong default pool for "+role);
             Check(Pool((ESainWildSpawnType)848424,new SAINMindSettings()).SequenceEqual(new[]{EPersonality.GigaChad}),"Wedge must start GigaChad");
         });
+        Test("the game's own factions are recognised by type id and share the modded factions' defaults", () =>
+        {
+            var want=new Dictionary<ERoleFaction,ESainWildSpawnType[]>
+            {
+                [ERoleFaction.BlackDivision]=new[]{ESainWildSpawnType.blackDivision,ESainWildSpawnType.pmcBotBlackDiv,ESainWildSpawnType.pmcBotBlackDivSeason,ESainWildSpawnType.bossWedge,ESainWildSpawnType.bossWedgeLab,ESainWildSpawnType.followerWedgeLab,(ESainWildSpawnType)848420,(ESainWildSpawnType)848426},
+                [ERoleFaction.RUAF]=new[]{ESainWildSpawnType.vsRF,ESainWildSpawnType.vsRFSniper,ESainWildSpawnType.vsRFFight},
+                [ERoleFaction.UNTAR]=new[]{ESainWildSpawnType.peacemaker},
+                [ERoleFaction.Rogue]=new[]{ESainWildSpawnType.exUsec,ESainWildSpawnType.exUsecFree},
+            };
+            foreach(var role in Enum.GetValues<ESainWildSpawnType>().Concat(new[]{(ESainWildSpawnType)848420,(ESainWildSpawnType)848426}))
+            {
+                var expected=want.FirstOrDefault(p=>p.Value.Contains(role)).Key;
+                Check(RoleFactions.Of(role)==expected,role+" is "+RoleFactions.Of(role)+", expected "+expected);
+            }
+            foreach(var role in new[]{ESainWildSpawnType.blackDivision,ESainWildSpawnType.pmcBotBlackDiv,ESainWildSpawnType.pmcBotBlackDivSeason,ESainWildSpawnType.followerWedgeLab})
+                Check(Pool(role,new SAINMindSettings()).SequenceEqual(new[]{EPersonality.Chad,EPersonality.GigaChad}),"wrong default pool for "+role);
+            foreach(var role in new[]{ESainWildSpawnType.bossWedge,ESainWildSpawnType.bossWedgeLab})
+                Check(Pool(role,new SAINMindSettings()).SequenceEqual(new[]{EPersonality.GigaChad}),role+" must start GigaChad");
+        });
+        Test("new event and scenery types stay on the game's AI, the free rogue follows the rogue switch", () =>
+        {
+            foreach(var role in new[]{ESainWildSpawnType.infectedScreamer,ESainWildSpawnType.civilian,ESainWildSpawnType.sentry,ESainWildSpawnType.assaultTutorial})
+                Check(BotAiPolicy.Resolve(role,new VanillaBotSettings(),Group(Fixture())).Mode==BotAiMode.AlwaysVanilla,role+" not protected");
+            Check(BotAiPolicy.Resolve(ESainWildSpawnType.exUsecFree,new VanillaBotSettings{VanillaRogues=true},Group(Fixture())).Mode==BotAiMode.GlobalVanilla,"exUsecFree ignores the rogue switch");
+            Check(BotAiPolicy.Resolve(ESainWildSpawnType.blackDivision,new VanillaBotSettings(),Group(Fixture())).Mode==BotAiMode.Sain,"Black Division is not SAIN");
+        });
         Test("personality pool supports automatic single and sanitized multiple choices", () =>
         {
             var mind=new SAINMindSettings();
