@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SAIN.Helpers;
+using System.Collections.Generic;
 using EFT;
 using SAIN.SAINComponent.Classes.EnemyClasses;
 using Unity.Collections;
@@ -77,7 +78,7 @@ public struct RaycastJob : IRaycastJob, IBotRaycastJobSingleOwner, IBotRaycastJo
     public readonly IPlayer Target { get; }
     public readonly bool IsCreated
     {
-        get { return Hits.IsCreated || Commands.IsCreated; }
+        get { return Hits.Alive() || Commands.Alive(); }
     }
 
     public readonly int TotalRaycasts { get; }
@@ -98,12 +99,12 @@ public struct RaycastJob : IRaycastJob, IBotRaycastJobSingleOwner, IBotRaycastJo
             Complete();
         }
 
-        if (Hits.IsCreated)
+        if (Hits.Alive())
         {
             Hits.Dispose();
         }
 
-        if (Commands.IsCreated)
+        if (Commands.Alive())
         {
             Commands.Dispose();
         }
@@ -230,12 +231,12 @@ public struct PathVisionJob
             Handle.Complete();
         }
 
-        if (Hits.IsCreated)
+        if (Hits.Alive())
         {
             Hits.Dispose();
         }
 
-        if (Commands.IsCreated)
+        if (Commands.Alive())
         {
             Commands.Dispose();
         }

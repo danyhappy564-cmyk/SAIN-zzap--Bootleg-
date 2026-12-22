@@ -105,11 +105,11 @@ public class VisionRaycastJob : BotManagerBase
     {
         _handle.Complete();
         _handle = default;
-        if (_hits.IsCreated)
+        if (_hits.Alive())
         {
             _hits.Dispose();
         }
-        if (_commands.IsCreated)
+        if (_commands.Alive())
         {
             _commands.Dispose();
         }

@@ -58,6 +58,38 @@ partial class Program
         Test("global scav lock follows roles not a shared PMC brain", () => { LoadFixture(); Role(WildSpawnType.marksman, "PmcUsec", false); Role(WildSpawnType.pmcUSEC, "PmcUsec", false); var settings = PresetHandler.LoadedPreset.GlobalSettings.General.VanillaBots; settings.VanillaScavs = true; Check(BigBrainHandler.BrainAssignment.VanillaByGroupSetting(WildSpawnType.marksman, out _), "marksman missing group lock"); Check(!BigBrainHandler.BrainAssignment.VanillaByGroupSetting(WildSpawnType.pmcUSEC, out _), "PMC incorrectly locked as scav"); });
         Test("per-bot vanilla restores extraction after SAIN removal", () => { LoadFixture(); BotTypeDefinitions.BotTypes.Clear(); Role(WildSpawnType.pmcUSEC, "PmcUsec", true); var extract = PresetHandler.LoadedPreset.GlobalSettings.General.Extract; extract.SAIN_EXTRACT_TOGGLE = true; BrainManager.Disabled.Clear(); BigBrainHandler.BrainAssignment.ToggleVanillaLayersForPMCs(false); Check(BrainManager.Disabled.Contains(("Exfiltration", "PmcUsec", WildSpawnType.pmcUSEC)), "fixture did not remove extraction"); BigBrainHandler.BrainAssignment.ApplyPerBotVanilla(); Check(!BrainManager.Disabled.Contains(("Exfiltration", "PmcUsec", WildSpawnType.pmcUSEC)), "vanilla extraction remains removed"); Check(BrainManager.Disabled.Contains(("Solo", "PmcUsec", WildSpawnType.pmcUSEC)), "SAIN combat still attached"); Check(!BrainManager.Disabled.Contains(("Solo", "PmcUsec", WildSpawnType.pmcBEAR)), "unselected role affected"); });
 
+        Test("a bot type on the game's AI leaves every other type's layer changes alone", () =>
+        {
+            LoadFixture();
+            BrainManager.ExcludeLayersReadOnly.Clear(); BrainManager.Disabled.Clear();
+            Role(WildSpawnType.pmcUSEC, "PmcUsec", true);
+            Role(WildSpawnType.bossKilla, "Killa", true);
+            BigBrainHandler.BrainAssignment.ToggleVanillaLayersForPMCs(false);
+            BigBrainHandler.BrainAssignment.ToggleVanillaLayersForScavs(true);
+            BigBrainHandler.BrainAssignment.ToggleVanillaLayersForNormalBosses(false);
+            BigBrainHandler.BrainAssignment.ToggleVanillaLayersForNormalFollowers(false);
+            var before = BrainManager.Disabled.ToHashSet();
+            Check(before.Contains(("Bully Layer", "BossBully", WildSpawnType.bossBully)), "fixture did not take the boss layer off");
+            for (int raid = 0; raid < 2; raid++) BigBrainHandler.BrainAssignment.ApplyPerBotVanilla();
+            WildSpawnType[] vanilla = [WildSpawnType.pmcUSEC, WildSpawnType.bossKilla];
+            var lost = before.Where(x => !vanilla.Contains(x.Role) && !BrainManager.Disabled.Contains(x)).ToList();
+            Check(lost.Count == 0, lost.Count + " exclusions of other types lost, first " + lost.FirstOrDefault());
+            var gained = BrainManager.Disabled.Where(x => !vanilla.Contains(x.Role) && !before.Contains(x)).ToList();
+            Check(gained.Count == 0, gained.Count + " exclusions added to other types");
+            Check(!BrainManager.Disabled.Contains(("Bully Layer", "BossBully", WildSpawnType.bossKilla)), "the game's AI type did not get its layers back");
+            Check(BrainManager.Disabled.Contains(("Solo", "Killa", WildSpawnType.bossKilla)), "SAIN combat still attached");
+        });
+        Test("SAIN on one role of a brain keeps SAIN off the brain's other roles", () =>
+        {
+            LoadFixture();
+            BrainManager.ExcludeLayersReadOnly.Clear(); BrainManager.Disabled.Clear();
+            BigBrainHandler.BrainAssignment.ToggleVanillaLayersForScavs(true);
+            BigBrainHandler.BrainAssignment.ToggleVanillaLayersForBrainsAndRoles(["Assault"], [WildSpawnType.exUsec], ["Pursuit"], false);
+            Check(BrainManager.Disabled.Contains(("Solo", "Assault", WildSpawnType.assault)), "vanilla scavs got SAIN back");
+            Check(!BrainManager.Disabled.Contains(("Solo", "Assault", WildSpawnType.exUsec)), "the chosen role has no SAIN");
+            Check(BrainManager.Disabled.Contains(("Pursuit", "Assault", WildSpawnType.exUsec)), "the chosen role kept the game's layer");
+        });
+
         Test("remote save matching unsaved edits still advances saved baseline", () => { LoadFixture(); _ = SavedCustom(); PresetSync.TryGetCustomBundle("zzap", out var live); Group(live).Settings[ESainBotDifficulty.normal].Core.VisibleDistance = 333; ServerPresetClient.Json["zzap"] = JsonConvert.SerializeObject(live, JsonSettings); PresetSync.ApplyRemoteChange(new() { PresetName = "zzap" }); Check(Group(SavedCustom()).Settings[ESainBotDifficulty.normal].Core.VisibleDistance == 333, "equal live values hid newly saved state"); });
         Test("failed save keeps previous saved baseline", () => { LoadFixture(); _ = SavedCustom(); var preset = PresetHandler.LoadedPreset; Role(WildSpawnType.pmcUSEC, "PmcUsec", false); preset.BotSettings.SAINSettings[WildSpawnType.pmcUSEC].Settings[ESainBotDifficulty.normal].Core.VisibleDistance = 999; ServerPresetClient.ThrowOnSave = true; var copyInfo=preset.Info.Clone(); copyInfo.Name="user copy"; Check(!PresetSync.PublishCustom(preset, copyInfo), "failed save reported success"); Check(Group(SavedCustom()).Settings[ESainBotDifficulty.normal].Core.VisibleDistance == 225, "failed save replaced saved reference"); });
         Test("remote deletion removes saved reference", () => { LoadFixture(); _ = SavedCustom(); PresetSync.ApplyRemoteChange(new() { PresetName = "zzap", Change = SAIN.Preset.Shared.Models.WS.EPresetSyncChange.Deleted }); object[] args = { "zzap", null }; Check(!(bool) typeof(PresetSync).GetMethod("TryGetSavedCustomBundle").Invoke(null, args), "deleted preset stayed available as reference"); });

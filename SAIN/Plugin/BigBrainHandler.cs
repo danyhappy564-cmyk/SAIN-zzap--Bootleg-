@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using DrakiaXYZ.BigBrain.Brains;
 using EFT;
@@ -198,8 +199,8 @@ public static class BigBrainHandler
                 {
                     continue;
                 }
-                BrainManager.RemoveLayers(SAINLayerNames, brains, [role]);
-                BrainManager.RestoreLayers(layers, brains, [role]);
+                ExcludeLayers(SAINLayerNames, brains, [role]);
+                RestoreLayers(layers, brains, [role]);
                 if (_perBotVanillaReported.Add(role))
                 {
                     Logger.LogInfo($"[SAIN BotTypes] {botType.Name} ({role}) uses EFT's own AI (bot type setting)");
@@ -410,7 +411,7 @@ public static class BigBrainHandler
                     }
                     else
                     {
-                        BrainManager.RestoreLayers(botType.FactionLayers, brains, roles);
+                        RestoreLayers(botType.FactionLayers, brains, roles);
                     }
                 }
 
@@ -742,21 +743,68 @@ public static class BigBrainHandler
             }
         }
 
+        private static readonly List<WildSpawnType> AllRoles = [.. Enum.GetValues(typeof(WildSpawnType)).Cast<WildSpawnType>()];
+
+        /// <summary>The exclusions BigBrain holds for one layer right now.</summary>
+        private static List<ExclusionPart<WildSpawnType>> ExclusionsOf(string layerName)
+        {
+            List<ExclusionPart<WildSpawnType>> parts = [];
+            foreach (BrainManager.ExcludeLayerInfo info in BrainManager.ExcludeLayersReadOnly)
+            {
+                if (info.excludeLayerName == layerName)
+                {
+                    parts.Add(new ExclusionPart<WildSpawnType>(info.ExcludeLayerBrains, info.ExcludeLayerRoles));
+                }
+            }
+            return parts;
+        }
+
+        /// <summary>BrainManager.RemoveLayers for every brain and role asked for, also when some of them are excluded already.</summary>
+        private static void ExcludeLayers(List<string> layerNames, List<string> brains, List<WildSpawnType> roles)
+        {
+            foreach (string layer in layerNames)
+            {
+                foreach (ExclusionPart<WildSpawnType> part in LayerExclusionMath.Missing(ExclusionsOf(layer), brains, roles))
+                {
+                    BrainManager.RemoveLayer(layer, part.Brains, part.Roles);
+                }
+            }
+        }
+
+        /// <summary>BrainManager.RestoreLayers that leaves every other brain and role excluded (see LayerExclusionMath).</summary>
+        private static void RestoreLayers(List<string> layerNames, List<string> brains, List<WildSpawnType> roles)
+        {
+            foreach (string layer in layerNames)
+            {
+                List<ExclusionPart<WildSpawnType>> before = ExclusionsOf(layer);
+                if (!before.Exists(part => LayerExclusionMath.Overlaps(part, brains, roles)))
+                {
+                    continue;
+                }
+                List<ExclusionPart<WildSpawnType>> keep = LayerExclusionMath.Survivors(before, brains, roles);
+                BrainManager.RestoreLayer(layer, brains, roles);
+                foreach (ExclusionPart<WildSpawnType> part in keep)
+                {
+                    ExcludeLayers([layer], part.Brains, part.Roles);
+                }
+            }
+        }
+
         private static void ToggleVanillaLayers(List<string> brainNames, List<string> layerNames, bool useVanillaLayers)
         {
             _toggledBrains.UnionWith(brainNames);
             _toggledLayers.UnionWith(layerNames);
             if (useVanillaLayers)
             {
-                BrainManager.RemoveLayers(SAINLayerNames, brainNames);
-                BrainManager.RestoreLayers(layerNames, brainNames);
+                ExcludeLayers(SAINLayerNames, brainNames, AllRoles);
+                RestoreLayers(layerNames, brainNames, AllRoles);
             }
             else
             {
                 CheckExtractEnabled(layerNames);
 
-                BrainManager.RestoreLayers(SAINLayerNames, brainNames);
-                BrainManager.RemoveLayers(layerNames, brainNames);
+                RestoreLayers(SAINLayerNames, brainNames, AllRoles);
+                ExcludeLayers(layerNames, brainNames, AllRoles);
             }
         }
 
@@ -771,15 +819,15 @@ public static class BigBrainHandler
             _toggledLayers.UnionWith(layerNames);
             if (useVanillaLayers)
             {
-                BrainManager.RemoveLayers(SAINLayerNames, brainNames, roles);
-                BrainManager.RestoreLayers(layerNames, brainNames, roles);
+                ExcludeLayers(SAINLayerNames, brainNames, roles);
+                RestoreLayers(layerNames, brainNames, roles);
             }
             else
             {
                 CheckExtractEnabled(layerNames);
 
-                BrainManager.RestoreLayers(SAINLayerNames, brainNames, roles);
-                BrainManager.RemoveLayers(layerNames, brainNames, roles);
+                RestoreLayers(SAINLayerNames, brainNames, roles);
+                ExcludeLayers(layerNames, brainNames, roles);
             }
         }
 

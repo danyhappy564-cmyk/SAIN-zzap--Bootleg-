@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using SAIN.Helpers;
+using System.Collections;
 using System.Collections.Generic;
 using SAIN.SAINComponent.Classes.EnemyClasses;
 using Unity.Collections;
@@ -43,27 +44,27 @@ public class EnemyPlaceRaycastJob : BotManagerBase
 
         public void Dispose()
         {
-            if (PlacePositions.IsCreated)
+            if (PlacePositions.Alive())
             {
                 PlacePositions.Dispose();
             }
 
-            if (BotPositions.IsCreated)
+            if (BotPositions.Alive())
             {
                 BotPositions.Dispose();
             }
 
-            if (EnemyPositions.IsCreated)
+            if (EnemyPositions.Alive())
             {
                 EnemyPositions.Dispose();
             }
 
-            if (PlaceDistancesToBot.IsCreated)
+            if (PlaceDistancesToBot.Alive())
             {
                 PlaceDistancesToBot.Dispose();
             }
 
-            if (PlaceDistancesToEnemy.IsCreated)
+            if (PlaceDistancesToEnemy.Alive())
             {
                 PlaceDistancesToEnemy.Dispose();
             }
@@ -256,12 +257,12 @@ public class EnemyPlaceRaycastJob : BotManagerBase
 
         EnemyPlaceJob.Dispose();
 #endif
-        if (_commands.IsCreated)
+        if (_commands.Alive())
         {
             _commands.Dispose();
         }
 
-        if (_hits.IsCreated)
+        if (_hits.Alive())
         {
             _hits.Dispose();
         }

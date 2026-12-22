@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SAIN.Helpers;
+using System.Collections.Generic;
 using EFT;
 using SAIN.Models.PlayerData;
 using Unity.Collections;
@@ -139,11 +140,11 @@ public class OtherPlayerLoSData
 
     public void Dispose()
     {
-        if (RaycastCommands.IsCreated)
+        if (RaycastCommands.Alive())
         {
             RaycastCommands.Dispose();
         }
-        if (RaycastHits.IsCreated)
+        if (RaycastHits.Alive())
         {
             RaycastHits.Dispose();
         }

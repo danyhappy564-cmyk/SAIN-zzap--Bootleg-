@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using SAIN.Helpers;
+using System.Collections;
 using System.Collections.Generic;
 using SAIN.Components.PlayerComponentSpace;
 using SAIN.Extensions;
@@ -92,12 +93,12 @@ public struct PlayerTickJob : IJobFor
 
     public void Dispose()
     {
-        if (Input.IsCreated)
+        if (Input.Alive())
         {
             Input.Dispose();
         }
 
-        if (Output.IsCreated)
+        if (Output.Alive())
         {
             Output.Dispose();
         }

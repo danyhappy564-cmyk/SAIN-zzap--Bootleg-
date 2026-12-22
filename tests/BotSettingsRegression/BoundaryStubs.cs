@@ -138,7 +138,25 @@ namespace DrakiaXYZ.BigBrain.Brains
         public static Dictionary<int, LayerInfo> CustomLayersReadOnly = new(); public static List<ExcludeLayerInfo> ExcludeLayersReadOnly = new();
         public static HashSet<(string Layer, string Brain, EFT.WildSpawnType Role)> Disabled = new();
         public static void AddCustomLayer(Type t, List<string> brains, int priority, List<EFT.WildSpawnType> roles = null) { CustomLayersReadOnly[CustomLayersReadOnly.Count] = new(t, brains, roles ?? new()); }
-        public static void RemoveLayers(List<string> layers, List<string> brains, List<EFT.WildSpawnType> roles = null) { foreach (var l in layers) foreach (var b in brains) foreach (var r in roles ?? Enum.GetValues<EFT.WildSpawnType>().ToList()) Disabled.Add((l, b, r)); }
-        public static void RestoreLayers(List<string> layers, List<string> brains, List<EFT.WildSpawnType> roles = null) { foreach (var l in layers) foreach (var b in brains) foreach (var r in roles ?? Enum.GetValues<EFT.WildSpawnType>().ToList()) Disabled.Remove((l, b, r)); }
+        // The real BigBrain's rules at their worst: a removal that touches any existing exclusion adds nothing, and a restore
+        // drops every exclusion it touches as a whole.
+        public static void RemoveLayer(string layer, List<string> brains, List<EFT.WildSpawnType> roles)
+        {
+            if (!ExcludeLayersReadOnly.Exists(x => Touches(x, layer, brains, roles))) ExcludeLayersReadOnly.Add(new(layer, brains.ToList(), roles.ToList()));
+            Sync();
+        }
+        public static void RestoreLayer(string layer, List<string> brains, List<EFT.WildSpawnType> roles)
+        {
+            ExcludeLayersReadOnly.RemoveAll(x => Touches(x, layer, brains, roles));
+            Sync();
+        }
+        static bool Touches(ExcludeLayerInfo x, string layer, List<string> brains, List<EFT.WildSpawnType> roles)
+            => x.excludeLayerName == layer && x.ExcludeLayerBrains.Any(brains.Contains) && x.ExcludeLayerRoles.Any(roles.Contains);
+        static void Sync()
+        {
+            Disabled = [.. ExcludeLayersReadOnly.SelectMany(x => x.ExcludeLayerBrains.SelectMany(b => x.ExcludeLayerRoles.Select(r => (x.excludeLayerName, b, r))))];
+        }
+        public static void RemoveLayers(List<string> layers, List<string> brains, List<EFT.WildSpawnType> roles = null) { foreach (var l in layers) RemoveLayer(l, brains, roles ?? Enum.GetValues<EFT.WildSpawnType>().ToList()); }
+        public static void RestoreLayers(List<string> layers, List<string> brains, List<EFT.WildSpawnType> roles = null) { foreach (var l in layers) RestoreLayer(l, brains, roles ?? Enum.GetValues<EFT.WildSpawnType>().ToList()); }
     }
 }

@@ -6,6 +6,7 @@
     <Compile Include="../../SAIN/Preset/Server/PresetSync.cs" Link="Real/PresetSync.cs" />
     <Compile Include="../../SAIN/Plugin/SAINEnableClass.cs" Link="Real/SAINEnableClass.cs" />
     <Compile Include="../../SAIN/Plugin/BigBrainHandler.cs" Link="Real/BigBrainHandler.cs" />
+    <Compile Include="../../SAIN/Plugin/LayerExclusionMath.cs" Link="Real/LayerExclusionMath.cs" />
     <Compile Include="../../SAIN/Helpers/EnumValues.cs" Link="Real/EnumValues.cs" />
     <Compile Include="../../SAIN/Preset/GlobalSettings/Categories/BigBrain/EBrain.cs" Link="Real/AIBrains.cs" />
   </ItemGroup>
