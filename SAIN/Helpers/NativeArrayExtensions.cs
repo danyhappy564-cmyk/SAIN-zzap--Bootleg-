@@ -9,7 +9,7 @@ public static class NativeArrayExtensions
         where T : struct
     {
 #if SPT5
-        return array != null && array.IsCreated;
+        return array is not null && array.IsCreated; // not "!=": the wrapper overloads it and throws on null
 #else
         return array.IsCreated;
 #endif
