@@ -11,6 +11,64 @@ public class BotSurgery : BotBase
     public BotSurgery(BotComponent bot)
         : base(bot) { }
 
+    private const float HANDS_LOST_TIME = 3f;
+
+    private float _nextHandsCheck;
+    private float _gunBackSince = -1f;
+    private bool _medsSeen;
+
+    public override void ManualUpdate()
+    {
+        base.ManualUpdate();
+        float time = Time.time;
+        if (time < _nextHandsCheck)
+        {
+            return;
+        }
+        _nextHandsCheck = time + 0.2f;
+        CheckLostHands(time);
+    }
+
+    // zzap Rebuild (SAIN rc2, by Archangel, MIT): the hands can go back to the gun without the kit's callback. The kit then stays "in
+    // use" for the rest of the raid and the bot neither operates again nor heals. Never gives health, never spends the kit.
+    private void CheckLostHands(float time)
+    {
+        var medecine = BotOwner?.Medecine;
+        if (medecine?.SurgicalKit?.Using != true)
+        {
+            _medsSeen = false;
+            _gunBackSince = -1f;
+            return;
+        }
+        if (Player.HandsController is EFT.IMedsController)
+        {
+            _medsSeen = true;
+        }
+        bool gunBack = _medsSeen
+            && Player.HandsController is EFT.Player.FirearmController
+            && BotOwner.WeaponManager?.Selector?.IsWeaponReady == true
+            && !medecine.FirstAid.Using
+            && !medecine.Stimulators.Using;
+        if (!gunBack)
+        {
+            _gunBackSince = -1f;
+            return;
+        }
+        if (_gunBackSince < 0f)
+        {
+            _gunBackSince = time;
+            return;
+        }
+        if (time - _gunBackSince >= HANDS_LOST_TIME)
+        {
+            medecine.SurgicalKit.Using = false;
+            SurgeryStarted = false;
+            _medsSeen = false;
+            _gunBackSince = -1f;
+            TacticDiagnostics.Count("medical.surgery.handsLost");
+        }
+    }
+
     public bool SurgeryStarted
     {
         get { return _surgeryStarted; }
