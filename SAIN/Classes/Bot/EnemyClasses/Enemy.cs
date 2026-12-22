@@ -19,15 +19,20 @@ public class Enemy : BotBase, ISPlayer
 
     public bool ShallCheckLook(float currentTime, out float deltaTime)
     {
-        if (_nextCheckLookTime < currentTime)
+        if (_lookClock.IsDue(currentTime))
         {
             if (!CheckValid())
             {
                 deltaTime = 0f;
                 return false;
             }
-            deltaTime = currentTime - _nextCheckLookTime;
-            _nextCheckLookTime = currentTime + LookUpdateInterval();
+            bool active = Bot.BotActive && IsEnemyActive(this);
+            deltaTime = _lookClock.Sample(
+                currentTime,
+                LookUpdateInterval(active),
+                active && EnemyPlayerComponent.IsActive,
+                Vision.Angles.CanBeSeen && Vision.EnemyParts.CanBeSeen
+            );
             return true;
         }
         deltaTime = 0f;
@@ -43,16 +48,16 @@ public class Enemy : BotBase, ISPlayer
                 return false;
             }
 
-            _nextCheckLoSTime = currentTime + LookUpdateInterval();
+            _nextCheckLoSTime = currentTime + LookUpdateInterval(Bot.BotActive && IsEnemyActive(this));
             return true;
         }
         return false;
     }
 
-    private float LookUpdateInterval()
+    private float LookUpdateInterval(bool active)
     {
         float interval;
-        if (!Bot.BotActive || !IsEnemyActive(this))
+        if (!active)
         {
             interval = 0.5f;
         }
@@ -79,7 +84,7 @@ public class Enemy : BotBase, ISPlayer
         return interval * UnityEngine.Random.Range(0.75f, 1.25f);
     }
 
-    private float _nextCheckLookTime = 0f;
+    private EnemyLookClock _lookClock;
     private float _nextCheckLoSTime = 0f;
 
     public Vector3 NavMeshPosition
@@ -112,7 +117,8 @@ public class Enemy : BotBase, ISPlayer
             IsSniper = RealDistance > Bot.Info.PersonalitySettings.General.ENEMYSNIPER_DISTANCE_END;
         }
 
-        KnownChecker.TickEnemy(currentTime, forgetEnemyTime, botSearching);
+        // Zombies are not searched for, so one that stays out of sight and quiet is dropped soon
+        KnownChecker.TickEnemy(currentTime, IsZombie ? Mathf.Min(forgetEnemyTime, ZOMBIE_FORGET_TIME) : forgetEnemyTime, botSearching);
         Vision.TickEnemy(currentTime);
         Hearing.TickEnemy(currentTime);
         KnownPlaces.TickEnemy(currentTime);
@@ -135,14 +141,22 @@ public class Enemy : BotBase, ISPlayer
     public Player EnemyPlayer { get; private set; }
     public PlayerTransformClass EnemyTransform { get; }
     public OtherPlayerData EnemyPlayerData { get; }
+    private const float ZOMBIE_FORGET_TIME = 30f;
+
     public bool IsAI
     {
         get { return EnemyPlayer.IsAI; }
     }
 
-    public bool IsZombie
+    // Infected Tagilla uses the normal skeleton, so the role is checked as well
+    public bool IsZombie { get; }
+
+    /// <summary>
+    ///     Distance to the enemy while it is visible, otherwise to where the bot last knew it was
+    /// </summary>
+    public float KnownDistance
     {
-        get { return EnemyPlayer.UsedSimplifiedSkeleton; }
+        get { return IsVisible ? RealDistance : KnownPlaces.BotDistanceFromLastKnown; }
     }
 
     /// <summary>
@@ -326,6 +340,7 @@ public class Enemy : BotBase, ISPlayer
     {
         EnemyPlayerComponent = enemyComponent;
         EnemyPlayer = enemyComponent.Player;
+        IsZombie = EnemyPlayer.UsedSimplifiedSkeleton || (EnemyPlayer.IsAI && EnemyPlayer.Profile?.Info?.Settings?.Role.IsInfected() == true);
         EnemyTransform = enemyComponent.Transform;
         EnemyName = $"{enemyComponent.Name} ({enemyComponent.Player.Profile.Nickname})";
         EnemyInfo = enemyInfo;
@@ -347,7 +362,7 @@ public class Enemy : BotBase, ISPlayer
         AimTarget = new EnemyAimTarget(_enemyData);
         Hearing = new EnemyHearing(_enemyData);
 
-        _nextCheckLookTime = Time.time + UnityEngine.Random.Range(0, 1f);
+        _lookClock = new EnemyLookClock(Time.time + UnityEngine.Random.Range(0, 1f));
     }
 
     private readonly string OwnerProfileId;

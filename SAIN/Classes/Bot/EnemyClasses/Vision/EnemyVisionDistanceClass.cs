@@ -101,7 +101,11 @@ public class EnemyVisionDistanceClass : EnemyBase
         float minAngle = 15f;
         if (angleToEnemy <= minAngle)
         {
-            if (Bot.PlayerComponent.Equipment.CurrentWeaponInfo?.HasOptic == true)
+            // zzap Rebuild (SAIN rc2 9342ca02): only while looking through the scope, not whenever one is mounted
+            if (
+                Bot.PlayerComponent.Equipment.CurrentWeaponInfo?.HasOptic == true
+                && BotOwner.WeaponManager?.ShootController?.IsAiming == true
+            )
             {
                 return 3f;
             }

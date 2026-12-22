@@ -43,8 +43,8 @@ public class BotWeightManagement : BotComponentClassBase
 
     private float GetBotTotalWeight()
     {
+        // zzap Rebuild (SAIN rc2 8d3b5f84): the slots were cleared here, so every later weight check read 0 kg.
         float result = InventoryEquipment.GetTotalWeight(_slots);
-        _slots.Clear();
         // Logger.LogWarning(result);
         return result;
     }

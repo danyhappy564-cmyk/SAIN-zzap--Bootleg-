@@ -68,6 +68,11 @@ public class GeneralSettings : SAINSettingsBase<GeneralSettings>, ISAINSettings
     public ContactAvoidanceSettings ContactAvoidance = new();
 
     [DataMember]
+    [Name("Senses & First Shot (zzap)")]
+    [Description("The calm first shot at an unaware bot, and local light when a bot first notices someone.")]
+    public SensesSettings Senses = new();
+
+    [DataMember]
     [Name("Reposition (zzap)")]
     [Description("Relocate after being spotted, bait peeks, fake reload, fuse selection.")]
     public RepositionSettings Reposition = new();
@@ -121,6 +126,7 @@ public class GeneralSettings : SAINSettingsBase<GeneralSettings>, ISAINSettings
         list.Add(SquadCombat);
         list.Add(CloseCombat);
         list.Add(ContactAvoidance);
+        list.Add(Senses);
         list.Add(Reposition);
         list.Add(PlayerStyle);
         list.Add(SimLab);

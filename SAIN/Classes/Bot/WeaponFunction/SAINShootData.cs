@@ -142,7 +142,7 @@ public class SAINShootData : BotComponentClassBase
             return false;
         }
 
-        if (Enemy.Player?.HealthController?.IsAlive == false)
+        if (Enemy.EnemyPlayer?.HealthController?.IsAlive == false)
         {
             return false;
         }
@@ -179,7 +179,7 @@ public class SAINShootData : BotComponentClassBase
 
             if (bot.Aim.AimAtTarget(target.Value, Enemy, out bool AimComplete, bot.BotOwner.AimingManager.CurrentAiming, bot))
             {
-                ShootWhenAimComplete(Enemy, bot, AimComplete);
+                ShootWhenAimComplete(Enemy, bot, _calmFirstShot.Allow(bot, Enemy, AimComplete));
                 return true;
             }
         }
@@ -371,6 +371,7 @@ public class SAINShootData : BotComponentClassBase
         return null;
     }
 
+    private readonly SAIN.SAINComponent.Classes.WeaponFunction.CalmFirstShot _calmFirstShot = new();
     private bool _shooting;
     private EquipmentSlot optimalSlot;
     private float _nextCheckOptimalTime;

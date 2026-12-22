@@ -89,7 +89,6 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
     private bool _canThrowGrenades = true;
     private bool _canThrowAtVisEnemies = false;
     private bool _canThrowWhileSprint = false;
-    private float _timeSinceSeenBeforeThrow = 3f;
     private float _maxTimeSinceUpdatedCanThrow = 120f;
     private float _minEnemyDistToThrow = 8f;
     private float _throwGrenadeFreq = 5f;
@@ -157,6 +156,12 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
         // afterwards, with no pause when there was none - the same unthrowable spot was re-rolled every tick (13th/14th
         // sims: "throw" judged 40-138 times per raid, 6-12 grenades actually thrown). Now: no arc -> wait 1.5s, and
         // more spots are tried (the corner on his path, through the doorway of his room).
+        // zzap Rebuild (SAIN rc2 ProjectileFrameBudget): a whole squad looking for an arc in the same frame is a hitch; the rest try next tick
+        if (!ArcBudget())
+        {
+            reason = "arcNextTick";
+            return false;
+        }
         if (!FindThrowTarget(enemy, out string target))
         {
             _nextPossibleAttempt = Time.time + 1.5f;
@@ -358,18 +363,18 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
 
     private bool CanThrowAtEnemy(Enemy enemy, out string reason)
     {
-        if (!_canThrowAtVisEnemies)
+        if (enemy.IsVisible || enemy.InLineOfSight)
         {
-            if (enemy.IsVisible || enemy.InLineOfSight)
+            if (!_canThrowAtVisEnemies)
             {
                 reason = "enemyVisible";
                 return false;
             }
-            if (enemy.TimeSinceSeen < _timeSinceSeenBeforeThrow)
-            {
-                reason = "enemySeenRecent";
-                return false;
-            }
+        }
+        else if (enemy.TimeSinceSeen < Bot.Info.FileSettings.Grenade.TimeSinceSeenBeforeThrow)
+        {
+            reason = "enemySeenRecent";
+            return false;
         }
         if (enemy.TimeSinceLastKnownUpdated > _maxTimeSinceUpdatedCanThrow)
         {
@@ -417,6 +422,26 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
     // Rolled through a doorway: a short lob, not a 5 degree fling (lands, then rolls in).
     private static readonly AIGreandeAng[] _flatAngles = [AIGreandeAng.ang15, AIGreandeAng.ang25];
     private static readonly float[] _throughDoorDepths = [1.8f, 1.2f, 2.6f];
+
+    private const int ARC_SEARCHES_PER_FRAME = 2;
+    private static int _arcFrame = -1;
+    private static int _arcSearches;
+
+    private static bool ArcBudget()
+    {
+        if (_arcFrame != Time.frameCount)
+        {
+            _arcFrame = Time.frameCount;
+            _arcSearches = 0;
+        }
+        if (_arcSearches >= ARC_SEARCHES_PER_FRAME)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("nade.arcNextTick");
+            return false;
+        }
+        _arcSearches++;
+        return true;
+    }
 
     private bool FindThrowTarget(Enemy enemy, out string target)
     {

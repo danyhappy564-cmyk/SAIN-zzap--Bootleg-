@@ -188,7 +188,8 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
         {
             InVolume *= SAINPlugin.LoadedPreset.GlobalSettings.Hearing.FootstepAudioMultiplier;
         }
-        if (!AIData.PlayerLocation.InBunker)
+        // zzap Rebuild (SAIN rc2 9342ca02): rain drowns out steps and gear. It does not hide a shot.
+        if (!AIData.PlayerLocation.InBunker && !InSoundType.IsGunShot())
         {
             var weather = SAINWeatherClass.Instance;
             if (weather != null)
@@ -279,8 +280,11 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
         OnBulletFlyBy?.Invoke(Source, Bullet);
     }
 
+    internal float TimeLastShot { get; private set; } = float.NegativeInfinity;
+
     public void OnMakingShot(IWeapon Weapon, Vector3 Force)
     {
+        TimeLastShot = Time.time;
         if (IsActive)
         {
             WeaponInfo WeaponInfo = Equipment.CurrentWeaponInfo;

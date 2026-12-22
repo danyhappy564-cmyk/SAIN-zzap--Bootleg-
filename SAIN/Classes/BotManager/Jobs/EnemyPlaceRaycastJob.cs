@@ -192,7 +192,7 @@ public class EnemyPlaceRaycastJob : BotManagerBase
                 EnemyPlace Place = PlacesToCheck[i];
                 Vector3 HeadPosition = Place.PlaceData.Owner.Transform.EyePosition;
                 Vector3 PlacePosition = Place.Position + Vector3.up;
-                _commands[i] = new RaycastCommand(HeadPosition, PlacePosition - HeadPosition, new QueryParameters { layerMask = Mask }, 1f);
+                _commands[i] = SAIN.Types.Jobs.PathVisionJob.PathRay(HeadPosition, PlacePosition, new QueryParameters { layerMask = Mask });
             }
 
             RaycastJobHandle = RaycastCommand.ScheduleBatch(_commands, _hits, 32);

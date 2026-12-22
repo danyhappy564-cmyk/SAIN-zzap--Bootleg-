@@ -325,6 +325,10 @@ public class SelfActionDecisionClass : BotBase
         return TryReload(BotOwner, reload);
     }
 
+    private static bool HasRoomForLooseAmmo(Weapon weapon) =>
+        weapon != null
+        && (weapon.ChamberAmmoCount == 0 || (weapon.GetCurrentMagazine() is { } magazine && magazine.MaxCount > magazine.Count));
+
     private bool TryReload(BotOwner botOwner, BotReload reload)
     {
         // 2026-09-15 raid log: 901 identical exceptions in seven minutes, roughly two a
@@ -400,6 +404,12 @@ public class SelfActionDecisionClass : BotBase
             }
 
             return false;
+        }
+
+        // zzap Rebuild (SAIN rc2 faaa6898): EFT's loose ammo reload starts nothing and calls nothing back when the gun has no room.
+        if (canReload && magazine == null && !HasRoomForLooseAmmo(botOwner.WeaponManager?.CurrentWeapon))
+        {
+            canReload = false;
         }
 
         if (!canReload)
@@ -692,7 +702,9 @@ public class SelfActionDecisionClass : BotBase
             Decision = ESelfActionType.None;
             return false;
         }
-        if (timeSinceChange > 6f)
+        // zzap Rebuild (SAIN rc2 44743551): was a flat 6 s from the decision, which walked the bot out in the middle of a use or with
+        // wounds left, only to come back for the next one seconds later.
+        if (FirstAidDone(timeSinceChange))
         {
             Bot.Medical.TryCancelHeal();
             Decision = ESelfActionType.None;
@@ -722,6 +734,50 @@ public class SelfActionDecisionClass : BotBase
         Decision = ESelfActionType.FirstAid;
         return true;
     }
+
+    private const float AID_START_LIMIT = 6f;
+    private const float AID_USE_LIMIT = 30f;
+
+    // The game waits five seconds between two uses
+    private const float AID_PAUSE_LIMIT = 8f;
+    private const float AID_CHAIN_LIMIT = 60f;
+
+    private float _aidDecisionTime = -1f;
+    private float _aidUseStart = -1f;
+    private float _lastAidUse = -1f;
+
+    private bool FirstAidDone(float timeSinceChange)
+    {
+        float now = Time.time;
+        if (_aidDecisionTime != Bot.Decision.ChangeDecisionTime)
+        {
+            _aidDecisionTime = Bot.Decision.ChangeDecisionTime;
+            _aidUseStart = _lastAidUse = -1f;
+        }
+        if (BotOwner.Medecine.Using)
+        {
+            if (_aidUseStart < 0f)
+            {
+                _aidUseStart = now;
+            }
+            _lastAidUse = now;
+            return now - _aidUseStart > AID_USE_LIMIT;
+        }
+        _aidUseStart = -1f;
+        if (_lastAidUse < 0f)
+        {
+            return timeSinceChange > AID_START_LIMIT;
+        }
+        bool more = BotOwner.Medecine.FirstAid?.Have2Do == true && now - _lastAidUse < AID_PAUSE_LIMIT && timeSinceChange < AID_CHAIN_LIMIT;
+        if (more && !_aidChainCounted)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("heal.nextPart");
+        }
+        _aidChainCounted = more;
+        return !more;
+    }
+
+    private bool _aidChainCounted;
 
     private bool StepsHeardWithin(float meters, float seconds)
     {
@@ -1084,7 +1140,8 @@ public class SelfActionDecisionClass : BotBase
             {
                 int currentAmmo = reload.BulletCount;
                 int maxAmmo = reload.MaxBulletCount;
-                ratio = (float)currentAmmo / maxAmmo;
+                // The game reports a capacity of 0 when no firearm is in the hands
+                ratio = maxAmmo > 0 ? (float)currentAmmo / maxAmmo : 0f;
             }
         }
         catch

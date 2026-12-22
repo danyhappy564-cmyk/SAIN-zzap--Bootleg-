@@ -38,39 +38,96 @@ public class VisionRaycastJob : BotManagerBase
         yield return wait;
         while (BotController != null && !_disposed)
         {
-            HashSet<BotComponent> bots = BotController.BotSpawnController?.SAINBots;
-            if (bots != null && bots.Count > 0)
+            // zzap Rebuild (SAIN rc2 8b5ca791): an exception that leaves the coroutine ends vision for every bot until the raid is over.
+            bool scheduled = false;
+            try
             {
-                FindEnemies(bots, _enemies);
-                int enemyCount = _enemies.Count;
-                if (enemyCount > 0)
+                scheduled = ScheduleBatch();
+            }
+            catch (System.Exception ex)
+            {
+                ReportFault("schedule", ex);
+                CompleteBatch();
+            }
+
+            if (scheduled)
+            {
+                yield return null;
+                if (_disposed)
                 {
-                    int totalParts = 0;
-                    for (int i = 0; i < enemyCount; i++)
-                    {
-                        totalParts += _enemies[i].Vision.EnemyParts.PartsArray.Length;
-                    }
-                    int totalRaycasts = totalParts * RAYCAST_CHECKS;
-
-                    NativeArray<RaycastHit> hits = new(totalRaycasts, Allocator.TempJob);
-                    NativeArray<RaycastCommand> commands = new(totalRaycasts, Allocator.TempJob);
-
-                    CreateCommands(commands, enemyCount);
-                    _handle = RaycastCommand.ScheduleBatch(commands, hits, 32);
-
-                    yield return null;
-
-                    _handle.Complete();
-                    AnalyzeHits(hits, commands, enemyCount);
-
-                    hits.Dispose();
-                    commands.Dispose();
+                    yield break;
                 }
+
+                try
+                {
+                    _handle.Complete();
+                    AnalyzeHits(_hits, _commands, _enemies.Count);
+                }
+                catch (System.Exception ex)
+                {
+                    ReportFault("read", ex);
+                }
+                CompleteBatch();
             }
 
             yield return wait;
         }
     }
+
+    private bool ScheduleBatch()
+    {
+        HashSet<BotComponent> bots = BotController.BotSpawnController?.SAINBots;
+        if (bots == null || bots.Count == 0)
+        {
+            return false;
+        }
+
+        FindEnemies(bots, _enemies);
+        int totalParts = 0;
+        foreach (var enemy in _enemies)
+        {
+            totalParts += enemy.Vision.EnemyParts.PartsArray.Length;
+        }
+        if (totalParts == 0)
+        {
+            return false;
+        }
+
+        int totalRaycasts = totalParts * RAYCAST_CHECKS;
+        _hits = new NativeArray<RaycastHit>(totalRaycasts, Allocator.TempJob);
+        _commands = new NativeArray<RaycastCommand>(totalRaycasts, Allocator.TempJob);
+        CreateCommands(_commands, _enemies.Count);
+        _handle = RaycastCommand.ScheduleBatch(_commands, _hits, 32);
+        return true;
+    }
+
+    private void CompleteBatch()
+    {
+        _handle.Complete();
+        _handle = default;
+        if (_hits.IsCreated)
+        {
+            _hits.Dispose();
+        }
+        if (_commands.IsCreated)
+        {
+            _commands.Dispose();
+        }
+        _hits = default;
+        _commands = default;
+    }
+
+    private void ReportFault(string stage, System.Exception ex)
+    {
+        if (_faultsReported.Add(stage + ex.GetType().FullName))
+        {
+            Logger.LogError($"[SAIN] Vision job threw in its {stage} step: {ex}");
+        }
+    }
+
+    private NativeArray<RaycastHit> _hits;
+    private NativeArray<RaycastCommand> _commands;
+    private readonly HashSet<string> _faultsReported = [];
 
     private IEnumerator UpdateEFTVision()
     {
@@ -114,10 +171,7 @@ public class VisionRaycastJob : BotManagerBase
 
         _disposed = true;
 
-        if (!_handle.IsCompleted)
-        {
-            _handle.Complete();
-        }
+        CompleteBatch();
 
         _enemies.Clear();
         _colliderTypes.Clear();

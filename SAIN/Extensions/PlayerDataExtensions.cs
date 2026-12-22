@@ -18,6 +18,10 @@ public static class PlayerDataExtensions
     private const float NAVMESH_DISTANCE_FAR = 1f;
     private const float PATH_START_BACK_ON = 0.25f;
 
+    // zzap Rebuild (SAIN rc2 a24f30ac): under a staircase the nearest walkable point is on the steps overhead
+    private const float NAV_MAX_HEIGHT_ABOVE = 0.75f;
+    private const float NAV_SAME_FLOOR_SAMPLE_RANGE = 0.6f;
+
     public static PlayerHeadData Update(this PlayerHeadData headData, Vector3 headPosition, Quaternion headRotation, Vector3 headUpVector)
     {
         headData.HeadPosition = headPosition;
@@ -105,7 +109,12 @@ public static class PlayerDataExtensions
             float delay = isAI ? NAVMESH_CHECK_FREQUENCY_AI : NAVMESH_CHECK_FREQUENCY;
             playerNavData.NextCheckTime = time + delay;
 
-            if (NavMesh.SamplePosition(playerPosition, out var hit, NAV_SAMPLE_RANGE, -1))
+            bool sampled = NavMesh.SamplePosition(playerPosition, out var hit, NAV_SAMPLE_RANGE, -1);
+            if (sampled && hit.position.y - playerPosition.y > NAV_MAX_HEIGHT_ABOVE)
+            {
+                sampled = NavMesh.SamplePosition(playerPosition, out hit, NAV_SAME_FLOOR_SAMPLE_RANGE, -1);
+            }
+            if (sampled)
             {
                 playerNavData.LastValidHit = hit;
                 playerNavData.Position = new Vector3(playerPosition.x, hit.position.y, playerPosition.z);
@@ -124,6 +133,10 @@ public static class PlayerDataExtensions
                 }
                 playerNavData.PathStartOffEdge = offEdge;
                 playerNavData.PathStart = offEdge ? hit.position : playerNavData.Position;
+                if (!offEdge)
+                {
+                    playerNavData.LastOnNavMeshPosition = playerNavData.PathStart;
+                }
             }
 
             Vector3 offset = playerNavData.Position - playerPosition;

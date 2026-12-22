@@ -160,11 +160,11 @@ partial class Program
             Check(target.DifficultyLevel==EBotLevel.Easy && BotLevels.NormalSlot(target).Core.VisibleDistance==200,"slot flattened another bot's level");
             Check(current.VisibleDist==1 && easy.VisibleDist==.5f,"global settings changed");
         });
-        Test("NEW release family includes Remix7 and excludes remake6", () =>
+        Test("NEW release family is Rebuild 1 and excludes every remake", () =>
         {
-            Check(SettingsFieldStatus.IsNew("remake7") && SettingsFieldStatus.IsNew("Remix7.2"),"current release not NEW");
-            Check(!SettingsFieldStatus.IsNew("remake6") && !SettingsFieldStatus.IsNew("Remix6.9"),"old release marked NEW");
-            var field=typeof(SAIN.Preset.Shared.GlobalSettings.Categories.General.DoorTacticSettings).GetField("CarveOpenLeaves");
+            Check(SettingsFieldStatus.IsNew("rebuild1") && SettingsFieldStatus.IsNew("Rebuild 1.2.0"),"current release not NEW");
+            Check(!SettingsFieldStatus.IsNew("remake1") && !SettingsFieldStatus.IsNew("Remix7.6") && !SettingsFieldStatus.IsNew("Remake8.2") && !SettingsFieldStatus.IsNew("rebuild2"),"old release marked NEW");
+            var field=typeof(SAIN.Preset.Shared.GlobalSettings.Categories.General.DoorTacticSettings).GetField("WalkRoundOpenLeaves");
             Check(SettingsFieldStatus.IsNew(field),"open door leaf setting missing NEW");
         });
         Test("batch skips global and fixed vanilla without changing globals or outsiders", () =>

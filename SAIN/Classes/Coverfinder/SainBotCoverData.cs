@@ -61,7 +61,8 @@ public class SainBotCoverData()
             }
             else
             {
-                data.SqrMagnitude = (data.Collider.transform.position - origin).sqrMagnitude;
+                // A long wall is near when its closest side is, wherever its pivot is
+                data.SqrMagnitude = data.Bounds.SqrDistance(origin);
                 list[i] = data;
             }
         }

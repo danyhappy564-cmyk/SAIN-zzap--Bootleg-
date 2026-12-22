@@ -29,7 +29,7 @@ public sealed class ZzapTactic
 public static class ZzapTactics
 {
     /// <summary>GeneralSettings fields shown on the ZZAP tab instead of "Global settings (all)".</summary>
-    public static readonly string[] ZzapSections = { "DoorTactics", "FreezeAmbush", "SquadCombat", "CloseCombat", "Reposition", "PlayerStyle", "AdvancedMovement" };
+    public static readonly string[] ZzapSections = { "DoorTactics", "FreezeAmbush", "SquadCombat", "CloseCombat", "ContactAvoidance", "Senses", "Reposition", "PlayerStyle", "AdvancedMovement" };
 
     /// <summary>GeneralSettings fields shown on the Simulation tab.</summary>
     public static readonly string[] SimSections = { "SimLab" };
@@ -150,6 +150,30 @@ public static class ZzapTactics
             Id = "skipscavs", NameKo = "스캐브는 근접전 zzap 제외", NameEn = "Scavs skip close-combat zzap",
             HelpKo = "켜면 스캐브는 위 근접전 행동 대신 기본 행동 (봇 종류별로 따로 바꿀 수 있음)", HelpEn = "On: scavs keep the default behaviour instead of the close-combat moves (can be changed per bot type)",
             Get = g => g.General.CloseCombat.PmcOnly, Set = (g, v) => g.General.CloseCombat.PmcOnly = v,
+        },
+        new()
+        {
+            Id = "withdraw", NameKo = "불리하면 철수", NameEn = "Withdraw after a setback",
+            HelpKo = "분대원 사망·수적 열세·탄 부족이면 성격별 확률로 엄폐까지 물러남", HelpEn = "Squadmate down, outnumbered or low on ammo: falls back to cover, by personality",
+            Get = g => g.General.ContactAvoidance.Withdraw, Set = (g, v) => g.General.ContactAvoidance.Withdraw = v,
+        },
+        new()
+        {
+            Id = "calmshot", NameKo = "첫 발 침착하게", NameEn = "Calm first shot",
+            HelpKo = "이쪽을 못 본 봇에게는 1~2초 조준을 가다듬고 첫 발 (플레이어에게는 안 씀)", HelpEn = "Steadies its aim for 1-2 s before the first shot at a bot that has not noticed it (never at players)",
+            Get = g => g.General.Senses.CalmFirstShot, Set = (g, v) => g.General.Senses.CalmFirstShot = v,
+        },
+        new()
+        {
+            Id = "scenelight", NameKo = "어두운 곳은 늦게 알아챔", NameEn = "Darkness slows first contact",
+            HelpKo = "그 자리의 조명과 햇빛을 재서 처음 알아채는 시간을 최대 35% 늘림. 기본 꺼짐", HelpEn = "Measures lamps and sun at the spot: up to 35% longer to first notice someone. Off by default",
+            Get = g => g.General.Senses.SceneLight, Set = (g, v) => g.General.Senses.SceneLight = v,
+        },
+        new()
+        {
+            Id = "doorleaf", NameKo = "열린 문짝 돌아가기", NameEn = "Step around open door leaves",
+            HelpKo = "문짝에 막힌 봇이 끝을 돌아서 지나가고, 두 번 실패하면 문을 닫음", HelpEn = "A bot stuck on an open leaf walks round it, and shuts it after two tries",
+            Get = g => g.General.DoorTactics.WalkRoundOpenLeaves, Set = (g, v) => g.General.DoorTactics.WalkRoundOpenLeaves = v,
         },
         new()
         {

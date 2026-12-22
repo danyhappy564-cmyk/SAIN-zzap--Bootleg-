@@ -8,6 +8,9 @@ public struct SainBotColliderData(Collider collider)
     public CoverPoint CoverPoint = null;
     public float SqrMagnitude;
 
+    // Cover colliders do not move, so the bounds are read once
+    internal readonly Bounds Bounds = collider != null ? collider.bounds : default;
+
     public static bool operator ==(SainBotColliderData left, SainBotColliderData right)
     {
         return Equals(left.Collider, right.Collider);

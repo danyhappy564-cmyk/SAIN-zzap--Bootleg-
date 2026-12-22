@@ -171,8 +171,9 @@ public class CoverFinderComponent : BotComponentBase
                     Vector3 targetDirNormal = (targetPosition - Bot.NavMeshPosition).normalized;
                     if (colliderData.CoverPoint != null)
                     {
+                        bool rechecked = colliderData.CoverPoint.ShallUpdate(enemy.EnemyProfileId);
                         if (
-                            colliderData.CoverPoint.ShallUpdate(enemy.EnemyProfileId)
+                            rechecked
                             && !CoverAnalyzer.RecheckCoverPoint(
                                 colliderData.CoverPoint,
                                 targetPosition,
@@ -188,6 +189,11 @@ public class CoverFinderComponent : BotComponentBase
                         {
                             colliderData.CoverPoint.CoverData.IsBad = false;
                             _scan.Add(colliderData.CoverPoint);
+                        }
+                        if (rechecked)
+                        {
+                            // A point that did not move would otherwise be checked again in every scan
+                            colliderData.CoverPoint.CoverData.TimeLastUpdated = Time.time;
                         }
                     }
                     else if (

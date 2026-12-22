@@ -140,7 +140,8 @@ public class EnemyAim : EnemyBase
     {
         get
         {
-            if (Enemy.Player.IsSprintEnabled)
+            // zzap Rebuild (SAIN rc2 9342ca02): Enemy.Player is the bot itself
+            if (EnemyPlayer.IsSprintEnabled)
             {
                 return AimSettings.EnemySprintingScatterMulti;
             }

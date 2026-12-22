@@ -252,6 +252,7 @@ public class BotManagerComponent : MonoBehaviour
             }
 
             Bots?.Clear();
+            BotSquads?.Dispose();
         }
         catch (Exception ex)
         {

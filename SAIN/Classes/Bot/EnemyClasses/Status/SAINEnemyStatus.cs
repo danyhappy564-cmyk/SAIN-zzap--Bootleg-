@@ -11,7 +11,35 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
     public event Action<Enemy> OnEnemyShotAtMe;
 
     public ETagStatus EnemyHealthStatus { get; private set; }
-    public EEnemyAction VulnerableAction { get; private set; }
+
+    /// <summary>What the enemy was last known to be busy with, read from flags that expire on their own.</summary>
+    public EEnemyAction VulnerableAction
+    {
+        get
+        {
+            if (EnemyUsingSurgery)
+            {
+                return EEnemyAction.UsingSurgery;
+            }
+            if (EnemyIsReloading)
+            {
+                return EEnemyAction.Reloading;
+            }
+            if (EnemyHasGrenadeOut)
+            {
+                return EEnemyAction.HasGrenade;
+            }
+            if (EnemyIsHealing)
+            {
+                return EEnemyAction.Healing;
+            }
+            if (EnemyIsLooting)
+            {
+                return EEnemyAction.Looting;
+            }
+            return EEnemyAction.None;
+        }
+    }
 
     public void TickEnemy(float currentTime)
     {
@@ -19,7 +47,13 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
         {
             const float DOT_THRESHOLD_LOOK_AT_ME = 0.75f;
             const float DOT_THRESHOLD_POINTWEAPON_AT_ME = 0.75f;
-            if (_nextCheckEnemyLookTime < currentTime)
+            // zzap Rebuild (SAIN rc2 8d3b5f84): an enemy out of sight can't be seen looking or aiming at us.
+            if (!Enemy.IsVisible)
+            {
+                EnemyLookAtMe = false;
+                PointingWeaponAtMe = false;
+            }
+            else if (_nextCheckEnemyLookTime < currentTime)
             {
                 _nextCheckEnemyLookTime = currentTime + 0.25f;
                 EnemyLookAtMe =
@@ -28,9 +62,8 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
                 PointingWeaponAtMe =
                     Enemy.IsShooter()
                     && Vector3.Dot((Bot.Position - EnemyTransform.WeaponData.FirePort).normalized, EnemyTransform.WeaponData.PointDirection)
-                        < DOT_THRESHOLD_POINTWEAPON_AT_ME;
+                        >= DOT_THRESHOLD_POINTWEAPON_AT_ME;
             }
-            UpdateVulnerableState();
             updateHealthStatus();
         }
     }
@@ -59,70 +92,37 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
         }
     }
 
-    private EEnemyAction CheckVulnerableAction()
-    {
-        if (EnemyUsingSurgery)
-        {
-            return EEnemyAction.UsingSurgery;
-        }
-        if (EnemyIsReloading)
-        {
-            return EEnemyAction.Reloading;
-        }
-        if (EnemyHasGrenadeOut)
-        {
-            return EEnemyAction.HasGrenade;
-        }
-        if (EnemyIsHealing)
-        {
-            return EEnemyAction.Healing;
-        }
-        if (EnemyIsLooting)
-        {
-            return EEnemyAction.Looting;
-        }
-        return EEnemyAction.None;
-    }
-
-    private void UpdateVulnerableState()
-    {
-        VulnerableAction = CheckVulnerableAction();
-    }
-
     public void SetVulnerableAction(EEnemyAction action)
     {
-        if (action != VulnerableAction)
+        // Every report sets its flag again, so an action that goes on keeps renewing its expiry
+        switch (action)
         {
-            VulnerableAction = action;
-            switch (action)
-            {
-                case EEnemyAction.None:
-                    ResetActions();
-                    break;
+            case EEnemyAction.None:
+                ResetActions();
+                break;
 
-                case EEnemyAction.Reloading:
-                    EnemyIsReloading = true;
-                    break;
+            case EEnemyAction.Reloading:
+                EnemyIsReloading = true;
+                break;
 
-                case EEnemyAction.HasGrenade:
-                    EnemyHasGrenadeOut = true;
-                    break;
+            case EEnemyAction.HasGrenade:
+                EnemyHasGrenadeOut = true;
+                break;
 
-                case EEnemyAction.Healing:
-                    EnemyIsHealing = true;
-                    break;
+            case EEnemyAction.Healing:
+                EnemyIsHealing = true;
+                break;
 
-                case EEnemyAction.Looting:
-                    EnemyIsLooting = true;
-                    break;
+            case EEnemyAction.Looting:
+                EnemyIsLooting = true;
+                break;
 
-                case EEnemyAction.UsingSurgery:
-                    EnemyUsingSurgery = true;
-                    break;
+            case EEnemyAction.UsingSurgery:
+                EnemyUsingSurgery = true;
+                break;
 
-                default:
-                    break;
-            }
+            default:
+                break;
         }
     }
 
@@ -137,6 +137,9 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
         EnemyHasGrenadeOut = false;
         EnemyIsHealing = false;
         EnemyIsReloading = false;
+        ShotAtMeRecently = false;
+        EnemyIsSuppressed = false;
+        SearchingBecauseLooting = false;
         LastShotPosition = null;
     }
 

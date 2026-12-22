@@ -13,7 +13,12 @@ public class Recoil(BotComponent sain) : BotBase(sain)
 {
     public float ArmInjuryModifier
     {
-        get { return calcModFromInjury(Bot.Medical.HitReaction.LeftArmInjury) * calcModFromInjury(Bot.Medical.HitReaction.RightArmInjury); }
+        get
+        {
+            // zzap Rebuild (SAIN rc2 8d3b5f84): this read two values nothing ever filled in, so arm wounds never made recoil worse.
+            var hitEffect = Bot.Medical.HitReaction.BodyHitEffect;
+            return calcModFromInjury(hitEffect.LeftArmInjury) * calcModFromInjury(hitEffect.RightArmInjury);
+        }
     }
 
     private static bool _debugRecoilLogs
@@ -126,8 +131,9 @@ public class Recoil(BotComponent sain) : BotBase(sain)
         float recoilNum = calcRecoilNum(recoilTotal) + addRecoil;
         float calcdRecoil = recoilNum * recoilMod;
 
-        _currentRecoilVertAngle = Random.Range(calcdRecoil / 3f, calcdRecoil) * randomSign();
-        _currentRecoilHorizAngle = Random.Range(calcdRecoil / 3f, calcdRecoil) * randomSign();
+        // zzap Rebuild (SAIN rc2 875210db): the whole signed range. The old one-third minimum on both axes made small kicks impossible.
+        _currentRecoilVertAngle = Random.Range(-calcdRecoil, calcdRecoil);
+        _currentRecoilHorizAngle = Random.Range(-calcdRecoil, calcdRecoil);
 
 #if DEBUG
         if (_debugRecoilLogs)
@@ -139,11 +145,6 @@ public class Recoil(BotComponent sain) : BotBase(sain)
             );
         }
 #endif
-    }
-
-    private float randomSign()
-    {
-        return EFTMath.RandomBool() ? -1 : 1;
     }
 
     private float calcModFromInjury(EInjurySeverity severity)

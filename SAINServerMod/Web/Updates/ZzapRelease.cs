@@ -16,7 +16,7 @@ public static class ZzapRelease
 
     // remakeN = (N, 0), RemixN.x = (N, x). Tags "Remake4.1" / "remake4.2" were remixes named before the scheme and still sort
     // right by their numbers. The fixN tags predate remake1 and sort below it.
-    private static readonly Regex _name = new(@"(?<kind>remake|remix|fix)\s*(?<major>\d+)?(?:\.(?<minor>\d+))?",
+    private static readonly Regex _name = new(@"(?<kind>rebuild|remake|remix|fix)\s*(?<major>\d+)?(?:\.(?<minor>\d+))?(?:\.(?<patch>\d+))?",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public static bool TryParse(string? text, out (int Era, int Major, int Minor) key)
@@ -33,6 +33,13 @@ public static class ZzapRelease
         }
         int major = m.Groups["major"].Success ? int.Parse(m.Groups["major"].Value) : 0;
         int minor = m.Groups["minor"].Success ? int.Parse(m.Groups["minor"].Value) : 0;
+        if (string.Equals(m.Groups["kind"].Value, "rebuild", StringComparison.OrdinalIgnoreCase))
+        {
+            // "Rebuild 1.0.0" counts from 1 again and comes after every remake
+            int patch = m.Groups["patch"].Success ? int.Parse(m.Groups["patch"].Value) : 0;
+            key = (2, major, minor * 100 + patch);
+            return true;
+        }
         bool fix = string.Equals(m.Groups["kind"].Value, "fix", StringComparison.OrdinalIgnoreCase);
         key = (fix ? 0 : 1, major, minor);
         return true;
@@ -55,6 +62,10 @@ public static class ZzapRelease
         if (!TryParse(tag, out var key))
         {
             return tag;
+        }
+        if (key.Era == 2)
+        {
+            return $"Rebuild {key.Major}.{key.Minor / 100}.{key.Minor % 100}";
         }
         if (key.Era == 0)
         {

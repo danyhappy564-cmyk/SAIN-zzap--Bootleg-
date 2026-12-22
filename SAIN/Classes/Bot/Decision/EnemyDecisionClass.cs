@@ -1180,23 +1180,23 @@ public class EnemyDecisionClass : BotBase
             return true;
         }
 
+        float waitFactor = Bot.Info.PersonalitySettings.Cover.ShiftCoverTimeMultiplier;
         if (
             Bot.Cover.CoverInUse != null
-            && Bot.Info.PersonalitySettings.Cover.CanShiftCoverPosition
-            && Bot.Decision.TimeSinceChangeDecision > ShiftCoverChangeDecisionTime
+            && Bot.Decision.TimeSinceChangeDecision > ShiftCoverChangeDecisionTime * waitFactor
             && TimeForNewShift < Time.time
         )
         {
             if (enemy != null)
             {
-                if (enemy.Seen && !enemy.IsVisible && enemy.TimeSinceSeen > ShiftCoverTimeSinceSeen)
+                if (enemy.Seen && !enemy.IsVisible && enemy.TimeSinceSeen > ShiftCoverTimeSinceSeen * waitFactor)
                 {
                     TimeForNewShift = Time.time + ShiftCoverNewCoverTime;
                     ShiftResetTimer = Time.time + ShiftCoverResetTime;
                     reason = "enemyNotSeen";
                     return true;
                 }
-                if (!enemy.Seen && enemy.KnownPlaces.TimeSinceLastKnownUpdated > ShiftCoverTimeSinceEnemyCreated)
+                if (!enemy.Seen && enemy.KnownPlaces.TimeSinceLastKnownUpdated > ShiftCoverTimeSinceEnemyCreated * waitFactor)
                 {
                     TimeForNewShift = Time.time + ShiftCoverNewCoverTime;
                     ShiftResetTimer = Time.time + ShiftCoverResetTime;
@@ -1204,7 +1204,7 @@ public class EnemyDecisionClass : BotBase
                     return true;
                 }
             }
-            if (enemy == null && Bot.Decision.TimeSinceChangeDecision > ShiftCoverNoEnemyResetTime)
+            if (enemy == null && Bot.Decision.TimeSinceChangeDecision > ShiftCoverNoEnemyResetTime * waitFactor)
             {
                 TimeForNewShift = Time.time + ShiftCoverNewCoverTime;
                 ShiftResetTimer = Time.time + ShiftCoverResetTime;
@@ -1440,22 +1440,6 @@ public class EnemyDecisionClass : BotBase
             reason = "outOfRange";
             return false;
         }
-        if (enemy.IsZombie)
-        {
-            bool hasShooterContact = false;
-            foreach (var knownEnemy in KnownEnemies)
-            {
-                if (knownEnemy?.IsZombie != true)
-                {
-                    hasShooterContact = true;
-                }
-            }
-            if (!hasShooterContact)
-            {
-                reason = "shootZombie";
-                return true;
-            }
-        }
         if (ShallFightCloseInsteadOfCover(enemy))
         {
             reason = "closeFightNoCoverRun";
@@ -1465,7 +1449,13 @@ public class EnemyDecisionClass : BotBase
         float holdGroundInterval = Bot.Info.HoldGroundDelay;
         if (searchingForEnemy)
         {
-            holdGroundInterval = Mathf.Max(holdGroundInterval, 0.5f) * UnityEngine.Random.Range(0.66f, 1.33f);
+            // zzap Rebuild (SAIN rc2 8d3b5f84): one roll per sighting; a new roll every check made the bot flip between stay and leave.
+            if (_holdGroundSighting != enemy.Vision.VisibleStartTime)
+            {
+                _holdGroundSighting = enemy.Vision.VisibleStartTime;
+                _holdGroundRoll = UnityEngine.Random.Range(0.66f, 1.33f);
+            }
+            holdGroundInterval = Mathf.Max(holdGroundInterval, 0.5f) * _holdGroundRoll;
         }
         if (holdGroundInterval <= 0.0f)
         {
@@ -1535,6 +1525,8 @@ public class EnemyDecisionClass : BotBase
         get { return CoverSettings.ShiftCoverResetTime; }
     }
 
+    private float _holdGroundSighting = -1f;
+    private float _holdGroundRoll = 1f;
     private float _nextShootDistTargetTime;
     private float _endShootDistTargetTime;
     private float TimeForNewShift;

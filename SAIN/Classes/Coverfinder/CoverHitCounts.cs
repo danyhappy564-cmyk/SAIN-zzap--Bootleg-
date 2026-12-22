@@ -2,6 +2,8 @@
 
 public class CoverHitCounts
 {
+    internal const float HIT_MEMORY_TIME = 10f;
+
     public void Reset()
     {
         Spotted = false;

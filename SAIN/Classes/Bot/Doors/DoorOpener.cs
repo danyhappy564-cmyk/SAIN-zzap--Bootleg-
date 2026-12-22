@@ -20,10 +20,13 @@ public class DoorOpener : BotComponentClassBase
     {
         TickRequirement = ESAINTickState.OnlyNoSleep;
         Rammer = new DoorRammer(sain);
+        Detour = new DoorDetour(sain);
     }
 
     /// <summary>zzap: sprint ram on ordinary moves (retreat / rush / search), ticked from BotPathDataManual.TickPath.</summary>
     public DoorRammer Rammer { get; }
+
+    public DoorDetour Detour { get; }
 
     private const float DOOR_UPDATE_INTERVAL = 0.5f;
 

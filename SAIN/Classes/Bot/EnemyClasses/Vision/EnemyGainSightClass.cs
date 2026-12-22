@@ -10,7 +10,7 @@ public static class EnemyGainSightClass
 {
     public static float GetGainSightModifier(Enemy enemy)
     {
-        return CalcModifier(enemy) * CalcRepeatSeenCoef(enemy.KnownPlaces);
+        return CalcModifier(enemy) * CalcRepeatSeenCoef(enemy.KnownPlaces) * SceneExposure.Multiplier(enemy);
     }
 
     private const float UNDER_FIRE_FROM_ME_COEF = 0.5f;
@@ -184,7 +184,10 @@ public static class EnemyGainSightClass
         //        "");
         //}
 
-        return result;
+        return InitialSight.AdjustDelay(
+            result,
+            enemy.Seen || underFire || flareEnabled || enemy.EnemyKnown || enemy.Heard || enemy.KnownPlaces.LastKnownPlace != null
+        );
     }
 
     private static float PoseModifier(Enemy enemy)

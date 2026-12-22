@@ -53,7 +53,10 @@ public class BotDifficultyClass : BotBase
         HearingDistanceModifier =
             1f * globalSettings.HearingDistanceCoef * botSettings.HearingDistanceCoef * personalitySettings.HearingDistanceCoef;
 
-        AggressionModifier = 1f * globalSettings.AggressionCoef * botSettings.AggressionCoef * personalitySettings.AggressionCoef;
+        // zzap (2026-12-22): the bot page's aggression knob (Mind.Aggression) had no reader; 1 in every bundled preset.
+        float botAggression = UnityEngine.Mathf.Max(0.01f, Bot.Info.FileSettings.Mind.Aggression);
+        AggressionModifier =
+            botAggression * globalSettings.AggressionCoef * botSettings.AggressionCoef * personalitySettings.AggressionCoef;
 
         var locationSettings = preset.GlobalSettings.Location.Current();
 
