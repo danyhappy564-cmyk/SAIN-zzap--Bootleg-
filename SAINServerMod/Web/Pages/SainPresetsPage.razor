@@ -386,8 +386,8 @@
             : T($"'{savedName}' 저장. 접속 중인 게임이 다시 불러옵니다.", $"Saved '{savedName}'. Connected game clients will reload it."), Severity.Success);
 
         Reload();
+        _dirty = false; // before re-opening: SelectAsync reports discarded changes while this is set
         await SelectAsync(savedName); // re-open as an existing custom so further edits don't re-clone
-        _dirty = false;
     }
 
     private async Task CreateAsync()

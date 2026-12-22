@@ -878,6 +878,9 @@
         position: static;
         width: 100%;
     }
+    .sain-shell-main {
+        width: 100%;
+    }
 }
 
 @media (max-width: 900px) {
