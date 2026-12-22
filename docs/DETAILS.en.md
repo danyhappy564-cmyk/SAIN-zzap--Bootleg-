@@ -2,6 +2,27 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.0.0 (SPT 5.0)
+
+This release is for **SPT 5.0 only**. The rest of this document was written up to Remake8.2, so where they differ, this section wins. On SPT 4.1, use Remake8.2.
+
+**Install:** extract the single `SAIN.REBUILD.1.0.0.7z` into your SPT folder. It holds the SAIN client and server mods and 5.0 builds of BigBrain and Waypoints. Do not copy 4.1 files over. Bring only your own presets (`Presets/`) and slots (`ClientData/botSettingsSlots.json`).
+
+**Factions that ship with the game** (no extra mod needed)
+
+| Bots | Starts as | Can it be changed? |
+|---|---|---|
+| Black Division · Russian army | SAIN for fights only. Patrols, holding buildings and hiding stay with the game's AI | "SAIN takes over": fights only / everything |
+| Peacekeepers · Reshala's Icebreaker crew · new Lighthouse rogues | SAIN | Each type can be set to the game AI |
+| Wedge · Scourge | Game AI (they have dedicated AI that knows the rooms they fight in) | Can be set to SAIN |
+| Civilians · sentries · screamer zombies and the like | Game AI | Fixed. The page says why |
+
+**Settings that now work:** 19 values (base vision distance, spotting speed, aim time, spread over distance, hearing delays, the wait before a grenade, the wait before changing cover and others) used to be saved without ever reaching the bots. The bundled zzap presets were matched to the values that were really in use. Presets you made are left alone.
+
+**New switches (ZZAP tab):** calm first shot (on), local light at first contact (off), stepping around open door leaves (on). Blackout Labs, Icebreaker and Terminal were added to the per-map modifiers.
+
+**Build:** `dotnet build SAIN.IL2CPP/SAIN.IL2CPP.csproj -c Release` (client; ship `bin/Release/repacked/SAIN.dll`) and `dotnet build SAINServerMod/SAINServerMod.csproj -c Release` (server).
+
 ## Using bot settings (Remix7.4)
 
 1. **Choose bots:** Click a name to open one bot. Use the ○ on the left or **Ctrl+click a name** to add or remove it from the selection; ● means selected and ◐ means part of a faction is selected. Clicking just a name shows that bot while keeping the selection. Return with **묶음 편집 (Edit selection)** on the yellow bar.
