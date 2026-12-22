@@ -230,6 +230,20 @@ public class GlobalLookSettingsPatch : ModulePatch
     }
 }
 
+#if SPT5
+// The other overload has the check above compiled into it.
+public class NoAIESPEnemyInfoPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.IsEnemyLookingAtMe), [typeof(EnemyInfo)]);
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(BotOwner __instance, ref bool __result) => NoAIESPPatch.PatchPrefix(__instance, ref __result);
+}
+
+#endif
 public class NoAIESPPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()

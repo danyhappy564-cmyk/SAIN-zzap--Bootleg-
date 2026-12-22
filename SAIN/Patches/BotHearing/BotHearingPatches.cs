@@ -13,6 +13,25 @@ namespace SAIN.Patches.BotHearing;
 // If they are in this file they have all been tested on Fika and work as intended for both host and clients
 // As well as just working on base SPT
 
+#if SPT5
+// PlaySoundBank gets the player inside a struct. The game works out the loudness for that player right before it, so take it there.
+public class TreeSoundPlayerPatch : ModulePatch
+{
+    internal static IObserverToPlayerBridge LastPlayer;
+
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(TreeInteractive), nameof(TreeInteractive.GetEffectiveRolloff));
+    }
+
+    [PatchPostfix]
+    public static void Patch(IObserverToPlayerBridge player)
+    {
+        LastPlayer = player;
+    }
+}
+
+#endif
 public class TreeSoundPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -22,14 +41,18 @@ public class TreeSoundPatch : ModulePatch
 
     [PatchPostfix]
 #if SPT5
-    // IL2CPP Harmony injects no ____fields - read them from __instance (kb 11.19).
-    public static void Patch(TreeInteractive __instance, Vector3 soundPosition, BetterSource source, IObserverToPlayerBridge player)
+    public static void Patch(Vector3 soundPosition, float effectiveRolloff)
     {
-        SoundBank ____soundBank = __instance._soundBank;
+        IPlayer player = TreeSoundPlayerPatch.LastPlayer?.iPlayer;
+        if (player != null)
+        {
+            float range = effectiveRolloff > 0f ? effectiveRolloff * 0.8f : 50f;
+            BotManagerComponent.Instance?.BotHearing.PlayAISound(player.ProfileId, SAINSoundType.Bush, soundPosition, range, 1f);
+        }
+    }
 #else
     public static void Patch(Vector3 soundPosition, BetterSource source, IObserverToPlayerBridge player, SoundBank ____soundBank)
     {
-#endif
         if (player.iPlayer != null)
         {
             float baseRange = 50f;
@@ -48,6 +71,7 @@ public class TreeSoundPatch : ModulePatch
             );
         }
     }
+#endif
 }
 
 public class DoorSoundPatch : ModulePatch

@@ -42,7 +42,6 @@ public class SAINPlugin : BaseUnityPlugin
         Instance = this;
         // Added before Awake like 4.1, where the plugin's own Update ran even when the startup was aborted.
         AddComponent<SAINPluginRunner>();
-        Spt5Types.Register();
         Awake();
     }
 #endif
@@ -95,6 +94,10 @@ public class SAINPlugin : BaseUnityPlugin
         }
         BotSpawnController.LoadExclusionList();
         BindConfigs();
+#if SPT5
+        // After the preset: some components read it in their static constructor.
+        Spt5Types.Register();
+#endif
         _patchManager.EnablePatches();
         BigBrainHandler.Init();
         // zzap SimLab: map rotation runner (idle unless the simulation preset is loaded)

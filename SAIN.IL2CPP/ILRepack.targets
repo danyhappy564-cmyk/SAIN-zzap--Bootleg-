@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    The game brings its own assembly named "Newtonsoft.Json" (same version and namespaces), so a managed copy next to the plugin
+    binds to the wrong one. The managed copy goes inside SAIN.dll, internal. Ship only bin/<Configuration>/repacked/SAIN.dll.
+  -->
+  <Target Name="ILRepacker" AfterTargets="Build">
+    <ItemGroup>
+      <RepackInput Include="$(TargetPath)" />
+      <!-- The game's one has no NuGetPackageId "Newtonsoft.Json", so it is never picked here. -->
+      <RepackInput Include="@(ReferencePath)" Condition="'%(ReferencePath.NuGetPackageId)' == 'Newtonsoft.Json'" />
+      <RepackLibraryPath Include="@(ReferencePath->'%(RootDir)%(Directory)'->Distinct())" />
+    </ItemGroup>
+    <MakeDir Directories="$(TargetDir)repacked" />
+    <ILRepack
+      Parallel="true"
+      Internalize="true"
+      DebugInfo="false"
+      TargetKind="Dll"
+      InputAssemblies="@(RepackInput)"
+      LibraryPath="@(RepackLibraryPath)"
+      OutputFile="$(TargetDir)repacked\$(TargetFileName)" />
+  </Target>
+</Project>

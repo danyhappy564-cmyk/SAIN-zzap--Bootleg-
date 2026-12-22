@@ -133,12 +133,26 @@ public class WeaponInfoSyncPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // UpdateWeaponsList is only FindItemsInSlots(true), compiled into its callers.
+        return AccessTools.Method(typeof(BotWeaponSelector), nameof(BotWeaponSelector.FindItemsInSlots));
+    }
+
+    [PatchPostfix]
+    public static void PatchPostfix(BotWeaponSelector __instance, bool anyway)
+    {
+        if (!anyway)
+        {
+            return;
+        }
+#else
         return AccessTools.Method(typeof(BotWeaponSelector), nameof(BotWeaponSelector.UpdateWeaponsList));
     }
 
     [PatchPostfix]
     public static void PatchPostfix(BotWeaponSelector __instance)
     {
+#endif
         BotOwner owner = __instance?._owner;
         if (owner == null || !SAINEnableClass.GetSAIN(owner.ProfileId, out BotComponent bot) || bot == null)
         {

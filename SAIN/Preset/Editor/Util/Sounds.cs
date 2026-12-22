@@ -29,6 +29,12 @@ internal class Sounds
 
     public static void PlaySound(EUISoundType soundType, float volume = 1f)
     {
+        // The preset is loaded before the game has made its UI sounds.
+        if (GUISounds == null)
+        {
+            return;
+        }
+
         volume = Mathf.Clamp(volume, 0f, 1f);
         if (_soundsWrapper == null)
         {

@@ -120,6 +120,48 @@ public class MovementContextIsAIPatch : ModulePatch
 /// <summary>
 /// Disables can be snapped for all players, its only used for door opening and ai
 /// </summary>
+#if SPT5
+// "return true" is one piece of code shared by hundreds of functions, so CanBeSnapped itself can not be patched. The game reads it
+// only while an interaction starts, to tell the animator that the player does not have to walk up first.
+public class CanBeSnappedPatch : ModulePatch
+{
+    internal static bool Starting;
+
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(MovementContext), nameof(MovementContext.StartInteraction));
+    }
+
+    [PatchPrefix]
+    public static void PatchPrefix()
+    {
+        Starting = true;
+    }
+
+    [PatchPostfix]
+    public static void PatchPostfix()
+    {
+        Starting = false;
+    }
+}
+
+public class InteractionApproachedPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(MovementContext), nameof(MovementContext.PlayerAnimatorSetInteraction));
+    }
+
+    [PatchPrefix]
+    public static void PatchPrefix(bool isInteracting, ref bool approached)
+    {
+        if (CanBeSnappedPatch.Starting && isInteracting)
+        {
+            approached = true;
+        }
+    }
+}
+#else
 public class CanBeSnappedPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -134,6 +176,7 @@ public class CanBeSnappedPatch : ModulePatch
         return false;
     }
 }
+#endif
 
 public class GlobalShootSettingsPatch : ModulePatch
 {

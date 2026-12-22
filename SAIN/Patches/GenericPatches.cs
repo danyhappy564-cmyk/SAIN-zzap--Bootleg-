@@ -89,8 +89,14 @@ namespace SAIN.Patches.Generic
         {
             protected override MethodBase GetTargetMethod()
             {
+#if SPT5
+                // SetInHands(knife) is compiled into its callers. They all go through Proceed, like the weapon patch above.
+                System.Type[] Params = [typeof(KnifeComponent), typeof(Callback<IKnifeController>), typeof(bool)];
+                return AccessTools.Method(typeof(Player), nameof(Player.Proceed), Params);
+#else
                 System.Type[] Params = [typeof(KnifeComponent), typeof(Callback<IKnifeController>)];
                 return AccessTools.Method(typeof(Player), nameof(Player.SetInHands), Params);
+#endif
             }
 
             [PatchPostfix]
@@ -104,8 +110,13 @@ namespace SAIN.Patches.Generic
         {
             protected override MethodBase GetTargetMethod()
             {
+#if SPT5
+                System.Type[] Params = [typeof(ThrowWeap), typeof(Callback<IGrenadeController>), typeof(bool)];
+                return AccessTools.Method(typeof(Player), nameof(Player.Proceed), Params);
+#else
                 System.Type[] Params = [typeof(ThrowWeap), typeof(Callback<IGrenadeController>)];
                 return AccessTools.Method(typeof(Player), nameof(Player.SetInHands), Params);
+#endif
             }
 
             [PatchPrefix]
@@ -206,6 +217,17 @@ namespace SAIN.Patches.Generic
         {
             protected override MethodBase GetTargetMethod()
             {
+#if SPT5
+                System.Type[] Params = [typeof(Item), typeof(Callback<IQuickUseItem>), typeof(bool)];
+                return AccessTools.Method(typeof(Player), nameof(Player.Proceed), Params);
+            }
+
+            [PatchPrefix]
+            public static void PatchPrefix(Item item, Player __instance)
+            {
+                Helpers.SetItemEquiped(__instance, item);
+            }
+#else
                 System.Type[] Params = [typeof(Item), typeof(Callback<IQuickUseItem>)];
                 return AccessTools.Method(typeof(Player), nameof(Player.SetInHandsForQuickUse), Params);
             }
@@ -215,14 +237,20 @@ namespace SAIN.Patches.Generic
             {
                 Helpers.SetItemEquiped(__instance, quickUseItem);
             }
+#endif
         }
 
         public class SetInHands_QuickUse_Patch2 : ModulePatch
         {
             protected override MethodBase GetTargetMethod()
             {
+#if SPT5
+                System.Type[] Params = [typeof(ThrowWeap), typeof(Callback<IQuickGrenadeThrowController>), typeof(bool)];
+                return AccessTools.Method(typeof(Player), nameof(Player.Proceed), Params);
+#else
                 System.Type[] Params = [typeof(ThrowWeap), typeof(Callback<IQuickGrenadeThrowController>)];
                 return AccessTools.Method(typeof(Player), nameof(Player.SetInHandsForQuickUse), Params);
+#endif
             }
 
             [PatchPrefix]
@@ -308,6 +336,18 @@ namespace SAIN.Patches.Generic
     {
         protected override MethodBase GetTargetMethod()
         {
+#if SPT5
+            // StubAIData's version is an empty function whose code is shared with thousands of others, a patch there runs for all
+            // of them. The real one, used by the player and every bot, is AIData's.
+            return AccessTools.Method(typeof(AIData), nameof(AIData.SetEnvironment));
+        }
+
+        [PatchPostfix]
+        public static void Patch(AIData __instance, IndoorTrigger trigger)
+        {
+            BotManagerComponent.Instance?.PlayerEnviromentChanged(__instance?.Player?.ProfileId, trigger);
+        }
+#else
             return AccessTools.Method(typeof(StubAIData), nameof(StubAIData.SetEnvironment));
         }
 
@@ -316,6 +356,7 @@ namespace SAIN.Patches.Generic
         {
             BotManagerComponent.Instance?.PlayerEnviromentChanged(__instance?.Player?.ProfileId, trigger);
         }
+#endif
     }
 
     public class AddPointToSearchPatch : ModulePatch

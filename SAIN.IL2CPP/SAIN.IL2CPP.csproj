@@ -21,6 +21,8 @@
     <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-*" PrivateAssets="all" />
     <PackageReference Include="SPTushonka.Modules" Version="5.0.0-pre.*" PrivateAssets="all" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <!-- Puts the managed Newtonsoft inside SAIN.dll (see ILRepack.targets). -->
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.*" PrivateAssets="all" />
     <Reference Include="DrakiaXYZ-BigBrain">
       <HintPath>F:\코딩\레포\SPT-BigBrain\IL2CPP\bin\Release\DrakiaXYZ-BigBrain.dll</HintPath>
       <Private>false</Private>

@@ -8,7 +8,8 @@ public static class CloneSettingsClass
     public static void CopyFields(object original, object clone)
     {
         Type type = original.GetType();
-        FieldInfo[] fields = type.GetFields();
+        // Instance fields only: a static one is shared by both, and writing a readonly one throws on newer runtimes.
+        FieldInfo[] fields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
 
         foreach (FieldInfo field in fields)
         {

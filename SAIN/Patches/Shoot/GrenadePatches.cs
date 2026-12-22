@@ -48,8 +48,42 @@ public class ResetGrenadePatch : ModulePatch
     }
 }
 
+#if SPT5
+// The game reads HaveGrenade in place, so only SAIN's own code reaches the patch below. This is where the game settles on a throw.
+public class DisableGrenadeThrowDataPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGrenadeController), nameof(BotGrenadeController.SetThrowData));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(BotGrenadeController __instance, ref bool __result) =>
+        DisableGrenadesPatch.Allowed(__instance, ref __result);
+}
+
+
+
+#endif
 public class DisableGrenadesPatch : ModulePatch
 {
+#if SPT5
+    internal static bool Allowed(BotGrenadeController controller, ref bool result)
+    {
+        if (controller == null || controller.grenade == null)
+        {
+            return true;
+        }
+        bool have = true;
+        Patch(controller, ref have);
+        if (!have)
+        {
+            result = false;
+        }
+        return have;
+    }
+
+#endif
     protected override MethodBase GetTargetMethod()
     {
         return AccessTools.PropertyGetter(typeof(BotGrenadeController), nameof(BotGrenadeController.HaveGrenade));
