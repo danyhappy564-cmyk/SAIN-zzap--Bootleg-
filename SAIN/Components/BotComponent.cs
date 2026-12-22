@@ -550,7 +550,7 @@ public class BotComponent : BotComponentBase, ISPlayer
 
     private void OnDisable()
     {
-        BotActivation.SetActive(false);
+        BotActivation?.SetActive(false); // a bot that never finished activating has no BotActivation yet
         StopAllCoroutines();
     }
 
