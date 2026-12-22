@@ -1,6 +1,6 @@
 <Project>
     <PropertyGroup>
         <VersionPrefix>4.5.1</VersionPrefix>
-        <SptVersion>5.0.0-pre.202612031808</SptVersion>
+        <SptVersion>5.0.0</SptVersion>
     </PropertyGroup>
 </Project>

@@ -19,7 +19,7 @@
     <ProjectReference Include="../SAIN.Preset.Shared/SAIN.Preset.Shared.csproj" />
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.*" IncludeAssets="compile" PrivateAssets="all" />
     <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-*" PrivateAssets="all" />
-    <PackageReference Include="SPTushonka.Modules" Version="5.0.0-pre.*" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0" PrivateAssets="all" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <!-- Puts the managed Newtonsoft inside SAIN.dll (see ILRepack.targets). -->
     <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.*" PrivateAssets="all" />
