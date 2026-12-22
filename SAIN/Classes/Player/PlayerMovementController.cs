@@ -380,9 +380,9 @@ public class PlayerMovementController
             Vector3 displacement = targetPosition - weaponRoot;
             float horizontalDistance = new Vector3(displacement.x, 0, displacement.z).magnitude;
 
-            // Target is directly above/below, no ballistic correction needed
+            // Target is directly above/below, or a bullet without drop (0 / 0 below): no correction
             Vector3 bulletDropOffset =
-                horizontalDistance < 0.01f ? Vector3.zero : CalculateSimpleBallisticOffset(displacement, muzzleVelocity, gravity);
+                horizontalDistance < 0.01f || gravity <= 0f ? Vector3.zero : CalculateSimpleBallisticOffset(displacement, muzzleVelocity, gravity);
             Vector3 leadOffset = playerVelocity * (displacement.magnitude / muzzleVelocity);
             //DebugGizmos.DrawLine(targetPosition, targetPosition + playerVelocity, Color.blue, 0.015f, 5f);
             //DebugGizmos.DrawLine(targetPosition, targetPosition + leadOffset, Color.green, 0.015f, 5f);

@@ -56,11 +56,13 @@ public class LocationClass : GameWorldBase, IGameWorldClass
         }
     }
 
+    private string _unknownLocation;
+
     private ELocation parseLocation()
     {
         ELocation Location = ELocation.None;
         string locationString = GameWorld.GameWorld?.LocationId;
-        if (locationString.IsNullOrEmpty())
+        if (locationString.IsNullOrEmpty() || locationString == _unknownLocation)
         {
             return Location;
         }
@@ -136,7 +138,8 @@ public class LocationClass : GameWorldBase, IGameWorldClass
                 break;
 
             default:
-                Logger.LogError($"{locationString}");
+                _unknownLocation = locationString;
+                Logger.LogWarning($"Unknown location ID [{locationString}], using the default map settings");
                 Location = ELocation.None;
                 break;
         }

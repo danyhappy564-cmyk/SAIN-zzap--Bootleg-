@@ -18,7 +18,7 @@ public class SAINSoundTypeHandler
         }
 
         SAINSoundType soundType = SAINSoundType.None;
-        var Item = player.HandsController.Item;
+        var Item = player.HandsController?.Item;
         float soundDist = 20f;
 
         if (Item != null)
@@ -58,6 +58,12 @@ public class SAINSoundTypeHandler
                     soundType = SAINSoundType.GearSound;
                 }
             }
+        }
+
+        // zzap (SAIN rc3 54c05ae2): empty hands and other grenade animations make no sound a bot knows
+        if (soundType == SAINSoundType.None)
+        {
+            return;
         }
 
         BotManagerComponent.Instance?.BotHearing.PlayAISound(player.ProfileId, soundType, player.Position + Vector3.up, soundDist, 1f);

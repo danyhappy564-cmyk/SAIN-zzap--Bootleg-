@@ -262,6 +262,11 @@ public sealed class SquadSiegeRooms : ISiegeMap
                 }
                 foreach (var connection in room.roomConnections)
                 {
+                    // zzap (SAIN rc3 54c05ae2): windows only carry sound. They neither join rooms nor need a watcher.
+                    if (WindowsOnly(connection?.connectingPortals))
+                    {
+                        continue;
+                    }
                     var next = connection?.connectedRoom;
                     if (next == null || !next.IsValid || connection.connectingPortals == null || connection.connectingPortals.Length == 0)
                     {
@@ -269,6 +274,10 @@ public sealed class SquadSiegeRooms : ISiegeMap
                     }
                     foreach (var portal in connection.connectingPortals)
                     {
+                        if (IsWindow(portal))
+                        {
+                            continue;
+                        }
                         if (portal == null
                             || !((portal.FrontRoom == room && portal.BackRoom == next) || (portal.BackRoom == room && portal.FrontRoom == next))
                             || !LinksBack(next, room, portal))
@@ -346,17 +355,88 @@ public sealed class SquadSiegeRooms : ISiegeMap
             return false;
         }
 
+        private static bool WindowsOnly(IReadOnlyList<BaseSpatialAudioPortal> portals)
+        {
+            if (portals == null || portals.Count == 0)
+            {
+                return false;
+            }
+            for (int i = 0; i < portals.Count; i++)
+            {
+                if (!IsWindow(portals[i]))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // A bank of windows has its own component, and Customs keeps untyped windows under two named groups. The second group also
+        // holds full-height container entrances, so only low openings count.
+        private static bool IsWindow(BaseSpatialAudioPortal portal)
+        {
+            if (portal == null)
+            {
+                return false;
+            }
+            if (portal.portalType == BaseSpatialAudioPortal.PortalType.Window || Il2.Is<MultiWindowPortal>(portal))
+            {
+                return true;
+            }
+            if (portal.portalType != BaseSpatialAudioPortal.PortalType.Static
+                && !(portal.portalType == BaseSpatialAudioPortal.PortalType.Opening
+                    && Il2.Is<SpatialAudioPortal>(portal, out var opening) && string.IsNullOrEmpty(opening.DoorID)))
+            {
+                return false;
+            }
+            var box = portal.portalCollider;
+            var parent = portal.transform.parent;
+            if (box == null || parent == null)
+            {
+                return false;
+            }
+            float height = box.bounds.size.y;
+            return height > 0f && height < 1.8f
+                && (string.Equals(parent.name, "all_windows_portals", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(parent.name, "window_portals", StringComparison.OrdinalIgnoreCase));
+        }
+
         private static bool WalkableOpening(BoxCollider box, SpatialAudioRoom a, SpatialAudioRoom b, Vector3 center)
         {
-            var normal = Vector3.ProjectOnPlane(box.transform.forward, Vector3.up).normalized;
+            // Some volumes are authored with their long edge along local Z.
+            var scale = box.transform.lossyScale;
+            bool alongZ = Mathf.Abs(box.size.z * scale.z) > Mathf.Abs(box.size.x * scale.x);
+            var normal = Vector3.ProjectOnPlane(alongZ ? box.transform.right : box.transform.forward, Vector3.up).normalized;
             if (normal.sqrMagnitude < 0.9f)
             {
                 return false;
             }
             var bottom = box.transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f);
-            float offset = Mathf.Max(0.75f, Mathf.Abs(box.transform.lossyScale.z * box.size.z) * 0.5f + 0.25f);
+            // A recessed threshold can leave both samples in the doorway itself: look beyond the recess too.
+            if (CrossesOpening(box, a, b, center, normal, bottom, 0f) || CrossesOpening(box, a, b, center, normal, bottom, 0.65f))
+            {
+                return true;
+            }
+            // Wide openings often have a pillar or a split navmesh in the middle.
+            var side = box.transform.TransformVector(alongZ ? Vector3.forward * (box.size.z * 0.25f) : Vector3.right * (box.size.x * 0.25f));
+            return side.sqrMagnitude > 0.09f
+                && (CrossesOpening(box, a, b, center, normal, bottom + side, 0f)
+                    || CrossesOpening(box, a, b, center, normal, bottom - side, 0f)
+                    || CrossesOpening(box, a, b, center, normal, bottom + side, 0.65f)
+                    || CrossesOpening(box, a, b, center, normal, bottom - side, 0.65f));
+        }
+
+        private static bool SameThreshold(float front, float back) =>
+            Mathf.Abs(front - back) <= 0.55f && Mathf.Abs(front) <= 0.65f && Mathf.Abs(back) <= 0.65f;
+
+        private static bool CrossesOpening(BoxCollider box, SpatialAudioRoom a, SpatialAudioRoom b, Vector3 center, Vector3 normal, Vector3 bottom, float extra)
+        {
+            var scale = box.transform.lossyScale;
+            float depth = Mathf.Min(Mathf.Abs(scale.z * box.size.z), Mathf.Abs(scale.x * box.size.x));
+            float offset = Mathf.Max(0.75f, depth * 0.5f + 0.25f) + extra;
             if (!NavMesh.SamplePosition(bottom + normal * offset, out var front, 0.65f, NavMesh.AllAreas)
                 || !NavMesh.SamplePosition(bottom - normal * offset, out var back, 0.65f, NavMesh.AllAreas)
+                || (extra > 0f && !SameThreshold(front.position.y - bottom.y, back.position.y - bottom.y))
                 || Vector3.Dot(front.position - center, normal) <= 0f
                 || Vector3.Dot(back.position - center, normal) >= 0f
                 || NavMesh.Raycast(front.position, back.position, out _, NavMesh.AllAreas))
@@ -365,6 +445,10 @@ public sealed class SquadSiegeRooms : ISiegeMap
             }
             var f = front.position + Vector3.up;
             var r = back.position + Vector3.up;
+            if (extra > 0f && Physics.Linecast(f, r, LayersMaskController.HighPolyWithTerrainMask, QueryTriggerInteraction.Ignore))
+            {
+                return false;
+            }
             return (SquadSiegeRooms.Contains(a, f) && SquadSiegeRooms.Contains(b, r)) || (SquadSiegeRooms.Contains(a, r) && SquadSiegeRooms.Contains(b, f));
         }
     }

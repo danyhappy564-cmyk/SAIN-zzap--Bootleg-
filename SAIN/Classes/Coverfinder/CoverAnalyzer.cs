@@ -229,7 +229,7 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
 
     private static bool CheckPath(Vector3 position, PathData pathData, Vector3 botPosition, Vector3 targetPosition, bool checkEnemy = true)
     {
-        pathData.CalcPath(botPosition, position);
+        pathData.CalcPath(botPosition, position, out Vector3[] corners);
         if (pathData.Path.status != NavMeshPathStatus.PathComplete)
         {
             return false;
@@ -240,7 +240,7 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
             return false;
         }
 
-        if (checkEnemy && !checkPathToEnemy(pathData.Path, targetPosition))
+        if (checkEnemy && !checkPathToEnemy(corners, targetPosition))
         {
             return false;
         }
@@ -248,10 +248,9 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
         return true;
     }
 
-    private static bool checkPathToEnemy(NavMeshPath path, Vector3 targetPosition)
+    private static bool checkPathToEnemy(Vector3[] corners, Vector3 targetPosition)
     {
         const float PATH_NODE_MIN_DIST_SQR = 0.5f;
-        Vector3[] corners = path.corners;
         for (int i = 0; i < corners.Length - 1; i++)
         {
             if (IsPositionNearLineSegment(targetPosition, corners[i], corners[i + 1], PATH_NODE_MIN_DIST_SQR))

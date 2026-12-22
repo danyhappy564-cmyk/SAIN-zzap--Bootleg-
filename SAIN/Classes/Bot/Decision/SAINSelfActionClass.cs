@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using SAIN.Components;
 using SAIN.Preset.Shared.Enums;
@@ -15,11 +16,16 @@ public class SAINSelfActionClass : BotComponentClassBase
 
     private float _handsBusyTimer;
     private float _nextCheckTime;
+    internal CombatReload.Interruption InterruptedReload;
 
     // TODO: this should be getting called from the main layers and not in a random manual update. Similar to steer by priority
     public override void ManualUpdate()
     {
         base.ManualUpdate();
+        if (InterruptedReload.Active)
+        {
+            InterruptedReload.Observe(Il2.As<EFT.InventoryLogic.Weapon>(Player.HandsController?.Item), BotOwner.WeaponManager?.Reload?.Reloading == true, Time.time);
+        }
         if (!Bot.SAINLayersActive)
         {
             return;
@@ -164,9 +170,11 @@ public class SAINSelfActionClass : BotComponentClassBase
 
     public void BotCancelReload()
     {
-        if (BotOwner.WeaponManager.Reload.Reloading)
+        if (BotOwner.WeaponManager?.Reload?.Reloading == true
+            && Il2.Is<EFT.Player.FirearmController>(Player.HandsController, out var firearm)
+            && InterruptedReload.RequestFinish(firearm))
         {
-            //BotOwner.WeaponManager.Reload.TryStopReload();
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("reload.interrupted");
         }
     }
 

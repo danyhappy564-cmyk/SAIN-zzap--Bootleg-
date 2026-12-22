@@ -15,14 +15,24 @@ public class PathData
 
     public float TimeLastUpdated { get; private set; }
 
-    public void CalcPath(Vector3 origin, Vector3 destination)
+    public void CalcPath(Vector3 origin, Vector3 destination) => CalcPath(origin, destination, out _);
+
+    /// <summary>The corners are a copy made by the engine on every read: read once, for the length and for the caller.</summary>
+    public void CalcPath(Vector3 origin, Vector3 destination, out Vector3[] corners)
     {
+        corners = null;
         Path ??= new NavMeshPath();
         Path.ClearCorners();
         NavMesh.CalculatePath(origin, destination, NavMesh.AllAreas, Path);
         if (Path.status == NavMeshPathStatus.PathComplete)
         {
-            PathLength = Path.CalculatePathLength();
+            corners = Path.corners;
+            float length = 0f;
+            for (int i = 1; i < corners.Length; i++)
+            {
+                length += (corners[i - 1] - corners[i]).magnitude;
+            }
+            PathLength = length;
             RoundedPathLength = Mathf.FloorToInt(PathLength);
         }
         else

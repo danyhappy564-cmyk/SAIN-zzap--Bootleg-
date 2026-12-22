@@ -161,6 +161,21 @@ public class SelfActionDecisionClass : BotBase
             return false;
         }
 
+        // zzap (SAIN rc3 54c05ae2): don't open the bolt with a live round and the enemy in the sights, or right after breaking off a reload
+        if (enemy != null
+            && Il2.Is<Weapon>(Player.HandsController?.Item, out var ready)
+            && (CombatReload.KeepReady(ready, enemy.IsVisible, enemy.CanShoot, bot.Decision.CurrentCombatDecision == ECombatDecision.RushEnemy)
+                || (bot.SelfActions.InterruptedReload.Active
+                    && bot.SelfActions.InterruptedReload.Hold(
+                        ready,
+                        botOwner.Memory.IsUnderFire
+                            || bot.Medical.TimeSinceShot < 3f
+                            || (enemy.Seen && enemy.TimeSinceSeen < 5f)
+                            || (enemy.Heard && enemy.TimeSinceHeard < 3f)))))
+        {
+            return false;
+        }
+
         _nextGetRatioTime = Time.time + 0.025f;
         _ammoRatio = getAmmoRatio(reload);
 
@@ -668,13 +683,22 @@ public class SelfActionDecisionClass : BotBase
         }
 
         reload.CheckReloadLongTime();
-
-        if (timeSinceChange > 8f)
+        if (!reload.Reloading)
         {
-            Bot.SelfActions.BotCancelReload();
             return false;
         }
-        return true;
+
+        // zzap (SAIN rc3 54c05ae2): a gun loaded round by round needs longer than the 8 s below - the bot went on fighting with its hands
+        // still busy. It keeps the reload (and its cover) to the end, and breaks it off to shoot back.
+        if (Il2.Is<Player.FirearmController>(Player.HandsController, out var firearm) && CombatReload.LoadsOneAtATime(firearm))
+        {
+            if (enemy != null && CombatReload.NeedToDefend(enemy.IsVisible, enemy.CanShoot, Bot.Medical.TimeSinceShot))
+            {
+                Bot.SelfActions.BotCancelReload();
+            }
+            return true;
+        }
+        return timeSinceChange <= 8f;
     }
 
     private bool checkContinueSurgery(out ESelfActionType Decision)

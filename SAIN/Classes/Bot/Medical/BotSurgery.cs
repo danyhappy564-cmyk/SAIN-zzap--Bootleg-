@@ -27,7 +27,39 @@ public class BotSurgery : BotBase
             return;
         }
         _nextHandsCheck = time + 0.2f;
+        EndCancelledSurgery();
         CheckLostHands(time);
+    }
+
+    // zzap (SAIN rc3 54c05ae2): a hit makes the game mark the surgery as cancelled and ask for the gun, but the operation itself runs on
+    // for up to 20 s with the hands full. End it the way the game does, so its own callback puts the gun back. The body part stays destroyed
+    // and the kit keeps its charge.
+    private void EndCancelledSurgery()
+    {
+        var kit = BotOwner?.Medecine?.SurgicalKit;
+        if (kit == null || !kit._lastIsCanceled || !kit._using || Bot.IsDead)
+        {
+            return;
+        }
+        var item = kit.CurUsingMeds;
+        if (item == null
+            || !Il2.Is<EFT.Player.MedsController>(Player.HandsController, out var hands)
+            || !Il2.Same(hands.Item, item))
+        {
+            return;
+        }
+        var operation = hands.CurrentOperation;
+        if (operation == null || operation._finished || operation._onHiddenCallback != null || operation._onUsedCallback == null)
+        {
+            return;
+        }
+        var queue = operation._bodyPartQueue;
+        if (queue == null || queue.Count != 1 || !Player.HealthController.IsBodyPartDestroyed(queue.Peek()))
+        {
+            return;
+        }
+        operation.Remove();
+        TacticDiagnostics.Count("medical.surgery.endedOnHit");
     }
 
     // zzap Rebuild (SAIN rc2, by Archangel, MIT): the hands can go back to the gun without the kit's callback. The kit then stays "in

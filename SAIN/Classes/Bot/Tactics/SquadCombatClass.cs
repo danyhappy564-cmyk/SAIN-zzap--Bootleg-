@@ -1,3 +1,4 @@
+using SAIN.Preset.Shared.Models.Enums;
 using SAIN.Helpers;
 using SAIN.Preset.Shared.BotSettings.SAINSettings.Categories;
 using System.Collections.Generic;
@@ -79,6 +80,27 @@ public class SquadCombatClass : BotComponentClassBase
         get { return GlobalSettingsClass.Instance.General.SquadCombat; }
     }
 
+    // zzap (SAIN rc3 54c05ae2): a 35 m walk can take longer than 12 s. More time only while the bot still gets closer, 20 s at most.
+    private struct ApproachProgress
+    {
+        private float _best;
+        private float _lastGain;
+
+        public bool Expired(float elapsed, float remaining, bool mayExtend)
+        {
+            if (_best == 0f)
+            {
+                _best = remaining;
+            }
+            else if (remaining <= _best - 0.75f)
+            {
+                _best = remaining;
+                _lastGain = elapsed;
+            }
+            return elapsed > MOVE_TIMEOUT && (!mayExtend || elapsed - _lastGain > 2f || elapsed > 20f);
+        }
+    }
+
     private sealed class Session
     {
         public EMode Mode;
@@ -91,6 +113,7 @@ public class SquadCombatClass : BotComponentClassBase
         public bool Arrived;
         /// <summary>zzap: counted once that the flat test alone would have called this arrived (COMET S02 3D arrival).</summary>
         public bool OtherFloorCounted;
+        public ApproachProgress Approach;
         public float StartTime;
         public float ArriveTime;
         public float NextMoveOrder;
@@ -956,7 +979,7 @@ public class SquadCombatClass : BotComponentClassBase
                     return;
                 }
             }
-            else if (elapsed > MOVE_TIMEOUT)
+            else if (s.Approach.Expired(elapsed, flat, !s.BackDoor && s.Enemy.TimeSinceLastKnownUpdated <= 20f))
             {
                 End("moveTimeout");
                 return;
@@ -1237,6 +1260,13 @@ public class SquadCombatClass : BotComponentClassBase
                 reason = "maneuverSomeoneSees";
                 return false;
             }
+            // zzap (SAIN rc3 54c05ae2): a mate only gets a role it can take on its next decision - by what it knows itself, not by what this
+            // bot knows. The plan used to wait 3 s for a flanker who never came.
+            if (!WithinContactRange(member, theirs) || member.Suppression.CurrentState >= ESuppressionState.Heavy)
+            {
+                TacticDiagnostics.Count("squad.maneuver.memberOut");
+                continue;
+            }
             _maneuverMembers.Add(member);
         }
         if (_maneuverMembers.Count < 2)
@@ -1336,8 +1366,18 @@ public class SquadCombatClass : BotComponentClassBase
         return true;
     }
 
+    private static bool WithinContactRange(BotComponent member, Enemy enemy) =>
+        enemy.KnownPlaces.LastKnownPosition is Vector3 known
+        && enemy.TimeSinceLastKnownUpdated <= 20f
+        && Flat(known - member.Position).sqrMagnitude <= Settings.MaxEnemyDistance * Settings.MaxEnemyDistance;
+
     private static float FlankScore(BotComponent m)
     {
+        // the base of fire and the rear guard may hold under fire, a flanker would give up at once
+        if (m.BotOwner.Memory.IsUnderFire)
+        {
+            return -10f;
+        }
         float rank = m.Info.Personality switch
         {
             EPersonality.GigaChad or EPersonality.Chad or EPersonality.Wreckless => 2f,
@@ -1406,10 +1446,11 @@ public class SquadCombatClass : BotComponentClassBase
             plan.DoneWhy = "flankerDown"; // the trade behaviour picks his killer up
         }
         // the flanker never took its role (busy with something else) -> nobody holds fire for nothing
-        if (!plan.FlankerStarted && time - plan.StartTime > 3f)
+        if (!plan.Done && !plan.FlankerStarted && time - plan.StartTime > 3f)
         {
             plan.Done = true;
             plan.DoneWhy = "flankerNoShow";
+            TacticDiagnostics.Count("squad.maneuver.flankerNoShow");
         }
         if (plan.FlankerArrived && time > plan.ConvergeUntil)
         {

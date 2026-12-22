@@ -66,11 +66,14 @@ public class AimClass : BotComponentClassBase, IBotClass
         }
 
         Vector3 firePort = bot.Transform.WeaponData.FirePort;
+        // zzap (SAIN rc3 54c05ae2): the game flies a bot's bullet without gravity (TrajectoryCalculator.NextForBot), so the drop added here
+        // lifts the aim: 30 cm at 200 m. Left out against other bots only - against the player the miss has always been part of the difficulty.
         Vector3 ballisticOffset = PlayerMovementController.Util.CalculateBallisticOffset(
             firePort,
             shootPoint,
             enemy.EnemyPlayer.Velocity,
-            bot.PlayerComponent.Equipment.CurrentWeaponInfo.BulletSpeed
+            bot.PlayerComponent.Equipment.CurrentWeaponInfo.BulletSpeed,
+            enemy.IsAI ? 0f : 9.81f
         );
         Vector3 aimPoint = shootPoint + ballisticOffset;
 

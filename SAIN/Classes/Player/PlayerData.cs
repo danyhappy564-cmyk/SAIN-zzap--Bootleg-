@@ -13,7 +13,13 @@ public class OtherPlayerData(string id, PlayerComponent Component)
     public readonly string ProfileId = id;
     public readonly PlayerComponent OtherPlayerComponent = Component;
     public PlayerDistanceData DistanceData { get; } = new PlayerDistanceData(Component);
-    public OtherPlayerLoSData LoSData { get; } = new OtherPlayerLoSData(Component.Player);
+
+    // zzap (SAIN rc3 54c05ae2): nothing in SAIN reads this any more, but every pair of players kept two native arrays for it.
+    // Made on first use, for other mods.
+    public OtherPlayerLoSData LoSData => _disposed ? null : _loSData ??= new OtherPlayerLoSData(OtherPlayerComponent.Player);
+
+    private OtherPlayerLoSData _loSData;
+    private bool _disposed;
 
     public bool IsInHearingRadius_Footsteps
     {
@@ -27,7 +33,9 @@ public class OtherPlayerData(string id, PlayerComponent Component)
 
     public void Dispose()
     {
-        LoSData.Dispose();
+        _disposed = true;
+        _loSData?.Dispose();
+        _loSData = null;
     }
 }
 

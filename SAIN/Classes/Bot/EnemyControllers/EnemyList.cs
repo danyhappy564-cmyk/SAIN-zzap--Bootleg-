@@ -86,6 +86,11 @@ public class EnemyList(string name) : List<Enemy>
 
     public void AddEnemy(Enemy enemy)
     {
+        // zzap (SAIN rc3 54c05ae2): a second add counted the same player twice
+        if (enemy == null || this.Contains(enemy))
+        {
+            return;
+        }
         this.Add(enemy);
 
         if (this.Count == 1)

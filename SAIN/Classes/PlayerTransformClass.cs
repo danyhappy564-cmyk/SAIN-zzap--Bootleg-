@@ -1,4 +1,5 @@
-﻿using EFT;
+﻿using SAIN.Helpers;
+using EFT;
 using SAIN.Extensions;
 using SAIN.Models.PlayerData;
 using UnityEngine;
@@ -37,6 +38,26 @@ public sealed class PlayerTransformClass
         return Quaternion.Euler(x, y, z) * LookDirection;
     }
 
+    private PlayerBones _eyeBones;
+    private BodyPartCollider _eyeCollider;
+
+    // zzap (SAIN rc3 54c05ae2): looked up three times per player and frame
+    private Vector3 GetEyePosition(PlayerBones bones)
+    {
+        if (_eyeCollider != null && Il2.Same(_eyeBones, bones))
+        {
+            return _eyeCollider.Center;
+        }
+        _eyeBones = bones;
+        var colliders = bones.BodyPartCollidersDictionary;
+        if (colliders.TryGetValue(EBodyPartColliderType.Eyes, out _eyeCollider) && _eyeCollider != null)
+        {
+            return _eyeCollider.Center;
+        }
+        // zombies have no eye part; asked again next frame in case the skeleton is still loading
+        return colliders.TryGetValue(EBodyPartColliderType.HeadCommon, out var head) && head != null ? head.Center : bones.Head.position;
+    }
+
     public void ManualUpdate(Player player, bool isAI)
     {
         Vector3 playerPosition = player.Position;
@@ -44,15 +65,9 @@ public sealed class PlayerTransformClass
         BifacialTransform headTransform = player.PlayerBones.Head;
         BifacialTransform bodyTransform = player.PlayerBones.Ribcage;
 
-        // zombies don't have eye part
-        EBodyPartColliderType eyePart = player.PlayerBones.BodyPartCollidersDictionary.ContainsKey(EBodyPartColliderType.Eyes)
-            ? EBodyPartColliderType.Eyes
-            : EBodyPartColliderType.HeadCommon;
-        BodyPartCollider eyeCollider = player.PlayerBones.BodyPartCollidersDictionary[eyePart];
-
         Position = playerPosition;
         LookDirection = playerLookDir;
-        EyePosition = eyeCollider.Center;
+        EyePosition = GetEyePosition(player.PlayerBones);
         BodyPosition = bodyTransform.position;
 
         WeaponData = WeaponData.Update(playerPosition, player);
