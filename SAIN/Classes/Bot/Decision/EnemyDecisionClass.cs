@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Text;
 using EFT;
 using SAIN.Components;
@@ -717,7 +718,7 @@ public class EnemyDecisionClass : BotBase
         {
             return;
         }
-        if (Player.HandsController is EFT.Player.FirearmController fc && fc.IsInReloadOperation())
+        if (Il2.Is<EFT.Player.FirearmController>(Player.HandsController, out var fc) && fc.IsInReloadOperation())
         {
             return;
         }

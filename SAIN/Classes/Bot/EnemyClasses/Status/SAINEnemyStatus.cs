@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SAIN.Helpers;
+using System;
 using EFT;
 using EFT.Ballistics;
 using SAIN.Models.Enums;
@@ -243,7 +244,7 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
     public void GetHit(DamageInfo DamageInfo)
     {
         IPlayer player = DamageInfo.Player?.iPlayer;
-        if (player != null && (object)player == Enemy.EnemyPlayer)
+        if (player != null && Il2.Same(player, Enemy.EnemyPlayer))
         {
             if (!ShotMe)
             {

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using SAIN.Components;
 using SAIN.Models.Enums;
@@ -125,7 +126,7 @@ public class AimDownSightsController : BotComponentClassBase
         {
             return; // Avoid rapid toggling of ADS
         }
-        if (BotOwner.AimingManager.CurrentAiming is BotAimingData aimingClass)
+        if (Il2.Is<BotAimingData>(BotOwner.AimingManager.CurrentAiming, out var aimingClass))
         {
             aimingClass.HardAim = value;
         }

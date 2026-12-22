@@ -145,7 +145,11 @@ public class SAINPresetClass
     {
         try
         {
+#if SPT5
+            NotificationManager.DisplayMessageNotification(message, ENotificationDurationType.Long, ENotificationIconType.Default, new());
+#else
             NotificationManager.DisplayMessageNotification(message, ENotificationDurationType.Long, ENotificationIconType.Default, null);
+#endif
         }
         catch (Exception ex)
         {

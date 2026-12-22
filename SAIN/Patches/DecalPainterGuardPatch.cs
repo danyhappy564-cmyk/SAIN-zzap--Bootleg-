@@ -18,8 +18,13 @@ namespace SAIN.Patches.Generic;
 /// </summary>
 public class DecalPainterGuardPatch : ModulePatch
 {
+#if SPT5
+    public static readonly Func<TextureDecalsPainter, Il2CppSystem.Collections.Generic.List<TextureDecalsPainter.DecalDescription>> Queue = painter =>
+        painter._decalDescriptions;
+#else
     public static readonly AccessTools.FieldRef<TextureDecalsPainter, List<TextureDecalsPainter.DecalDescription>> Queue =
         AccessTools.FieldRefAccess<TextureDecalsPainter, List<TextureDecalsPainter.DecalDescription>>("_decalDescriptions");
+#endif
 
     protected override MethodBase GetTargetMethod()
     {

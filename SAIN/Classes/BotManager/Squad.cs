@@ -332,7 +332,11 @@ public class Squad
         }
         else
         {
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<EFT.IPlayer>>(player, "OnIPlayerDeadOrUnspawn", player.add_OnIPlayerDeadOrUnspawn, clearPlayerPlace);
+#else
             player.OnIPlayerDeadOrUnspawn += clearPlayerPlace;
+#endif
             PlayerPlaceChecks.Add(id, place);
         }
     }
@@ -344,7 +348,11 @@ public class Squad
             return;
         }
 
+#if SPT5
+        NativeEvents.Remove<Il2CppSystem.Action<EFT.IPlayer>>(player, "OnIPlayerDeadOrUnspawn", player.remove_OnIPlayerDeadOrUnspawn, clearPlayerPlace);
+#else
         player.OnIPlayerDeadOrUnspawn -= clearPlayerPlace;
+#endif
         string id = player.ProfileId;
 
         if (PlayerPlaceChecks.ContainsKey(id))
@@ -494,7 +502,11 @@ public class Squad
 
         if (BotsGroup != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<EFT.BotOwner>>(BotsGroup, "OnMemberRemove", BotsGroup.remove_OnMemberRemove, removeMember);
+#else
             BotsGroup.OnMemberRemove -= removeMember;
+#endif
         }
 
         MemberInfos.Clear();
@@ -721,7 +733,11 @@ public class Squad
                 }
 
                 // Subscribe when this member is killed
+#if SPT5
+                NativeEvents.Add<EFT.OnPlayerDead>(bot.Player, "OnPlayerDead", bot.Player.add_OnPlayerDead, memberWasKilled);
+#else
                 bot.Player.OnPlayerDead += memberWasKilled;
+#endif
                 if (Members.Count > 1)
                 {
                     getSquadPersonality();
@@ -751,7 +767,11 @@ public class Squad
             Player player = memberInfo.Bot?.Player;
             if (player != null)
             {
+#if SPT5
+                NativeEvents.Remove<EFT.OnPlayerDead>(player, "OnPlayerDead", player.remove_OnPlayerDead, memberWasKilled);
+#else
                 player.OnPlayerDead -= memberWasKilled;
+#endif
             }
             memberInfo.Bot.Decision.DecisionManager.OnDecisionMade -= memberMadeDecision;
             memberInfo.Dispose();
@@ -775,12 +795,20 @@ public class Squad
 
             if (_botsGroup != null)
             {
+#if SPT5
+                NativeEvents.Remove<Il2CppSystem.Action<EFT.BotOwner>>(_botsGroup, "OnMemberRemove", _botsGroup.remove_OnMemberRemove, removeMember);
+#else
                 _botsGroup.OnMemberRemove -= removeMember;
+#endif
             }
 
             if (value != null)
             {
+#if SPT5
+                NativeEvents.Add<Il2CppSystem.Action<EFT.BotOwner>>(value, "OnMemberRemove", value.add_OnMemberRemove, removeMember);
+#else
                 value.OnMemberRemove += removeMember;
+#endif
             }
 
             _botsGroup = value;

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -285,7 +286,7 @@ public sealed class SquadSiegeRooms : ISiegeMap
                         }
                         var center = box.transform.TransformPoint(box.center);
                         Door door = null;
-                        if (portal.portalType == BaseSpatialAudioPortal.PortalType.Opening && portal is SpatialAudioPortal native && !string.IsNullOrEmpty(native.DoorID))
+                        if (portal.portalType == BaseSpatialAudioPortal.PortalType.Opening && Il2.Is<SpatialAudioPortal>(portal, out var native) && !string.IsNullOrEmpty(native.DoorID))
                         {
                             if (!doorsReady || doors == null || !doors.TryGetDoor(native.DoorID, out door) || door == null)
                             {

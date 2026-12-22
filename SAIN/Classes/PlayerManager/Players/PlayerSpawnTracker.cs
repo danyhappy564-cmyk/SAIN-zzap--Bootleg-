@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SAIN.Helpers;
+using System;
 using System.Collections.Generic;
 using EFT;
 using UnityEngine;
@@ -92,7 +93,7 @@ public class PlayerSpawnTracker
 
     private void AddPlayer(IPlayer iPlayer)
     {
-        var player = iPlayer as Player;
+        var player = Il2.As<Player>(iPlayer);
         if (player == null)
         {
 #if DEBUG
@@ -141,13 +142,21 @@ public class PlayerSpawnTracker
             Logger.LogWarning($"Could not find player [{player.Profile.Nickname}] in Player Component Dictionary!");
 #endif
         }
+#if SPT5
+        NativeEvents.Remove<Il2CppSystem.Action<EFT.IPlayer>>(player, "OnIPlayerDeadOrUnspawn", player.remove_OnIPlayerDeadOrUnspawn, RemovePerson);
+#else
         player.OnIPlayerDeadOrUnspawn -= RemovePerson;
+#endif
     }
 
     public PlayerSpawnTracker(GameWorldComponent sainGameWorld)
     {
         _sainGameWorld = sainGameWorld;
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<EFT.IPlayer>>(sainGameWorld.GameWorld, "OnPersonAdd", sainGameWorld.GameWorld.add_OnPersonAdd, AddPlayer);
+#else
         sainGameWorld.GameWorld.OnPersonAdd += AddPlayer;
+#endif
     }
 
     public void Dispose()
@@ -159,7 +168,11 @@ public class PlayerSpawnTracker
         var gameWorld = _sainGameWorld.GameWorld;
         if (gameWorld != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<EFT.IPlayer>>(gameWorld, "OnPersonAdd", gameWorld.remove_OnPersonAdd, AddPlayer);
+#else
             gameWorld.OnPersonAdd -= AddPlayer;
+#endif
         }
         foreach (var (_, player) in AlivePlayersDictionary)
         {
@@ -179,7 +192,11 @@ public class PlayerSpawnTracker
         PlayerComponent component = player.gameObject.AddComponent<PlayerComponent>();
         if (component != null && component.Init(player))
         {
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<EFT.IPlayer>>(player, "OnIPlayerDeadOrUnspawn", player.add_OnIPlayerDeadOrUnspawn, RemovePerson);
+#else
             player.OnIPlayerDeadOrUnspawn += RemovePerson;
+#endif
             AlivePlayersDictionary.Add(player.ProfileId, component);
             AlivePlayerArray.Add(component);
             OnPlayerAdded?.Invoke(component);

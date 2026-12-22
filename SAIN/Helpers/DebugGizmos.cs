@@ -32,7 +32,11 @@ public class DebugGizmos
 {
     static DebugGizmos()
     {
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action>(null, "OnDispose", GameWorld.add_OnDispose, ClearGizmos);
+#else
         GameWorld.OnDispose += ClearGizmos;
+#endif
         PresetHandler.OnPresetUpdated += PresetUpdated;
     }
 

@@ -1,4 +1,5 @@
-﻿using DrakiaXYZ.BigBrain.Brains;
+﻿using SAIN.Helpers;
+using DrakiaXYZ.BigBrain.Brains;
 using EFT;
 using EFT.HealthSystem;
 using EFT.Interactive;
@@ -246,7 +247,7 @@ internal class ExtractAction(BotOwner bot) : BotAction(bot, "Extract"), IBotActi
             // For robustness, set HealthController.IsAlive to false.
             // For some reason, not all EnemyInfo for this bot is removed from other bots. Causing problems for HaveSeenEnemyPatch,
             // and maybe other places too.
-            if (BotOwner.GetPlayer.HealthController is ActiveHealthController healthController)
+            if (Il2.Is<ActiveHealthController>(BotOwner.GetPlayer.HealthController, out var healthController))
             {
                 healthController.IsAlive = false;
             }

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using System.Text;
 using EFT;
@@ -444,7 +445,7 @@ public static class HiddenEnemyUtility
         }
         foreach (var m in members.Values)
         {
-            if (m == null || ReferenceEquals(m, bot) || m.IsDead || (m.Position - bot.Position).sqrMagnitude > 30f * 30f)
+            if (m == null || Il2.Same(m, bot) || m.IsDead || (m.Position - bot.Position).sqrMagnitude > 30f * 30f)
             {
                 continue;
             }

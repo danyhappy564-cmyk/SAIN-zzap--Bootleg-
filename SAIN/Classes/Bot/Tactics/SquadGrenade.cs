@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using SAIN.Components;
@@ -132,7 +133,7 @@ public static class SquadGrenade
             {
                 return false;
             }
-            if (ReferenceEquals(member, bot) || !SameContact(member, enemy.EnemyProfileId))
+            if (Il2.Same(member, bot) || !SameContact(member, enemy.EnemyProfileId))
             {
                 continue;
             }

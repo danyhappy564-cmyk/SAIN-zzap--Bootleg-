@@ -63,6 +63,17 @@ namespace SAIN.Patches.Generic
         {
             protected override MethodBase GetTargetMethod()
             {
+#if SPT5
+                // Player.SetStationaryWeapon is compiled into its only caller.
+                return AccessTools.Method(typeof(MovementContext), nameof(MovementContext.SetStationaryWeapon));
+            }
+
+            [PatchPostfix]
+            public static void Patch(MovementContext __instance)
+            {
+                Helpers.SetItemEquiped(__instance._player, __instance.StationaryWeapon?.Item);
+            }
+#else
                 return AccessTools.Method(typeof(Player), nameof(Player.SetStationaryWeapon));
             }
 
@@ -71,6 +82,7 @@ namespace SAIN.Patches.Generic
             {
                 Helpers.SetItemEquiped(__instance, weapon);
             }
+#endif
         }
 
         public class SetInHands_Knife_Patch : ModulePatch
@@ -343,6 +355,21 @@ namespace SAIN.Patches.Generic
     {
         protected override MethodBase GetTargetMethod()
         {
+#if SPT5
+            // HaveSeen is compiled into every caller. Its one use for a SAIN bot is EFT picking a goal enemy, so give the
+            // enemy SAIN knows about when EFT finds none.
+            return AccessTools.Method(typeof(BotEnemyChooser), nameof(BotEnemyChooser.FindDangerEnemy));
+        }
+
+        [PatchPostfix]
+        public static void PatchPostfix(ref EnemyInfo __result, BotEnemyChooser __instance)
+        {
+            if (__result == null && SAINEnableClass.GetSAIN(__instance._owner.ProfileId, out var sain))
+            {
+                __result = sain.EnemyController.GoalEnemy?.EnemyInfo;
+            }
+        }
+#else
             return AccessTools.PropertyGetter(typeof(EnemyInfo), nameof(EnemyInfo.HaveSeen));
         }
 
@@ -362,6 +389,7 @@ namespace SAIN.Patches.Generic
                 __result = true;
             }
         }
+#endif
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
@@ -176,7 +177,7 @@ public static class WeaponLog
             inventory.GetReachableItemsOfTypeNonAlloc(_mags);
             foreach (Magazine mag in _mags)
             {
-                if (mag.Count > 0 && !ReferenceEquals(mag, current) && (best == null || mag.Count > best.Count) && Feeds(weapon, mag)
+                if (mag.Count > 0 && !Il2.Same(mag, current) && (best == null || mag.Count > best.Count) && Feeds(weapon, mag)
                     && ItemManipulator.CheckMoveIgnoringTargetItem(mag, slot, inventory).Succeeded)
                 {
                     best = mag;
@@ -282,7 +283,7 @@ public static class WeaponLog
         int count = 0;
         foreach (Item item in equipment.GetAllItems())
         {
-            if (item is Magazine mag && !ReferenceEquals(mag, current) && slot.CanAccept(mag))
+            if (Il2.Is<Magazine>(item, out var mag) && !Il2.Same(mag, current) && slot.CanAccept(mag))
             {
                 count++;
             }
@@ -313,7 +314,7 @@ public static class WeaponLog
             inventory.GetReachableItemsOfTypeNonAlloc(_mags);
             foreach (Magazine mag in _mags)
             {
-                if (!ReferenceEquals(mag, current) && mag.Count > 0 && (chambers == null || mag.IsAmmoCompatible(chambers)) && slot.CanAccept(mag))
+                if (!Il2.Same(mag, current) && mag.Count > 0 && (chambers == null || mag.IsAmmoCompatible(chambers)) && slot.CanAccept(mag))
                 {
                     count++;
                 }
@@ -342,7 +343,7 @@ public static class WeaponLog
             return false;
         }
         var current = weapon.GetCurrentMagazine();
-        if (current == null || ReferenceEquals(current, candidate))
+        if (current == null || Il2.Same(current, candidate))
         {
             return false;
         }
@@ -449,7 +450,7 @@ public static class WeaponLog
             inventory.GetReachableItemsOfTypeNonAlloc(_mags);
             foreach (Magazine mag in _mags)
             {
-                if (ReferenceEquals(mag, current) || !slot.CanAccept(mag))
+                if (Il2.Same(mag, current) || !slot.CanAccept(mag))
                 {
                     continue;
                 }

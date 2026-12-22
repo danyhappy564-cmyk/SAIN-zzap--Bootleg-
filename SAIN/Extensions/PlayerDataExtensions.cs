@@ -42,7 +42,7 @@ public static class PlayerDataExtensions
         weaponData.WeaponRootHeightOffset = new Vector3(0, weapRoot.y - playerPosition.y, 0);
 
         // Is the player holding a weapon?
-        if (player.HandsController is Player.FirearmController firearmController && firearmController.CurrentFireport != null)
+        if (Il2.Is<Player.FirearmController>(player.HandsController, out var firearmController) && firearmController.CurrentFireport != null)
         {
             Vector3 firePort = firearmController.CurrentFireport.position;
             Vector3 pointDir = firearmController.CurrentFireport.Original.TransformDirection(player.LocalShotDirection);

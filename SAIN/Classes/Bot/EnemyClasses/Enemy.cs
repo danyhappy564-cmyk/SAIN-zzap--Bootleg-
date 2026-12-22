@@ -165,7 +165,7 @@ public class Enemy : BotBase, ISPlayer
     /// <returns></returns>
     public bool IsShooter()
     {
-        return !IsZombie && EnemyPlayer.HandsController is Player.FirearmController;
+        return !IsZombie && Il2.Is<Player.FirearmController>(EnemyPlayer.HandsController);
     }
 
     public bool IsSamePlayer(string profileId)

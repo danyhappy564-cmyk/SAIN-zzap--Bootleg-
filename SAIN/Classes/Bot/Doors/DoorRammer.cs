@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using EFT;
 using EFT.Interactive;
@@ -425,7 +426,7 @@ public class DoorRammer(BotComponent bot)
         }
         foreach (var member in members.Values)
         {
-            if (member == null || ReferenceEquals(member, _bot) || member.IsDead)
+            if (member == null || Il2.Same(member, _bot) || member.IsDead)
             {
                 continue;
             }

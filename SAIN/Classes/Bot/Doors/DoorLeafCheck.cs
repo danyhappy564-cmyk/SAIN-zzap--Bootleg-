@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT.Interactive;
 using UnityEngine;
 
@@ -41,7 +42,7 @@ public static class DoorLeafCheck
     /// <summary>An open / opening door leaf within <paramref name="radius"/> of a standing body at <paramref name="point"/> (feet).</summary>
     public static bool OpenLeafNear(Vector3 point, float radius)
     {
-        int count = Physics.OverlapSphereNonAlloc(point + Vector3.up * 1f, radius, _buffer, Mask, QueryTriggerInteraction.Ignore);
+        int count = GameArrays.OverlapSphere(point + Vector3.up * 1f, radius, _buffer, Mask, QueryTriggerInteraction.Ignore);
         bool found = false;
         for (int i = 0; i < count && i < _buffer.Length; i++)
         {
@@ -59,7 +60,7 @@ public static class DoorLeafCheck
     /// <summary>The door of the nearest open (not mid-swing) leaf within <paramref name="radius"/> of a standing body, or null.</summary>
     public static Door OpenLeafDoorNear(Vector3 point, float radius)
     {
-        int count = Physics.OverlapSphereNonAlloc(point + Vector3.up * 1f, radius, _buffer, Mask, QueryTriggerInteraction.Ignore);
+        int count = GameArrays.OverlapSphere(point + Vector3.up * 1f, radius, _buffer, Mask, QueryTriggerInteraction.Ignore);
         Door best = null;
         float bestSq = float.MaxValue;
         for (int i = 0; i < count && i < _buffer.Length; i++)

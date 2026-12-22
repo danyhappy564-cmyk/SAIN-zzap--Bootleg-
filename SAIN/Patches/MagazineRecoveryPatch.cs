@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +33,7 @@ public class MagazineThrownPatch : ModulePatch
     {
         try
         {
-            if (__result == null || item is not Magazine || player == null || !ReferenceEquals(__result.Item, item))
+            if (__result == null || !Il2.Is<Magazine>(item) || player == null || !Il2.Same(__result.Item, item))
             {
                 return;
             }
@@ -133,7 +134,7 @@ public sealed class MagazineLootPicker : IMagazinePicker
             return EMagazinePick.Failed;
         }
         var movement = player.MovementContext;
-        if (s.Picking && !s.Moving && !ReferenceEquals(movement.OverridenState, movement.PickUpState))
+        if (s.Picking && !s.Moving && !Il2.Same(movement.OverridenState, movement.PickUpState))
         {
             // The native pickup state was interrupted before its callback: ask again.
             s.Picking = false;
@@ -169,7 +170,7 @@ public sealed class MagazineLootPicker : IMagazinePicker
             return EMagazinePick.Failed;
         }
         var current = player.CurrentManagedState;
-        if (movement.OverridenState != null || ReferenceEquals(s.RequestedFrom, current))
+        if (movement.OverridenState != null || Il2.Same(s.RequestedFrom, current))
         {
             return EMagazinePick.Working;
         }
@@ -214,7 +215,7 @@ public sealed class MagazineLootPicker : IMagazinePicker
         };
         s.StartedAt = Time.time;
         current.Pickup(true, s.Callback);
-        s.Picking = ReferenceEquals(movement.OverridenState, movement.PickUpState);
+        s.Picking = Il2.Same(movement.OverridenState, movement.PickUpState);
         return EMagazinePick.Working;
     }
 
@@ -235,13 +236,13 @@ public sealed class MagazineLootPicker : IMagazinePicker
             if (movement != null)
             {
                 // Still in the pickup state this picker started (its callback not run yet, or the move not answered yet): end it.
-                if (s.Picking && !s.Answered && ReferenceEquals(movement.OverridenState, movement.PickUpState)
-                    && (ReferenceEquals(movement.PickupAction, s.Callback) || (s.Moving && movement.PickupAction == null)))
+                if (s.Picking && !s.Answered && Il2.Same(movement.OverridenState, movement.PickUpState)
+                    && (Il2.Same(movement.PickupAction, s.Callback) || (s.Moving && movement.PickupAction == null)))
                 {
                     player.CurrentManagedState.Pickup(false, null);
                     player.UpdateInteractionCast();
                 }
-                if (ReferenceEquals(movement.PickupAction, s.Callback))
+                if (Il2.Same(movement.PickupAction, s.Callback))
                 {
                     movement.PickupAction = null;
                 }

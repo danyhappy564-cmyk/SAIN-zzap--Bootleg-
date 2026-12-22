@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using Comfort.Common;
@@ -304,7 +305,11 @@ public class DoorHandler : GameWorldBase, IGameWorldClass
         {
             if (door != null)
             {
+#if SPT5
+                NativeEvents.Add<EFT.Interactive.WorldInteractiveObjectInteract>(door, "OnDoorStateChanged", door.add_OnDoorStateChanged, OnNativeDoorStateChanged);
+#else
                 door.OnDoorStateChanged += OnNativeDoorStateChanged;
+#endif
             }
         }
         Logger.LogDebug($"[DoorHandler] Watching {_watchedDoors.Length} doors for stuck EDoorState.Interacting.");
@@ -344,7 +349,11 @@ public class DoorHandler : GameWorldBase, IGameWorldClass
             {
                 if (door != null)
                 {
+#if SPT5
+                    NativeEvents.Remove<EFT.Interactive.WorldInteractiveObjectInteract>(door, "OnDoorStateChanged", door.remove_OnDoorStateChanged, OnNativeDoorStateChanged);
+#else
                     door.OnDoorStateChanged -= OnNativeDoorStateChanged;
+#endif
                 }
             }
             _watchedDoors = null;
@@ -356,7 +365,7 @@ public class DoorHandler : GameWorldBase, IGameWorldClass
     // WorldInteractiveObject.OnDoorStateChanged(WorldInteractiveObject obj, EDoorState prevState, EDoorState nextState)
     private void OnNativeDoorStateChanged(WorldInteractiveObject obj, EDoorState prevState, EDoorState nextState)
     {
-        if (nextState != EDoorState.Interacting || obj is not Door door)
+        if (nextState != EDoorState.Interacting || !Il2.Is<Door>(obj, out var door))
         {
             return;
         }
@@ -373,18 +382,26 @@ public class DoorHandler : GameWorldBase, IGameWorldClass
     // Open (_interaction.ResultState != state || _interaction.Break). Force-finalizing only DoorState (to Shut after an
     // earlier Open) left ResultState=Open forever -> every Open request silently dropped (9th sim: doors 00050/00008, bots
     // retried 26/30 times). Bring the interaction record in line with the forced state and end it.
+#if SPT5
+    private static WorldInteractiveObject.InteractionState InteractionOf(WorldInteractiveObject door) => door._interaction;
+#else
     private static readonly System.Reflection.FieldInfo _interactionField =
         HarmonyLib.AccessTools.Field(typeof(WorldInteractiveObject), "_interaction");
 
+    private static WorldInteractiveObject.InteractionState InteractionOf(WorldInteractiveObject door) =>
+        _interactionField?.GetValue(door) as WorldInteractiveObject.InteractionState;
+#endif
+
     public static bool SyncInteraction(WorldInteractiveObject door, string why)
     {
-        if (door == null || _interactionField == null || door.DoorState == EDoorState.Interacting)
+        if (door == null || door.DoorState == EDoorState.Interacting)
         {
             return false;
         }
         try
         {
-            if (_interactionField.GetValue(door) is not WorldInteractiveObject.InteractionState interaction || interaction.IsInProgress)
+            var interaction = InteractionOf(door);
+            if (interaction == null || interaction.IsInProgress)
             {
                 return false;
             }
@@ -524,7 +541,7 @@ public class DoorHandler : GameWorldBase, IGameWorldClass
         WorldInteractiveObject.InteractionState interaction = null;
         try
         {
-            interaction = _interactionField?.GetValue(door) as WorldInteractiveObject.InteractionState;
+            interaction = InteractionOf(door);
         }
         catch (Exception ex)
         {

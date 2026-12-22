@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using Comfort.Common;
@@ -12,6 +13,11 @@ namespace SAIN.Components;
 
 public class BotManagerComponent : MonoBehaviour
 {
+#if SPT5
+    public BotManagerComponent(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     public static BotManagerComponent Instance { get; private set; }
 
     public Dictionary<string, BotComponent> Bots
@@ -127,7 +133,11 @@ public class BotManagerComponent : MonoBehaviour
         BotJobs = new BotJobsClass(this);
         GrenadeController = new GrenadeController(this);
         PlayerStyle = new PlayerStyleRecorder(this);
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action>(null, "OnDispose", GameWorld.add_OnDispose, Dispose);
+#else
         GameWorld.OnDispose += Dispose;
+#endif
     }
 
     public void ManualUpdate(float currentTime, float deltaTime)
@@ -232,7 +242,11 @@ public class BotManagerComponent : MonoBehaviour
     {
         try
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action>(null, "OnDispose", GameWorld.remove_OnDispose, Dispose);
+#else
             GameWorld.OnDispose -= Dispose;
+#endif
             PlayerStyle?.Dispose();
             StopAllCoroutines();
             BotJobs.Dispose();

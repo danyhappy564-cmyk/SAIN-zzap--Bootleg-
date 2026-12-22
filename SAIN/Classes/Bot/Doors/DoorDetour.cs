@@ -154,7 +154,15 @@ public sealed class DoorDetour(BotComponent bot)
     {
         local = default;
         floor = 0f;
+#if SPT5
+        _children.Clear();
+        foreach (Collider part in door.GetComponentsInChildren<Collider>(false))
+        {
+            _children.Add(part);
+        }
+#else
         door.GetComponentsInChildren(false, _children);
+#endif
         int mask = (1 << LayersMaskController.DoorLayer) | LayerMask.GetMask("DoorLowPolyCollider", "LowPolyCollider");
         bool found = false;
         foreach (Collider panel in _children)

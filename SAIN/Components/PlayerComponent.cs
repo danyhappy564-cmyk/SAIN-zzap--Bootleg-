@@ -19,6 +19,11 @@ namespace SAIN.Components.PlayerComponentSpace;
 
 public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
 {
+#if SPT5
+    public PlayerComponent(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     public Vector3 NavMeshPosition
     {
         get { return Transform.NavData.Position; }
@@ -141,7 +146,7 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
     public void SetItemEquippedInHands(Item Item)
     {
         ItemInHands = Item;
-        CurrentWeapon = Item as Weapon;
+        CurrentWeapon = Il2.As<Weapon>(Item);
     }
 
     public void PlayAISound(
@@ -307,7 +312,7 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
         try
         {
             ProfileId = iPlayer.ProfileId;
-            Player = iPlayer as Player;
+            Player = Il2.As<Player>(iPlayer);
             Name = Player.name;
 
             ActivationClass = new PersonActiveClass();
@@ -319,7 +324,11 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
             Equipment = new SAINEquipmentClass(this);
             AIData = new SAINAIData(Equipment.GearInfo, this);
             SoundController = new PlayerSoundController(this);
+#if SPT5
+            NativeEvents.Add<EFT.MovementContext.OnStateChangeDelegate>(Player.MovementContext, "OnStateChanged", Player.MovementContext.add_OnStateChanged, SoundController.HandleMovementState);
+#else
             Player.MovementContext.OnStateChanged += SoundController.HandleMovementState;
+#endif
             ActivationClass.OnPlayerActiveChanged += HandleCoroutines;
             HandleCoroutines(true);
         }
@@ -376,7 +385,11 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
         ActivationClass.OnPlayerActiveChanged -= HandleCoroutines;
         Equipment?.Dispose();
         OtherPlayersData?.Dispose();
+#if SPT5
+        NativeEvents.Remove<EFT.MovementContext.OnStateChangeDelegate>(Player.MovementContext, "OnStateChanged", Player.MovementContext.remove_OnStateChanged, SoundController.HandleMovementState);
+#else
         Player.MovementContext.OnStateChanged -= SoundController.HandleMovementState;
+#endif
         SoundController.Dispose();
         Destroy(this);
     }
@@ -407,7 +420,11 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
         //    }
         //}
 
+#if SPT5
+        return speaker.Play(phrase, mask, true, new()) != null;
+#else
         return speaker.Play(phrase, mask, true, null) != null;
+#endif
     }
 
     private void drawTransformGizmos()

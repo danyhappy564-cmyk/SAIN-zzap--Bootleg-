@@ -462,7 +462,11 @@ public class GroupTalk : BotBase
                 Bot.EnemyController.Events.OnEnemyHealthChanged -= onEnemyHealthChanged;
             }
 
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<float>>(BotOwner.DeadBodyWork, "OnStartLookToBody", BotOwner.DeadBodyWork.remove_OnStartLookToBody, OnLootBody);
+#else
             BotOwner.DeadBodyWork.OnStartLookToBody -= OnLootBody;
+#endif
             Bot.Decision.DecisionManager.OnDecisionMade -= OnDecisionMade;
             Bot.Memory.Health.HealthStatusChanged -= myHealthChanged;
         }
@@ -480,7 +484,11 @@ public class GroupTalk : BotBase
 
             BotManagerComponent.Instance.BotHearing.PlayerTalk += EnemyConversation;
 
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<float>>(BotOwner.DeadBodyWork, "OnStartLookToBody", BotOwner.DeadBodyWork.add_OnStartLookToBody, OnLootBody);
+#else
             BotOwner.DeadBodyWork.OnStartLookToBody += OnLootBody;
+#endif
             Bot.EnemyController.Events.OnEnemyKilled += OnEnemyDown;
             Bot.EnemyController.Events.OnEnemyHealthChanged += onEnemyHealthChanged;
             Bot.Decision.DecisionManager.OnDecisionMade += OnDecisionMade;
@@ -866,7 +874,7 @@ public class GroupTalk : BotBase
             _underFireNeedHelpTime < Time.time
             && EFTMath.RandomBool(_underFireNeedHelpChance)
             && BotOwner.Memory.IsUnderFire
-            && (object)Bot.Memory.LastUnderFireSource == enemy.EnemyPlayer
+            && Il2.Same(Bot.Memory.LastUnderFireSource, enemy.EnemyPlayer)
         )
         {
             _underFireNeedHelpTime = Time.time + _underFireNeedHelpFreq;

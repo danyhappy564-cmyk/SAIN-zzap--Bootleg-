@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using EFT;
 using EFT.Interactive;
@@ -238,7 +239,11 @@ public static class OpenLeafCarver
             if (!_byDoor.TryGetValue(link.Door, out var list))
             {
                 _byDoor[link.Door] = list = new List<NavMeshDoorLink>();
+#if SPT5
+                NativeEvents.Add<EFT.Interactive.WorldInteractiveObjectInteract>(link.Door, "OnDoorStateChanged", link.Door.add_OnDoorStateChanged, OnDoorStateChanged);
+#else
                 link.Door.OnDoorStateChanged += OnDoorStateChanged;
+#endif
                 if (link.Door.enabled)
                 {
                     _enabledAtStart.Add(link.Door);
@@ -275,7 +280,7 @@ public static class OpenLeafCarver
 
     private static void OnDoorStateChanged(WorldInteractiveObject obj, EDoorState prev, EDoorState next)
     {
-        if (obj is not Door door || !_byDoor.TryGetValue(door, out var list))
+        if (!Il2.Is<Door>(obj, out var door) || !_byDoor.TryGetValue(door, out var list))
         {
             return;
         }
@@ -354,7 +359,11 @@ public static class OpenLeafCarver
         {
             if (kv.Key != null)
             {
+#if SPT5
+                NativeEvents.Remove<EFT.Interactive.WorldInteractiveObjectInteract>(kv.Key, "OnDoorStateChanged", kv.Key.remove_OnDoorStateChanged, OnDoorStateChanged);
+#else
                 kv.Key.OnDoorStateChanged -= OnDoorStateChanged;
+#endif
             }
         }
         _byDoor.Clear();

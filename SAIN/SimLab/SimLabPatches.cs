@@ -73,14 +73,24 @@ public class SimLabSkipResultsPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static bool PatchPrefix(TarkovApplication __instance, ref Il2CppSystem.Threading.Tasks.Task __result)
+#else
     public static bool PatchPrefix(TarkovApplication __instance, ref Task __result)
+#endif
     {
         if (!SimLab.SkipNextResults)
         {
             return true;
         }
         SimLab.SkipNextResults = false;
+#if SPT5
+        // The caller only waits for the screens to be over; a managed Task can't be handed back to the game
+        _ = SkipAsync(__instance);
+        __result = Il2CppSystem.Threading.Tasks.Task.CompletedTask;
+#else
         __result = SkipAsync(__instance);
+#endif
         return false;
     }
 

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using SAIN.Preset.Shared.BotSettings.SAINSettings.Categories;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -139,7 +140,7 @@ public static class SquadStorm
         }
         foreach (var m in members.Values)
         {
-            if (m == null || ReferenceEquals(m, bot) || m.IsDead)
+            if (m == null || Il2.Same(m, bot) || m.IsDead)
             {
                 continue;
             }
@@ -234,7 +235,7 @@ public static class SquadStorm
             parts.Add("weak helmet");
         }
         var weapon = enemy.EnemyPlayerComponent?.Equipment?.CurrentWeaponInfo;
-        if (weapon == null || p.HandsController is not Player.FirearmController)
+        if (weapon == null || !Il2.Is<Player.FirearmController>(p.HandsController))
         {
             score += 0.35f;
             parts.Add("no gun out");

@@ -203,12 +203,27 @@ public class GlobalLookSettingsPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // The settings' Update is compiled into the reader that calls it.
+        return AccessTools.Method(typeof(BotSettingsComponents), nameof(BotSettingsComponents.Create));
+    }
+
+    [PatchPostfix]
+    public static void Patch(BotSettingsComponents __result)
+    {
+        BotGlobalLookData __instance = __result?.Look;
+        if (__instance == null)
+        {
+            return;
+        }
+#else
         return AccessTools.Method(typeof(BotGlobalLookData), nameof(BotGlobalLookData.Update));
     }
 
     [PatchPostfix]
     public static void Patch(BotGlobalLookData __instance)
     {
+#endif
         __instance.CHECK_HEAD_ANY_DIST = true;
         __instance.MIDDLE_DIST_CAN_SHOOT_HEAD = true;
         __instance.SHOOT_FROM_EYES = false;
@@ -478,6 +493,8 @@ public class IsPointInVisibleSectorPatch : ModulePatch
     }
 }
 
+#if !SPT5
+// SPT5: compiled into EnemyInfo.CheckLookEnemy - SAINBotLookClass adds the distance around that call instead.
 public class VisionDistancePatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
@@ -498,6 +515,7 @@ public class VisionDistancePatch : ModulePatch
         }
     }
 }
+#endif
 
 public class CheckFlashlightPatch : ModulePatch
 {
@@ -531,7 +549,7 @@ public class CheckFlashlightPatch : ModulePatch
 
             if (!flashLight.WhiteLight && !flashLight.Laser)
             {
-                (____player.AIData as AIData).UsingLight = false;
+                Il2.As<AIData>(____player.AIData).UsingLight = false;
             }
         }
     }

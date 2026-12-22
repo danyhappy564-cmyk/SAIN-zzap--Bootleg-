@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using EFT;
 using EFT.Ballistics;
@@ -38,14 +39,22 @@ public class EnemyEvents
 
     public void Init(Player enemyPlayer)
     {
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<DamageInfo, EBodyPart, float>>(enemyPlayer, "BeingHitAction", enemyPlayer.add_BeingHitAction, enemyHit);
+#else
         enemyPlayer.BeingHitAction += enemyHit;
+#endif
     }
 
     public void Dispose(Player enemyPlayer)
     {
         if (enemyPlayer != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<DamageInfo, EBodyPart, float>>(enemyPlayer, "BeingHitAction", enemyPlayer.remove_BeingHitAction, enemyHit);
+#else
             enemyPlayer.BeingHitAction -= enemyHit;
+#endif
         }
     }
 

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,6 +25,11 @@ namespace SAIN.SimLab;
 /// </summary>
 public sealed class SimLabRunner : MonoBehaviour
 {
+#if SPT5
+    public SimLabRunner(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     // zzap fork (2026-10-18): in-game sim messages follow the F6 language switch (한/EN).
     private static string L(string korean, string english) => SAIN.Editor.EditorText.Korean ? korean : english;
 
@@ -394,7 +400,7 @@ public sealed class SimLabRunner : MonoBehaviour
         // (A preloaded hideout world is fine - only a raid world / raid game blocks.)
         var world = Singleton<GameWorld>.Instance;
         bool raidWorld = world != null && !string.Equals(world.LocationId, "hideout", StringComparison.OrdinalIgnoreCase);
-        bool raidGame = Singleton<AbstractGame>.Instance is LocalGame;
+        bool raidGame = Il2.Is<LocalGame>(Singleton<AbstractGame>.Instance);
         if (SimLab.MenuReadyTime < 0f || raidWorld || raidGame)
         {
             Logger.LogWarning($"[SimLab] start of {map} skipped: menu not ready (menuReady={SimLab.MenuReadyTime:0}, raidWorld={raidWorld}, raidGame={raidGame})");
@@ -787,10 +793,21 @@ public sealed class SimLabRunner : MonoBehaviour
 
     private void StopOtherScenarios()
     {
-        if (Singleton<AbstractGame>.Instance is not LocalGame game)
+        if (!Il2.Is<LocalGame>(Singleton<AbstractGame>.Instance, out var game))
         {
             return;
         }
+#if SPT5
+        try
+        {
+            game._nonWavesSpawnScenario?.Stop();
+            game._wavesSpawnScenario?.Stop();
+        }
+        catch (Exception ex)
+        {
+            _notes.Add($"다른 스폰 정지 실패: {ex.Message}");
+        }
+#else
         foreach (string field in new[] { "_nonWavesSpawnScenario", "_wavesSpawnScenario" })
         {
             try
@@ -803,11 +820,12 @@ public sealed class SimLabRunner : MonoBehaviour
                 _notes.Add($"{field} 정지 실패: {ex.Message}");
             }
         }
+#endif
     }
 
     private void CollectReserves(SimRaidInfo info)
     {
-        if (Singleton<AbstractGame>.Instance is not LocalGame game || game.BossSpawnScenario?.BossSpawnWaves == null)
+        if (!Il2.Is<LocalGame>(Singleton<AbstractGame>.Instance, out var game) || game.BossSpawnScenario?.BossSpawnWaves == null)
         {
             _notes.Add("예비 분대를 찾지 못함 (LocalGame/BossSpawnScenario 없음)");
             return;
@@ -1040,7 +1058,7 @@ public sealed class SimLabRunner : MonoBehaviour
                 return;
             }
             _bossCalledAt = now;
-            if (Singleton<AbstractGame>.Instance is LocalGame game && game.BossSpawnScenario != null)
+            if (Il2.Is<LocalGame>(Singleton<AbstractGame>.Instance, out var game) && game.BossSpawnScenario != null)
             {
                 try
                 {
@@ -1086,7 +1104,7 @@ public sealed class SimLabRunner : MonoBehaviour
         {
             var fw = factions[0];
             factions.RemoveAt(0);
-            if (Singleton<AbstractGame>.Instance is LocalGame fgame && fgame.BossSpawnScenario != null)
+            if (Il2.Is<LocalGame>(Singleton<AbstractGame>.Instance, out var fgame) && fgame.BossSpawnScenario != null)
             {
                 try
                 {
@@ -1128,7 +1146,7 @@ public sealed class SimLabRunner : MonoBehaviour
         list.RemoveAt(0);
         _lastSpawn = now;
         _nextIsA = !sideA;
-        if (Singleton<AbstractGame>.Instance is not LocalGame game || game.BossSpawnScenario == null)
+        if (!Il2.Is<LocalGame>(Singleton<AbstractGame>.Instance, out var game) || game.BossSpawnScenario == null)
         {
             return;
         }
@@ -1218,7 +1236,7 @@ public sealed class SimLabRunner : MonoBehaviour
         _endReason = reason;
         try
         {
-            if (Singleton<AbstractGame>.Instance is not BaseLocalGame<EftGamePlayerOwner> game || _player == null)
+            if (!Il2.Is<BaseLocalGame<EftGamePlayerOwner>>(Singleton<AbstractGame>.Instance, out var game) || _player == null)
             {
                 _notes.Add("레이드를 끝내지 못함 (게임 객체 없음)");
                 return;

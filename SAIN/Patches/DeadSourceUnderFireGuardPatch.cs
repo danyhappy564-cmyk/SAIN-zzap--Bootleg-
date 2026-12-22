@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using EFT;
 using HarmonyLib;
@@ -23,7 +24,7 @@ public class DeadSourceUnderFireGuardPatch : ModulePatch
     [PatchPrefix]
     public static bool Prefix(IPlayer __0)
     {
-        if (__0 is Player player && (player == null || player.Transform?.Original == null))
+        if (Il2.Is<Player>(__0, out var player) && (player == null || player.Transform?.Original == null))
         {
             TacticDiagnostics.Count("fix.underFireDeadSource");
             return false;

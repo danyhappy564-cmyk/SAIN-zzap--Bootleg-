@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -88,7 +89,7 @@ public class SelfActionDecisionClass : BotBase
         }
 
         if (
-            Player.HandsController is Player.FirearmController firearmController
+            Il2.Is<Player.FirearmController>(Player.HandsController, out var firearmController)
             && (firearmController.IsInReloadOperation() || firearmController.IsInInteraction())
         )
         {
@@ -254,7 +255,7 @@ public class SelfActionDecisionClass : BotBase
 
         // 15:34 sim (Bot1: AKM 0/30 with 4 magazines <-> empty pistol): the gun in hand is empty but has ammo to reload -
         // reload it instead of swapping to another gun.
-        if (Player.HandsController?.Item is Weapon inHand && SAIN.SAINComponent.Classes.Tactics.WeaponLog.HasAmmoFor(Player, inHand))
+        if (Il2.Is<Weapon>(Player.HandsController?.Item, out var inHand) && SAIN.SAINComponent.Classes.Tactics.WeaponLog.HasAmmoFor(Player, inHand))
         {
             if (!reload.Reloading && Time.time >= _reloadCheckBlockedUntil && TryReload(BotOwner, reload))
             {

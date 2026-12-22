@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using SAIN.Preset.Shared.Preset;
 using SAIN.Preset.Shared.Enums;
@@ -13,7 +14,11 @@ public static class SAINEnableClass
 {
     static SAINEnableClass()
     {
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action>(null, "OnDispose", GameWorld.add_OnDispose, Clear);
+#else
         GameWorld.OnDispose += Clear;
+#endif
     }
 
     private static readonly HashSet<string> _excludedBots = [];
@@ -52,7 +57,11 @@ public static class SAINEnableClass
             return true;
         }
 
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<EFT.IPlayer>>(player, "OnIPlayerDeadOrUnspawn", player.add_OnIPlayerDeadOrUnspawn, ClearBot);
+#else
         player.OnIPlayerDeadOrUnspawn += ClearBot;
+#endif
 
         if (IsBotExcluded(botOwner))
         {
@@ -102,7 +111,11 @@ public static class SAINEnableClass
             return true;
         }
 
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<EFT.IPlayer>>(botOwner.GetPlayer, "OnIPlayerDeadOrUnspawn", botOwner.GetPlayer.add_OnIPlayerDeadOrUnspawn, ClearBot);
+#else
         botOwner.GetPlayer.OnIPlayerDeadOrUnspawn += ClearBot;
+#endif
 
         if (IsBotExcluded(botOwner))
         {
@@ -123,7 +136,11 @@ public static class SAINEnableClass
     {
         if (player != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<EFT.IPlayer>>(player, "OnIPlayerDeadOrUnspawn", player.remove_OnIPlayerDeadOrUnspawn, ClearBot);
+#else
             player.OnIPlayerDeadOrUnspawn -= ClearBot;
+#endif
             string id = player.ProfileId;
             _excludedBots.Remove(id);
             _enabledBots.Remove(id);

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EFT;
@@ -11,7 +12,7 @@ namespace SAIN.Patches.Fixes;
 /// <summary>zzap Rebuild (SAIN rc2, by Archangel, MIT): remembers when a bot's current first aid started, for <see cref="StaleFirstAidTimerPatch"/>.</summary>
 public class FirstAidStartPatch : ModulePatch
 {
-    private static readonly ConditionalWeakTable<BotFirstAid, StartTime> _starts = new();
+    private static readonly GameTable<BotFirstAid, StartTime> _starts = new();
 
     internal static float TimeSinceStart(BotFirstAid aid)
     {
@@ -68,7 +69,7 @@ public class StaleFirstAidTimerPatch : ModulePatch
     [PatchPrefix]
     public static bool PatchPrefix(BotFirstAid __instance)
     {
-        if (ReferenceEquals(_stopping, __instance))
+        if (Il2.Same(_stopping, __instance))
         {
             return true;
         }

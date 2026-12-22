@@ -247,7 +247,11 @@ public class GrenadeController(BotManagerComponent controller) : BotManagerBase(
         }
 
         Vector3 dangerPoint = Vector.DangerPoint(position, force, mass);
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<Throwable>>(grenade, "DestroyEvent", grenade.add_DestroyEvent, grenadeDestroyed);
+#else
         grenade.DestroyEvent += grenadeDestroyed;
+#endif
         Singleton<GlobalEventDispatcher>.Instance?.PlaySound(player, grenade.transform.position, 20f, AISoundType.gun);
         OnGrenadeThrown?.Invoke(grenade, dangerPoint, grenade.ProfileId);
         if (GameWorldComponent.TryGetPlayerComponent(player, out PlayerComponent playerComponent))
@@ -274,7 +278,11 @@ public class GrenadeController(BotManagerComponent controller) : BotManagerBase(
 
     private IEnumerator GrenadeTracker(Grenade Grenade, PlayerComponent Thrower, List<PlayerComponent> RelevantPlayers, Vector3 DangerPoint)
     {
+#if SPT5
+        Rigidbody Rigidbody = Grenade.Rigidbody;
+#else
         Rigidbody Rigidbody = (Rigidbody)_rigidBodyField.GetValue(Grenade);
+#endif
 
         if (Rigidbody == null)
         {
@@ -313,8 +321,12 @@ public class GrenadeController(BotManagerComponent controller) : BotManagerBase(
 
     static GrenadeController()
     {
+#if !SPT5
         _rigidBodyField = AccessTools.Field(typeof(Throwable), "Rigidbody");
+#endif
     }
 
+#if !SPT5
     private static FieldInfo _rigidBodyField;
+#endif
 }

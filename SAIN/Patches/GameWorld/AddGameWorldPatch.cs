@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SAIN.Helpers;
+using System;
 using System.Reflection;
 using EFT;
 using HarmonyLib;
@@ -15,13 +16,29 @@ public class AddGameWorldPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // GameWorldUnityTickListener.Create is compiled into this one. Reference types share one body, so the hideout's world
+        // arrives here too and is turned away below.
+        return AccessTools.Method(typeof(EFT.GameWorld), nameof(EFT.GameWorld.Create)).MakeGenericMethod(typeof(ClientLocalGameWorld));
+#else
         return AccessTools.Method(typeof(GameWorldUnityTickListener), nameof(GameWorldUnityTickListener.Create));
+#endif
     }
 
     [PatchPostfix]
+#if SPT5
+    public static void PatchPostfix(EFT.GameWorld __result)
+    {
+        EFT.GameWorld gameWorld = __result;
+        if (gameWorld == null)
+        {
+            return;
+        }
+#else
     public static void PatchPostfix(GameObject gameObject, EFT.GameWorld gameWorld)
     {
-        if (gameWorld is HideoutGameWorld)
+#endif
+        if (Il2.Is<HideoutGameWorld>(gameWorld))
         {
             return;
         }

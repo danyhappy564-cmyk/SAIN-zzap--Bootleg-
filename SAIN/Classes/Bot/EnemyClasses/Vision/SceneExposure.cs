@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -50,7 +51,7 @@ internal sealed class SceneExposure
         Vector3.right,
     };
     private readonly Color[] _probeColors = new Color[_probeDirections.Length];
-    private ConditionalWeakTable<Player, Reading> _targets = new();
+    private readonly GameTable<Player, Reading> _targets = new();
     private readonly Queue<Reading> _pendingAi = new();
     private int _lastAiFrame = -1;
     private List<Fixture> _fixtures = new();
@@ -187,6 +188,7 @@ internal sealed class SceneExposure
     private float Measure(Vector3 eye)
     {
         float level = -1f;
+#if !SPT5 // the 1.3.5 build has no LightProbes.GetInterpolatedProbe: lamps and sun only
         var probes = LightmapSettings.lightProbes;
         if (probes != null && probes.count > 0)
         {
@@ -200,6 +202,7 @@ internal sealed class SceneExposure
 
             level = Mathf.Clamp01(sum / _probeColors.Length);
         }
+#endif
 
         var sky = TOD_Sky.Instance;
         if (sky != null && sky.Initialized)
@@ -293,7 +296,7 @@ internal sealed class SceneExposure
 
     internal void Reset()
     {
-        _targets = new();
+        _targets.Clear();
         _pendingAi.Clear();
         _lastAiFrame = -1;
         _fixtures.Clear();

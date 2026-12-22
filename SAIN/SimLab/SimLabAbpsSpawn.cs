@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -68,6 +69,10 @@ public static class SimLabAbpsSpawn
                 Logger.LogInfo("[SimLab] ABPS not found - sim squads use the game's spawner");
                 return;
             }
+#if SPT5
+            // No direct Harmony patches here, and this spawner is not used with this build.
+            Logger.LogInfo("[SimLab] sim squads use the game's spawner");
+#else
             var harmony = new Harmony("zzap.SAIN.SimLab.AbpsSpawn");
             var trySpawn = AccessTools.Method(typeof(BotBossSpawn), nameof(BotBossSpawn.TrySpawn));
             harmony.Patch(trySpawn, prefix: new HarmonyMethod(typeof(SimLabAbpsSpawn), nameof(RememberWave)) { priority = Priority.First });
@@ -75,6 +80,7 @@ public static class SimLabAbpsSpawn
             Active = true;
             _abpsReady = AccessTools.Field(AccessTools.TypeByName("BotPlacementSystemClient.Spawning.PmcGroupSpawner"), "Initialized");
             Logger.LogWarning("[SimLab] ABPS found - sim squads are spawned by ABPS in the sim zones");
+#endif
         }
         catch (Exception ex)
         {
@@ -167,7 +173,7 @@ public static class SimLabAbpsSpawn
             {
                 break;
             }
-            if (point != best && Vector3.Distance(point.Position, best.Position) <= ESCORT_RADIUS && MinDistance(point.Position, alive) >= MIN_DISTANCE * 0.5f)
+            if (!Il2.Same(point, best) && Vector3.Distance(point.Position, best.Position) <= ESCORT_RADIUS && MinDistance(point.Position, alive) >= MIN_DISTANCE * 0.5f)
             {
                 result.Add(point);
             }

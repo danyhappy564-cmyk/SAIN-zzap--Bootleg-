@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -141,6 +142,7 @@ public class SafeDiedEventPatch : ModulePatch
 /// another mod (DMD frame) - threw a NullReferenceException, so base.OnDead never ran. Turning culling off for a corpse is
 /// cosmetic; a failure there must not cost the whole death. Swallow it here (logged once per call site) so OnDead goes on.
 /// </summary>
+#if !SPT5
 public class SafeCullingOnDeadPatch : ModulePatch
 {
     private static bool _warned;
@@ -168,6 +170,7 @@ public class SafeCullingOnDeadPatch : ModulePatch
         return null;
     }
 }
+#endif
 
 /// <summary>
 /// zzap fork: last line for a death EFT never processed (whatever the reason): a player whose health says dead but who has
@@ -337,7 +340,11 @@ public class DeathRescuePatch : ModulePatch
         Try(() => DisableAnimator(__instance, "BodyAnimatorCommon"));
         Try(() => DisableAnimator(__instance, "ArmsAnimatorCommon"));
         Try(() => __instance._characterController.isEnabled = false);
+#if SPT5
+        Try(() => __instance.Corpse = __instance.CreateCorpse());
+#else
         Try(() => CorpseRef(__instance) = __instance.CreateCorpse());
+#endif
         Try(() => __instance.ApplyCorpseImpulse());
 #if SPT5
         // EFT 1.3.5: OnDeadCoroutine(needDropItem); 4.1's always dropped the item in hands
@@ -349,7 +356,11 @@ public class DeathRescuePatch : ModulePatch
         return null;
     }
 
+#if SPT5
+    internal static readonly Func<Player, Corpse> CorpseRef = player => player.Corpse;
+#else
     internal static readonly AccessTools.FieldRef<Player, Corpse> CorpseRef = AccessTools.FieldRefAccess<Player, Corpse>("Corpse");
+#endif
 
     // The animator type lives in AnimationSystem.Types, which SAIN doesn't reference - set "enabled" by reflection.
     private static void DisableAnimator(Player player, string property)
@@ -445,7 +456,11 @@ public class DeadMovePatch : ModulePatch
 
 public class DeadJumpPatch : ModulePatch
 {
+#if SPT5
+    internal static readonly Func<MovementContext, Player> PlayerRef = context => context._player;
+#else
     internal static readonly AccessTools.FieldRef<MovementContext, Player> PlayerRef = AccessTools.FieldRefAccess<MovementContext, Player>("_player");
+#endif
 
     protected override MethodBase GetTargetMethod()
     {
@@ -542,7 +557,11 @@ public class SafeMuzzleSmokePatch : ModulePatch
 /// </summary>
 public class SafeProneSoundPatch : ModulePatch
 {
+#if SPT5
+    private static readonly Func<Player, BetterSource> _stepSource = player => player.NestedStepSoundSource;
+#else
     private static readonly AccessTools.FieldRef<Player, BetterSource> _stepSource = AccessTools.FieldRefAccess<Player, BetterSource>("NestedStepSoundSource");
+#endif
 
     protected override MethodBase GetTargetMethod()
     {
@@ -553,7 +572,11 @@ public class SafeProneSoundPatch : ModulePatch
     // UpdateSourcePriority uses is the priority calculator, made on the LAST line of InitAudioController (null if that init
     // stopped early for this player). Skip on that too, and if it still throws, swallow it for the prone sound only and say
     // once what was missing (deadBug.proneSoundThrew + a [SAIN zzap] warning line).
+#if SPT5
+    private static readonly Func<Player, object> _priority = player => player._priorityCalculator;
+#else
     private static readonly AccessTools.FieldRef<Player, object> _priority = AccessTools.FieldRefAccess<Player, object>("_priorityCalculator");
+#endif
     private static int _described;
 
     [PatchPrefix]
@@ -617,13 +640,18 @@ public class DeadMedsInHandsPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // DropItemDead only jumps on to this one.
+        return AccessTools.Method(typeof(Player), nameof(Player.DropItemDeadInternal));
+#else
         return AccessTools.Method(typeof(Player), nameof(Player.DropItemDead));
+#endif
     }
 
     [PatchPrefix]
     public static bool Prefix(Player __instance)
     {
-        if (__instance == null || __instance.HandsController is not IMedsController)
+        if (__instance == null || !Il2.Is<IMedsController>(__instance.HandsController))
         {
             return true;
         }

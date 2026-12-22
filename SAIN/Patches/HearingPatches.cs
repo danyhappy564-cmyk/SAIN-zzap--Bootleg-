@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using Comfort.Common;
 using EFT;
@@ -47,10 +48,17 @@ public class GrenadeCollisionPatch2 : ModulePatch
     }
 
     [PatchPostfix]
+#if SPT5
+    public static void Patch(Throwable __instance)
+    {
+        __instance.IgnoreCollisionTrackingTimer = Time.time + 0.35f;
+    }
+#else
     public static void Patch(ref float ___IgnoreCollisionTrackingTimer, Throwable __instance)
     {
         ___IgnoreCollisionTrackingTimer = Time.time + 0.35f;
     }
+#endif
 }
 
 public class TryPlayShootSoundPatch : ModulePatch
@@ -122,9 +130,13 @@ public class SoundClipNameCheckerPatch2 : ModulePatch
 /// </summary>
 public class TogglableSetPatch : ModulePatch
 {
+#if SPT5
+    private static readonly System.Func<Player, Vector3> _speechLocalPosition = player => player.SpeechLocalPosition;
+#else
     private static readonly AccessTools.FieldRef<Player, Vector3> _speechLocalPosition = AccessTools.FieldRefAccess<Player, Vector3>(
         "SpeechLocalPosition"
     );
+#endif
 
     protected override MethodBase GetTargetMethod()
     {
@@ -134,12 +146,12 @@ public class TogglableSetPatch : ModulePatch
     [PatchPrefix]
     public static void PatchPrefix(TogglableComponent __instance, bool value, bool simulate, bool silent)
     {
-        if (Singleton<EFT.GameWorld>.Instance is HideoutGameWorld)
+        if (Il2.Is<HideoutGameWorld>(Singleton<EFT.GameWorld>.Instance))
         {
             return;
         }
 
-        if (!simulate && !silent && __instance.On != value && __instance.Item.Owner is Player.PlayerInventoryController inventoryController)
+        if (!simulate && !silent && __instance.On != value && Il2.Is<Player.PlayerInventoryController>(__instance.Item.Owner, out var inventoryController))
         {
             Player player = inventoryController.Player;
 

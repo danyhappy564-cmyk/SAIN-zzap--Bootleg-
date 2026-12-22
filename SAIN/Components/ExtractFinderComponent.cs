@@ -13,6 +13,11 @@ namespace SAIN.Components.Extract;
 
 public class ExtractFinderComponent : MonoBehaviour
 {
+#if SPT5
+    public ExtractFinderComponent(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     public bool IsFindingExtracts { get; private set; } = false;
 
     private ExfiltrationPoint[] AllExfils;

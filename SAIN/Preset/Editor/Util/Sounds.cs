@@ -1,4 +1,5 @@
-﻿using Comfort.Common;
+﻿using SAIN.Helpers;
+using Comfort.Common;
 using EFT.UI;
 using HarmonyLib;
 using UnityEngine;
@@ -17,8 +18,13 @@ internal class Sounds
 
     private static void getWrapper()
     {
+#if SPT5
+        _soundsWrapper = GUISounds._UISounds;
+        _audioSource = GUISounds._uiAudioSource;
+#else
         _soundsWrapper = AccessTools.Field(typeof(GUISounds), "_UISounds").GetValue(GUISounds) as UISoundsWrapper;
         _audioSource = AccessTools.Field(typeof(GUISounds), "audioSource_0").GetValue(GUISounds) as AudioSource;
+#endif
     }
 
     public static void PlaySound(EUISoundType soundType, float volume = 1f)

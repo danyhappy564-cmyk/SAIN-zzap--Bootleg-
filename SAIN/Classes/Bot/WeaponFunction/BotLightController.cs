@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using SAIN.Components;
 using SAIN.Preset.Shared.Enums;
@@ -170,14 +171,14 @@ public class BotLightController : BotComponentClassBase
     {
         get
         {
-            EFT.InventoryLogic.Weapon weapon = (Player?.HandsController as EFT.Player.FirearmController)?.Item as EFT.InventoryLogic.Weapon;
+            EFT.InventoryLogic.Weapon weapon = Il2.As<EFT.Player.FirearmController>(Player?.HandsController)?.Item as EFT.InventoryLogic.Weapon;
             if (weapon == null)
             {
                 _devices.Clear();
                 _devicesWeapon = null;
                 return _devices;
             }
-            if (!ReferenceEquals(weapon, _devicesWeapon) || Time.time - _devicesCheckedAt > 5f)
+            if (!Il2.Same(weapon, _devicesWeapon) || Time.time - _devicesCheckedAt > 5f)
             {
                 _devicesWeapon = weapon;
                 _devicesCheckedAt = Time.time;
@@ -235,7 +236,7 @@ public class BotLightController : BotComponentClassBase
     /// <summary>Every device on the gun to the same state in one SetLightsState call. False when nothing needed switching.</summary>
     public bool SetAllDevices(bool active)
     {
-        var fc = Player?.HandsController as EFT.Player.FirearmController;
+        var fc = Il2.As<EFT.Player.FirearmController>(Player?.HandsController);
         var devices = Devices;
         if (fc == null || devices.Count == 0)
         {

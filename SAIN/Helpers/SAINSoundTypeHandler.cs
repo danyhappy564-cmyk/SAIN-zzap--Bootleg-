@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using EFT.InventoryLogic;
 using SAIN.Preset.Shared.Enums;
@@ -22,7 +23,7 @@ public class SAINSoundTypeHandler
 
         if (Item != null)
         {
-            if (Item is ThrowWeap)
+            if (Il2.Is<ThrowWeap>(Item))
             {
                 if (sound == "Pin")
                 {
@@ -35,7 +36,7 @@ public class SAINSoundTypeHandler
                     soundDist = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_GrenadePinDraw;
                 }
             }
-            else if (Item is Meds)
+            else if (Il2.Is<Meds>(Item))
             {
                 soundType = SAINSoundType.Heal;
                 soundDist = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_Healing;

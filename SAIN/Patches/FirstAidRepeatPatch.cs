@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using EFT;
 using EFT.HealthSystem;
@@ -36,7 +37,7 @@ public class FirstAidRepeatPatch : ModulePatch
         var controller = __instance._controller;
         var player = controller?._player;
         if (player == null || !player.IsAI || player.HandsController != controller
-            || controller.Item is not Meds item || item is Stimulator
+            || !Il2.Is<Meds>(controller.Item, out var item) || Il2.Is<Stimulator>(item)
             || !SAINEnableClass.GetSAIN(player.ProfileId, out BotComponent bot) || bot == null
             || bot.BotOwner?.Medecine?.FirstAid?.Using != true)
         {
@@ -135,7 +136,7 @@ public static class FirstAidCost
             bot.Player.InventoryController.GetAcceptableItemsNonAlloc(slots, _meds);
             foreach (var med in _meds)
             {
-                if (med == null || med == current || med is Stimulator || med is Drugs
+                if (med == null || med == current || Il2.Is<Stimulator>(med) || Il2.Is<Drugs>(med)
                     || !Treats(med, effect) || !CoversBleedAfterHp(med, effect, missing))
                 {
                     continue;

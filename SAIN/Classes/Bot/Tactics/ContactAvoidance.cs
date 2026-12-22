@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using Comfort.Common;
@@ -707,7 +708,7 @@ public sealed class ContactAvoidance
         }
         var group = bot.BotOwner?.BotsGroup;
         var other = enemy.EnemyPlayer?.AIData?.BotOwner;
-        return group == null || other == null || !ReferenceEquals(group, other.BotsGroup) && !group.Contains(other);
+        return group == null || other == null || !Il2.Same(group, other.BotsGroup) && !group.Contains(other);
     }
 
     private static bool ImmediateThreat(BotComponent bot, Enemy enemy) =>
@@ -784,7 +785,7 @@ public sealed class ContactAvoidance
         }
         foreach (var slot in FightingSlots)
         {
-            if (equipment.GetSlot(slot)?.ContainedItem is Weapon gun && WeaponLog.HasUsableRounds(bot.Player, gun, threshold + 1))
+            if (Il2.Is<Weapon>(equipment.GetSlot(slot)?.ContainedItem, out var gun) && WeaponLog.HasUsableRounds(bot.Player, gun, threshold + 1))
             {
                 return false;
             }
@@ -824,7 +825,7 @@ public sealed class ContactAvoidance
         {
             foreach (var slot in CargoSlots)
             {
-                if (equipment.GetSlot(slot)?.ContainedItem is not CompoundItem container)
+                if (!Il2.Is<CompoundItem>(equipment.GetSlot(slot)?.ContainedItem, out var container))
                 {
                     continue;
                 }

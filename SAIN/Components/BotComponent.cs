@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,6 +30,11 @@ namespace SAIN.Components;
 
 public class BotComponent : BotComponentBase, ISPlayer
 {
+#if SPT5
+    public BotComponent(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     public Vector3 NavMeshPosition
     {
         get { return Transform.NavData.Position; }
@@ -449,7 +455,7 @@ public class BotComponent : BotComponentBase, ISPlayer
             try
             {
                 BotOwner.LookSensor.MaxShootDist = float.MaxValue;
-                if (BotOwner.AIData is AIData aiData)
+                if (Il2.Is<AIData>(BotOwner.AIData, out var aiData))
                 {
                     aiData.IsNoOffsetShooting = false;
                 }
@@ -595,7 +601,11 @@ public class BotComponent : BotComponentBase, ISPlayer
 
         if (BotOwner != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<EFT.EBotState>>(BotOwner, "OnBotStateChange", BotOwner.remove_OnBotStateChange, ResetBot);
+#else
             BotOwner.OnBotStateChange -= ResetBot;
+#endif
         }
 
         Destroy(this);

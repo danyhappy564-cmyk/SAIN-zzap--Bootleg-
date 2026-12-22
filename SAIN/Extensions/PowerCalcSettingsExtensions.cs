@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using EFT;
 using EFT.InventoryLogic;
@@ -40,7 +41,7 @@ public static class PowerCalcSettingsExtensions
         power += settings.RolePower(playerComponent.Player.Profile.Info.Settings.Role);
         power += settings.ArmorPower(playerComponent.Player);
 
-        if (playerComponent.Player.AIData is AIData aiData)
+        if (Il2.Is<AIData>(playerComponent.Player.AIData, out var aiData))
         {
             aiData.PowerOfEquipment = power;
         }

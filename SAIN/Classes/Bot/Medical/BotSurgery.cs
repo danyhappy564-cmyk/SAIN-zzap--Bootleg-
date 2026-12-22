@@ -1,4 +1,5 @@
-﻿using SAIN.Components;
+﻿using SAIN.Helpers;
+using SAIN.Components;
 using SAIN.Preset.Shared.Models.Preset.Personalities;
 using SAIN.SAINComponent.Classes.EnemyClasses;
 using SAIN.SAINComponent.Classes.Tactics;
@@ -40,12 +41,12 @@ public class BotSurgery : BotBase
             _gunBackSince = -1f;
             return;
         }
-        if (Player.HandsController is EFT.IMedsController)
+        if (Il2.Is<EFT.IMedsController>(Player.HandsController))
         {
             _medsSeen = true;
         }
         bool gunBack = _medsSeen
-            && Player.HandsController is EFT.Player.FirearmController
+            && Il2.Is<EFT.Player.FirearmController>(Player.HandsController)
             && BotOwner.WeaponManager?.Selector?.IsWeaponReady == true
             && !medecine.FirstAid.Using
             && !medecine.Stimulators.Using;

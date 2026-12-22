@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using SAIN.Preset.Shared.BotSettings.SAINSettings.Categories;
 using SAIN.Components;
 using SAIN.Preset.Shared.Enums;
@@ -116,7 +117,7 @@ public sealed class DiamondStepper(BotComponent bot, string owner)
         // 2026-10-20 (user, 2nd sim: "steps the diamond while still healing instead of cancelling and shooting"): Medecine.Using
         // goes false when the heal is cancelled or times out, but the meds stay in the hands for the put-away (0.6 s wait + outro)
         // - no stepping while anything but the gun is out of the meds controller either.
-        if (Bot.Player.IsInPronePose || Bot.BotOwner.Medecine?.Using == true || Bot.Player.HandsController is IMedsController)
+        if (Bot.Player.IsInPronePose || Bot.BotOwner.Medecine?.Using == true || Il2.Is<IMedsController>(Bot.Player.HandsController))
         {
             return Stop("proneOrHealing");
         }
@@ -610,7 +611,7 @@ public sealed class DiamondStepper(BotComponent bot, string owner)
         for (int i = 0; i < group.MembersCount; i++)
         {
             var mate = group.Member(i);
-            if (mate == null || mate == Bot.BotOwner || mate.IsDead || mate.GetPlayer == null)
+            if (mate == null || Il2.Same(mate, Bot.BotOwner) || mate.IsDead || mate.GetPlayer == null)
             {
                 continue;
             }

@@ -11,6 +11,12 @@ using Systems.Effects;
 #endif
 using UnityEngine;
 
+#if SPT5
+using DecalTextures = Il2CppSystem.Collections.Generic.Dictionary<UnityEngine.Renderer, UnityEngine.RenderTexture>;
+#else
+using DecalTextures = System.Collections.Generic.Dictionary<UnityEngine.Renderer, UnityEngine.RenderTexture>;
+#endif
+
 namespace SAIN.SAINComponent.Classes.Tactics;
 
 /// <summary>
@@ -28,8 +34,13 @@ public static class CorpseDecalRelease
     private const int POOL_KEEP = 128;
 
     // Resolved on first use; if EFT renamed a field the feature switches itself off with one warning instead of throwing every tick.
+#if SPT5
+    private static readonly System.Func<TextureDecalsPainter, DecalTextures> _renderersRef = painter => painter._renderers;
+    private static readonly System.Func<TextureDecalsPainter, ObjectPool<RenderTexture>> _poolRef = painter => painter._texturesPool;
+#else
     private static AccessTools.FieldRef<TextureDecalsPainter, Dictionary<Renderer, RenderTexture>> _renderersRef;
     private static AccessTools.FieldRef<TextureDecalsPainter, ObjectPool<RenderTexture>> _poolRef;
+#endif
     private static bool _resolved;
     private static bool _broken;
 
@@ -42,8 +53,10 @@ public static class CorpseDecalRelease
         _resolved = true;
         try
         {
+#if !SPT5
             _renderersRef = AccessTools.FieldRefAccess<TextureDecalsPainter, Dictionary<Renderer, RenderTexture>>("_renderers");
             _poolRef = AccessTools.FieldRefAccess<TextureDecalsPainter, ObjectPool<RenderTexture>>("_texturesPool");
+#endif
         }
         catch (System.Exception ex)
         {
@@ -85,7 +98,7 @@ public static class CorpseDecalRelease
         {
             return;
         }
-        Dictionary<Renderer, RenderTexture> renderers = _renderersRef(painter);
+        DecalTextures renderers = _renderersRef(painter);
         ObjectPool<RenderTexture> pool = _poolRef(painter);
         if (renderers == null || pool == null || renderers.Count == 0)
         {
@@ -103,7 +116,7 @@ public static class CorpseDecalRelease
         }
     }
 
-    private static void Scan(Dictionary<Renderer, RenderTexture> renderers, ObjectPool<RenderTexture> pool, float time, float delay)
+    private static void Scan(DecalTextures renderers, ObjectPool<RenderTexture> pool, float time, float delay)
     {
         _release.Clear();
         foreach (var kv in renderers)

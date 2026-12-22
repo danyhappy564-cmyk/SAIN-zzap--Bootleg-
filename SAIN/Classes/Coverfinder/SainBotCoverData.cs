@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SAIN.Helpers;
+using System.Collections.Generic;
 using EFT.Interactive;
 using UnityEngine;
 
@@ -20,7 +21,7 @@ public class SainBotCoverData()
     {
         ClearColliderArray(_preAllocatedColliderArray);
 
-        int hits = Physics.OverlapBoxNonAlloc(
+        int hits = GameArrays.OverlapBox(
             parameters.origin,
             parameters.halfExtents,
             _preAllocatedColliderArray,

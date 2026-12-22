@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -92,7 +93,7 @@ public class FlashLightClass(PlayerComponent component) : PlayerComponentBase(co
         }
 
         // Get the firearmsController for the player, this will be their IsCurrentEnemy weapon
-        Player.FirearmController firearmController = player.HandsController as Player.FirearmController;
+        Player.FirearmController firearmController = Il2.As<Player.FirearmController>(player.HandsController);
         if (firearmController == null)
         {
 #if DEBUG
@@ -115,7 +116,7 @@ public class FlashLightClass(PlayerComponent component) : PlayerComponentBase(co
         // Loop through all of the tacticalComboVisualControllers, then its modes, then that modes children, and look for a light
         foreach (TacticalComboVisualController tacticalComboVisualController in TacticalDevices)
         {
-            List<Transform> tacticalModes = _tacticalModesField(tacticalComboVisualController);
+            var tacticalModes = _tacticalModesField(tacticalComboVisualController);
             foreach (var mode in tacticalModes)
             {
                 // Skip disabled modes
@@ -180,6 +181,11 @@ public class FlashLightClass(PlayerComponent component) : PlayerComponentBase(co
 
     public DeviceMode ActiveModes { get; set; }
 
+#if SPT5
+    private static readonly System.Func<TacticalComboVisualController, Il2CppSystem.Collections.Generic.List<Transform>> _tacticalModesField = controller =>
+        controller._ligthbeamsTransforms;
+#else
     private static readonly AccessTools.FieldRef<TacticalComboVisualController, List<Transform>> _tacticalModesField =
         AccessTools.FieldRefAccess<TacticalComboVisualController, List<Transform>>("_ligthbeamsTransforms");
+#endif
 }

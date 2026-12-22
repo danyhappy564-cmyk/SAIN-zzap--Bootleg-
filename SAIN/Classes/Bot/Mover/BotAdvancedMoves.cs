@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -726,7 +727,7 @@ public static class BotAdvancedMoves
     {
         try
         {
-            if (player.MovementContext?.CurrentState is JumpPlayerState jump && jump._initialMagnitude < SLIDE_JUMP_SPEED - 0.1f)
+            if (Il2.Is<JumpPlayerState>(player.MovementContext?.CurrentState, out var jump) && jump._initialMagnitude < SLIDE_JUMP_SPEED - 0.1f)
             {
                 jump._initialNormalizedDirection = dir;
                 jump._initialMagnitude = SLIDE_JUMP_SPEED;
@@ -1120,7 +1121,7 @@ public static class BotAdvancedMoves
         }
         // Meds out or being used (sim-H w001: a dying bot dove with the first-aid kit in its hands, decision FirstAid) - no slide/dive
         // in the middle of healing (user 11-30 "막고").
-        if (player.HandsController is IMedsController || player.AIData?.BotOwner?.Medecine?.Using == true)
+        if (Il2.Is<IMedsController>(player.HandsController) || player.AIData?.BotOwner?.Medecine?.Using == true)
         {
             Skip(bot, dive ? "dive.meds" : "slide.meds", "meds in hands / healing", player);
             return false;
@@ -1210,7 +1211,7 @@ public static class BotAdvancedMoves
                 sb.Append(" body=").Append(Vector3.SignedAngle(Flat(player.Transform.forward), dir, Vector3.up).ToString("0"));
                 sb.Append(" look=").Append(Vector3.SignedAngle(Flat(player.LookDirection), dir, Vector3.up).ToString("0"));
             }
-            sb.Append(" hands=").Append(player.HandsController?.GetType().Name ?? "-");
+            sb.Append(" hands=").Append(Il2.TypeName(player.HandsController) ?? "-");
             if (Settings?.TestModeAlways == true) sb.Append(" TEST100");
             return sb.ToString();
         }
@@ -1442,7 +1443,7 @@ public static class BotAdvancedMoves
         {
             bot?.Mover?.Prone?.SetProne(true);
             MovementContext mc = player.MovementContext;
-            if (!mc.IsInPronePose && mc.CurrentState is MovementState state)
+            if (!mc.IsInPronePose && Il2.Is<MovementState>(mc.CurrentState, out var state))
             {
                 state.Prone();
             }
@@ -1795,7 +1796,7 @@ public static class BotAdvancedMoves
             return $"| at {since:0.00}s pelvisUp={Vector3.Dot(pelvis.up, Vector3.up):0.00} pelvisRight={Vector3.Dot(pelvis.right, Vector3.up):0.00} "
                 + $"clipFrame-vs-body={Vector3.SignedAngle(bodyFwd, charFwd, Vector3.up):0} pelvis-vs-body={Vector3.SignedAngle(bodyFwd, pelvisFwd, Vector3.up):0} "
                 + $"slideDir-vs-body={Vector3.SignedAngle(bodyFwd, move.Direction, Vector3.up):0} state={mc.CurrentState?.Name} v={player.Velocity.magnitude:0.0} "
-                + $"visible={player.IsVisible} cam={camDist:0}m hands={player.HandsController?.GetType().Name}";
+                + $"visible={player.IsVisible} cam={camDist:0}m hands={Il2.TypeName(player.HandsController)}";
         }
         catch (Exception ex)
         {

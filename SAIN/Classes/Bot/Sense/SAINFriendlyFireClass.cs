@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using SAIN.Components;
 using SAIN.Preset.Shared.Enums;
@@ -134,7 +135,7 @@ public class SAINFriendlyFireClass : BotComponentClassBase
         Vector3 dir = direction.normalized;
         foreach (var member in members.Values)
         {
-            if (member == null || ReferenceEquals(member, bot) || member.IsDead || member.Player == null)
+            if (member == null || Il2.Same(member, bot) || member.IsDead || member.Player == null)
             {
                 continue;
             }
@@ -165,7 +166,7 @@ public class SAINFriendlyFireClass : BotComponentClassBase
     private static int SphereCastNonAlloc(Vector3 weaponFirePort, float targetDistance, Vector3 weaponPointDirection)
     {
         const float sphereCastRadius = 0.2f;
-        return Physics.SphereCastNonAlloc(
+        return GameArrays.SphereCast(
             weaponFirePort,
             sphereCastRadius,
             weaponPointDirection,

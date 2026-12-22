@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using EFT.InventoryLogic;
 using SAIN.Components;
@@ -20,7 +21,7 @@ public class Firemode
             _nextSwapTime = Time.time + _swapFreq;
             Player player = bot.Player;
             if (
-                player.HandsController is Player.FirearmController firearmController
+                Il2.Is<Player.FirearmController>(player.HandsController, out var firearmController)
                 && (firearmController.IsInReloadOperation() || firearmController.IsInInteraction())
             )
             {

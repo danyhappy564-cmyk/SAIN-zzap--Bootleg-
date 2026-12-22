@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -455,7 +456,7 @@ public static class SimLabOddity
         for (int i = 0; i < group.MembersCount; i++)
         {
             var mate = group.Member(i);
-            if (mate == null || mate == owner || mate.IsDead || mate.GetPlayer == null)
+            if (mate == null || Il2.Same(mate, owner) || mate.IsDead || mate.GetPlayer == null)
             {
                 continue;
             }
@@ -496,7 +497,7 @@ public static class SimLabOddity
             if (kind == "noShoot")
             {
                 var owner = bot.BotOwner;
-                extra = $" hands={player.HandsController?.GetType().Name} canShootByState={owner?.ShootData?.CanShootByState}"
+                extra = $" hands={Il2.TypeName(player.HandsController)} canShootByState={owner?.ShootData?.CanShootByState}"
                     + $" aimStatus={bot.Aim?.AimStatus} friendlyFire={bot.FriendlyFire?.FriendlyFireStatus}";
             }
             RaidJournal.Line($"[Oddity] {kind} [{player.Profile?.Nickname}] [{bot.Info.Personality}] {decision}/{reason} layer={layer} enemy={enemyDist:0.0}m visible={visible} angle={angle:0} speed={speed:0.0} bullets={bullets} for {seconds:0}s at ({player.Position.x:0},{player.Position.y:0},{player.Position.z:0}){extra} | state: {SimLabSceneMark.Describe(player)}");

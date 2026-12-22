@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
@@ -68,7 +69,7 @@ public static class CorpseCleanup
             string weaponId = null;
             try
             {
-                weaponId = player.HandsController?.Item is EFT.InventoryLogic.Weapon w ? w.Id : null;
+                weaponId = Il2.Is<EFT.InventoryLogic.Weapon>(player.HandsController?.Item, out var w) ? w.Id : null;
             }
             catch
             {
@@ -211,8 +212,10 @@ public static class CorpseCleanup
 
     public static int Deleted { get; private set; }
 
+#if !SPT5
     private static readonly AccessTools.FieldRef<GameWorld, System.Action<IKillable>> _onLootItemDestroyed =
         AccessTools.FieldRefAccess<GameWorld, System.Action<IKillable>>("_onLootItemDestroyed");
+#endif
 
     private static bool TryDelete(Player player)
     {
@@ -228,7 +231,11 @@ public static class CorpseCleanup
             // disposed body - stop the corpse's coroutines first.
             corpse.StopAllCoroutines();
             // GameWorld.DestroyLoot(IKillable) minus the final loot.Kill() (= return to pool).
+#if SPT5
+            world.OnLootItemDestroyedField?.Invoke(corpse.Cast<IKillable>());
+#else
             _onLootItemDestroyed(world)?.Invoke(corpse);
+#endif
             world.LootList.Remove(corpse);
             if (corpse.ItemOwner != null)
             {
@@ -292,7 +299,7 @@ public static class CorpseCleanup
                 for (int i = 0; i < list.Count; i++)
                 {
                     object waypoint = list[i];
-                    if (!ReferenceEquals(Traverse.Create(waypoint).Field("Target").GetValue(), corpse))
+                    if (!Il2.Same(Traverse.Create(waypoint).Field("Target").GetValue(), corpse))
                     {
                         continue;
                     }
@@ -362,8 +369,10 @@ public static class CorpseCleanup
     // 04:55 sim (DynamicMaps CorpseMarkerProvider error when the map was opened): the destroyed body stayed in GameWorld's
     // player lists (RegisteredPlayers, _allPlayersEverExisted), and other mods reading Player.Position from them hit the
     // destroyed transform. Take it out of those lists first (what EFT does when a bot despawns).
+#if !SPT5
     private static readonly AccessTools.FieldRef<GameWorld, Dictionary<string, Player>> _everExisted =
         AccessTools.FieldRefAccess<GameWorld, Dictionary<string, Player>>("_allPlayersEverExisted");
+#endif
 
     private static void ForgetPlayer(GameWorld world, Player player)
     {
@@ -373,7 +382,12 @@ public static class CorpseCleanup
             {
                 world.UnregisterPlayer(player);
             }
+#if SPT5
+            world._allPlayersEverExistedByProfileId?.Remove(player.ProfileId);
+            world._allPlayersEverExistedByRaidId?.Remove(player.RaidId);
+#else
             _everExisted(world)?.Remove(player.ProfileId);
+#endif
         }
         catch (System.Exception ex)
         {
@@ -397,7 +411,7 @@ public static class CorpseCleanup
             var list = world.LootList;
             for (int i = 0; i < list.Count; i++)
             {
-                if (list[i] is not LootItem loot || loot.ItemId != weaponId)
+                if (!Il2.Is<LootItem>(list[i], out var loot) || loot.ItemId != weaponId)
                 {
                     continue;
                 }

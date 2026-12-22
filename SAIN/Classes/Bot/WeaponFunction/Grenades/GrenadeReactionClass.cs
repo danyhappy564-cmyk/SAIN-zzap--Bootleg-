@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SAIN.Helpers;
+using System.Collections.Generic;
 using System.Reflection;
 using EFT;
 using HarmonyLib;
@@ -13,6 +14,11 @@ namespace SAIN.SAINComponent.Classes.WeaponFunction;
 
 public class GrenadeVelocityTracker : MonoBehaviour
 {
+#if SPT5
+    public GrenadeVelocityTracker(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     public Vector3 Velocity { get; private set; }
     public float VelocityMagnitude { get; private set; }
 
@@ -21,8 +27,16 @@ public class GrenadeVelocityTracker : MonoBehaviour
     public void Awake()
     {
         _grenade = this.GetComponent<Grenade>();
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<Throwable>>(_grenade, "DestroyEvent", _grenade.add_DestroyEvent, GrenadeDestroyed);
+#else
         _grenade.DestroyEvent += GrenadeDestroyed;
+#endif
+#if SPT5
+        _rigidBody = _grenade.Rigidbody;
+#else
         _rigidBody = (Rigidbody)_rigidBodyField.GetValue(_grenade);
+#endif
     }
 
     public void Update()
@@ -51,19 +65,27 @@ public class GrenadeVelocityTracker : MonoBehaviour
 
     static GrenadeVelocityTracker()
     {
+#if !SPT5
         _rigidBodyField = AccessTools.Field(typeof(Throwable), "Rigidbody");
+#endif
     }
 
     private void GrenadeDestroyed(Throwable grenade)
     {
         if (grenade != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<Throwable>>(grenade, "DestroyEvent", grenade.remove_DestroyEvent, GrenadeDestroyed);
+#else
             grenade.DestroyEvent -= GrenadeDestroyed;
+#endif
         }
         Destroy(this);
     }
 
+#if !SPT5
     private static FieldInfo _rigidBodyField;
+#endif
     private float _nextUpdateTime;
 }
 
@@ -209,7 +231,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         foreach (Throwable throwable in grenadeController.ActiveGrenades.Keys)
         {
             if (
-                throwable is not Grenade grenade
+                !Il2.Is<Grenade>(throwable, out var grenade)
                 || grenade.ProfileId == Bot.ProfileId
                 || !IsCsGasGrenade(grenade)
                 || EnemyGrenadesList.ContainsKey(grenade)
@@ -225,7 +247,11 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
                 grenade,
                 new GrenadeTrackerClass(Bot, grenade, grenade.transform.position, GetReactionTime(), RollWillNotice())
             );
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<Throwable>>(grenade, "DestroyEvent", grenade.add_DestroyEvent, RemoveGrenade);
+#else
             grenade.DestroyEvent += RemoveGrenade;
+#endif
         }
     }
 
@@ -533,7 +559,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         {
             return IsBlackDivision || tracker.TimeSinceThrown >= GAS_DODGE_WINDOW;
         }
-        return tracker.Grenade is SmokeGrenade
+        return Il2.Is<SmokeGrenade>(tracker.Grenade)
             || tracker.Grenade.GrenadeSettings.CollisionSound == GrenadeSettings.CollisionSounds.smoke;
     }
 
@@ -606,7 +632,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     /// </summary>
     private static bool IsCsGasGrenade(Grenade grenade)
     {
-        return grenade is SmokeGrenade && grenade.GrenadeSettings.CollisionSound != GrenadeSettings.CollisionSounds.smoke;
+        return Il2.Is<SmokeGrenade>(grenade) && grenade.GrenadeSettings.CollisionSound != GrenadeSettings.CollisionSounds.smoke;
     }
 
     private EGrenadeReaction GetReaction()
@@ -644,7 +670,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         // IsCsGasGrenade's specific combination gets the dodge+exposure handling above by design;
         // falling into the frag-panic path below for anything SmokeGrenade-based is exactly the bug
         // class this whole feature exists to avoid.
-        if (DangerGrenade.Grenade is SmokeGrenade)
+        if (Il2.Is<SmokeGrenade>(DangerGrenade.Grenade))
         {
             return EGrenadeReaction.None;
         }
@@ -766,7 +792,11 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         {
             if (tracker?.Grenade != null)
             {
+#if SPT5
+                NativeEvents.Remove<Il2CppSystem.Action<Throwable>>(tracker.Grenade, "DestroyEvent", tracker.Grenade.remove_DestroyEvent, RemoveGrenade);
+#else
                 tracker.Grenade.DestroyEvent -= RemoveGrenade;
+#endif
             }
         }
 
@@ -780,7 +810,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         {
             // zzap: remember our own grenade (fuse timing, never walk into it).
             SAIN.SAINComponent.Classes.Tactics.OwnGrenadeTracker.Add(profileId, grenade, dangerPoint);
-            if (_ownGrenades.Count < 4 && !IsCsGasGrenade(grenade) && grenade is not SmokeGrenade)
+            if (_ownGrenades.Count < 4 && !IsCsGasGrenade(grenade) && !Il2.Is<SmokeGrenade>(grenade))
             {
                 _ownGrenades.Add(new OwnGrenade { Grenade = grenade, ThrowTime = Time.time });
             }
@@ -804,7 +834,11 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         if (!EnemyGrenadesList.ContainsKey(grenade) && (throwerIsKnownAndClose || landingNearMe))
         {
             EnemyGrenadesList.Add(grenade, new GrenadeTrackerClass(Bot, grenade, dangerPoint, GetReactionTime(), RollWillNotice()));
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<Throwable>>(grenade, "DestroyEvent", grenade.add_DestroyEvent, RemoveGrenade);
+#else
             grenade.DestroyEvent += RemoveGrenade;
+#endif
             return;
         }
         BotOwner.BewareGrenade.AddGrenadeDanger(dangerPoint, grenade);
@@ -830,7 +864,11 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     {
         if (grenade != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<Throwable>>(grenade, "DestroyEvent", grenade.remove_DestroyEvent, RemoveGrenade);
+#else
             grenade.DestroyEvent -= RemoveGrenade;
+#endif
             EnemyGrenadesList.Remove(grenade);
         }
         // Confirms the tracker actually gets cleaned up when the grenade object is destroyed - if a

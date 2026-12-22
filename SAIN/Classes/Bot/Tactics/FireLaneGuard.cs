@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using EFT;
 using SAIN.Components;
@@ -122,7 +123,7 @@ public static class FireLaneGuard
         Vector3 next = chest + dir * 1f;
         foreach (var member in members.Values)
         {
-            if (member == null || ReferenceEquals(member, bot) || member.IsDead || member.Player?.HealthController?.IsAlive != true)
+            if (member == null || Il2.Same(member, bot) || member.IsDead || member.Player?.HealthController?.IsAlive != true)
             {
                 continue;
             }

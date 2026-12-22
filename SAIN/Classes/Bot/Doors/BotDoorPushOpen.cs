@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Reflection;
 using EFT;
@@ -28,7 +29,7 @@ public static class BotDoorPushOpen
     public static void Begin(WorldInteractiveObject obj, EDoorState state)
     {
         Active = false;
-        if (state != EDoorState.Open || !Enabled || obj is not Door door || BotDoorBreacher.IsSliding(door) || door.InteractingPlayer is not Player player)
+        if (state != EDoorState.Open || !Enabled || !Il2.Is<Door>(obj, out var door) || BotDoorBreacher.IsSliding(door) || !Il2.Is<Player>(door.InteractingPlayer, out var player))
         {
             return;
         }

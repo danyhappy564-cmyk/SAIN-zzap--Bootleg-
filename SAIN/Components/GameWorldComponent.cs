@@ -13,6 +13,11 @@ namespace SAIN.Components;
 
 public class GameWorldComponent : MonoBehaviour
 {
+#if SPT5
+    public GameWorldComponent(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     public static bool TryGetPlayerComponent(IPlayer Player, out PlayerComponent PlayerComponent)
     {
         if (Player == null)
@@ -292,7 +297,11 @@ public class GameWorldComponent : MonoBehaviour
         Location = new LocationClass(this);
         ExtractFinder = this.GetOrAddComponent<Extract.ExtractFinderComponent>();
         JobManager = new JobManager(this);
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action>(null, "OnDispose", GameWorld.add_OnDispose, DestroyComponent);
+#else
         GameWorld.OnDispose += DestroyComponent;
+#endif
 
         try
         {
@@ -346,7 +355,12 @@ public class GameWorldComponent : MonoBehaviour
 
         StopAllCoroutines();
         Instance = null;
+#if SPT5
+        NativeEvents.Remove<Il2CppSystem.Action>(null, "OnDispose", GameWorld.remove_OnDispose, DestroyComponent);
+#else
         GameWorld.OnDispose -= DestroyComponent;
+#endif
+        GameTables.ClearRaid();
         Destroy(this);
         //Logger.LogDebug("SAIN GameWorld Destroyed.");
     }

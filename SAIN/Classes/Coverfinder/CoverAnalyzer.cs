@@ -1,4 +1,5 @@
-﻿using Comfort.Common;
+﻿using SAIN.Helpers;
+using Comfort.Common;
 using EFT;
 using SAIN.Components;
 using SAIN.Components.CoverFinder;
@@ -320,7 +321,7 @@ public class CoverAnalyzer(BotComponent bot) : BotBase(bot)
             _playerColliderArray[i] = null;
         }
 
-        Physics.OverlapSphereNonAlloc(point, radius, _playerColliderArray, LayersMaskController.PlayerMask);
+        GameArrays.OverlapSphere(point, radius, _playerColliderArray, LayersMaskController.PlayerMask);
 
         int count = 0;
         Collider foundCollider = null;

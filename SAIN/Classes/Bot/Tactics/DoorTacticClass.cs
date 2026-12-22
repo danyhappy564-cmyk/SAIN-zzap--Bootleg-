@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using SAIN.Preset.Shared.BotSettings.SAINSettings.Categories;
 using System.Collections.Generic;
 using Comfort.Common;
@@ -1056,7 +1057,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         {
             foreach (var m in members.Values)
             {
-                if (m != null && !ReferenceEquals(m, Bot) && !m.IsDead && (m.Position - geo.Center).magnitude < 15f)
+                if (m != null && !Il2.Same(m, Bot) && !m.IsDead && (m.Position - geo.Center).magnitude < 15f)
                 {
                     mates++;
                 }
@@ -1532,7 +1533,7 @@ public partial class DoorTacticClass : BotComponentClassBase
                 }
                 // Field test: the heal sometimes went through ("just healed"). Cancel the moment the item is in
                 // hands (the sound has played by then), hard cap as a fallback.
-                bool medsOut = Player.HandsController is IMedsController && stepTime > 0.1f;
+                bool medsOut = Il2.Is<IMedsController>(Player.HandsController) && stepTime > 0.1f;
                 if (medsOut || stepTime > (_fakeStimRunning ? FAKE_STIM_SHOW_TIME : FAKE_HEAL_SHOW_TIME))
                 {
                     SetStep(EStep.FakeHealCancel, medsOut ? "medsInHands" : _fakeStimRunning ? "fakeStimShown" : "fakeHealShown");
@@ -1605,7 +1606,7 @@ public partial class DoorTacticClass : BotComponentClassBase
                 // Right after a fake the weapon is still coming back up - give the grenade manager a moment
                 // (2026-09-29 log: 1.5s wasn't enough, the real throw fell through to "no grenade, dash anyway").
                 var nadeManager = BotOwner.WeaponManager?.Grenades;
-                if (stepTime < 3f && nadeManager != null && (!nadeManager.ReadyToThrow || Player.HandsController is IGrenadeController))
+                if (stepTime < 3f && nadeManager != null && (!nadeManager.ReadyToThrow || Il2.Is<IGrenadeController>(Player.HandsController)))
                 {
                     break;
                 }
@@ -1767,7 +1768,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         {
             foreach (var member in members.Values)
             {
-                if (member == null || ReferenceEquals(member, Bot) || member.IsDead)
+                if (member == null || Il2.Same(member, Bot) || member.IsDead)
                 {
                     continue;
                 }
@@ -1797,7 +1798,11 @@ public partial class DoorTacticClass : BotComponentClassBase
             {
                 continue;
             }
+#if SPT5
+            data.GrenadeType = new();
+#else
             data.GrenadeType = null;
+#endif
             grenades.SetThrowParams(nade);
             if (grenades.SetThrowData(data) && grenades.DoThrow())
             {
@@ -2395,7 +2400,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         {
             return false;
         }
-        if (Player.HandsController is not IGrenadeController)
+        if (!Il2.Is<IGrenadeController>(Player.HandsController))
         {
             return true;
         }
@@ -2558,7 +2563,7 @@ public partial class DoorTacticClass : BotComponentClassBase
     /// </summary>
     private void ForceRestoreWeapon()
     {
-        if (!Alive() || Player.HandsController is not IGrenadeController)
+        if (!Alive() || !Il2.Is<IGrenadeController>(Player.HandsController))
         {
             return;
         }
@@ -2581,7 +2586,7 @@ public partial class DoorTacticClass : BotComponentClassBase
                 1f,
                 () =>
                 {
-                    if (Alive() && Player.HandsController is IGrenadeController && !weaponManager.Grenades.ThrowindNow)
+                    if (Alive() && Il2.Is<IGrenadeController>(Player.HandsController) && !weaponManager.Grenades.ThrowindNow)
                     {
                         if (LogOn) Log($"{Who()} retry put away grenade: TakePrevWeapon={weaponManager.Selector.TakePrevWeapon()}");
                     }
@@ -2648,7 +2653,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         {
             foreach (var member in members.Values)
             {
-                if (member == null || ReferenceEquals(member, Bot) || member.IsDead)
+                if (member == null || Il2.Same(member, Bot) || member.IsDead)
                 {
                     continue;
                 }
@@ -2807,7 +2812,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         }
         foreach (var member in members.Values)
         {
-            if (member == null || ReferenceEquals(member, Bot) || member.IsDead || member.DoorTactic == null || member.DoorTactic.Active)
+            if (member == null || Il2.Same(member, Bot) || member.IsDead || member.DoorTactic == null || member.DoorTactic.Active)
             {
                 continue;
             }
@@ -3141,7 +3146,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         _retreatUntil = time + 3f;
         if (LogOn) Log(
             $"{Who()} EMERGENCY RETREAT: enemy {(enemy.IsVisible ? "visible" : "heard")} at "
-                + $"{HorizontalDistance(known.Value, Bot.Position):0.0}m while gun not ready (hands={Player.HandsController?.GetType().Name})"
+                + $"{HorizontalDistance(known.Value, Bot.Position):0.0}m while gun not ready (hands={Il2.TypeName(Player.HandsController)})"
         );
         TacticDiagnostics.Count("emergencyRetreat.start");
         CancelFakeHeal("emergencyRetreat");
@@ -3158,7 +3163,7 @@ public partial class DoorTacticClass : BotComponentClassBase
         {
             return false;
         }
-        if (Player.HandsController is IGrenadeController || Player.HandsController is IMedsController)
+        if (Il2.Is<IGrenadeController>(Player.HandsController) || Il2.Is<IMedsController>(Player.HandsController))
         {
             return false;
         }
@@ -3275,7 +3280,11 @@ public partial class DoorTacticClass : BotComponentClassBase
     {
         if (Player != null)
         {
+#if SPT5
+            NativeEvents.Add<EFT.OnPlayerDead>(Player, "OnPlayerDead", Player.add_OnPlayerDead, OnOwnDeath);
+#else
             Player.OnPlayerDead += OnOwnDeath;
+#endif
         }
         base.Init();
     }
@@ -3289,7 +3298,11 @@ public partial class DoorTacticClass : BotComponentClassBase
         {
             if (player != null)
             {
+#if SPT5
+                NativeEvents.Remove<EFT.OnPlayerDead>(player, "OnPlayerDead", player.remove_OnPlayerDead, OnOwnDeath);
+#else
                 player.OnPlayerDead -= OnOwnDeath;
+#endif
                 // Clear any movement input (diamond step / SAIN mover) left from the last frame alive.
                 player.Move(Vector2.zero);
                 player.EnableSprint(false);
@@ -3350,7 +3363,11 @@ public partial class DoorTacticClass : BotComponentClassBase
     {
         if (Player != null)
         {
+#if SPT5
+            NativeEvents.Remove<EFT.OnPlayerDead>(Player, "OnPlayerDead", Player.remove_OnPlayerDead, OnOwnDeath);
+#else
             Player.OnPlayerDead -= OnOwnDeath;
+#endif
         }
         if (_session != null)
         {

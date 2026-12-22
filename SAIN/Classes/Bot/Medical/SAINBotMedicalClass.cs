@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SAIN.Helpers;
+using System.Collections.Generic;
 using EFT;
 using EFT.Ballistics;
 using EFT.HealthSystem;
@@ -97,7 +98,7 @@ public class SAINBotMedicalClass : BotComponentClassBase
 
     public void OnHealthEffectStarted(IHealthEffect obj)
     {
-        if (obj is IFracture)
+        if (Il2.Is<IFracture>(obj))
         {
             EBodyPart bodyPart = obj.BodyPart;
             if (bodyPart - EBodyPart.LeftArm <= 1)
@@ -181,8 +182,16 @@ public class SAINBotMedicalClass : BotComponentClassBase
 
     public override void Init()
     {
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<DamageInfo, EBodyPart, float>>(Player, "BeingHitAction", Player.add_BeingHitAction, GetHit);
+#else
         Player.BeingHitAction += GetHit;
+#endif
+#if SPT5
+        NativeEvents.Add<Il2CppSystem.Action<EFT.BotOwner>>(BotOwner.Medecine.FirstAid, "OnEndApply", BotOwner.Medecine.FirstAid.add_OnEndApply, FindHealingItems);
+#else
         BotOwner.Medecine.FirstAid.OnEndApply += FindHealingItems;
+#endif
         FindHealingItems(BotOwner);
         Surgery.Init();
         HitReaction.Init();
@@ -202,12 +211,20 @@ public class SAINBotMedicalClass : BotComponentClassBase
     {
         if (BotOwner != null && BotOwner.Medecine?.FirstAid != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<EFT.BotOwner>>(BotOwner.Medecine.FirstAid, "OnEndApply", BotOwner.Medecine.FirstAid.remove_OnEndApply, FindHealingItems);
+#else
             BotOwner.Medecine.FirstAid.OnEndApply -= FindHealingItems;
+#endif
         }
 
         if (Player != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<DamageInfo, EBodyPart, float>>(Player, "BeingHitAction", Player.remove_BeingHitAction, GetHit);
+#else
             Player.BeingHitAction -= GetHit;
+#endif
         }
 
         Surgery?.Dispose();

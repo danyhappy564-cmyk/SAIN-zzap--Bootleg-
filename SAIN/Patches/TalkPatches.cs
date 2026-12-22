@@ -41,7 +41,11 @@ public class PlayerHurtPatch : ModulePatch
             return;
         }
 
+#if SPT5
+        __instance.Speaker?.Play(EPhraseTrigger.OnBeingHurt, __instance.HealthStatus, true, new());
+#else
         __instance.Speaker?.Play(EPhraseTrigger.OnBeingHurt, __instance.HealthStatus, true, null);
+#endif
     }
 }
 
@@ -148,7 +152,12 @@ public class BotTalkManualUpdatePatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // ManualUpdate only jumps on to this one.
+        return AccessTools.Method(typeof(BotTalk), nameof(BotTalk.SayFromQuery));
+#else
         return AccessTools.Method(typeof(BotTalk), nameof(BotTalk.ManualUpdate));
+#endif
     }
 
     [PatchPrefix]

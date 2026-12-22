@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SAIN.Helpers;
+using System;
 using EFT;
 using SAIN.Components;
 using SAIN.Models.Enums;
@@ -453,7 +454,7 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
             && Bot.GoalEnemy == null
             && Bot.Decision.TimeSinceCombatLayer > 25f
             && (BotOwner.Mover.CurrentState != EBotMoverState.NearDoor && !BotOwner.DoorOpener.Interacting) // Door interact animations won't play
-            && (Player.HandsController is Player.FirearmController fireCont && !fireCont.IsInRemoveOperation()); // Gets stuck indefinitely in operation
+            && (Il2.Is<Player.FirearmController>(Player.HandsController, out var fireCont) && !fireCont.IsInRemoveOperation()); // Gets stuck indefinitely in operation
     }
 
     private bool CanSetPatrol()
@@ -470,7 +471,7 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
 
         // Credit to Fontaine, these checks are taken from realism mod's code.
         if (
-            Player.HandsController is Player.FirearmController firearmController
+            Il2.Is<Player.FirearmController>(Player.HandsController, out var firearmController)
             && !firearmController.IsAiming
             && !firearmController.IsInReloadOperation()
             && !firearmController.IsInventoryOpen()

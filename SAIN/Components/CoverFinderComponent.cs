@@ -14,6 +14,11 @@ namespace SAIN.Components.CoverFinder;
 
 public class CoverFinderComponent : BotComponentBase
 {
+#if SPT5
+    public CoverFinderComponent(System.IntPtr pointer)
+        : base(pointer) { }
+#endif
+
     private const float FIND_COVER_INTERVAL = 1f / 10f;
 
     public ECoverFinderStatus CurrentStatus { get; private set; }

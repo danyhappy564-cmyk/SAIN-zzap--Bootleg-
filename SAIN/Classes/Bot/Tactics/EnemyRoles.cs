@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using SAIN.Components;
@@ -236,7 +237,7 @@ public static class EnemyRoles
         {
             foreach (var m in members.Values)
             {
-                if (m == null || ReferenceEquals(m, bot) || m.IsDead || m.GoalEnemy?.EnemyProfileId != enemy.EnemyProfileId)
+                if (m == null || Il2.Same(m, bot) || m.IsDead || m.GoalEnemy?.EnemyProfileId != enemy.EnemyProfileId)
                 {
                     continue;
                 }

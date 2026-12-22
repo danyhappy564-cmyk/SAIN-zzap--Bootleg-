@@ -71,7 +71,22 @@ public class SAINBotLookClass : BotBase
         {
             if (enemy.ShallCheckLook(currentTime, out float deltaTime))
             {
+#if SPT5
+                // 4.1 adds this in VisionDistancePatch (GetAdditionalSensorDistance); here that call is compiled away. EFT compares
+                // the distance with VisibleDist + that extra, so the extra goes on VisibleDist for the length of the check.
+                float visibleDist = lookSensor.VisibleDist;
+                lookSensor.VisibleDist = visibleDist + enemy.Vision._visionDistance.Value;
+                try
+                {
+                    enemy.EnemyInfo.CheckLookEnemy(lookAll, deltaTime);
+                }
+                finally
+                {
+                    lookSensor.VisibleDist = visibleDist;
+                }
+#else
                 enemy.EnemyInfo.CheckLookEnemy(lookAll, deltaTime);
+#endif
                 updated++;
             }
         }

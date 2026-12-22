@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using System.Text;
 using EFT;
@@ -310,7 +311,7 @@ public static class VisibleEnemyUtility
         }
         foreach (var m in members.Values)
         {
-            if (m == null || ReferenceEquals(m, bot) || m.IsDead)
+            if (m == null || Il2.Same(m, bot) || m.IsDead)
             {
                 continue;
             }

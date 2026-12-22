@@ -42,6 +42,7 @@ public class SAINPlugin : BaseUnityPlugin
         Instance = this;
         // Added before Awake like 4.1, where the plugin's own Update ran even when the startup was aborted.
         AddComponent<SAINPluginRunner>();
+        Spt5Types.Register();
         Awake();
     }
 #endif

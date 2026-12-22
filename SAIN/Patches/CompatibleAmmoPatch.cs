@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using EFT;
@@ -60,7 +61,7 @@ public class CompatibleHaveBulletsPatch : ModulePatch
     }
 
     // HaveBullets is read many times a frame: remember the answer per magazine until its next round or the gun changes.
-    private static readonly ConditionalWeakTable<Magazine, Seen> _seen = new();
+    private static readonly GameTable<Magazine, Seen> _seen = new();
 
     [PatchPostfix]
     public static void PatchPostfix(BotWeaponManager __instance, ref bool __result)
@@ -81,7 +82,7 @@ public class CompatibleHaveBulletsPatch : ModulePatch
         }
         var seen = _seen.GetOrCreateValue(mag);
         object round = WeaponLog.NextRound(mag);
-        if (!ReferenceEquals(seen.Round, round) || !ReferenceEquals(seen.Weapon, weapon))
+        if (!Il2.Same(seen.Round, round) || !Il2.Same(seen.Weapon, weapon))
         {
             seen.Round = round;
             seen.Weapon = weapon;

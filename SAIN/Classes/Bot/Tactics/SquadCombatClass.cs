@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using SAIN.Preset.Shared.BotSettings.SAINSettings.Categories;
 using System.Collections.Generic;
 using EFT;
@@ -211,7 +212,7 @@ public class SquadCombatClass : BotComponentClassBase
         _killers.Clear();
         foreach (var member in members.Values)
         {
-            if (member == null || ReferenceEquals(member, Bot))
+            if (member == null || Il2.Same(member, Bot))
             {
                 continue;
             }
@@ -258,7 +259,9 @@ public class SquadCombatClass : BotComponentClassBase
     private string _downedMateAimedAt;
 
     // Player.LastAggressor is protected - read it through a cached field ref; give up quietly if it ever changes.
+#if !SPT5
     private static AccessTools.FieldRef<Player, IPlayer> _lastAggressorRef;
+#endif
     private static bool _lastAggressorFailed;
 
     private static string KillerOf(Player player)
@@ -269,8 +272,12 @@ public class SquadCombatClass : BotComponentClassBase
         }
         try
         {
+#if SPT5
+            return player.LastAggressor?.ProfileId;
+#else
             _lastAggressorRef ??= AccessTools.FieldRefAccess<Player, IPlayer>("LastAggressor");
             return _lastAggressorRef(player)?.ProfileId;
+#endif
         }
         catch (System.Exception ex)
         {
@@ -366,7 +373,7 @@ public class SquadCombatClass : BotComponentClassBase
         reason = string.Empty;
         foreach (var member in Bot.Squad.Members.Values)
         {
-            if (member == null || ReferenceEquals(member, Bot) || member.IsDead)
+            if (member == null || Il2.Same(member, Bot) || member.IsDead)
             {
                 continue;
             }
@@ -449,7 +456,7 @@ public class SquadCombatClass : BotComponentClassBase
         BotComponent engaging = null;
         foreach (var member in Bot.Squad.Members.Values)
         {
-            if (member == null || ReferenceEquals(member, Bot) || member.IsDead)
+            if (member == null || Il2.Same(member, Bot) || member.IsDead)
             {
                 continue;
             }
@@ -797,7 +804,7 @@ public class SquadCombatClass : BotComponentClassBase
         float min = Settings.MinSpacing + SAIN.Components.BotControllerSpace.Classes.PlayerAdaptation.SpacingBonus(Bot, Bot.GoalEnemy);
         foreach (var member in Bot.Squad.Members.Values)
         {
-            if (member == null || ReferenceEquals(member, Bot) || member.IsDead)
+            if (member == null || Il2.Same(member, Bot) || member.IsDead)
             {
                 continue;
             }
@@ -1283,7 +1290,7 @@ public class SquadCombatClass : BotComponentClassBase
             float far = -1f;
             foreach (var m in _maneuverMembers)
             {
-                if (ReferenceEquals(m, flanker))
+                if (Il2.Same(m, flanker))
                 {
                     continue;
                 }
@@ -1297,7 +1304,7 @@ public class SquadCombatClass : BotComponentClassBase
         }
         foreach (var m in _maneuverMembers)
         {
-            if (ReferenceEquals(m, flanker) || ReferenceEquals(m, rear))
+            if (Il2.Same(m, flanker) || Il2.Same(m, rear))
             {
                 continue;
             }

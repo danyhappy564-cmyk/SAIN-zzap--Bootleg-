@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Runtime.CompilerServices;
 using SAIN.Preset.Shared.GlobalSettings;
@@ -56,7 +57,7 @@ public static class SeasonalCover
     {
         try
         {
-            return Physics.OverlapSphereNonAlloc(position + Vector3.up, 0.05f, _overlaps, LayersMaskController.Foliage, QueryTriggerInteraction.Collide) > 0;
+            return GameArrays.OverlapSphere(position + Vector3.up, 0.05f, _overlaps, LayersMaskController.Foliage, QueryTriggerInteraction.Collide) > 0;
         }
         finally
         {

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -286,8 +287,8 @@ public static class SimLabSceneMark
         string decisions = $"combat={d.CurrentCombatDecision} squad={d.CurrentSquadDecision} self={d.CurrentSelfDecision} why={d.EnemyDecisions?.LastReason}";
         float underFireAgo = owner?.Memory != null && owner.Memory.UnderFireTime > 0f ? Time.time - owner.Memory.UnderFireTime : -1f;
         // 10/14 marks #7/#11/#12: what holds the hands (gun / meds / grenade), whether EFT lets it sprint, where the muzzle points
-        string hands = p.HandsController == null ? "none" : p.HandsController is EFT.Player.FirearmController ? "gun"
-            : p.HandsController is IGrenadeController ? "GRENADE" : p.HandsController.GetType().Name.Replace("Controller", "");
+        string hands = p.HandsController == null ? "none" : Il2.Is<EFT.Player.FirearmController>(p.HandsController) ? "gun"
+            : Il2.Is<IGrenadeController>(p.HandsController) ? "GRENADE" : Il2.TypeName(p.HandsController).Replace("Controller", "");
         float pitchUp = Mathf.Asin(Mathf.Clamp(bot.Transform.LookDirection.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
         string gun = $"hands={hands} reloading={owner?.WeaponManager?.Reload?.Reloading == true} meds={owner?.Medecine?.Using == true} "
             + $"shooting={owner?.ShootData?.Shooting == true} aim={bot.Aim?.AimStatus} lookPitch={pitchUp:0}deg light={bot.BotLight?.DevicesText ?? "?"}";
@@ -375,7 +376,11 @@ public static class SimLabSceneMark
     {
         try
         {
+#if SPT5
+            NotificationManager.DisplayMessageNotification(message, ENotificationDurationType.Default, ENotificationIconType.Default, new());
+#else
             NotificationManager.DisplayMessageNotification(message, ENotificationDurationType.Default, ENotificationIconType.Default, null);
+#endif
         }
         catch (Exception)
         {

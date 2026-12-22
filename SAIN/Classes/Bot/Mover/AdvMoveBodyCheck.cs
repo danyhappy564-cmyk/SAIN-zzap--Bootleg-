@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -71,7 +72,7 @@ internal static class AdvMoveBodyCheck
     {
         try
         {
-            Animator animator = (player.BodyAnimatorCommon as AnimationSystem.UnityAnimatorWrapper)?.Animator;
+            Animator animator = Il2.As<AnimationSystem.UnityAnimatorWrapper>(player.BodyAnimatorCommon)?.Animator;
             if (animator == null)
             {
                 return new Result { Ok = false, Detail = "body animator is not a Unity Animator" };

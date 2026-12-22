@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections;
 using System.Collections.Generic;
 using Comfort.Common;
@@ -339,7 +340,7 @@ public class SAINBotUnstuckClass : BotComponentClassBase
         }
         _nextGrenadeHandsCheck = now + 0.5f;
         var wm = BotOwner?.WeaponManager;
-        if (Player.HandsController is not IGrenadeController || wm?.Grenades == null || wm.Grenades.ThrowindNow
+        if (!Il2.Is<IGrenadeController>(Player.HandsController) || wm?.Grenades == null || wm.Grenades.ThrowindNow
             || Bot.Decision.CurrentCombatDecision == SAIN.Preset.Shared.Enums.ECombatDecision.ThrowGrenade
             // DoorTactic shows a grenade on purpose (fake-nade bait) and restores the gun itself
             || Bot.Decision.CurrentCombatDecision == SAIN.Preset.Shared.Enums.ECombatDecision.DoorTactic)
@@ -443,7 +444,7 @@ public class SAINBotUnstuckClass : BotComponentClassBase
         dir.Normalize();
         foreach (var other in Singleton<GameWorld>.Instance.AllAlivePlayersList)
         {
-            if (other == null || ReferenceEquals(other, Player) || !other.HealthController.IsAlive)
+            if (other == null || Il2.Same(other, Player) || !other.HealthController.IsAlive)
             {
                 continue;
             }

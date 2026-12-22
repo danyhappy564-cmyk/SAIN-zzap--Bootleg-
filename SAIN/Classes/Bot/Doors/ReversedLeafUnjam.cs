@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -75,7 +76,7 @@ public static class ReversedLeafUnjam
     {
         for (int i = 0; i < _swings.Count; i++)
         {
-            if (ReferenceEquals(_swings[i].Door, door))
+            if (Il2.Same(_swings[i].Door, door))
             {
                 return true;
             }

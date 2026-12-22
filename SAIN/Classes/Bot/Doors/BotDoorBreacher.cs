@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -91,7 +92,7 @@ public static class BotDoorBreacher
     /// </summary>
     public static bool IsSliding(Door door)
     {
-        return door is SlidingDoor;
+        return Il2.Is<SlidingDoor>(door);
     }
 
     /// <summary>
@@ -194,7 +195,7 @@ public static class BotDoorBreacher
         float until = Time.time + seconds;
         for (int i = 0; i < _jobs.Count; i++)
         {
-            if (ReferenceEquals(_jobs[i].Player, player))
+            if (Il2.Same(_jobs[i].Player, player))
             {
                 _jobs[i] = new Job { Player = player, Until = until };
                 return true;
@@ -233,7 +234,7 @@ public static class BotDoorBreacher
     {
         for (int i = _jobs.Count - 1; i >= 0; i--)
         {
-            if (ReferenceEquals(_jobs[i].Player, player))
+            if (Il2.Same(_jobs[i].Player, player))
             {
                 _jobs.RemoveAt(i);
             }

@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using System.Linq;
 using EFT;
@@ -168,7 +169,7 @@ public sealed class LoadoutProfile
                 Item secure = inventory.Equipment?.GetSlot(EquipmentSlot.SecuredContainer)?.ContainedItem;
                 foreach (Item item in inventory.GetPlayerItems(EPlayerItems.Equipment))
                 {
-                    if (item is ThrowWeap)
+                    if (Il2.Is<ThrowWeap>(item))
                     {
                         Grenades++;
                         if (secure != null && IsInside(item, secure))
@@ -183,7 +184,7 @@ public sealed class LoadoutProfile
                             nadeNames[n] = c + 1;
                         }
                     }
-                    else if (item is MedKit || item.GetItemComponent<MedKitComponent>() != null)
+                    else if (Il2.Is<MedKit>(item) || item.GetItemComponent<MedKitComponent>() != null)
                     {
                         Meds++;
                     }
@@ -241,11 +242,11 @@ public sealed class LoadoutProfile
         for (int depth = 0; depth < 16; depth++)
         {
             Item parent = current.Parent?.Container?.ParentItem;
-            if (parent == null || ReferenceEquals(parent, current))
+            if (parent == null || Il2.Same(parent, current))
             {
                 return false;
             }
-            if (ReferenceEquals(parent, container))
+            if (Il2.Same(parent, container))
             {
                 return true;
             }

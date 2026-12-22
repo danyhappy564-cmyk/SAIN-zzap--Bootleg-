@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using SAIN.Helpers;
+using UnityEngine;
 
 namespace SAIN.SAINComponent.SubComponents.CoverFinder;
 
@@ -47,7 +48,7 @@ public struct SainBotColliderData(Collider collider)
         {
             return this == other;
         }
-        if (obj is Collider collider)
+        if (Il2.Is<Collider>(obj, out var collider))
         {
             return this == collider;
         }

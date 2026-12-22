@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -189,6 +190,11 @@ public class BotSpawnController : BotManagerBase
     {
         bot.OnBotActivated -= OnBotActivated;
 
+#if SPT5
+        // EFT's own hearing off for a SAIN bot (see HearingSensorPatch).
+        bot.BotOwner.HearingSensor?.Dispose();
+#endif
+
         SAINBots.Add(bot);
         if (BotGroup1.Count < BotGroup2.Count)
         {
@@ -219,7 +225,11 @@ public class BotSpawnController : BotManagerBase
     {
         if (!Subscribed)
         {
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<EFT.BotOwner>>(botSpawner, "OnBotRemoved", botSpawner.add_OnBotRemoved, RemoveBot);
+#else
             botSpawner.OnBotRemoved += RemoveBot;
+#endif
             Subscribed = true;
         }
     }
@@ -228,7 +238,11 @@ public class BotSpawnController : BotManagerBase
     {
         if (Subscribed && BotController?.BotSpawner != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action<EFT.BotOwner>>(BotController.BotSpawner, "OnBotRemoved", BotController.BotSpawner.remove_OnBotRemoved, RemoveBot);
+#else
             BotController.BotSpawner.OnBotRemoved -= RemoveBot;
+#endif
             Subscribed = false;
         }
     }

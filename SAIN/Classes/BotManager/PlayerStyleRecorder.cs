@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -129,8 +130,16 @@ public sealed class PlayerStyleRecorder
             _d.ProfileId = main.ProfileId;
             _d.Nickname = main.Profile?.Nickname;
             _d.Map = _manager.GameWorld?.LocationId;
+#if SPT5
+            NativeEvents.Add<EFT.OnPlayerDead>(_player, "OnPlayerDead", _player.add_OnPlayerDead, OnPlayerDead);
+#else
             _player.OnPlayerDead += OnPlayerDead;
+#endif
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action<DamageInfo, EBodyPart, float>>(_player, "BeingHitAction", _player.add_BeingHitAction, OnBeingHit);
+#else
             _player.BeingHitAction += OnBeingHit;
+#endif
             _campAnchor = main.Position;
             _campStart = Time.time;
             _d.RaidStartTime = Time.time;
@@ -172,7 +181,7 @@ public sealed class PlayerStyleRecorder
         bool crouched = !prone && advMove == AdvancedMovementInterop.EPlayerMove.None && _player.PoseLevel < 0.7f;
         bool leaning = Mathf.Abs(mc.Tilt) > 0.1f;
         bool grounded = mc.IsGrounded;
-        var fc = _player.HandsController as Player.FirearmController;
+        var fc = Il2.As<Player.FirearmController>(_player.HandsController);
         bool aiming = fc != null && fc.IsAiming;
 
         _d.Seconds += dt;
@@ -287,7 +296,7 @@ public sealed class PlayerStyleRecorder
         var stats = _keys.Stats;
         if (action == "Reload")
         {
-            var weapon = (_player.HandsController as Player.FirearmController)?.Item;
+            var weapon = Il2.As<Player.FirearmController>(_player.HandsController)?.Item;
             if (weapon != null)
             {
                 int left = (weapon.GetCurrentMagazine()?.Count ?? 0) + weapon.ChamberAmmoCount;
@@ -326,19 +335,27 @@ public sealed class PlayerStyleRecorder
 
     private void HookShots()
     {
-        var fc = _player.HandsController as Player.FirearmController;
+        var fc = Il2.As<Player.FirearmController>(_player.HandsController);
         if (fc == _shotSource)
         {
             return;
         }
         if (_shotSource != null)
         {
+#if SPT5
+            NativeEvents.Remove<Il2CppSystem.Action>(_shotSource, "OnShot", _shotSource.remove_OnShot, OnShot);
+#else
             _shotSource.OnShot -= OnShot;
+#endif
         }
         _shotSource = fc;
         if (fc != null)
         {
+#if SPT5
+            NativeEvents.Add<Il2CppSystem.Action>(fc, "OnShot", fc.add_OnShot, OnShot);
+#else
             fc.OnShot += OnShot;
+#endif
         }
     }
 
@@ -551,7 +568,7 @@ public sealed class PlayerStyleRecorder
     {
         _d.Died = true;
         _d.DeathPart = part.ToString();
-        if (lastAggressor is Player killer)
+        if (Il2.Is<Player>(lastAggressor, out var killer))
         {
             _d.DeathDistance = (killer.Position - player.Position).magnitude;
             _d.KilledBy = killer.Profile?.Nickname;
@@ -582,12 +599,24 @@ public sealed class PlayerStyleRecorder
         {
             if (!ReferenceEquals(_player, null))
             {
+#if SPT5
+                NativeEvents.Remove<EFT.OnPlayerDead>(_player, "OnPlayerDead", _player.remove_OnPlayerDead, OnPlayerDead);
+#else
                 _player.OnPlayerDead -= OnPlayerDead;
+#endif
+#if SPT5
+                NativeEvents.Remove<Il2CppSystem.Action<DamageInfo, EBodyPart, float>>(_player, "BeingHitAction", _player.remove_BeingHitAction, OnBeingHit);
+#else
                 _player.BeingHitAction -= OnBeingHit;
+#endif
             }
             if (_shotSource != null)
             {
+#if SPT5
+                NativeEvents.Remove<Il2CppSystem.Action>(_shotSource, "OnShot", _shotSource.remove_OnShot, OnShot);
+#else
                 _shotSource.OnShot -= OnShot;
+#endif
             }
             if (_manager.GrenadeController != null)
             {

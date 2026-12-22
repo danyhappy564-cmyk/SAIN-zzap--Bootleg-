@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using EFT;
 using EFT.InventoryLogic;
@@ -39,12 +40,12 @@ public static class WeaponInfoSync
         bool changed = false;
         foreach (EquipmentSlot slot in GUN_SLOTS)
         {
-            Weapon gun = equipment.GetSlot(slot)?.ContainedItem as Weapon;
+            Weapon gun = Il2.As<Weapon>(equipment.GetSlot(slot)?.ContainedItem);
             bool has = wm.info.TryGetValue(slot, out BotWeaponInfo entry) && entry != null;
             if (gun == null)
             {
                 // emptied slot: drop the entry unless it's the one in use (the gun may still be in hand mid-swap)
-                if (has && !ReferenceEquals(entry, wm._currentWeaponInfo))
+                if (has && !Il2.Same(entry, wm._currentWeaponInfo))
                 {
                     wm.info.Remove(slot);
                     TacticDiagnostics.Count("weapon.infoSync.removed");
@@ -52,7 +53,7 @@ public static class WeaponInfoSync
                 }
                 continue;
             }
-            if (has && ReferenceEquals(entry.weapon, gun))
+            if (has && Il2.Same(entry.weapon, gun))
             {
                 continue;
             }
@@ -73,11 +74,11 @@ public static class WeaponInfoSync
         }
         // the entry in use must be the one for the gun actually in hand
         Item inHands = player.HandsController?.Item;
-        if (inHands is Weapon && !ReferenceEquals(wm._currentWeaponInfo?.weapon, inHands))
+        if (Il2.Is<Weapon>(inHands) && !Il2.Same(wm._currentWeaponInfo?.weapon, inHands))
         {
             foreach (var kv in wm.info)
             {
-                if (kv.Value != null && ReferenceEquals(kv.Value.weapon, inHands))
+                if (kv.Value != null && Il2.Same(kv.Value.weapon, inHands))
                 {
                     wm._currentWeaponInfo = kv.Value;
                     TacticDiagnostics.Count("weapon.infoSync.current");

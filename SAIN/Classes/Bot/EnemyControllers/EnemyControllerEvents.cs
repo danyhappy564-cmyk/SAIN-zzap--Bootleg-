@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using EFT;
 using EFT.Ballistics;
@@ -62,7 +63,11 @@ public class EnemyControllerEvents : BotSubClass<SAINEnemyController>, IBotClass
 
     public void EnemyAdded(Enemy enemy)
     {
+#if SPT5
+        NativeEvents.Add<EFT.OnPlayerDead>(enemy.EnemyPlayer, "OnPlayerDead", enemy.EnemyPlayer.add_OnPlayerDead, enemyKilled);
+#else
         enemy.EnemyPlayer.OnPlayerDead += enemyKilled;
+#endif
         enemy.Events.OnEnemyHeard += enemyHeard;
         enemy.Events.OnEnemyKnownChanged.OnToggle += enemyKnownChanged;
         enemy.Events.OnEnemyShot += enemyHit;
@@ -76,7 +81,11 @@ public class EnemyControllerEvents : BotSubClass<SAINEnemyController>, IBotClass
         {
             if (enemy.EnemyPlayer != null)
             {
+#if SPT5
+                NativeEvents.Remove<EFT.OnPlayerDead>(enemy.EnemyPlayer, "OnPlayerDead", enemy.EnemyPlayer.remove_OnPlayerDead, enemyKilled);
+#else
                 enemy.EnemyPlayer.OnPlayerDead -= enemyKilled;
+#endif
             }
             enemy.Events.OnEnemyHeard -= enemyHeard;
             enemy.Events.OnEnemyKnownChanged.OnToggle -= enemyKnownChanged;
@@ -100,7 +109,11 @@ public class EnemyControllerEvents : BotSubClass<SAINEnemyController>, IBotClass
     {
         if (player != null)
         {
+#if SPT5
+            NativeEvents.Remove<EFT.OnPlayerDead>(player, "OnPlayerDead", player.remove_OnPlayerDead, enemyKilled);
+#else
             player.OnPlayerDead -= enemyKilled;
+#endif
             if (lastAggressor != null && lastAggressor.ProfileId == Bot.ProfileId)
             {
                 OnEnemyKilled?.Invoke(player);

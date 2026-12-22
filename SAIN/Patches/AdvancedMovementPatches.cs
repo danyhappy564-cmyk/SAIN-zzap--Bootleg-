@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Reflection;
 using EFT;
 using HarmonyLib;
@@ -141,14 +142,14 @@ public class AdvMoveShotPatch : ModulePatch
         MovementContext mc = player.MovementContext;
         // 12-02 (user: "sam 모드 안 깔리면 기존 sain zzap 전투 행동 문제 없지? 잘 분리한거지?"): the jump-shot correction is part of
         // the Advanced Movement set - without the mod a jump shot flies as it always did.
-        bool airborne = mc != null && (!mc.IsGrounded || mc.CurrentState is JumpPlayerState) && AdvancedMovementInterop.PlayerMoveDetect;
+        bool airborne = mc != null && (!mc.IsGrounded || Il2.Is<JumpPlayerState>(mc.CurrentState)) && AdvancedMovementInterop.PlayerMoveDetect;
         if (!body && !airborne)
         {
             return;
         }
         try
         {
-            BotAimingData aim = player.AIData?.BotOwner?.AimingManager?.CurrentAiming as BotAimingData;
+            BotAimingData aim = Il2.As<BotAimingData>(player.AIData?.BotOwner?.AimingManager?.CurrentAiming);
             if (aim == null)
             {
                 return;

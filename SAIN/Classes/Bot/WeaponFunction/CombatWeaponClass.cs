@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using EFT;
 using EFT.InventoryLogic;
 using SAIN.Components;
@@ -193,7 +194,7 @@ public class CombatWeaponClass : BotComponentClassBase
         {
             return;
         }
-        if (Player.HandsController is not Player.FirearmController)
+        if (!Il2.Is<Player.FirearmController>(Player.HandsController))
         {
             return;
         }
@@ -281,13 +282,13 @@ public class CombatWeaponClass : BotComponentClassBase
         {
             return;
         }
-        if (!IsLongRange(selector.SecondPrimaryWeaponItem as Weapon) || IsLongRange(selector.FirstPrimaryWeaponItem as Weapon))
+        if (!IsLongRange(Il2.As<Weapon>(selector.SecondPrimaryWeaponItem)) || IsLongRange(Il2.As<Weapon>(selector.FirstPrimaryWeaponItem)))
         {
             return;
         }
         // Indoors a bolt-action long-range gun would only be put away again by the indoor rule.
-        if (s.IndoorRifleOverBolt && Indoors && (selector.SecondPrimaryWeaponItem as Weapon)?.BoltAction == true
-            && (selector.FirstPrimaryWeaponItem as Weapon)?.WeapClass == "assaultRifle")
+        if (s.IndoorRifleOverBolt && Indoors && Il2.As<Weapon>(selector.SecondPrimaryWeaponItem)?.BoltAction == true
+            && Il2.As<Weapon>(selector.FirstPrimaryWeaponItem)?.WeapClass == "assaultRifle")
         {
             return;
         }
@@ -303,7 +304,7 @@ public class CombatWeaponClass : BotComponentClassBase
             _pistolByUs = false;
             TacticDiagnostics.Count("weapon.longRange");
             if (TacticDiagnostics.LogOn) TacticDiagnostics.LogCloseCombat(
-                $"[Weapon] [{Bot.name}] enemy {enemy.RealDistance:0}m -> {((Weapon)selector.SecondPrimaryWeaponItem).ShortName.Localized()} (long range)"
+                $"[Weapon] [{Bot.name}] enemy {enemy.RealDistance:0}m -> {selector.SecondPrimaryWeaponItem.ShortName.Localized()} (long range)"
             );
         }
     }
@@ -325,8 +326,8 @@ public class CombatWeaponClass : BotComponentClassBase
     private bool Indoors => Bot.Memory.Location.IsIndoors || Bot.Memory.Location.UnderRoof;
 
     private static Weapon SlotWeapon(BotWeaponSelector selector, EquipmentSlot slot) =>
-        slot == EquipmentSlot.FirstPrimaryWeapon ? selector.FirstPrimaryWeaponItem as Weapon
-        : slot == EquipmentSlot.SecondPrimaryWeapon ? selector.SecondPrimaryWeaponItem as Weapon
+        slot == EquipmentSlot.FirstPrimaryWeapon ? Il2.As<Weapon>(selector.FirstPrimaryWeaponItem)
+        : slot == EquipmentSlot.SecondPrimaryWeapon ? Il2.As<Weapon>(selector.SecondPrimaryWeaponItem)
         : null;
 
     private bool IndoorRifleTick(CloseCombatSettings s, BotWeaponSelector selector, Enemy enemy, EquipmentSlot slot)

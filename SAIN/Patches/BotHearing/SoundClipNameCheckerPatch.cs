@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using SAIN.Helpers;
+using System.Reflection;
 using EFT;
 using HarmonyLib;
 using SAIN.Components;
@@ -18,11 +19,21 @@ public class SoundClipNameCheckerPatch : ModulePatch
     }
 
     [PatchPrefix]
+#if SPT5
+    public static void PatchPrefix(BaseSoundPlayer __instance, string soundName)
+    {
+        var ___playersBridge = __instance.playersBridge; // no ___field injection under IL2CPP
+        if (___playersBridge == null)
+        {
+            return;
+        }
+#else
     public static void PatchPrefix(string soundName, BaseSoundPlayer.IObserverToPlayerBridge ___playersBridge)
     {
+#endif
         if (BotManagerComponent.Instance != null)
         {
-            Player player = ___playersBridge.iPlayer as Player;
+            Player player = Il2.As<Player>(___playersBridge.iPlayer);
             SAINSoundTypeHandler.AISoundFileChecker(soundName, player);
         }
     }

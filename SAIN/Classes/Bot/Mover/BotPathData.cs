@@ -583,7 +583,7 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
             _slideWaitDoor = null;
             return false;
         }
-        if (!ReferenceEquals(door, _slideWaitDoor))
+        if (!Il2.Same(door, _slideWaitDoor))
         {
             _slideWaitDoor = door;
             _slideWaitSince = Time.time;

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SAIN.Helpers;
+using System;
 using EFT;
 using SAIN.Classes;
 using SAIN.Components;
@@ -26,7 +27,7 @@ public class AimClass : BotComponentClassBase, IBotClass
         get
         {
             IBotAiming aim = BotOwner.AimingManager.CurrentAiming;
-            if (aim is BotAimingData aimClass)
+            if (Il2.Is<BotAimingData>(aim, out var aimClass))
             {
                 return aimClass._status;
             }
@@ -38,7 +39,7 @@ public class AimClass : BotComponentClassBase, IBotClass
         }
         set
         {
-            if (BotOwner?.AimingManager?.CurrentAiming is BotAimingData aimClass)
+            if (Il2.Is<BotAimingData>(BotOwner?.AimingManager?.CurrentAiming, out var aimClass))
             {
                 aimClass._status = value;
             }
@@ -146,7 +147,7 @@ public class AimClass : BotComponentClassBase, IBotClass
 
     public void LoseAimTarget()
     {
-        if (BotOwner.AimingManager.CurrentAiming is BotAimingData aimClass && aimClass._status != AimStatus.NoTarget)
+        if (Il2.Is<BotAimingData>(BotOwner.AimingManager.CurrentAiming, out var aimClass) && aimClass._status != AimStatus.NoTarget)
         {
             aimClass._status = AimStatus.NoTarget;
         }

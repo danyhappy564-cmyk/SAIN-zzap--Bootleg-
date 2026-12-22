@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System.Collections.Generic;
 using SAIN.Preset.Shared.Enums;
 using SAIN.Preset.Shared.GlobalSettings.Categories;
@@ -119,11 +120,11 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
             {
                 return false;
             }
-            int count = PathToEnemy.GetCornersNonAlloc(_pathCornerProbe);
+            int count = GameArrays.Corners(PathToEnemy, _pathCornerProbe);
             while (count == _pathCornerProbe.Length && _pathCornerProbe.Length < MAX_PROBE_CORNERS)
             {
                 _pathCornerProbe = new Vector3[_pathCornerProbe.Length * 2];
-                count = PathToEnemy.GetCornersNonAlloc(_pathCornerProbe);
+                count = GameArrays.Corners(PathToEnemy, _pathCornerProbe);
             }
             return count >= 2;
         }
@@ -131,11 +132,11 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
 
     private void CacheCorners()
     {
-        int count = PathToEnemy.GetCornersNonAlloc(_pathCorners);
+        int count = GameArrays.Corners(PathToEnemy, _pathCorners);
         while (count == _pathCorners.Length && _pathCorners.Length < MAX_PATH_CORNERS)
         {
             _pathCorners = new Vector3[_pathCorners.Length * 2];
-            count = PathToEnemy.GetCornersNonAlloc(_pathCorners);
+            count = GameArrays.Corners(PathToEnemy, _pathCorners);
         }
         PathCornerCount = count;
     }

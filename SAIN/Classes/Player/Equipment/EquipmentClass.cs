@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using System;
 using System.Collections.Generic;
 using EFT;
@@ -82,7 +83,7 @@ public class SAINEquipmentClass : PlayerComponentBase
     public void Update()
     {
         //updateAllWeapons();
-        if (CurrentWeaponInfo == null && Player.HandsController?.Item is Weapon weapon)
+        if (CurrentWeaponInfo == null && Il2.Is<Weapon>(Player.HandsController?.Item, out var weapon))
         {
             foreach (var WeaponInfo in WeaponInfos.Values)
             {
@@ -106,7 +107,7 @@ public class SAINEquipmentClass : PlayerComponentBase
         foreach (EquipmentSlot slot in _weaponSlots)
         {
             Item item = EquipmentClass.GetSlot(slot).ContainedItem;
-            if (item is Weapon weapon)
+            if (Il2.Is<Weapon>(item, out var weapon))
             {
                 if (!WeaponInfos.ContainsKey(slot))
                 {

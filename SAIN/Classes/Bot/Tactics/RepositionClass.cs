@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using SAIN.Preset.Shared.BotSettings.SAINSettings.Categories;
 using System.Collections.Generic;
 using EFT;
@@ -192,7 +193,11 @@ public class RepositionClass : BotComponentClassBase
         var grenades = BotOwner.WeaponManager.Grenades;
         grenades.SetThrowParams(pick);
         // No GrenadeType: DoThrow would otherwise swap back to the first frag in the rig (CheckGrenadeWithType).
+#if SPT5
+        data.GrenadeType = new();
+#else
         data.GrenadeType = null;
+#endif
         TacticDiagnostics.Count(shortest ? "nade.fuse.short" : "nade.fuse.long");
         if (LogOn) Log($"{Who()} frag throw {dist:0}m {(indoors ? "indoors" : "outdoors")} -> {(shortest ? "SHORT" : "LONG")} fuse {pick.ShortName.Localized()} {pick.GetExplDelay:0.0}s");
         return pick.GetExplDelay;
@@ -216,7 +221,7 @@ public class RepositionClass : BotComponentClassBase
         ThrowWeap best = null;
         foreach (var item in inventory.GetPlayerItems(EPlayerItems.Equipment))
         {
-            if (item is not ThrowWeap nade || nade.ThrowType != ThrowWeapType.frag_grenade)
+            if (!Il2.Is<ThrowWeap>(item, out var nade) || nade.ThrowType != ThrowWeapType.frag_grenade)
             {
                 continue;
             }
@@ -563,7 +568,7 @@ public class RepositionClass : BotComponentClassBase
         }
         foreach (var m in members.Values)
         {
-            if (m == null || ReferenceEquals(m, Bot) || m.IsDead)
+            if (m == null || Il2.Same(m, Bot) || m.IsDead)
             {
                 continue;
             }
@@ -621,7 +626,7 @@ public class RepositionClass : BotComponentClassBase
             TacticDiagnostics.Count("repo.rollFailed.FakeReload");
             return false;
         }
-        if (Player.HandsController is not Player.FirearmController firearm)
+        if (!Il2.Is<Player.FirearmController>(Player.HandsController, out var firearm))
         {
             return false;
         }
@@ -898,7 +903,7 @@ public class RepositionClass : BotComponentClassBase
         }
         foreach (var member in Bot.Squad.Members?.Values ?? (IEnumerable<BotComponent>)new List<BotComponent>())
         {
-            if (member != null && !ReferenceEquals(member, Bot) && (member.Position - enemyPos).sqrMagnitude < 64f)
+            if (member != null && !Il2.Same(member, Bot) && (member.Position - enemyPos).sqrMagnitude < 64f)
             {
                 return false;
             }
@@ -917,7 +922,11 @@ public class RepositionClass : BotComponentClassBase
             {
                 continue;
             }
+#if SPT5
+            data.GrenadeType = new();
+#else
             data.GrenadeType = null;
+#endif
             grenades.SetThrowParams(pick);
             if (grenades.SetThrowData(data) && grenades.DoThrow())
             {

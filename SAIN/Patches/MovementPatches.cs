@@ -63,10 +63,14 @@ public class SprintLookDirPatch : ModulePatch
 /// </summary>
 public class PlayerSetPosePatch : ModulePatch
 {
+#if SPT5
+    private static readonly System.Func<MovementContext, Player> _playerField = context => context._player;
+#else
     private static readonly AccessTools.FieldRef<MovementContext, Player> _playerField = AccessTools.FieldRefAccess<
         MovementContext,
         Player
     >("_player");
+#endif
 
     protected override MethodBase GetTargetMethod()
     {
@@ -135,12 +139,27 @@ public class GlobalShootSettingsPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // The settings' Update is compiled into the reader that calls it.
+        return AccessTools.Method(typeof(BotSettingsComponents), nameof(BotSettingsComponents.Create));
+    }
+
+    [PatchPostfix]
+    public static void PatchPrefix(BotSettingsComponents __result)
+    {
+        BotGlobalShootData __instance = __result?.Shoot;
+        if (__instance == null)
+        {
+            return;
+        }
+#else
         return AccessTools.Method(typeof(BotGlobalShootData), nameof(BotGlobalShootData.Update));
     }
 
     [PatchPostfix]
     public static void PatchPrefix(BotGlobalShootData __instance)
     {
+#endif
         //__instance.CAN_STOP_SHOOT_CAUSE_ANIMATOR = true;
         __instance.MAX_DIST_COEF = 100f;
     }
