@@ -8,7 +8,7 @@ Coming from 1.0.0, extract `SAIN.REBUILD.1.0.1.7z` over it. Your presets and slo
 
 These are the fixes from SAIN 5.0 RC3 (Chazut · ArchangelWTF) that zzap needed.
 
-- **Building sieges:** windows are no longer picked as doors, and doorways set deep in a thick wall now count as doors.
+- **Building sieges:** one window nobody can walk through no longer rules out the whole building; only doors count. Doorways set deep in a thick wall and buildings of up to 128 rooms are covered too. A siege starts only when a different squad member outside can see each exit.
 - **Guns loaded round by round (SKS, pump shotguns and the like):** the bot stops loading and shoots when an enemy is in front of it.
 - **Stuck guns and hands:** single shots that never finished no longer lock the gun, and a cancelled surgery no longer keeps the hands busy.
 - **Squad roles:** a role goes only to a teammate who can take it, judged by distance and suppression. Bots already on their way get a little longer.

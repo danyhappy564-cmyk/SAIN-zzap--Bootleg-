@@ -37,6 +37,7 @@ public sealed class SquadSiegeRooms : ISiegeMap
     private readonly List<(RoomList rooms, int count)> _sources = new();
     private readonly HashSet<SpatialAudioRoom> _rooms = new();
     private readonly Dictionary<SpatialAudioRoom, (House house, string reason)> _buildings = new();
+    private readonly HashSet<SpatialAudioRoom> _tooBig = new();
     private int _scenes = -1;
     private bool _doorsReady;
     private float _nextRefresh;
@@ -72,7 +73,8 @@ public sealed class SquadSiegeRooms : ISiegeMap
             return cached.house;
         }
         var doors = GameWorldComponent.Instance?.Doors;
-        var house = House.Read(room, doors, _doorsReady, out reason);
+        _tooBig.Clear();
+        var house = House.Read(room, doors, _doorsReady, out reason, _tooBig);
         if (house != null)
         {
             foreach (var part in house.Rooms)
@@ -83,6 +85,10 @@ public sealed class SquadSiegeRooms : ISiegeMap
         else if (reason != "incompleteRoomGraph")
         {
             _buildings[room] = (null, reason);
+            foreach (var part in _tooBig)
+            {
+                _buildings[part] = (null, reason); // same connected rooms, same answer
+            }
         }
         return house;
     }
@@ -280,6 +286,8 @@ public sealed class SquadSiegeRooms : ISiegeMap
 
     private sealed class House : SiegeHouse
     {
+        private const int MAX_ROOMS = 128;
+
         public readonly HashSet<SpatialAudioRoom> Rooms = new();
 #if SPT5
         internal static string Spoiler;
@@ -319,7 +327,7 @@ public sealed class SquadSiegeRooms : ISiegeMap
             return false;
         }
 
-        public static House Read(SpatialAudioRoom start, DoorHandler doors, bool doorsReady, out string reason)
+        public static House Read(SpatialAudioRoom start, DoorHandler doors, bool doorsReady, out string reason, HashSet<SpatialAudioRoom> tooBig = null)
         {
             reason = "incompleteRoomGraph";
             var house = new House();
@@ -384,6 +392,12 @@ public sealed class SquadSiegeRooms : ISiegeMap
                         }
                         else if (!WalkableOpening(box, room, next, center))
                         {
+                            // zzap (2026-12-23): a hole nobody can walk through (a window frame, a broken roof, a gap 1 m above the
+                            // floor) is no exit. It used to discard the whole building: 281 of 309 rooms on Customs.
+                            if (!FloorOnBothSides(box))
+                            {
+                                continue;
+                            }
                             reason = "unverifiedExteriorPortal";
 #if SPT5
                             if (SimLab.SimLab.Active)
@@ -406,10 +420,12 @@ public sealed class SquadSiegeRooms : ISiegeMap
                     }
                     if (!next.IsOutdoor && house.Rooms.Add(next))
                     {
-                        // Bound the work on large, interconnected underground sections.
-                        if (house.Rooms.Count > 64)
+                        // Bound the work on large, interconnected underground sections. zzap (2026-12-23): 64 left out the Customs
+                        // dormitory, where most squad fights in a building happen.
+                        if (house.Rooms.Count > MAX_ROOMS)
                         {
                             reason = "tooManyRooms";
+                            tooBig?.UnionWith(house.Rooms);
                             return null;
                         }
                         pending.Enqueue(next);
@@ -505,6 +521,33 @@ public sealed class SquadSiegeRooms : ISiegeMap
                     || CrossesOpening(box, a, b, center, normal, bottom - side, 0f)
                     || CrossesOpening(box, a, b, center, normal, bottom + side, 0.65f)
                     || CrossesOpening(box, a, b, center, normal, bottom - side, 0.65f));
+        }
+
+        /// <summary>Somebody could stand right in front of the opening on both sides, at the height of its lower edge.</summary>
+        private static bool FloorOnBothSides(BoxCollider box)
+        {
+            var scale = box.transform.lossyScale;
+            float x = Mathf.Abs(box.size.x * scale.x), z = Mathf.Abs(box.size.z * scale.z);
+            var normal = Vector3.ProjectOnPlane(z > x ? box.transform.right : box.transform.forward, Vector3.up).normalized;
+            if (normal.sqrMagnitude < 0.9f)
+            {
+                return false; // a hatch in a floor or a roof
+            }
+            var bottom = box.transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f);
+            var side = z > x ? box.transform.TransformVector(Vector3.forward * (box.size.z * 0.25f)) : box.transform.TransformVector(Vector3.right * (box.size.x * 0.25f));
+            float offset = Mathf.Max(0.75f, Mathf.Min(x, z) * 0.5f + 0.25f);
+            bool Floor(float sign)
+            {
+                for (int i = -1; i <= 1; i++)
+                {
+                    if (NavMesh.SamplePosition(bottom + side * i + normal * offset * sign, out _, 0.65f, NavMesh.AllAreas))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            return Floor(1f) && Floor(-1f);
         }
 
         private static bool SameThreshold(float front, float back) =>
