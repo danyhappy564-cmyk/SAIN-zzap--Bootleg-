@@ -87,6 +87,56 @@ public sealed class SquadSiegeRooms : ISiegeMap
         return house;
     }
 
+#if SPT5
+    /// <summary>
+    /// zzap SimLab (2026-12-23): reads every building of the map once and tells how many a squad could surround and which opening
+    /// spoiled the others. No siege had ever started in a 5.0 raid and the gate counters only said "unverifiedExteriorPortal".
+    /// </summary>
+    internal List<string> Census()
+    {
+        _nextRefresh = 0f;
+        Refresh();
+        var lines = new List<string>();
+        var reasons = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var spoilers = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var exits = new SortedDictionary<int, int>();
+        var done = new HashSet<SpatialAudioRoom>();
+        var doors = GameWorldComponent.Instance?.Doors;
+        int rooms = 0;
+        foreach (var room in _rooms)
+        {
+            if (room == null || !room.IsValid || room.IsOutdoor || done.Contains(room) || !room.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+            rooms++;
+            House.Spoiler = null;
+            var house = House.Read(room, doors, _doorsReady, out string reason);
+            reasons[reason] = reasons.TryGetValue(reason, out int n) ? n + 1 : 1;
+            if (house != null)
+            {
+                foreach (var part in house.Rooms)
+                {
+                    done.Add(part);
+                }
+                exits[house.Exits.Count] = exits.TryGetValue(house.Exits.Count, out int e) ? e + 1 : 1;
+                lines.Add($"mapped: {house.Rooms.Count} rooms, {house.Exits.Count} exits, first {house.Exits[0].Center:0}");
+            }
+            else if (House.Spoiler != null)
+            {
+                spoilers[House.Spoiler] = spoilers.TryGetValue(House.Spoiler, out int k) ? k + 1 : 1;
+            }
+        }
+        lines.Insert(0, $"{_rooms.Count} rooms, {rooms} looked at (doors indexed {_doorsReady}) | {string.Join(", ", reasons)} | buildings by exits {string.Join(", ", exits)}");
+        foreach (var spoiler in spoilers)
+        {
+            lines.Add($"x{spoiler.Value} {spoiler.Key}");
+        }
+        House.Spoiler = null;
+        return lines;
+    }
+#endif
+
     private void Refresh()
     {
         float now = Time.time;
@@ -231,6 +281,31 @@ public sealed class SquadSiegeRooms : ISiegeMap
     private sealed class House : SiegeHouse
     {
         public readonly HashSet<SpatialAudioRoom> Rooms = new();
+#if SPT5
+        internal static string Spoiler;
+
+        /// <summary>Census only: the opening that failed and what each sample found.</summary>
+        private static string Describe(BaseSpatialAudioPortal portal, BoxCollider box, SpatialAudioRoom a, SpatialAudioRoom b, Vector3 center)
+        {
+            var scale = box.transform.lossyScale;
+            var size = new Vector3(Mathf.Abs(box.size.x * scale.x), Mathf.Abs(box.size.y * scale.y), Mathf.Abs(box.size.z * scale.z));
+            bool alongZ = size.z > size.x;
+            var normal = Vector3.ProjectOnPlane(alongZ ? box.transform.right : box.transform.forward, Vector3.up).normalized;
+            var bottom = box.transform.TransformPoint(box.center - Vector3.up * box.size.y * 0.5f);
+            float offset = Mathf.Max(0.75f, Mathf.Min(size.x, size.z) * 0.5f + 0.25f);
+            string side(float sign)
+            {
+                var at = bottom + normal * offset * sign;
+                if (!NavMesh.SamplePosition(at, out var hit, 0.65f, NavMesh.AllAreas))
+                {
+                    return NavMesh.SamplePosition(at, out var far, 3f, NavMesh.AllAreas) ? $"walkable only {far.distance:0.0}m away" : "nothing walkable";
+                }
+                var p = hit.position + Vector3.up;
+                return $"walkable, room {(SquadSiegeRooms.Contains(a, p) ? "in" : SquadSiegeRooms.Contains(b, p) ? "out" : "none")}";
+            }
+            return $"{portal.portalType} '{portal.name}' under '{portal.transform.parent?.name}' at {center:0} size {size:0.0} | front {side(1f)} | back {side(-1f)}";
+        }
+#endif
 
         public override bool Contains(Vector3 point)
         {
@@ -310,6 +385,12 @@ public sealed class SquadSiegeRooms : ISiegeMap
                         else if (!WalkableOpening(box, room, next, center))
                         {
                             reason = "unverifiedExteriorPortal";
+#if SPT5
+                            if (SimLab.SimLab.Active)
+                            {
+                                Spoiler = Describe(portal, box, room, next, center);
+                            }
+#endif
                             return null;
                         }
                         // Several unlinked acoustic volumes at one opening don't prove two physical exits.

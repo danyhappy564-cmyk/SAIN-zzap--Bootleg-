@@ -254,7 +254,8 @@ internal class BotGroupAddEnemyPatch : ModulePatch
 /// a new group's first bot did not get the bots already in the raid. When a bot activates, it is added (if hostile) to those
 /// waiting groups, and the first bot of a new group adds the bots already alive. Humans are handled by EFT at group creation.
 /// SPT 5.0: off - EFT 1.3.5 rebuilt group hostility (BotGroupHostility + rule service; _isFirstMemberAdded and
-/// _recheckPersonsAfterInit are gone). Whether the late-group gap still exists there has to be seen in game first.
+/// _recheckPersonsAfterInit are gone). Checked in game 2026-12-23: every squad, late ones too, holds every other bot (as enemy
+/// or neutral), so the gap is gone. PMCs ignored each other for another reason: ServerHostilityPatch below.
 /// </summary>
 #if !SPT5
 internal class GroupHostilityPatch : ModulePatch
@@ -458,3 +459,51 @@ public class StopSetToNavMeshPatch2 : ModulePatch
         return true;
     }
 }
+
+#if SPT5
+/// <summary>
+/// zzap 2026-12-23: EFT 1.3.5 builds the raid from the map data the menu got at login, not from the server's answer to the raid
+/// start. SPT writes its bot hostility (pmc.json: USEC against BEAR 100%, own side 85%) only into that answer, so squads used
+/// BSG's raw table instead (25% against the other side, never the own side) and most PMC squads ignored each other.
+/// SPT 4.1 swapped the map data itself (MatchStartServerLocationPatch), its successor does not. The hostility table is taken
+/// over right before the raid is created. A SimLab raid also takes the waves and bot caps the server set for it.
+/// </summary>
+internal class ServerHostilityPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(LocalGame), nameof(LocalGame.Create));
+    }
+
+    [PatchPrefix]
+    public static void PatchPrefix(JsonType.LocationSettings.Location location, LocalRaidSettings raidSettings)
+    {
+        try
+        {
+            var answer = raidSettings?.selectedLocation;
+            if (location == null || answer == null || answer.Pointer == location.Pointer)
+            {
+                return;
+            }
+            var table = answer.BotLocationModifier?.AdditionalHostilitySettings;
+            if (table != null && table.Length > 0 && location.BotLocationModifier != null)
+            {
+                location.BotLocationModifier.AdditionalHostilitySettings = table;
+                Logger.LogInfo($"[Hostility] {location.Id}: bot hostility taken from the server's raid answer ({table.Length} roles)");
+            }
+            if (SimLab.SimLab.Active)
+            {
+                location.waves = answer.waves ?? location.waves;
+                location.BossLocationSpawn = answer.BossLocationSpawn ?? location.BossLocationSpawn;
+                location.MinMaxBots = answer.MinMaxBots ?? location.MinMaxBots;
+                location.BotMax = answer.BotMax;
+                location.MaxBotPerZone = answer.MaxBotPerZone;
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError($"[Hostility] the server's bot hostility could not be used: {exception}");
+        }
+    }
+}
+#endif

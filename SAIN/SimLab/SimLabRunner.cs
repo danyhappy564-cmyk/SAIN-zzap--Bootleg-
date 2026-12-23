@@ -557,6 +557,9 @@ public sealed class SimLabRunner : MonoBehaviour
             {
                 UpdateFps(now); // the frames while the game unloads the raid are not raid frames
             }
+#if SPT5
+            SimLabHostilityLog.Tick(world, raidSeconds);
+#endif
             var beat = BuildBeat("beat");
             SimLabFile.Write(beat);
             if (now >= _nextServerBeat)
@@ -587,6 +590,9 @@ public sealed class SimLabRunner : MonoBehaviour
     private void BeginRaid(GameWorld world)
     {
         _worldId = world.GetInstanceID();
+#if SPT5
+        SimLabHostilityLog.Reset();
+#endif
         _inRaid = false;
         _setupDone = false;
         _startRequestedAt = -1f;
