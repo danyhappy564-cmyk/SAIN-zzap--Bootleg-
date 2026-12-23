@@ -24,7 +24,7 @@
     <!-- Puts the managed Newtonsoft inside SAIN.dll (see ILRepack.targets). -->
     <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.*" PrivateAssets="all" />
     <Reference Include="DrakiaXYZ-BigBrain">
-      <HintPath>F:\코딩\레포\SPT-BigBrain\IL2CPP\bin\Release\DrakiaXYZ-BigBrain.dll</HintPath>
+      <HintPath>F:\코딩\SPT5\받은도구\BigBrain-2.0.0\풀기\BepInEx\plugins\DrakiaXYZ-BigBrain.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

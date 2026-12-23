@@ -4,7 +4,9 @@
 
 ## Rebuild 1.0.1 (SPT 5.0)
 
-1.0.0에서 올릴 때는 `SAIN.REBUILD.1.0.1.7z`를 그대로 덮어씁니다. 프리셋과 슬롯은 그대로 쓰면 됩니다.
+**설치:** BigBrain은 이 판부터 들어 있지 않습니다. 공식 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치하고, `SAIN.REBUILD.1.0.1.7z`를 SPT 폴더에 풉니다. SAIN 클라·서버와 Waypoints의 5.0판이 들어 있습니다.
+
+1.0.0에서 올릴 때는 그대로 덮어쓰고, 1.0.0에 들어 있던 `BepInEx/plugins/DrakiaXYZ-BigBrain` 폴더는 지웁니다. 프리셋과 슬롯은 그대로 쓰면 됩니다.
 
 SAIN 5.0 RC3(Chazut · ArchangelWTF)에서 zzap에 필요한 고침만 가져왔습니다.
 
@@ -18,7 +20,7 @@ SAIN 5.0 RC3(Chazut · ArchangelWTF)에서 zzap에 필요한 고침만 가져왔
 
 이 판은 **SPT 5.0 전용**입니다. 아래 문서의 나머지 절은 Remake8.2까지 쓴 글이라, 다른 점은 이 절이 먼저입니다. SPT 4.1은 Remake8.2를 쓰십시오.
 
-**설치:** `SAIN.REBUILD.1.0.0.7z` 하나를 SPT 폴더에 풉니다. SAIN 클라·서버와 BigBrain·Waypoints의 5.0판이 들어 있습니다. 4.1 파일은 옮기지 말고, 직접 만든 프리셋(`Presets/`)과 슬롯(`ClientData/botSettingsSlots.json`)만 옮깁니다.
+**설치:** 지금은 위의 1.0.1을 쓰십시오. 1.0.0 묶음에는 BigBrain과 Waypoints의 비공식 5.0판이 같이 들어 있었고, 1.0.0은 공식 BigBrain 2.0.0과 함께 켜지지 않습니다. 4.1 파일은 옮기지 말고, 직접 만든 프리셋(`Presets/`)과 슬롯(`ClientData/botSettingsSlots.json`)만 옮깁니다.
 
 **게임 기본 팩션** (따로 모드를 깔지 않아도 됩니다)
 
@@ -294,7 +296,7 @@ F6 `General > 시뮬레이션 랩 (zzap)`의 `시뮬레이션 모드`가 켜진 
 | ORBIT 3.1.0 | 게임·코드 | zzap 프리셋 넷 모두 ORBIT 권장 설정이 들어 있습니다(탈출은 ORBIT이 맡음) |
 | Black Division 1.3.1 · RUAF Come Home 1.2.1 (MoreBotsAPI 2.1.1) | 게임 | 위 "다른 봇 모드" 표 참고 |
 | Bot Placement System (ABPS) 2.1.0 · Progressive Bot System (APBS) 2.4.1 | 게임 | 시뮬 판에서만 zzap이 스폰을 맡고, 보통 판은 그대로입니다 |
-| BigBrain 1.5.0 · Waypoints 1.9.0 | 게임 | SAIN 필수 모드 |
+| BigBrain 1.5.0 · Waypoints 1.9.0 (SPT 4.1) | 게임 | SAIN 필수 모드 |
 | Bot Callsigns 2.0.5 | 게임·코드 | PMC 이름만 늘리고 SAIN은 건드리지 않습니다 |
 | Twitch Players 3.1.2 | 코드 | Bot Callsigns가 필요합니다. 방송인 이름 봇에 Wreckless·SnappingTurtle 성격이 그대로 들어갑니다. 같이 오는 `Twitch Players` 프리셋도 zzap에서 그대로 열립니다(zzap에서 새로 생긴 설정은 기본값으로 채워짐). F6에서 PMC "성격 지정"을 직접 정하면 그 값이 먼저입니다 |
 | Harmony Profiles (PBT) 1.0.0 | 코드 | PMC 이름·레벨·장비·전적만 다루고 봇 AI는 건드리지 않습니다. PBT의 성격은 전적·채팅용이라 SAIN 전투 성격과 따로입니다 |

@@ -220,11 +220,12 @@ SAIN 5.0 RC3 (same authors, same licenses), reworked in Rebuild 1.0.1:
 
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
-The Rebuild 1.0.0 and 1.0.1 archives include unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when
-they were made. They were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon; please do not contact them about these builds.
-Later SAIN releases are meant to leave them out and use the official versions.
+The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was made.
+The Rebuild 1.0.1 archive includes only Waypoints: the official BigBrain 2.0.0 for SPT 5.0 is out and has to be installed separately
+(https://sp-mod.com/mod/902/bigbrain). The bundled builds were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon;
+please do not contact them about these builds. Later SAIN releases are meant to use the official Waypoints as well.
 
-- **BigBrain** (from 1.5.0): built for IL2CPP and .NET 10, custom layers and logics registered as game types, layer order and
+- **BigBrain** (from 1.5.0, Rebuild 1.0.0 only): built for IL2CPP and .NET 10, custom layers and logics registered as game types, layer order and
   exclusion adapted to the bot brains of the 5.0 game.
 - **Waypoints** (from 1.10.0): built for IL2CPP and .NET 10, navmesh loading, door links and door events adapted to the 5.0 game.
   The navmesh bundles are the originals. The one for Interchange is left out, because it does not cover the area added in

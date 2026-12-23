@@ -4,7 +4,9 @@
 
 ## Rebuild 1.0.1 (SPT 5.0)
 
-Coming from 1.0.0, extract `SAIN.REBUILD.1.0.1.7z` over it. Your presets and slots carry over as they are.
+**Install:** BigBrain is no longer included. Install the official [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first, then extract `SAIN.REBUILD.1.0.1.7z` into your SPT folder. It holds the SAIN client and server mods and a 5.0 build of Waypoints.
+
+Coming from 1.0.0, extract it over the old version and delete the `BepInEx/plugins/DrakiaXYZ-BigBrain` folder that came with 1.0.0. Your presets and slots carry over as they are.
 
 These are the fixes from SAIN 5.0 RC3 (Chazut · ArchangelWTF) that zzap needed.
 
@@ -18,7 +20,7 @@ These are the fixes from SAIN 5.0 RC3 (Chazut · ArchangelWTF) that zzap needed.
 
 This release is for **SPT 5.0 only**. The rest of this document was written up to Remake8.2, so where they differ, this section wins. On SPT 4.1, use Remake8.2.
 
-**Install:** extract the single `SAIN.REBUILD.1.0.0.7z` into your SPT folder. It holds the SAIN client and server mods and 5.0 builds of BigBrain and Waypoints. Do not copy 4.1 files over. Bring only your own presets (`Presets/`) and slots (`ClientData/botSettingsSlots.json`).
+**Install:** use 1.0.1 above instead. The 1.0.0 archive included unofficial 5.0 builds of BigBrain and Waypoints, and 1.0.0 does not load with the official BigBrain 2.0.0. Do not copy 4.1 files over. Bring only your own presets (`Presets/`) and slots (`ClientData/botSettingsSlots.json`).
 
 **Factions that ship with the game** (no extra mod needed)
 
@@ -294,7 +296,7 @@ A mod missing from this list is not necessarily incompatible; it simply has not 
 | ORBIT 3.1.0 | In game, code | All four zzap presets include ORBIT's recommended settings (ORBIT handles extraction) |
 | Black Division 1.3.1 · RUAF Come Home 1.2.1 (MoreBotsAPI 2.1.1) | In game | See the Other bot mods table above |
 | Bot Placement System (ABPS) 2.1.0 · Progressive Bot System (APBS) 2.4.1 | In game | zzap handles spawning only in simulation raids; regular raids stay unchanged |
-| BigBrain 1.5.0 · Waypoints 1.9.0 | In game | Required by SAIN |
+| BigBrain 1.5.0 · Waypoints 1.9.0 (SPT 4.1) | In game | Required by SAIN |
 | Bot Callsigns 2.0.5 | In game, code | Only adds PMC names; does not touch SAIN |
 | Twitch Players 3.1.2 | Code | Requires Bot Callsigns. Streamer-named bots still receive Wreckless/SnappingTurtle personalities. Its bundled `Twitch Players` preset also opens unchanged in zzap (new zzap settings use defaults). A PMC personality assigned directly in F6 via 성격 지정 (Assign personality) takes priority |
 | Harmony Profiles (PBT) 1.0.0 | Code | Handles only PMC names, levels, gear, and stats, not bot AI. PBT personalities are for stats/chat and are separate from SAIN combat personalities |
