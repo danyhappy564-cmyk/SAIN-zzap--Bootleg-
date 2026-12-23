@@ -28,6 +28,33 @@ public static class RectLayout
 
     public static Rect MainWindow = new(0, 0, 1920, 1080);
 
+    // zzap fork (2026-12-23): the window was always 16:9, so a wider or taller game window left a strip uncovered. The scale still
+    // follows the tighter side; the window takes the rest of the screen (its share of it, when Config Scaling makes it smaller).
+    public static void FitToScreen()
+    {
+        float scale = GetScaling().x * PresetHandler.EditorDefaults.ConfigScaling;
+        if (scale <= 0f) return;
+        float width = Mathf.Max(1920f, Screen.width / scale);
+        float height = Mathf.Max(1080f, Screen.height / scale);
+        if (Mathf.Abs(width - MainWindow.width) < 0.5f && Mathf.Abs(height - MainWindow.height) < 0.5f) return;
+        MainWindow = new Rect(MainWindow.x, MainWindow.y, width, height);
+        PlaceHeader(width);
+    }
+
+    private static void PlaceHeader(float width)
+    {
+        float x = width - ExitWidth - 12f;
+        ExitRect = new Rect(x, ButtonY, ExitWidth, ButtonHeight);
+        x -= SaveAllWidth + Gap;
+        SaveAllRect = new Rect(x, ButtonY, SaveAllWidth, ButtonHeight);
+        x -= AdvWidth + Gap;
+        AdvRect = new Rect(x, ButtonY, AdvWidth, ButtonHeight);
+        x -= LangWidth + Gap;
+        LangRect = new Rect(x, ButtonY, LangWidth, ButtonHeight);
+        DragRect = new Rect(0, 0, x - Gap, RectHeight);
+        HeaderRect = new Rect(0, 0, width, RectHeight);
+    }
+
     // zzap fork (2026-10-18, mockup 5): a taller header, the buttons inset from the edges with gaps, a wide yellow Save button.
     private const float RectHeight = 44f;
     private const float ButtonHeight = 32f;
@@ -38,16 +65,12 @@ public static class RectLayout
     private const float AdvWidth = 170f;
     private const float LangWidth = 84f;
 
-    private static readonly float ExitStartX = MainWindow.width - ExitWidth - 12f;
-    private static readonly float SaveAllStartX = ExitStartX - SaveAllWidth - Gap;
-    private static readonly float AdvRectStartX = SaveAllStartX - AdvWidth - Gap;
-    private static readonly float LangRectStartX = AdvRectStartX - LangWidth - Gap;
-    private static readonly float DragWidth = LangRectStartX - Gap;
+    public static Rect ExitRect;
+    public static Rect DragRect;
+    public static Rect SaveAllRect;
+    public static Rect AdvRect;
+    public static Rect LangRect;
+    public static Rect HeaderRect;
 
-    public static Rect ExitRect = new(ExitStartX, ButtonY, ExitWidth, ButtonHeight);
-    public static Rect DragRect = new(0, 0, DragWidth, RectHeight);
-    public static Rect SaveAllRect = new(SaveAllStartX, ButtonY, SaveAllWidth, ButtonHeight);
-    public static Rect AdvRect = new(AdvRectStartX, ButtonY, AdvWidth, ButtonHeight);
-    public static Rect LangRect = new(LangRectStartX, ButtonY, LangWidth, ButtonHeight);
-    public static Rect HeaderRect = new(0, 0, MainWindow.width, RectHeight);
+    static RectLayout() => PlaceHeader(MainWindow.width);
 }

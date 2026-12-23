@@ -114,6 +114,7 @@ public static class SAINEditor
             }
 
             CursorSettings.SetUnlockCursor(0, true);
+            FitToScreen();
             GUIUtility.ScaleAroundPivot(ScaledPivot, Vector2.zero);
 #if SPT5
             // interop GUI.WindowFunction converts from System.Action<int>, not from a method group
