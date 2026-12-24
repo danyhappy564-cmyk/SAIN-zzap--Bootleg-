@@ -25,6 +25,8 @@ cut(r'\s*<a class="gh" href="' + re.escape(REPO) + r'"[^>]*>.*?</a>')
 # hero: download and release-notes buttons (keep "how to install")
 cut(r'\s*<a class="btn primary" href="' + re.escape(REPO) + r'/releases/latest">.*?</a>')
 cut(r'\s*<a class="btn" href="' + re.escape(REPO) + r'/releases">.*?</a>')
+# install section: the row of download buttons
+cut(r'\s*<div class="cta dl-links"[^>]*>.*?</div>')
 # footer: keep the changelog link, drop GitHub and Releases
 cut(r'<a href="' + re.escape(REPO) + r'">GitHub</a> · ')
 cut(r' · <a href="' + re.escape(REPO) + r'/releases"><span lang="ko">릴리즈</span><span lang="en">Releases</span></a>')
