@@ -131,8 +131,8 @@ public static class PlayerAdaptation
                 nades += (float?)r["Grenades"] ?? 0f;
                 camp += (float?)r["CampSec"] ?? 0f;
                 leanPeeks += (float?)r["LeanPeeks"] ?? 0f;
-                var keys = r["Keys"];
-                float keyJumps = (float?)keys?["Keys"]?["Jump"]?["Presses"] ?? -1f;
+                var keys = r["Keys"] as JObject; // null in the file when key recording is off; a JValue would throw on the next line
+                float keyJumps = (float?)((keys?["Keys"] as JObject)?["Jump"] as JObject)?["Presses"] ?? -1f;
                 jumps += keyJumps >= 0f ? keyJumps : ((float?)r["Jumps"] ?? 0f);
                 leanSw += (float?)keys?["LeanSwitches"] ?? 0f;
             }
