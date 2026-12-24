@@ -57,7 +57,17 @@ public class AimClass : BotComponentClassBase, IBotClass
     {
         BotOwner botOwner = bot.BotOwner;
         BotWeaponManager weaponManager = botOwner.WeaponManager;
-        if (!weaponManager.HaveBullets || weaponManager.Reload.Reloading)
+        // zzap (2026-12-24, INBOX #261): seen in game right after a frozen bot was released - one of these three can be missing for a
+        // moment (weapon being swapped, enemy leaving). Treated like an empty magazine: no aim and no shot this tick.
+        Player enemyPlayer = enemy.EnemyPlayer;
+        var weaponInfo = bot.PlayerComponent.Equipment.CurrentWeaponInfo;
+        if (
+            !weaponManager.HaveBullets
+            || weaponManager.Reload.Reloading
+            || currentAiming == null
+            || enemyPlayer == null
+            || weaponInfo == null
+        )
         {
             botOwner.ShootData.EndShoot();
             AimComplete = false;
@@ -71,8 +81,8 @@ public class AimClass : BotComponentClassBase, IBotClass
         Vector3 ballisticOffset = PlayerMovementController.Util.CalculateBallisticOffset(
             firePort,
             shootPoint,
-            enemy.EnemyPlayer.Velocity,
-            bot.PlayerComponent.Equipment.CurrentWeaponInfo.BulletSpeed,
+            enemyPlayer.Velocity,
+            weaponInfo.BulletSpeed,
             enemy.IsAI ? 0f : 9.81f
         );
         Vector3 aimPoint = shootPoint + ballisticOffset;
@@ -87,7 +97,7 @@ public class AimClass : BotComponentClassBase, IBotClass
         }
 
         // Feed desired aim point to the smoother to account for enemy movement.
-        smoother.Update(aimPoint, enemy.EnemyPlayer.Velocity, Time.deltaTime);
+        smoother.Update(aimPoint, enemyPlayer.Velocity, Time.deltaTime);
 
         // Input the final aim point to EFT's bot aim system.
 #if SPT5

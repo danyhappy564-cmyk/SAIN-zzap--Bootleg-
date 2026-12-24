@@ -4,9 +4,9 @@
 
 ## Rebuild 1.0.1 (SPT 5.0)
 
-**Install:** BigBrain is no longer included. Install the official [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first, then extract `SAIN.REBUILD.1.0.1.7z` into your SPT folder. It holds the SAIN client and server mods and a 5.0 build of Waypoints.
+**Install:** BigBrain and Waypoints are no longer included. Install the official [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first, then extract `SAIN.REBUILD.1.0.1.7z` into your SPT folder. [Pathing Fixes](https://github.com/MrFums/PathingFixes-SPT5) by Fums opens up more rooms and doors for bots. SAIN works without it.
 
-Coming from 1.0.0, extract it over the old version and delete the `BepInEx/plugins/DrakiaXYZ-BigBrain` folder that came with 1.0.0. Your presets and slots carry over as they are.
+Coming from 1.0.0, extract it over the old version and delete the `BepInEx/plugins/DrakiaXYZ-BigBrain` and `BepInEx/plugins/DrakiaXYZ-Waypoints` folders that came with 1.0.0. Waypoints and Pathing Fixes change the same navmesh, so with both installed the F6 window and the log ask you to remove Waypoints. Your presets and slots carry over as they are.
 
 These are the fixes from SAIN 5.0 RC3 (Chazut · ArchangelWTF) that zzap needed.
 
@@ -14,6 +14,7 @@ These are the fixes from SAIN 5.0 RC3 (Chazut · ArchangelWTF) that zzap needed.
 - **Guns loaded round by round (SKS, pump shotguns and the like):** the bot stops loading and shoots when an enemy is in front of it.
 - **Stuck guns and hands:** single shots that never finished no longer lock the gun, and a cancelled surgery no longer keeps the hands busy.
 - **Squad roles:** a role goes only to a teammate who can take it, judged by distance and suppression. Bots already on their way get a little longer.
+- **Blackout Labs:** the game ships this map without a navmesh, so bots only stood still. SAIN now loads the Labs navmesh there. No other map is touched.
 - **Bots shooting at bots:** an unneeded bullet-drop correction is gone. Shots at the player are unchanged, so the difficulty stays the same.
 
 ## Rebuild 1.0.0 (SPT 5.0)

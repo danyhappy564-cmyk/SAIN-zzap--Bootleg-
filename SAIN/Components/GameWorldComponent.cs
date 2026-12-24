@@ -333,6 +333,17 @@ public class GameWorldComponent : MonoBehaviour
             Logger.LogError($"Dispose GameWorld Component Class Error: {e}");
         }
 
+#if SPT5
+        try
+        {
+            SAIN.Patches.GameWorld.MissingNavMeshPatch.Release();
+        }
+        catch (Exception e)
+        {
+            Logger.LogError($"[SAIN navmesh] release on raid end failed: {e}");
+        }
+#endif
+
         try
         {
             // zzap: save the player style record first - BotManagerComponent's own GameWorld.OnDispose handler was never

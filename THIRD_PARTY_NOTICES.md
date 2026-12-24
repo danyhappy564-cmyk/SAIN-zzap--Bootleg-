@@ -221,17 +221,20 @@ SAIN 5.0 RC3 (same authors, same licenses), reworked in Rebuild 1.0.1:
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
 The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was made.
-The Rebuild 1.0.1 archive includes only Waypoints: the official BigBrain 2.0.0 for SPT 5.0 is out and has to be installed separately
-(https://sp-mod.com/mod/902/bigbrain). The bundled builds were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon;
-please do not contact them about these builds. Later SAIN releases are meant to use the official Waypoints as well.
+The Rebuild 1.0.1 archive includes neither: the official BigBrain 2.0.0 for SPT 5.0 has to be installed separately
+(https://sp-mod.com/mod/902/bigbrain), and Waypoints is not needed any more. One file of Waypoints is still in the archive, the Labs
+navmesh (`BepInEx/plugins/SAIN/navmesh/laboratory-navmesh.bundle`), which SAIN loads on blackout Labs only.
+
+The builds bundled with 1.0.0 were adapted by R_F and are not releases of DrakiaXYZ or rootdarkarchon; please do not contact them
+about these builds.
 
 - **BigBrain** (from 1.5.0, Rebuild 1.0.0 only): built for IL2CPP and .NET 10, custom layers and logics registered as game types, layer order and
   exclusion adapted to the bot brains of the 5.0 game.
-- **Waypoints** (from 1.10.0): built for IL2CPP and .NET 10, navmesh loading, door links and door events adapted to the 5.0 game.
+- **Waypoints** (from 1.10.0, Rebuild 1.0.0 only): built for IL2CPP and .NET 10, navmesh loading, door links and door events adapted to the 5.0 game.
   The navmesh bundles are the originals. The one for Interchange is left out, because it does not cover the area added in
   SPT 5.0. Blackout Labs uses the Labs bundle.
 
-Each folder in the archive holds the original `LICENSE` and a `NOTICE.txt` with the same information. Waypoints is based on
+In the 1.0.0 archive each folder holds the original `LICENSE` and a `NOTICE.txt` with the same information. Waypoints is based on
 1.10.0 by rootdarkarchon (https://github.com/rootdarkarchon/SPT-Waypoints), which carves event props out of the navmesh and stops idle door
 obstacles from costing frame time. Both are MIT:
 

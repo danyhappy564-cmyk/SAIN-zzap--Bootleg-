@@ -30,6 +30,15 @@ public static class ModDetection
     public static bool ProjectFikaLoaded { get; private set; }
     public static bool ProjectFikaHeadlessLoaded { get; private set; }
 
+    private const string WaypointsGUID = "xyz.drakia.waypoints";
+    private const string PathingFixesGUID = "com.fums.pathingfixes";
+
+    /// <summary>
+    /// zzap (2026-12-24): Waypoints swaps the whole navmesh of a map, Pathing Fixes fills holes in the game's own. Together the
+    /// fills are wiped or lie over a mesh they were not made for. SAIN needs neither, so it only says so (log + F6).
+    /// </summary>
+    public static bool NavMeshModsClash { get; private set; }
+
     public static class FikaInterop
     {
         private static Assembly FikaAssembly { get; set; }
@@ -110,6 +119,11 @@ public static class ModDetection
         {
             RealismLoaded = true;
             Logger.LogInfo($"SAIN: Realism Detected.");
+        }
+        NavMeshModsClash = Chainloader.PluginInfos.ContainsKey(WaypointsGUID) && Chainloader.PluginInfos.ContainsKey(PathingFixesGUID);
+        if (NavMeshModsClash)
+        {
+            Logger.LogWarning("SAIN: Waypoints and Pathing Fixes are both installed and change the same navmesh - remove BepInEx/plugins/DrakiaXYZ-Waypoints. SAIN does not need it.");
         }
         // zzap: which door mods (doordash / DualSideDoorBreach) are installed - logs + stay out of their way.
         DoorModInterop.Init();

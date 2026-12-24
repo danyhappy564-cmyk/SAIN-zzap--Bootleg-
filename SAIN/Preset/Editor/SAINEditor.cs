@@ -148,6 +148,13 @@ public static class SAINEditor
         EEditorTab selectedTab = EditTabsClass.TabSelectMenu(35f, 3f, 0.5f);
         float space = DragRect.height + EditTabsClass.TabMenuRect.height;
         Space(space + 10f);
+        if (ModDetection.NavMeshModsClash)
+        {
+            GUILayout.BeginHorizontal(ZzapUI.Notice);
+            GUILayout.Label(T("Waypoints와 Pathing Fixes가 함께 깔려 있어 봇 길이 꼬일 수 있습니다. BepInEx/plugins/DrakiaXYZ-Waypoints 폴더를 지워 주십시오(SAIN에는 필요 없습니다).",
+                "Waypoints and Pathing Fixes are both installed, which can break bot pathing. Remove the BepInEx/plugins/DrakiaXYZ-Waypoints folder (SAIN does not need it)."), ZzapUI.NoticeText);
+            GUILayout.EndHorizontal();
+        }
         GUITabs.CreateTabs(selectedTab);
         if (overlay && inputType != EventType.Layout && inputType != EventType.Repaint) Event.current.type = inputType;
         if (BotSelectionClass.HelpOpen) BotSelectionClass.DrawHelp();

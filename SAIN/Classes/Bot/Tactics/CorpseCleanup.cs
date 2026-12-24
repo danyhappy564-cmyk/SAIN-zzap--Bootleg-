@@ -281,7 +281,9 @@ public static class CorpseCleanup
                 System.Type type = SAIN.Helpers.ModTypes.Find("Orbit.Core.OrbitManager");
                 if (type != null)
                 {
-                    _orbitManager = AccessTools.Property(typeof(Comfort.Common.Singleton<>).MakeGenericType(type), "Instance");
+                    // ORBIT for SPT 5.0 keeps its manager in a holder of its own; the 4.1 one used the game's Singleton
+                    System.Type holder = SAIN.Helpers.ModTypes.Find("Orbit.Helpers.OrbitSingleton`1") ?? typeof(Comfort.Common.Singleton<>);
+                    _orbitManager = AccessTools.Property(holder.MakeGenericType(type), "Instance");
                 }
             }
             object manager = _orbitManager?.GetValue(null);

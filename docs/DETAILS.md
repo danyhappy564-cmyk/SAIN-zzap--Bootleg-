@@ -4,9 +4,9 @@
 
 ## Rebuild 1.0.1 (SPT 5.0)
 
-**설치:** BigBrain은 이 판부터 들어 있지 않습니다. 공식 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치하고, `SAIN.REBUILD.1.0.1.7z`를 SPT 폴더에 풉니다. SAIN 클라·서버와 Waypoints의 5.0판이 들어 있습니다.
+**설치:** BigBrain과 Waypoints는 이 판부터 들어 있지 않습니다. 공식 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치하고, `SAIN.REBUILD.1.0.1.7z`를 SPT 폴더에 풉니다. [Pathing Fixes](https://github.com/MrFums/PathingFixes-SPT5)(Fums)를 같이 쓰면 봇이 갈 수 있는 방과 문이 늘어납니다. 없어도 SAIN은 그대로 동작합니다.
 
-1.0.0에서 올릴 때는 그대로 덮어쓰고, 1.0.0에 들어 있던 `BepInEx/plugins/DrakiaXYZ-BigBrain` 폴더는 지웁니다. 프리셋과 슬롯은 그대로 쓰면 됩니다.
+1.0.0에서 올릴 때는 그대로 덮어쓰고, 1.0.0에 들어 있던 `BepInEx/plugins/DrakiaXYZ-BigBrain`과 `BepInEx/plugins/DrakiaXYZ-Waypoints` 폴더는 지웁니다. Waypoints와 Pathing Fixes를 함께 두면 같은 길 지도를 서로 바꾸므로, F6 화면과 로그에 지우라는 안내가 나옵니다. 프리셋과 슬롯은 그대로 쓰면 됩니다.
 
 SAIN 5.0 RC3(Chazut · ArchangelWTF)에서 zzap에 필요한 고침만 가져왔습니다.
 
@@ -14,6 +14,7 @@ SAIN 5.0 RC3(Chazut · ArchangelWTF)에서 zzap에 필요한 고침만 가져왔
 - **한 발씩 넣는 총(SKS, 펌프 산탄총 등):** 적이 앞에 보이면 재장전을 끊고 쏩니다.
 - **총이나 손이 묶이던 것:** 단발 사격 동작이 끝나지 않아 총이 멈추던 것과, 취소한 수술이 손을 붙잡고 있던 것을 풀었습니다.
 - **분대 역할:** 거리와 제압 상태를 보고 맡을 수 있는 동료에게만 역할을 줍니다. 다가가는 중이면 조금 더 기다립니다.
+- **정전 연구소:** 게임에 길 지도가 없어 봇이 서 있기만 하던 맵입니다. SAIN이 연구소 길 지도를 넣어 줍니다. 다른 맵의 길 지도는 바꾸지 않습니다.
 - **봇끼리의 사격:** 필요 없는 탄 낙차 보정을 뺐습니다. 플레이어를 쏠 때는 그대로라 난이도가 바뀌지 않습니다.
 
 ## Rebuild 1.0.0 (SPT 5.0)

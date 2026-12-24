@@ -712,11 +712,12 @@ public partial class DoorTacticClass : BotComponentClassBase
     /// The doorway (closed leaf) segment. Vanilla links: Close1 -> Close2_Normal. DrakiaXYZ-Waypoints adds its own
     /// links for locked/breachable doors ("DoorLink_Custom_N") with the fields swapped: Close2_Normal is the OPEN
     /// leaf tip and Open2 the SHUT one (Waypoints DoorLinkPatch). Using Close* there gave a doorway rotated by the
-    /// opening angle.
+    /// opening angle. Pathing Fixes (required by ORBIT for SPT 5.0) fills its links the same way ("PathingFixes_Door_N",
+    /// Doorways.SetSpans).
     /// </summary>
     private static void ClosedSegment(NavMeshDoorLink link, out Vector3 a, out Vector3 b)
     {
-        if (IsWaypointsLink(link))
+        if (IsAddedLink(link))
         {
             a = link.Open1;
             b = link.Open2;
@@ -728,7 +729,7 @@ public partial class DoorTacticClass : BotComponentClassBase
 
     private static void OpenSegment(NavMeshDoorLink link, out Vector3 a, out Vector3 b)
     {
-        if (IsWaypointsLink(link))
+        if (IsAddedLink(link))
         {
             a = link.Close1;
             b = link.Close2_Normal;
@@ -738,9 +739,15 @@ public partial class DoorTacticClass : BotComponentClassBase
         b = link.Open2;
     }
 
-    private static bool IsWaypointsLink(NavMeshDoorLink link)
+    private static bool IsAddedLink(NavMeshDoorLink link)
     {
-        return link != null && link.gameObject.name.StartsWith("DoorLink_Custom_");
+        if (link == null)
+        {
+            return false;
+        }
+        string name = link.gameObject.name;
+        return name.StartsWith("DoorLink_Custom_", System.StringComparison.Ordinal)
+            || name.StartsWith("PathingFixes_Door_", System.StringComparison.Ordinal);
     }
 
     private static float DistanceToSegmentFlat(Vector3 p, Vector3 a, Vector3 b)
