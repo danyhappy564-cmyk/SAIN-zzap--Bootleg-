@@ -49,20 +49,27 @@
   - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — COMET 1.2.0이 zzap을 바탕으로 찾아 고친 것과 분대 전술(건물 포위·반복 피킹 대기·보스 호위 경계·수류탄 견제·떨어뜨린 탄창 줍기)을 다시 zzap으로 가져옴(작성자 허락 받음, 봇 발소리 걸음별 거리 등). Remake8.2에서 COMET 1.3.0의 5가지를 더 가져옴: 싸움이 불리해지면 성격별 후퇴·피할 만한 교전 피하기, 안 보이는 80m+ 저격에 맞으면 3초 엄폐, 실내에선 볼트액션 대신 돌격소총, 같은 부위 응급처치 반복 멈춤·지혈대 교체, 움직이지 않는 수색 접촉 놓기(부상 조건은 뺌). 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   - **liquidwarp** — SPT-SAIN · https://github.com/liquidwarp/SPT-SAIN (SAIN 포크, SAIN과 같은 MIT) — 원래 SAIN 코드의 결함 고침 13개(경로 시야 광선이 1m만 검사, 수류탄 떨어질 자리 예측 광선 방향, 적 활성 확인 대상, 경로 캐시, 반동·자세·기울이기가 프레임에 따라 빨라지고 느려지던 것, 게임이 시작한 수술 넘겨받기, 죽은 봇의 무기 고르기, 늦게 활성화된 무리의 적대 판정, 멈춘 재장전, 엄폐↔후퇴 재시작, 걸을 수 없는 경로 다시 찾기, 수색 끝내기, 목격 보고 통신 거리, 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
   - **Chazut · ArchangelWTF** — SAIN 5.0 RC2 · RC3 · https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5 (MIT) — 적 발견 시간, 안 먹던 설정, 시야 광선, 엄폐·재장전·치료, 문짝 끼임 고침과 침착한 첫 발, 재장전 끊기, 건물 포위·분대 역할 고침을 zzap에 맞게 다시 짜서 가져옴. RC2가 감사 인사를 남긴 **ODT**(프레임에 따라 달라지던 동작의 원인), **liquidwarp**(고침 제공)의 작업이 들어 있음
-  - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain , Waypoints · https://github.com/DrakiaXYZ/SPT-Waypoints (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — BigBrain은 공식 5.0판(2.0.0)을 [따로 설치](https://sp-mod.com/mod/902/bigbrain). Waypoints는 1.0.1부터 넣지 않으며, 길 지도가 없는 정전 연구소에서만 Waypoints의 연구소 길 지도를 씀
-  - **rootdarkarchon** — Waypoints 1.10.0 · https://github.com/rootdarkarchon/SPT-Waypoints (MIT) — 행사 소품을 길에서 빼고 문 장애물 비용을 없앤 고침
+  - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — 공식 5.0판(2.0.0)을 [따로 설치](https://sp-mod.com/mod/902/bigbrain). 정전 연구소의 길 지도 파일 하나도 DrakiaXYZ의 것([출처](https://github.com/DrakiaXYZ/SPT-Waypoints), MIT)
   - **Sage** — Advanced Movement · https://github.com/SageSPT/Advanced-Movement (All Rights Reserved) — **선택 연동만**: 이 모드가 따로 설치되어 있으면 봇이 그 모드의 슬라이딩·다이빙 몸 동작을 씁니다. 작성자에게 수정·병합 없이 선택 연동(soft dependency)으로만 쓰는 것을 허락받았고, 그 모드의 코드·파일은 복사·수정·동봉하지 않습니다.
   - **harmony** — TwitchPlayers · https://github.com/harmonyzt/TwitchPlayers · Forge https://sp-mod.com/mod/1895/sain-twitch-players (MIT — Forge 모드 페이지 표기, 저장소에는 라이선스 파일 없음) — zzap 프리셋의 사격·조준·반응 값은 TwitchPlayers(하드코어) 프리셋 값
 
 SAIN(EFT 봇 AI를 통째로 바꾸는 모드)의 비공식 포크입니다. ① 봇이 **문 앞에서 끼는 버그**를 고치고, ② 고인물 플레이를 흉내 낸 **전술 행동**을 더하고, ③ 바로 쓰는 **zzap 프리셋**을 넣었습니다.
 
-**SPT 5.0 전용**(Rebuild 1.0.0부터, SPT 4.1은 [Remake8.2](../../releases/tag/remake8.2)) · 상류 **SAIN v4.5.1** 기준 · 필수 모드 [**BigBrain 2.0.0**](https://sp-mod.com/mod/902/bigbrain)은 따로 설치 · 권장 [**Pathing Fixes**](https://github.com/MrFums/PathingFixes-SPT5)(Fums, 따로 설치 — 봇이 갈 수 있는 방과 문이 늘어남) · 선택 **Advanced Movement**(Sage, 따로 설치 — 깔려 있으면 봇도 슬라이딩·다이빙)
+**SPT 5.0 전용**(Rebuild 1.0.0부터, SPT 4.1은 [Remake8.2](../../releases/tag/remake8.2)) · 상류 **SAIN v4.5.1** 기준 · 필수 모드 [**BigBrain 2.0.0**](https://sp-mod.com/mod/902/bigbrain)은 따로 설치 · 권장 [**Pathing Fixes**](https://github.com/MrFums/PathingFixes-SPT5/releases/latest)(Fums, 따로 설치 — 봇이 갈 수 있는 방과 문이 늘어남) · 선택 **Advanced Movement**(Sage, 따로 설치 — 깔려 있으면 봇도 슬라이딩·다이빙)
 
 ## 설치 / 업데이트
 
-[릴리즈](../../releases/latest)의 `SAIN.REBUILD.<버전>.7z` 하나에 클라 모드(`BepInEx`), 서버 모드(`SPT_Runtime`)가 같이 들어 있습니다. 1.0.0을 쓰던 폴더라면 `BepInEx/plugins/DrakiaXYZ-BigBrain`과 `BepInEx/plugins/DrakiaXYZ-Waypoints` 폴더를 지워 주세요. 이제 둘 다 들어 있지 않습니다.
+**받는 곳**
 
-**BigBrain은 들어 있지 않습니다.** 공식 5.0판이 나왔으므로 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치해 주세요. Rebuild 1.0.0에 들어 있던 `BepInEx/plugins/DrakiaXYZ-BigBrain` 폴더는 지워 주세요(공식판은 파일 자리가 달라 덮어써지지 않습니다). 1.0.0은 공식 BigBrain 2.0.0과 함께 켜지지 않으니 SAIN도 1.0.1로 같이 올리셔야 합니다.
+| 모드 | 만든 사람 | 링크 |
+|---|---|---|
+| SAIN ZZAP | R_F (원작 Solarint) | [최신 릴리즈](../../releases/latest) |
+| BigBrain 2.0.0 (필수) | DrakiaXYZ | [받기](https://sp-mod.com/mod/902/bigbrain) |
+| Pathing Fixes (권장) | Fums | [받기](https://github.com/MrFums/PathingFixes-SPT5/releases/latest) |
+
+[릴리즈](../../releases/latest)의 `SAIN.REBUILD.<버전>.7z` 하나에 클라 모드(`BepInEx`), 서버 모드(`SPT_Runtime`)가 같이 들어 있습니다. 1.0.0을 쓰던 폴더라면 `BepInEx/plugins`의 `DrakiaXYZ-BigBrain`과 `DrakiaXYZ-Waypoints` 폴더를 먼저 지워 주세요.
+
+**BigBrain은 들어 있지 않습니다.** 공식 5.0판이 나왔으므로 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치해 주세요. 공식판은 파일 자리가 달라 1.0.0에 들어 있던 것을 덮어쓰지 않습니다. 1.0.0은 공식 BigBrain 2.0.0과 함께 켜지지 않으니 SAIN도 1.0.1로 같이 올리셔야 합니다.
 
 **SPT 4.1의 Remake에서 넘어올 때:** 4.1 파일을 5.0 폴더에 복사하지 말고 새로 설치한 뒤, 직접 만든 프리셋과 내 설정 슬롯만 옮깁니다. 전에는 안 먹던 설정(시야 거리·조준 시간·탄 퍼짐·소리 반응)이 이제 적용되니 옮긴 프리셋의 그 값을 한 번 확인해 주세요.
 

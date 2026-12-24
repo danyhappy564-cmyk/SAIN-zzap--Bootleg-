@@ -49,20 +49,27 @@ The full changelog (294 entries) is in the [`changelog/`](changelog/) folder, 10
   - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — fixes and squad tactics COMET 1.2.0 made on top of zzap (building siege, waiting for a repeated peek, boss-escort caution, grenade suppression, picking a dropped magazine back up), brought back into zzap with the author's permission (bot footstep range by gait and more). Remake8.2 adds five more from COMET 1.3.0: withdrawing after a setback and avoiding contacts worth avoiding, by personality; 3 s of cover after an unseen 80 m+ hit; an assault rifle over a bolt-action indoors; no repeated first aid on the same limb and a bleed-kit swap; letting go of a search contact that never moves (wounded conditions left out). List in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   - **liquidwarp** — SPT-SAIN · https://github.com/liquidwarp/SPT-SAIN (a SAIN fork, same MIT as SAIN) — thirteen fixes to inherited SAIN code (path-visibility rays that checked only the first metre, the grenade landing ray direction, the enemy-active check target, the path cache, recoil / pose / lean speed following the frame rate, taking over a surgery the game started, weapon selection on dead bots, hostility for late-activating groups, stuck reloads, cover / retreat restarts, retrying unwalkable paths, ending searches, sighting-report range; list in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
   - **Chazut · ArchangelWTF** — SAIN 5.0 RC2 · RC3 · https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5 (MIT) — spotting time, settings that did nothing, vision rays, cover, reload, healing and door-leaf fixes, the calm first shot, cutting a reload short, and building siege and squad role fixes, reworked for zzap. Includes the work RC2 thanks **ODT** (tracing the frame-rate dependence) and **liquidwarp** (fixes) for
-  - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain , Waypoints · https://github.com/DrakiaXYZ/SPT-Waypoints (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — [install the official 5.0 BigBrain](https://sp-mod.com/mod/902/bigbrain) (2.0.0) yourself. Waypoints is no longer included from 1.0.1 on; only blackout Labs, which has no navmesh of its own, uses the Labs navmesh from Waypoints
-  - **rootdarkarchon** — Waypoints 1.10.0 · https://github.com/rootdarkarchon/SPT-Waypoints (MIT) — event props carved out of the navmesh, idle door obstacles no longer costing frame time
+  - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — [install the official 5.0 version](https://sp-mod.com/mod/902/bigbrain) (2.0.0) yourself. The one navmesh file for blackout Labs is DrakiaXYZ's work too ([source](https://github.com/DrakiaXYZ/SPT-Waypoints), MIT)
   - **Sage** — Advanced Movement · https://github.com/SageSPT/Advanced-Movement (All Rights Reserved) — **optional link only**: when that mod is installed separately, bots use its slide and dive body animations. Used as a soft dependency with the author's permission (no merging or modifying); none of its code or files are copied, changed or shipped.
   - **harmony** — TwitchPlayers · https://github.com/harmonyzt/TwitchPlayers · Forge https://sp-mod.com/mod/1895/sain-twitch-players (MIT — as stated on its Forge page; the repository has no license file) — the zzap presets' shooting, aiming and reaction values come from the TwitchPlayers (hardcore) preset
 
 An unofficial fork of SAIN (the mod that replaces EFT's bot AI). It ① fixes **bots getting stuck at doors**, ② adds **tactics modelled on veteran play**, and ③ ships ready-to-use **zzap presets**.
 
-**SPT 5.0 only** (from Rebuild 1.0.0; for SPT 4.1 use [Remake8.2](../../releases/tag/remake8.2)) · based on upstream **SAIN v4.5.1** · the required [**BigBrain 2.0.0**](https://sp-mod.com/mod/902/bigbrain) is a separate download · recommended [**Pathing Fixes**](https://github.com/MrFums/PathingFixes-SPT5) (Fums, installed separately — opens up more rooms and doors for bots) · optional **Advanced Movement** (Sage, installed separately — with it, bots slide and dive too)
+**SPT 5.0 only** (from Rebuild 1.0.0; for SPT 4.1 use [Remake8.2](../../releases/tag/remake8.2)) · based on upstream **SAIN v4.5.1** · the required [**BigBrain 2.0.0**](https://sp-mod.com/mod/902/bigbrain) is a separate download · recommended [**Pathing Fixes**](https://github.com/MrFums/PathingFixes-SPT5/releases/latest) (Fums, installed separately — opens up more rooms and doors for bots) · optional **Advanced Movement** (Sage, installed separately — with it, bots slide and dive too)
 
 ## Install / update
 
-Each [release](../../releases/latest) has one `SAIN.REBUILD.<version>.7z` holding the client mod (`BepInEx`) and the server mod (`SPT_Runtime`). Coming from 1.0.0, delete the `BepInEx/plugins/DrakiaXYZ-BigBrain` and `BepInEx/plugins/DrakiaXYZ-Waypoints` folders: neither is included any more.
+**Downloads**
 
-**BigBrain is not included.** The official 5.0 version is out, so install [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first. Delete the `BepInEx/plugins/DrakiaXYZ-BigBrain` folder that came with Rebuild 1.0.0 (the official file sits elsewhere, so it does not overwrite it). SAIN 1.0.0 does not load with the official BigBrain 2.0.0, so update SAIN to 1.0.1 together with it.
+| Mod | Author | Link |
+|---|---|---|
+| SAIN ZZAP | R_F (original by Solarint) | [Latest release](../../releases/latest) |
+| BigBrain 2.0.0 (required) | DrakiaXYZ | [Download](https://sp-mod.com/mod/902/bigbrain) |
+| Pathing Fixes (recommended) | Fums | [Download](https://github.com/MrFums/PathingFixes-SPT5/releases/latest) |
+
+Each [release](../../releases/latest) has one `SAIN.REBUILD.<version>.7z` holding the client mod (`BepInEx`) and the server mod (`SPT_Runtime`). Coming from 1.0.0, first delete the `DrakiaXYZ-BigBrain` and `DrakiaXYZ-Waypoints` folders in `BepInEx/plugins`.
+
+**BigBrain is not included.** The official 5.0 version is out, so install [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first. The official file sits elsewhere, so it does not overwrite the one that came with 1.0.0. SAIN 1.0.0 does not load with the official BigBrain 2.0.0, so update SAIN to 1.0.1 together with it.
 
 **Coming from Remake on SPT 4.1:** don't copy 4.1 files into a 5.0 folder. Install fresh and bring over only your own presets and slots. Settings that used to do nothing (vision distance, aim time, spread, hearing delays) now work, so check those values in presets you bring along.
 
