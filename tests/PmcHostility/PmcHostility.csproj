@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><LangVersion>latest</LangVersion><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../SAINServerMod/PmcHostilityPatch.cs" Link="Real/PmcHostilityPatch.cs" />
+    <PackageReference Include="SPTushonka.Common" Version="$(SptVersion)" />
+    <PackageReference Include="SPTushonka.DI" Version="$(SptVersion)" />
+    <PackageReference Include="SPTushonka.Reflection" Version="$(SptVersion)" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="$(SptVersion)" />
+  </ItemGroup>
+</Project>
