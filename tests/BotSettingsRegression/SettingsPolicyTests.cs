@@ -2,6 +2,7 @@ using System.Reflection;
 using SAIN.Preset.Server;
 using SAIN.Plugin;
 using SAIN.Preset.Shared;
+using SAIN.Preset.Shared.Attributes;
 using SAIN.Preset.Shared.Preset;
 using SAIN.Preset.Shared.Enums;
 using SAIN.Preset.Shared.BotSettings.SAINSettings;
@@ -107,14 +108,14 @@ partial class Program
         {
             var live=new SAIN.Preset.Shared.Personalities.BasePersonality.PersonalitySettingsClass();
             var original=new SAIN.Preset.Shared.Personalities.BasePersonality.PersonalitySettingsClass();
-            original.Behavior.General.AggressionMultiplier=1.5f;
-            live.Behavior.General.AggressionMultiplier=2.5f; live.Assignment.Enabled=false;
+            original.Difficulty.AggressionCoef=1.5f;
+            live.Difficulty.AggressionCoef=2.5f; live.Assignment.Enabled=false;
             live.Assignment.RandomlyAssignedChance=73;
             int count=(int)Call("PresetEditorReference","ResetQuick",live,original);
             Check(count==2,"wrong reset scope");
-            Check(live.Behavior.General.AggressionMultiplier==1.5f&&live.Assignment.Enabled,"defaults not restored");
+            Check(live.Difficulty.AggressionCoef==1.5f&&live.Assignment.Enabled,"defaults not restored");
             Check(live.Assignment.RandomlyAssignedChance==73,"hidden advanced field overwritten");
-            Check(original.Behavior.General.AggressionMultiplier==1.5f,"source mutated");
+            Check(original.Difficulty.AggressionCoef==1.5f,"source mutated");
         });
         Test("client rejects direct writes to bundled original", () =>
         {
@@ -139,15 +140,16 @@ partial class Program
             var p=new SAIN.Preset.Shared.Personalities.BasePersonality.PersonalitySettingsClass();
             var fields=SettingsQuickFields.For(p);
             Check(fields.Count>=8,"personality shortcuts missing");
+            Check(fields.All(f=>!f.Field.IsDefined(typeof(HiddenAttribute),true)),"a shortcut points at a hidden setting: "+string.Join(", ",fields.Where(f=>f.Field.IsDefined(typeof(HiddenAttribute),true)).Select(f=>f.Key)));
             var enabled=fields.Single(f=>f.Key=="Assignment.Enabled");
             enabled.Set(0);
-            var aggression=fields.Single(f=>f.Key=="Behavior.General.AggressionMultiplier");
+            var aggression=fields.Single(f=>f.Key=="Difficulty.AggressionCoef");
             aggression.Set(2); SettingsQuickFields.Scale(fields,1.1f);
             Check(Math.Abs(aggression.Value-2.2f)<.001f,"batch not applied");
             Check(enabled.Value==0,"numeric batch changed switch");
             aggression.Set(float.NaN); aggression.Set(float.PositiveInfinity);
             Check(Math.Abs(aggression.Value-2.2f)<.001f,"invalid numeric input applied");
-            aggression.Set(999); Check(aggression.Value==5,"attribute bound ignored");
+            aggression.Set(999); Check(aggression.Value==10,"attribute bound ignored");
         });
         Test("global vanilla excludes an already registered boss", () =>
         {

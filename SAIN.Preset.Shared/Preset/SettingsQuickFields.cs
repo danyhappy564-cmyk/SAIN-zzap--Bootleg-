@@ -46,7 +46,8 @@ public static class SettingsQuickFields
     private static readonly string[] PersonalityPaths =
     {
         "Assignment.Enabled", "Assignment.CanBeRandomlyAssigned", "Behavior.Search.SprintWhileSearchChance",
-        "Behavior.General.AggressionMultiplier", "Behavior.Search.SearchBaseTime", "Behavior.Search.WillSearchForEnemy",
+        // zzap (2026-12-26): Behavior.General.AggressionMultiplier has no reader in the game; this is the value bots use.
+        "Difficulty.AggressionCoef", "Behavior.Search.SearchBaseTime", "Behavior.Search.WillSearchForEnemy",
         "Behavior.Search.WillChaseDistantGunshots", "Behavior.Rush.CanRushEnemyReloadHeal",
         "Behavior.Rush.CanJumpCorners", "Behavior.General.KickOpenAllDoors",
     };
