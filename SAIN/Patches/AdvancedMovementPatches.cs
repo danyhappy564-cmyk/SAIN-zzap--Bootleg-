@@ -70,6 +70,7 @@ public class AdvMoveSprintPatch : ModulePatch
     }
 }
 
+#if !SPT5 // SPT 5.0: GameMovement in MovementPatches.cs covers this.
 /// <summary>
 /// zzap 11-30: EFT's BotMover, every physics frame, pulls a bot that left its path back to the last linked point and
 /// re-links an off-navmesh bot (teleporting it when the sample fails) - mid-dive (in the air) and mid-slide that yanked the
@@ -89,6 +90,7 @@ public class AdvMoveBotMoverPatch : ModulePatch
         return !BotAdvancedMoves.IsMoving(__instance._owner?.GetPlayer);
     }
 }
+#endif
 
 /// <summary>
 /// zzap 11-30: BotMover eases the body to its TargetPose every frame and SAIN keeps that at standing, so a sliding/diving

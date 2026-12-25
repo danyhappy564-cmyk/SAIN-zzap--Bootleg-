@@ -2,6 +2,7 @@
 using Comfort.Common;
 using EFT;
 using HarmonyLib;
+using SAIN.SAINComponent.Classes.Mover;
 using SPT.Reflection.Patching;
 using UnityEngine;
 
@@ -273,6 +274,54 @@ public class BotMoverManualUpdatePatch : ModulePatch
     }
 }
 
+#if SPT5
+/// <summary>
+/// The game's own path walking and navmesh pull-back stay off while SAIN moves the bot: in combat, and during a slide or dive
+/// (there the pull-back yanked the bot back to its last linked point; BotAdvancedMoves re-links it where the move ends).
+/// SPT 5.0: BotMover.ManualFixedUpdate is compiled into BotOwner.UpdateManual / FixedUpdate, so its two moving steps are stopped
+/// here. Its first step (CheckPathAndSetCollidersState) only sets the bot's collider state and keeps running.
+/// </summary>
+internal static class GameMovement
+{
+    public static bool Allowed(BotMover mover)
+    {
+        BotOwner owner = mover._owner;
+        if (BotAdvancedMoves.AnyMoving && BotAdvancedMoves.IsMoving(owner?.GetPlayer))
+        {
+            return false;
+        }
+        return !SAINEnableClass.IsBotInCombat(owner);
+    }
+}
+
+public class BotMoverMovePlayerPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotMover), nameof(BotMover.MovePlayer));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(BotMover __instance)
+    {
+        return GameMovement.Allowed(__instance);
+    }
+}
+
+public class BotMoverNavMeshLinkerPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotMover), nameof(BotMover.NavMeshLinker));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(BotMover __instance)
+    {
+        return GameMovement.Allowed(__instance);
+    }
+}
+#else
 /// <summary>
 /// Disable specific functions in Manual Update that might be causing erratic movement in sain bots if they are in combat.
 /// </summary>
@@ -289,6 +338,7 @@ public class BotMoverManualFixedUpdatePatch : ModulePatch
         return !SAINEnableClass.IsBotInCombat(__instance._owner);
     }
 }
+#endif
 
 public class AimStaminaPatch : ModulePatch
 {
