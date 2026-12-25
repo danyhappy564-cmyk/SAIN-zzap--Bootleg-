@@ -2,6 +2,14 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.0.2 (SPT 5.0)
+
+**Install:** from 1.0.1, extract `SAIN.REBUILD.1.0.2.7z` over your SPT folder. For a first install, or coming from 1.0.0, follow the 1.0.1 instructions right below and use the 1.0.2 file.
+
+- **Zombie-only maps:** the game gives the zombie versions of Factory and Labs their own map names (`factory_event`, `laboratory_event`). SAIN did not know them, so the per-map modifiers were left out and every bot logged an error. They now use the Factory and Labs settings.
+- **Maps SAIN does not know:** if the game adds a new map, bots run without per-map modifiers (1x) instead of logging errors for each bot. The log mentions it once.
+- **Cleanup after a raid:** the map's list of spawn points is let go when the raid ends.
+
 ## Rebuild 1.0.1 (SPT 5.0)
 
 **Install:** BigBrain and Waypoints are no longer included. Install the official [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first, then extract `SAIN.REBUILD.1.0.1.7z` into your SPT folder. [Pathing Fixes](https://github.com/MrFums/PathingFixes-SPT5) by Fums opens up more rooms and doors for bots. SAIN works without it.

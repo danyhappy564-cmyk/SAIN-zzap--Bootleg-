@@ -372,6 +372,8 @@ public class GameWorldComponent : MonoBehaviour
         GameWorld.OnDispose -= DestroyComponent;
 #endif
         GameTables.ClearRaid();
+        // zzap 2026-12-25: the shell of this component outlives the raid, so let go of the map's spawn points
+        SpawnPointMarkers = null;
         Destroy(this);
         //Logger.LogDebug("SAIN GameWorld Destroyed.");
     }

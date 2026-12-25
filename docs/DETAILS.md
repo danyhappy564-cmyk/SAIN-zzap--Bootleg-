@@ -2,6 +2,14 @@
 
 > 첫 화면 README를 짧게 줄이면서 옮겨 둔 예전 README 본문입니다(2026-11-04). 보기 좋게 정리된 내용은 [소개 사이트](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/)에 있습니다. · [README로](../README.md) · [English](DETAILS.en.md)
 
+## Rebuild 1.0.2 (SPT 5.0)
+
+**설치:** 1.0.1에서 올릴 때는 `SAIN.REBUILD.1.0.2.7z`를 SPT 폴더에 그대로 덮어 풉니다. 처음 설치하거나 1.0.0에서 올릴 때는 바로 아래 1.0.1의 설치 안내를 따르고, 파일만 1.0.2로 받습니다.
+
+- **좀비 전용 맵:** 게임은 공장과 연구소의 좀비 전용판을 다른 맵 이름(`factory_event`, `laboratory_event`)으로 부릅니다. SAIN이 이 이름을 몰라 맵별 보정이 빠지고 봇마다 오류가 기록됐습니다. 이제 공장·연구소 설정을 씁니다.
+- **SAIN이 모르는 맵:** 게임에 새 맵이 생겨도 봇마다 오류를 내지 않고, 맵별 보정 없이(1배) 동작합니다. 로그에는 한 번만 알립니다.
+- **레이드 뒤 정리:** 레이드가 끝나면 그 맵의 스폰 지점 목록을 놓아 줍니다.
+
 ## Rebuild 1.0.1 (SPT 5.0)
 
 **설치:** BigBrain과 Waypoints는 이 판부터 들어 있지 않습니다. 공식 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치하고, `SAIN.REBUILD.1.0.1.7z`를 SPT 폴더에 풉니다. [Pathing Fixes](https://github.com/MrFums/PathingFixes-SPT5)(Fums)를 같이 쓰면 봇이 갈 수 있는 방과 문이 늘어납니다. 없어도 SAIN은 그대로 동작합니다.

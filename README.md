@@ -35,7 +35,7 @@
 
 ## 변경 이력
 
-전체 변경 이력 294개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-030.md`](changelog/CHANGELOG-030.md)). 릴리즈별 요약은 [Releases](../../releases).
+전체 변경 이력 295개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-030.md`](changelog/CHANGELOG-030.md)). 릴리즈별 요약은 [Releases](../../releases).
 
 ## SAIN zzap
 
@@ -69,7 +69,7 @@ SAIN(EFT 봇 AI를 통째로 바꾸는 모드)의 비공식 포크입니다. ①
 
 [릴리즈](../../releases/latest)의 `SAIN.REBUILD.<버전>.7z` 하나에 클라 모드(`BepInEx`), 서버 모드(`SPT_Runtime`)가 같이 들어 있습니다. 1.0.0을 쓰던 폴더라면 `BepInEx/plugins`의 `DrakiaXYZ-BigBrain`과 `DrakiaXYZ-Waypoints` 폴더를 먼저 지워 주세요.
 
-**BigBrain은 들어 있지 않습니다.** 공식 5.0판이 나왔으므로 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치해 주세요. 공식판은 파일 자리가 달라 1.0.0에 들어 있던 것을 덮어쓰지 않습니다. 1.0.0은 공식 BigBrain 2.0.0과 함께 켜지지 않으니 SAIN도 1.0.1로 같이 올리셔야 합니다.
+**BigBrain은 들어 있지 않습니다.** 공식 5.0판이 나왔으므로 [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain)을 먼저 설치해 주세요. 공식판은 파일 자리가 달라 1.0.0에 들어 있던 것을 덮어쓰지 않습니다. 1.0.0은 공식 BigBrain 2.0.0과 함께 켜지지 않으니 SAIN도 1.0.1 이상으로 같이 올리셔야 합니다.
 
 **SPT 4.1의 Remake에서 넘어올 때:** 4.1 파일을 5.0 폴더에 복사하지 말고 새로 설치한 뒤, 직접 만든 프리셋과 내 설정 슬롯만 옮깁니다. 전에는 안 먹던 설정(시야 거리·조준 시간·탄 퍼짐·소리 반응)이 이제 적용되니 옮긴 프리셋의 그 값을 한 번 확인해 주세요.
 

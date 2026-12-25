@@ -35,7 +35,7 @@
 
 ## Changelog
 
-The full changelog (294 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-030.md`](changelog/CHANGELOG-030.md)). Per-release summaries: [Releases](../../releases).
+The full changelog (295 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-030.md`](changelog/CHANGELOG-030.md)). Per-release summaries: [Releases](../../releases).
 
 ## SAIN zzap
 
@@ -69,7 +69,7 @@ An unofficial fork of SAIN (the mod that replaces EFT's bot AI). It ① fixes **
 
 Each [release](../../releases/latest) has one `SAIN.REBUILD.<version>.7z` holding the client mod (`BepInEx`) and the server mod (`SPT_Runtime`). Coming from 1.0.0, first delete the `DrakiaXYZ-BigBrain` and `DrakiaXYZ-Waypoints` folders in `BepInEx/plugins`.
 
-**BigBrain is not included.** The official 5.0 version is out, so install [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first. The official file sits elsewhere, so it does not overwrite the one that came with 1.0.0. SAIN 1.0.0 does not load with the official BigBrain 2.0.0, so update SAIN to 1.0.1 together with it.
+**BigBrain is not included.** The official 5.0 version is out, so install [BigBrain 2.0.0](https://sp-mod.com/mod/902/bigbrain) first. The official file sits elsewhere, so it does not overwrite the one that came with 1.0.0. SAIN 1.0.0 does not load with the official BigBrain 2.0.0, so update SAIN to 1.0.1 or later together with it.
 
 **Coming from Remake on SPT 4.1:** don't copy 4.1 files into a 5.0 folder. Install fresh and bring over only your own presets and slots. Settings that used to do nothing (vision distance, aim time, spread, hearing delays) now work, so check those values in presets you bring along.
 

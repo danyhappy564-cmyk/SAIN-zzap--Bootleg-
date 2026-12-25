@@ -74,6 +74,8 @@ public class LocationClass : GameWorldBase, IGameWorldClass
                 break;
 
             case "factory4_day":
+            // zzap 2026-12-25: the zombie event copies of Factory and Labs use the settings of the map they are made from
+            case "factory_event":
                 Location = ELocation.Factory;
                 break;
 
@@ -86,6 +88,7 @@ public class LocationClass : GameWorldBase, IGameWorldClass
                 break;
 
             case "laboratory":
+            case "laboratory_event":
                 Location = ELocation.Labs;
                 break;
 
@@ -98,6 +101,7 @@ public class LocationClass : GameWorldBase, IGameWorldClass
                 break;
 
             case "sandbox":
+            case "sandbox_start":
                 Location = ELocation.GroundZero;
                 break;
 

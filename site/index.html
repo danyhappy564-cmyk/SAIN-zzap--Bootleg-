@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SAIN zzap">
 <meta property="og:description" content="SAIN fork for SPT 5.0 — door fixes, veteran-style bot tactics, zzap presets. 한국어 / English.">
-<meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg?v=rebuild1.0.1">
+<meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg?v=rebuild1.0.2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f2c230'/%3E%3Cpath d='M9 9h14L11 23h12' fill='none' stroke='%231a1500' stroke-width='3.4' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E">
 <script>
@@ -68,7 +68,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Rebuild 1.0.1 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.0.1 · SPT 5.0 only</span></span>
+        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Rebuild 1.0.2 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.0.2 · SPT 5.0 only</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
@@ -488,6 +488,11 @@
         <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">프리셋 섞임</span><span lang="en">Preset mix-up</span></h3><p><span lang="ko">목록을 불러올 때 마지막으로 읽은 프리셋의 전역 설정이 적용되던 것. 고른 프리셋으로 고정합니다.</span><span lang="en">Loading the list applied the global settings of whichever preset was read last. The chosen preset now sticks.</span></p></div>
       </div>
     </div>
+    <div class="clips-head rv"><h3><span lang="ko">Rebuild 1.0.2에서 고친 것</span><span lang="en">Fixed in Rebuild 1.0.2</span></h3></div>
+    <div class="fixes" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="fix rv"><span class="was"><span lang="ko">공장·연구소의 좀비 이벤트</span><span lang="en">Zombie events on Factory and Labs</span></span><h3><span lang="ko">못 알아보던 좀비 전용 맵</span><span lang="en">Zombie-only maps not recognised</span></h3><p><span lang="ko">게임이 이 두 맵을 다른 이름으로 불러서, 맵별 보정이 빠지고 봇마다 오류가 기록됐습니다. 이제 공장과 연구소에 맞춘 설정을 그대로 씁니다.</span><span lang="en">The game uses different names for these two maps, so your per-map modifiers were left out and every bot logged an error. They now use your Factory and Labs settings.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">게임에 새 맵이 생길 때</span><span lang="en">When the game adds a map</span></span><h3><span lang="ko">모르는 맵에서 쌓이던 오류</span><span lang="en">Errors piling up on unknown maps</span></h3><p><span lang="ko">SAIN이 모르는 맵이면 맵별 보정 없이 동작하고, 로그에는 한 번만 알립니다.</span><span lang="en">On a map SAIN does not know, bots run without per-map modifiers and the log mentions it once.</span></p></div>
+    </div>
     <div class="clips-head rv"><h3><span lang="ko">Rebuild 1.0.1에서 고친 것</span><span lang="en">Fixed in Rebuild 1.0.1</span></h3></div>
     <div class="fixes" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
       <div class="fix rv"><span class="was"><span lang="ko">1.0.0에서는 못 본 척 지나감</span><span lang="en">Ignored each other in 1.0.0</span></span><h3><span lang="ko">USEC와 BEAR가 안 싸우던 것</span><span lang="en">USEC and BEAR not fighting</span></h3><p><span lang="ko">PMC 분대끼리 마주쳐도 대부분 그냥 지나갔습니다. 이제 서버의 <code>pmc.json</code>에 적힌 적대 확률대로 싸웁니다.</span><span lang="en">PMC squads mostly walked past each other. They now fight by the hostility chances in the server file <code>pmc.json</code>.</span></p></div>
@@ -758,7 +763,7 @@
       <div class="sec-no"><b>09</b><span lang="ko">설치</span><span lang="en">Install</span></div>
       <div>
         <h2><span lang="ko">설치 · 업데이트</span><span lang="en">Install · update</span></h2>
-        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.0.1.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.0.1.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
+        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.0.2.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.0.2.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
         <div class="cta dl-links" style="margin-top:18px">
           <a class="btn primary" href="https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-/releases/latest">SAIN ZZAP</a>
           <a class="btn" href="https://sp-mod.com/mod/902/bigbrain"><span lang="ko">BigBrain 2.0.0 (필수)</span><span lang="en">BigBrain 2.0.0 (required)</span></a>
@@ -809,7 +814,7 @@
         <tr><td>BigBrain 2.0.0 (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">SAIN 필수 모드. 공식 5.0판을 따로 설치</span><span lang="en">Required by SAIN. Install the official 5.0 version yourself</span></td></tr>
         <tr><td>Pathing Fixes 1.0.0 (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">권장 모드. 봇이 갈 수 있는 방과 문이 늘어남</span><span lang="en">Recommended. Opens up more rooms and doors for bots</span></td></tr>
         <tr><td>ORBIT 1.0.0-rc1 + Pathing Fixes 1.0.0 (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">세관·해안선·등대·리저브에서 10분씩 함께 돌림. 전투는 SAIN, 이동과 탈출은 ORBIT</span><span lang="en">Run together for 10 minutes each on Customs, Shoreline, Lighthouse and Reserve. SAIN fights, ORBIT handles movement and extraction</span></td></tr>
-        <tr><td>Gravity 2.0.0 (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">자동 시험 판마다 같이 깔고 돌림</span><span lang="en">Installed in every automated raid</span></td></tr>
+        <tr><td>Gravity 2.0.3 (SPT 5.0)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">자동 시험 판마다 같이 깔고 돌림</span><span lang="en">Installed in every automated raid</span></td></tr>
         <tr><td><span lang="ko">제가 5.0으로 옮겨 공개한 모드들</span><span lang="en">The mods I have released for 5.0</span></td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">한꺼번에 깔고 세관에서 확인</span><span lang="en">All installed together, checked on Customs</span></td></tr>
         <tr><td>ORBIT 3.1.0</td><td><span class="ok game">GAME</span> <span class="ok code">CODE</span></td><td class="m"><span lang="ko">zzap 프리셋 넷 모두 ORBIT 권장 설정 포함(탈출은 ORBIT)</span><span lang="en">All four zzap presets include ORBIT's recommended settings (ORBIT handles extraction)</span></td></tr>
         <tr><td>Black Division 1.3.1 · RUAF Come Home 1.2.1 (MoreBotsAPI 2.1.1)</td><td><span class="ok game">GAME</span></td><td class="m"><span lang="ko">SAIN이 이 봇들에 전투 레이어를 붙입니다. 블랙 디비전은 원본 모드 그대로</span><span lang="en">SAIN adds its combat layers to these bots; use Black Division as released</span></td></tr>
