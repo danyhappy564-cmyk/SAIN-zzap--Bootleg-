@@ -219,7 +219,7 @@ public class DoorTacticSettings : SAINSettingsBase<DoorTacticSettings>, ISAINSet
     [DataMember]
     [Name("Bot Sprint Ram: Speed Needed (m/s)")]
     [Description("How fast the bot must be moving when it reaches the door for it to burst. doordash's player value is 4.5 m/s - bots slow down while aiming at corners and steer loosely, so theirs is much lower (10/14: 2.8 -> 1.6, user: too many limits for bots). Too slow at the door -> the bot opens it normally.")]
-    [MinMax(1.0f, 6f, 0.1f)]
+    [MinMax(1.0f, 6f, 10f)]
     public float BotRamMinSpeed = 1.6f;
 
     [DataMember]

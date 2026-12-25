@@ -21,7 +21,7 @@ else
         </div>
         @if (!string.IsNullOrWhiteSpace(_query) || _newOnly || _changedOnly)
         {
-            <SettingsFilteredEditor Target="Target" Baseline="@(Defaults??Original)" Search="_query" OnChanged="OnChanged" NewOnly="_newOnly" ChangedOnly="_changedOnly" ShowFilters="false" Keep="@(path => ZzapTactics.TabOf(path) == Scope && (ClientMods.AdvancedMovementInstalled || !path.StartsWith("General.AdvancedMovement.", StringComparison.Ordinal)))" />
+            <SettingsFilteredEditor Target="Target" Baseline="@(Defaults??Original)" Search="@_query" OnChanged="OnChanged" NewOnly="_newOnly" ChangedOnly="_changedOnly" ShowFilters="false" Keep="@(path => ZzapTactics.TabOf(path) == Scope && (ClientMods.AdvancedMovementInstalled || !path.StartsWith("General.AdvancedMovement.", StringComparison.Ordinal)))" />
         }
         else
         {

@@ -286,7 +286,7 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     [DataMember]
     [Name("Threat Target Keep Time")]
     [Description("Seconds. Once threat targeting switched to an enemy, keep him at least this long (and as long as he keeps shooting at the bot) - without it the bot flipped between the unseen shooter and the visible enemy every 0.1s.")]
-    [MinMax(0f, 6f, 0.5f)]
+    [MinMax(0f, 6f, 2f)]
     public float ThreatTargetKeepTime = 2f;
 
     [DataMember]
@@ -461,7 +461,7 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     [DataMember]
     [Name("Magazine Recovery Distance")]
     [Description("Meters. A dropped magazine farther than this (in a straight line or along the walked path) is left where it is (COMET: 15).")]
-    [MinMax(1.5f, 60f, 0.5f)]
+    [MinMax(1.5f, 60f, 2f)]
     public float MagazineRecoveryDistance = 15f;
 
     [DataMember]

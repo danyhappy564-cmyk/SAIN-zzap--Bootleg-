@@ -122,6 +122,20 @@ foreach(var role in Enum.GetValues<ESainWildSpawnType>().Where(RoleFactions.IsFa
     Check(listed.TryGetValue(role,out var type)&&type.BrainsToApply is {Count:>0},role+" is a faction soldier without a brain entry");
     Check(generated.BotSettings[role].UseVanillaAI==RoleFactions.StartsOnGameAI(role),role+" starts on the wrong AI");
 }
+// A string parameter written as Name="_field" passes the text "_field", not the value: the settings search and the
+// "Compare with" bar were broken that way. Every component's string parameters are checked in the .razor sources.
+var stringParameters=typeof(SainSectionEditor).Assembly.GetTypes().Where(t=>typeof(IComponent).IsAssignableFrom(t))
+    .ToDictionary(t=>t.FullName!,t=>(t.Name,Names:t.GetProperties().Where(p=>p.PropertyType==typeof(string)&&p.IsDefined(typeof(ParameterAttribute),false)).Select(p=>p.Name).ToArray())).Values.Where(t=>t.Names.Length>0).ToArray();
+var literals=new List<string>();
+foreach(string file in Directory.GetFiles(Path.Combine(root,"SAINServerMod/Web"),"*.razor",SearchOption.AllDirectories))
+{
+    string source=File.ReadAllText(file);
+    foreach(var (component,names) in stringParameters)
+        foreach(System.Text.RegularExpressions.Match tag in System.Text.RegularExpressions.Regex.Matches(source,"<"+component+"\\b(?:[^\"<>]|\"[^\"]*\")*>"))
+            foreach(string name in names)
+                if(System.Text.RegularExpressions.Regex.IsMatch(tag.Value,"\\s"+name+"=\"_\\w+\"")) literals.Add(Path.GetFileName(file)+" "+component+"."+name);
+}
+Check(stringParameters.Length>=5&&literals.Count==0,"string parameters get values, not field names: "+string.Join(", ",literals));
 Console.WriteLine($"web smoke: {count} passed, 0 failed; static HTML: {outDir}");
 
 sealed class JsStub:IJSRuntime

@@ -117,6 +117,23 @@ partial class Program
             Check(SAIN.Preset.Shared.BotSettings.SAINSettings.Categories.SAINZzapBotSettings.Allows(SAIN.Preset.Shared.BotSettings.SAINSettings.Categories.EZzapToggle.On, false), "on wins");
             Check(BotAdvancedFields.Rows().Any(r => r.Category.Name == "Zzap"), "ZZAP rows in the advanced list");
         });
+        Test("Every slider keeps its default: in range and on a step", () =>
+        {
+            // The third MinMax number is steps per 1.0 (10 = 0.1). A 0.5 there saved only even numbers, a 0.1 only tens.
+            var bad = new List<string>(); int seen = 0;
+            foreach (var type in typeof(SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass).Assembly.GetTypes().Where(t => t.IsClass && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) != null && !t.ContainsGenericParameters))
+            {
+                var fields = type.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(f => (f.FieldType == typeof(float) || f.FieldType == typeof(int)) && f.GetCustomAttribute<SAIN.Preset.Shared.Attributes.GUIValuesAttribute>() != null).ToArray();
+                if (fields.Length == 0) continue;
+                var target = Activator.CreateInstance(type);
+                foreach (var f in fields)
+                {
+                    var a = f.GetCustomAttribute<SAIN.Preset.Shared.Attributes.GUIValuesAttribute>(); float v = Convert.ToSingle(f.GetValue(target)); seen++;
+                    if (a.Rounding < 1f || v < a.Min || v > a.Max || Math.Abs(a.Round(v) - v) > 0.0001f) bad.Add($"{type.Name}.{f.Name}={v} [{a.Min}..{a.Max} x{a.Rounding}]");
+                }
+            }
+            Check(seen > 300 && bad.Count == 0, $"{bad.Count} of {seen}: " + string.Join(", ", bad));
+        });
         Test("ZZAP and Simulation tabs split the global settings", () =>
         {
             Check(ZzapTactics.TabOf("General.DoorTactics.Enabled") == ZzapTactics.TabZzap, "door");

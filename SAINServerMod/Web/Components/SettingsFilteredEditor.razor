@@ -12,7 +12,7 @@
 {
     var member=new SainMember(row.Owner,row.Field);
     var editor=new SainValue { Meta=member.Meta,ValueType=member.ValueType,Getter=member.GetValue,Setter=member.SetValue,CanWrite=member.CanWrite };
-    <div class="sain-bot-advanced-row sain-filtered-row">
+    <div class="sain-bot-advanced-row sain-filtered-row" data-path="@row.Path">
         @if(heading!=row.Heading) { heading=row.Heading; <strong>@string.Join(" › ",row.Heading.Split(" › ").Select(Setting))</strong> }
         <div class="sain-filtered-field">
         @switch(member.Kind)

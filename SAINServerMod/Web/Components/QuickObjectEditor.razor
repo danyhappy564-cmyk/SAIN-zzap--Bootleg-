@@ -6,7 +6,7 @@
         <MudText Typo="Typo.subtitle2" Class="flex-grow-1">@T("빠른 조절", "Quick controls") · @T($"변경 {ChangedCount}개", $"{ChangedCount} changed")</MudText>
         <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_defaults.Count == 0)" OnClick="ResetAll">@T("기본값으로", "Defaults")</MudButton>
     </MudStack>
-    <PresetReferencePicker Names="References.Select(r=>r.Name)" Value="_reference" ValueChanged="SelectReference" />
+    <PresetReferencePicker Names="References.Select(r=>r.Name)" Value="@_reference" ValueChanged="SelectReference" />
     @foreach (var field in _fields)
     {
         bool hasDefault = _defaults.TryGetValue(field.Key,out float baseline);
