@@ -478,6 +478,7 @@ internal class ServerHostilityPatch : ModulePatch
     [PatchPrefix]
     public static void PatchPrefix(JsonType.LocationSettings.Location location, LocalRaidSettings raidSettings)
     {
+        SquadHostility.PmcSquads.Release();
         try
         {
             var answer = raidSettings?.selectedLocation;
