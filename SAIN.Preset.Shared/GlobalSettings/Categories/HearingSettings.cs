@@ -590,6 +590,7 @@ public class HearingSettings : SAINSettingsBase<HearingSettings>, ISAINSettings
     [DataMember]
     [MinMax(1f, 150f, 100f)]
     [Category("Hearing Distance")]
+    [Hidden] // no code reads it (2026-12-26); kept so old presets load unchanged
     [Name("Fall Landing Sound")]
     [Advanced]
     public float MaxSoundRange_FallLanding = 70;
@@ -617,7 +618,8 @@ public class HearingSettings : SAINSettingsBase<HearingSettings>, ISAINSettings
     [DataMember, Name("Default reaction delays"), Category("Hearing delay")]
     public HearingDelaySettings BaseHearingDelaySettings = new();
 
-    [DataMember, Name("Reaction delays by sound"), Category("Hearing delay"), Advanced]
+    // Hidden: empty by default and no editor can add an entry. An old preset that has entries still uses them.
+    [DataMember, Name("Reaction delays by sound"), Category("Hearing delay"), Advanced, Hidden]
     [Description("Each listed sound uses its own delays. Remove an entry to use the default reaction delays again.")]
     public Dictionary<SAINSoundType, HearingDelaySettings> HEARINGDELAY_SETTINGS = new();
 

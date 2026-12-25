@@ -11,6 +11,7 @@ public class DoorSettings : SAINSettingsBase<DoorSettings>, ISAINSettings
     //public bool NewDoorOpening = true;
 
     [DataMember]
+    [Hidden] // no code reads it (2026-12-26); kept so old presets load unchanged
     [Name("No Door Animations")]
     [Description(
         "Bots auto open doors instead of getting stuck in an animation, if fika is loaded, this is ignored and it is always disabled. [zzap: no code reads this setting in this build - turning it on or off changes nothing.]"

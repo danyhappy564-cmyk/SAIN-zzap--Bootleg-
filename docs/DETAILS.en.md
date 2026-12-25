@@ -8,11 +8,18 @@
 
 - **Ground Zero, level 1–20 version:** USEC and BEAR rarely fought there. The game's data for that map has no PMC hostility entries, so the chances set by the server had nowhere to go. It now gets the same entries as the level 21+ version. Entries another mod has already added are left alone.
 - **Six pieces of SAIN that never ran on SPT 5.0:** the 5.0 game folds short functions into the ones that call them. Six functions SAIN was attached to ended up that way, so SAIN reported them as enabled but they never ran. They are now attached to the functions the game really calls.
-  - **Hits on you that did not count:** the game throws away some of the hits bots land on a player, mainly headshots from more than a few meters away. SAIN is meant to turn that rule off. **Expect to die to bot headshots more often than before.** Bots shooting each other never had this rule.
+  - **Hits on you that did not count:** the game throws away some of the hits bots land on a player, mainly headshots from more than a few meters away. SAIN is meant to turn that rule off. **Expect to die to bot headshots more often than before.** Bots on the game's own AI (scavs, with the defaults) keep the game's rule. If you die too often, lower **Head aiming** in Quick settings. Bots shooting each other never had this rule.
   - **Aim point:** during a fight the game kept replacing the point a bot aims at with its own. SAIN's aim calculation is used now.
   - **Movement:** the game's own walking and position correction ran at the same time as SAIN's movement. They now pause while SAIN moves the bot. (two functions)
   - **Vision:** the game's own vision checks, which SAIN bots do not need, were running on top of SAIN's. Only SAIN's run now.
   - **Grenades:** bots heard a bouncing grenade every 0.5 s, the game's value, instead of SAIN's 0.35 s.
+- **New settings screens (web and F6):** both use the same order and names. Values are stored in the same place, so your presets, slots and share codes carry over.
+  - Menu: Quick settings · Bots · Tactics (ZZAP) · Global settings · Personalities · Gear stealth · Presets. The web page also has Compare and Changed values.
+  - Quick settings: aim time, scatter, fire rate, head aiming, sight range, spotting speed, hearing range, tactic use, bot voices. Recoil, field of view, door kicks and prefire are under their own menus.
+  - Features that came from COMET and SAIN (withdrawing, sieges, grenade suppression, picking up magazines, first shot, darkness) are under Global settings.
+  - The simulation and diagnostic switches are in a developer menu that is hidden by default. Turn it on in the F6 window settings, or in Server settings on the web page.
+  - About 90 settings that no screen used to list are there now: flashlight, cover, vision speed, weapon handling, and personality search and talk.
+  - Three settings that did nothing (No Door Animations, Fall Landing Sound, Reaction delays by sound) are gone from the screens.
 
 ## Rebuild 1.0.2 (SPT 5.0)
 
@@ -64,7 +71,7 @@ This release is for **SPT 5.0 only**. The rest of this document was written up t
 1. **Choose bots:** Click a name to open one bot. Use the ○ on the left or **Ctrl+click a name** to add or remove it from the selection; ● means selected and ◐ means part of a faction is selected. Clicking just a name shows that bot while keeping the selection. Return with **묶음 편집 (Edit selection)** on the yellow bar.
 2. **Difficulty and knobs:** Pick Easy/Normal/Hard/Impossible and fine-tune the nine knobs. Moving a knob in a selection applies the same displayed value to every selected editable bot. The advanced list includes all existing settings; use **새 항목만 보기 (New only) · 바뀐 항목만 보기 (Changed only)**, NEW, the yellow ●, and **원래대로 (Reset)** to find settings and restore each bot's own baseline. Global and fixed-vanilla entries are skipped during batch editing.
 3. **Save, slots, and sharing:** Use **저장 (Save)** at the top to save changes for the game. **＋ 지금 값 저장 (Save current)** stores the displayed bot's values in a custom slot (3 initially, up to 9). The slot's ⋯ menu offers rename, overwrite, delete, and copy share code. On another screen, use **공유 코드 붙여넣기 (Paste share code)** to add a slot, then click the slot name to apply it to the current bot or selection. AI changes apply after restarting the game. The **?** at the top right reopens the three-step guide.
-4. **Tabs (Remix7.4):** After choosing bots, use the tabs below — **빠른 설정 (Quick settings)** (knobs), **성격 (Personality)** (assign a personality directly to this bot type), **ZZAP (전술 등..) (tactics, etc.)** (Global/On/Off for each tactic), **맵별 보정 (Per-map adjustments)** (choose a map and multipliers such as hearing and vision; 1.0 = unchanged, applies from the next raid), **고급 (Advanced)** (numbers by group). Tactics shared by all bots are under '한눈에 켜고 끄기 (At a glance)' on the top 'ZZAP (전술 등..) (tactics, etc.)' tab.
+4. **Tabs (Remix7.4):** After choosing bots, use the tabs below — **빠른 설정 (Quick settings)** (knobs), **성격 (Personality)** (assign a personality directly to this bot type), **ZZAP** (Global/On/Off for each tactic), **맵별 보정 (Per-map adjustments)** (choose a map and multipliers such as hearing and vision; 1.0 = unchanged, applies from the next raid), **고급 (Advanced)** (numbers by group). Tactics shared by all bots are under '한눈에 켜고 끄기 (At a glance)' in the '전술 (ZZAP) (Tactics)' menu.
 
 - **Why are edits to default presets saved as `[Modified]`?** Modified values are saved as a `[Modified]` copy to preserve the bundled zzap 쉬움 (Easy), zzap 보통 (Normal), zzap, and TEST originals.
 - **What does ‘섞임 (Mixed)’ mean?** The selected bots have different displayed values. Moving a knob gives them the same displayed value. The baseline for **원래대로 (Reset)** differs by bot.
@@ -99,7 +106,7 @@ This lets bots **learn your habits as a player across raids**. It works only aga
 - **③ Learning from outcomes** — Scores each response to you (push, hold, grenade, flank…): hitting you is a success; dying to you is a failure.
   Results accumulate across raids (`<프로필ID>.learned.json`), so bots **choose responses that worked against you more often and failed responses less often**.
 - Your **gear is not used to judge you** (it may be developer-tool or cheat gear). Raids where invincibility, infinite ammo, or developer-tool mods are detected are marked as test raids.
-- Disable via F6 → `General > Player Style Recorder (zzap)` → `Adapt Bots To Player Style` (adaptation) / `Learn From Outcomes` (learning). To start recording from scratch, delete the files in the folder above.
+- Disable via F6 → Tactics (ZZAP) → Adapting to you → `Adapt Bots To Player Style` (adaptation) / `Learn From Outcomes` (learning). To start recording from scratch, delete the files in the folder above.
 - This feature **uses statistics from completed raids, rather than letting bots see you**. It does not secretly reveal your position during a raid.
 The table below uses the original English names for F6 settings locations. If you cannot find one, switch with `한 / [EN]` (Korean / English), or search in either English or Korean (both work).
 
@@ -360,9 +367,9 @@ registered in `nuget.config`.
 
 ## Reporting bugs / lag
 
-For reports such as lag or unusual bots, **always include `BepInEx/LogOutput.log`**. To record SAIN behavior too, go to F6 → General:
-- Enable `플레이어 스타일 기록 (zzap)` (Player style recorder) → `레이드 일지` (Raid Journal), and also send `BepInEx/config/SAIN-zzap/Journal/<날짜>_<맵>.log`.
-- For more detail: enable `진단 로그` (Diagnostic Logs) under `문 전술` (Door tactics) / `분대 교전` (Squad combat) / `위치 변경` (Repositioning) / `정지 및 매복 (zzap)` (Freeze and ambush), which writes to LogOutput.log.
+For reports such as lag or unusual bots, **always include `BepInEx/LogOutput.log`**. To record SAIN behavior too, turn on the developer menu in the F6 window settings, then open Developer → Records and diagnostics:
+- Enable `레이드 일지` (Raid Journal), and also send `BepInEx/config/SAIN-zzap/Journal/<날짜>_<맵>.log`.
+- For more detail: enable the `진단 로그` (Diagnostic Logs) switches in the same place, which writes to LogOutput.log.
 - **장면 표시 (Mark scene) (F8, added 10/14)**: Press F8 when you see unusual bot behavior. Records up to 4 bots near the center of the screen as `[Mark] #번호` (number) lines in the raid journal (screen notification: "장면 표시 #n (Scene marked #n)"). Records layer/decision/reason, speed/sprint/stance, angle between movement and facing, reload/fire/hits, leg health, target enemy, nearby doors (type/state/leaf), and distance to the wall ahead. Send a screenshot too to locate the exact scene. Change the key in F6 → `SAIN Editor` → `Mark Scene Shortcut`. Simulation raids also show it in the analysis md's 장면 표시 (Marked scenes) section.
 - Turn logging off again after reporting (files grow and RAM usage rises slightly while enabled). All are off normally, and no log strings are constructed while disabled.
 

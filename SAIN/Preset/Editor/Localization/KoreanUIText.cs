@@ -66,7 +66,6 @@ internal static class KoreanUIText
         { "On", "켬" },
         { "Off", "끔" },
         { "Advanced", "고급" },
-        { "Developer", "개발자" },
         { "Minimum", "최소값" },
         { "Maximum", "최대값" },
         { "The Rounding this option is set to", "이 항목의 반올림 단위" },
@@ -87,7 +86,6 @@ internal static class KoreanUIText
         { "How much to randomize the distance that a bot thinks a sound originated from.", "봇이 생각하는 소리 발생 위치의 거리를 얼마나 무작위로 흩뜨릴지." },
 
         // Home tab: server preset / force decisions / talk
-        { "Global Settings", "전역 설정" },
         { "Server preset '{0}'", "서버 프리셋 '{0}'" },
         { "Force SAIN Bot Decisions", "SAIN 봇 판단 강제" },
         { "Force Solo Decision", "개인 판단 강제" },
@@ -118,7 +116,6 @@ internal static class KoreanUIText
             "Warning: The selected preset version is: [{0}], but current SAIN preset version is: [{1}] (SAIN version [{2}]), default bot config values may be set incorrectly due to updates to SAIN. THIS DOESN'T MEAN YOUR GAME IS BROKEN, just be aware bots might not act as intended.",
             "경고: 선택한 프리셋 버전은 [{0}]인데 현재 SAIN 프리셋 버전은 [{1}](SAIN 버전 [{2}])입니다. SAIN 업데이트 때문에 봇 기본 설정값이 맞지 않을 수 있습니다. 게임이 고장 났다는 뜻은 아니고, 봇이 의도대로 안 움직일 수 있다는 정도로만 알아두세요."
         },
-        { "Presets", "프리셋" },
         { "Select an Installed preset for SAIN Settings", "SAIN 설정에 쓸 설치된 프리셋을 고르세요" },
         { "Refresh", "새로고침" },
         { "Refresh installed Presets", "설치된 프리셋 새로고침" },

@@ -182,6 +182,21 @@ partial class Program
             name = (string)Call("PresetSavePolicy", "NameForSave", "zzap 보통 [Modified]", "zzap 보통 [Modified]", taken);
             Check(name == "zzap 보통 [Modified]", "second save cloned user copy again");
         });
+        // A key written twice in the table compiles, but the table then throws the first time F6 draws in Korean (2026-12-26).
+        Test("F6 Korean table opens and covers the text F6 asks for", () =>
+        {
+            var map = SAIN.Editor.KoreanUIText.Map;
+            string root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../"));
+            var literal = new System.Text.RegularExpressions.Regex("EditorText\\.UI\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"(?!\\s*\\+)|\\b(?:Name|ToolTip) = \"((?:[^\"\\\\]|\\\\.)*)\"(?!\\s*\\+)");
+            var missing = new List<string>();
+            foreach (string file in Directory.GetFiles(Path.Combine(root, "SAIN", "Preset", "Editor"), "*.cs", SearchOption.AllDirectories))
+                foreach (System.Text.RegularExpressions.Match m in literal.Matches(File.ReadAllText(file)))
+                {
+                    string text = System.Text.RegularExpressions.Regex.Unescape(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+                    if (text.Any(char.IsLetter) && !map.ContainsKey(text)) missing.Add(Path.GetFileName(file) + ": " + text);
+                }
+            Check(missing.Count == 0, "no Korean for: " + string.Join(" | ", missing.Distinct()));
+        });
         Test("shipped originals are the four bundled presets and the retired low-spec preset is gone", () =>
         {
             string root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../"));
