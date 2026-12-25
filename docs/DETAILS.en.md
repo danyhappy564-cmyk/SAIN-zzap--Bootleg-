@@ -2,6 +2,18 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.0.3 (SPT 5.0)
+
+**Install:** from 1.0.1 or 1.0.2, extract `SAIN.REBUILD.1.0.3.7z` over your SPT folder. For a first install, or coming from 1.0.0, follow the 1.0.1 instructions below and use the 1.0.3 file.
+
+- **Ground Zero, level 1–20 version:** USEC and BEAR rarely fought there. The game's data for that map has no PMC hostility entries, so the chances set by the server had nowhere to go. It now gets the same entries as the level 21+ version. Entries another mod has already added are left alone.
+- **Six pieces of SAIN that never ran on SPT 5.0:** the 5.0 game folds short functions into the ones that call them. Six functions SAIN was attached to ended up that way, so SAIN reported them as enabled but they never ran. They are now attached to the functions the game really calls.
+  - **Hits on you that did not count:** the game throws away some of the hits bots land on a player, mainly headshots from more than a few meters away. SAIN is meant to turn that rule off. **Expect to die to bot headshots more often than before.** Bots shooting each other never had this rule.
+  - **Aim point:** during a fight the game kept replacing the point a bot aims at with its own. SAIN's aim calculation is used now.
+  - **Movement:** the game's own walking and position correction ran at the same time as SAIN's movement. They now pause while SAIN moves the bot. (two functions)
+  - **Vision:** the game's own vision checks, which SAIN bots do not need, were running on top of SAIN's. Only SAIN's run now.
+  - **Grenades:** bots heard a bouncing grenade every 0.5 s, the game's value, instead of SAIN's 0.35 s.
+
 ## Rebuild 1.0.2 (SPT 5.0)
 
 **Install:** from 1.0.1, extract `SAIN.REBUILD.1.0.2.7z` over your SPT folder. For a first install, or coming from 1.0.0, follow the 1.0.1 instructions right below and use the 1.0.2 file.
