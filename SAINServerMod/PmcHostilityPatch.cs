@@ -11,7 +11,7 @@ using SPTarkov.Server.Core.Services.InRaid;
 namespace SAINServerMod;
 
 /// <summary>
-/// zzap fork 1.0.3: SPT 5.0's data for Ground Zero below level 21 (sandbox) has no PMC hostility entries, and SPT only edits
+/// zzap fork 1.1.0: SPT 5.0's data for Ground Zero below level 21 (sandbox) has no PMC hostility entries, and SPT only edits
 /// entries that exist (AdjustBotHostilitySettings), so USEC and BEAR never got their pmc.json hostility on that map.
 /// The missing PMC entries are copied from the same terrain (sandbox_high) right before SPT fills in the user's pmc.json values.
 /// </summary>

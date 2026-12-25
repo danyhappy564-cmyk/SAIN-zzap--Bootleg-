@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SAIN zzap">
 <meta property="og:description" content="SAIN fork for SPT 5.0 — door fixes, veteran-style bot tactics, zzap presets. 한국어 / English.">
-<meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg?v=rebuild1.0.3">
+<meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg?v=rebuild1.1.0">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f2c230'/%3E%3Cpath d='M9 9h14L11 23h12' fill='none' stroke='%231a1500' stroke-width='3.4' stroke-linecap='square' stroke-linejoin='miter'/%3E%3C/svg%3E">
 <script>
@@ -68,7 +68,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Rebuild 1.0.3 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.0.3 · SPT 5.0 only</span></span>
+        <span class="kicker"><span class="dot"></span><span lang="ko">최신 Rebuild 1.1.0 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.1.0 · SPT 5.0 only</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
@@ -488,7 +488,7 @@
         <div class="fix rv"><span class="was"><span lang="ko">원본 SAIN</span><span lang="en">Upstream SAIN</span></span><h3><span lang="ko">프리셋 섞임</span><span lang="en">Preset mix-up</span></h3><p><span lang="ko">목록을 불러올 때 마지막으로 읽은 프리셋의 전역 설정이 적용되던 것. 고른 프리셋으로 고정합니다.</span><span lang="en">Loading the list applied the global settings of whichever preset was read last. The chosen preset now sticks.</span></p></div>
       </div>
     </div>
-    <div class="clips-head rv"><h3><span lang="ko">Rebuild 1.0.3에서 고친 것</span><span lang="en">Fixed in Rebuild 1.0.3</span></h3></div>
+    <div class="clips-head rv"><h3><span lang="ko">Rebuild 1.1.0에서 고친 것</span><span lang="en">Fixed in Rebuild 1.1.0</span></h3></div>
     <div class="fixes" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
       <div class="fix rv"><span class="was"><span lang="ko">20레벨 이하 그라운드 제로</span><span lang="en">Ground Zero, level 1–20</span></span><h3><span lang="ko">서로 지나치던 USEC와 BEAR</span><span lang="en">USEC and BEAR walking past each other</span></h3><p><span lang="ko">그 맵의 게임 자료에 PMC끼리의 적대 항목이 없었습니다. 이제 21레벨 이상 그라운드 제로와 똑같이 싸웁니다.</span><span lang="en">The game's data for that map had no PMC hostility entries. They now fight as they do on the level 21+ version.</span></p></div>
       <div class="fix rv"><span class="was"><span lang="ko">5.0에서 실행되지 않던 코드</span><span lang="en">Code that never ran on 5.0</span></span><h3><span lang="ko">맞았는데 무효가 되던 총알</span><span lang="en">Hits that did not count</span></h3><p><span lang="ko">게임은 봇이 플레이어의 머리를 맞혀도 조금만 멀면 없던 일로 합니다. SAIN이 이 규칙을 다시 끕니다. 봇의 총에 머리를 맞아 죽는 일이 전보다 늘어납니다.</span><span lang="en">The game throws away bot headshots on a player unless the bot is very close. SAIN turns that rule off again, so expect to die to bot headshots more often.</span></p></div>
@@ -771,7 +771,7 @@
       <div class="sec-no"><b>09</b><span lang="ko">설치</span><span lang="en">Install</span></div>
       <div>
         <h2><span lang="ko">설치 · 업데이트</span><span lang="en">Install · update</span></h2>
-        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.0.3.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.0.3.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
+        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.1.0.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.1.0.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
         <div class="cta dl-links" style="margin-top:18px">
           <a class="btn primary" href="https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-/releases/latest">SAIN ZZAP</a>
           <a class="btn" href="https://sp-mod.com/mod/902/bigbrain"><span lang="ko">BigBrain 2.0.0 (필수)</span><span lang="en">BigBrain 2.0.0 (required)</span></a>
