@@ -1567,7 +1567,7 @@ public static class KoreanSettingText
         { "Show Advanced Bot Configs", "고급 봇 설정 표시" },
         { "Show Advanced Settings. Most of these should remain unchanged, unless you want to change something specific.", "고급 설정을 표시합니다. 특별히 바꾸고 싶은 게 없으면 대부분 그대로 두는 게 좋습니다." },
         { "Show Developer Options", "개발자 옵션 표시" },
-        { "You shouldn't change any of these unless you know exactly what it does based on exploring SAIN's codebase.", "SAIN 코드를 직접 보고 정확히 뭘 하는지 아는 게 아니면 바꾸지 마세요." },
+        { "Adds a Developer tab with the raid journal, test switches and debug tools. Normal play doesn't need any of it.", "레이드 일지, 시험 스위치, 디버그 도구가 든 개발자 탭을 보여 줍니다. 평소 플레이에는 필요 없습니다." },
         { "GUI Size Scaling", "GUI 크기 배율" },
         { "GUI Dimensions", "GUI 크기" },
         { "Config Entry Sliders", "설정 항목 슬라이더" },

@@ -30,7 +30,7 @@ public class PresetEditorDefaults : SAINSettingsBase<PresetEditorDefaults>, ISAI
 
     [Category("General")]
     [Name("Show Developer Options")]
-    [Description("You shouldn't change any of these unless you know exactly what it does based on exploring SAIN's codebase.")]
+    [Description("Adds a Developer tab with the raid journal, test switches and debug tools. Normal play doesn't need any of it.")]
     public bool DevBotConfigs = false;
 
     [Category("General")]
