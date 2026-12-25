@@ -105,6 +105,12 @@ public static class SAINEditor
     {
         if (DisplayingWindow)
         {
+            // Styles may only change on Layout, or one pass would draw with two looks.
+            bool themeChanged = (!CacheCreated || Event.current.type == EventType.Layout) && ZzapUI.SyncTheme(PresetHandler.EditorDefaults.ColorTheme);
+            if (themeChanged && CacheCreated)
+            {
+                StylesClass.Rebuild();
+            }
             if (!CacheCreated)
             {
                 CacheCreated = true;
@@ -162,8 +168,8 @@ public static class SAINEditor
         else DrawTooltip();
     }
 
-    // zzap fork (2026-10-18, mockup 5): header = name, preset in yellow, a yellow "N unsaved changes" pill; on the right the
-    // language, advanced and a wide yellow Save button.
+    // zzap fork (2026-10-18, mockup 5): header = name and preset in the accent colour; on the right the
+    // colour theme, language, advanced and Save buttons.
     private static void CreateDragBar()
     {
         ZzapUI.EnsureStyles();
@@ -173,8 +179,8 @@ public static class SAINEditor
             ZzapUI.Fill(new Rect(0, HeaderRect.yMax - 1f, HeaderRect.width, 1f), ZzapUI.Line);
         }
         string title =
-            $"<b>{EditorText.UI("SAIN zzap settings (F6)")}</b>  <color=#e8b04b>{SAINVersionInfo.ZzapRelease}</color>   |   "
-            + $"{EditorText.UI("Preset")}: <color=#e8b04b><b>{QuickSettings.DisplayName(SAINPlugin.LoadedPreset.Info.Name, EditorText.Korean)}</b></color>";
+            $"<b>{EditorText.UI("SAIN zzap settings (F6)")}</b>  {ZzapUI.AccentTag}{SAINVersionInfo.ZzapRelease}</color>   |   "
+            + $"{EditorText.UI("Preset")}: {ZzapUI.AccentTag}<b>{QuickSettings.DisplayName(SAINPlugin.LoadedPreset.Info.Name, EditorText.Korean)}</b></color>";
         var content = new GUIContent(title);
         float titleWidth = Mathf.Min(ZzapUI.Header.CalcSize(content).x + 4f, DragRect.width - 230f);
         GUI.Label(new Rect(DragRect.x, DragRect.y, titleWidth, DragRect.height), content, ZzapUI.Header);
@@ -213,6 +219,13 @@ public static class SAINEditor
         {
             PlaySound(EUISoundType.MenuEscape);
             ZzapUI.Defer(() => { PresetHandler.EditorDefaults.AdvancedBotConfigs = !advancedEnabled; PresetHandler.ExportEditorDefaults(); });
+        }
+
+        string pickedTheme = ZzapUI.ThemeDots(ThemeRect);
+        if (pickedTheme != null)
+        {
+            PlaySound(EUISoundType.MenuEscape);
+            ZzapUI.Defer(() => { PresetHandler.EditorDefaults.ColorTheme = pickedTheme; PresetHandler.ExportEditorDefaults(); });
         }
 
         // zzap fork: Korean / English switch for the whole editor.

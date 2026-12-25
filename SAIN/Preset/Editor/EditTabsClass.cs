@@ -136,7 +136,7 @@ internal class EditTabsClass
                 if (selected)
                 {
                     ZzapUI.Fill(rect, ZzapUI.Panel);
-                    ZzapUI.Fill(new Rect(rect.x, rect.yMax - 3f, rect.width, 3f), ZzapUI.Yellow);
+                    ZzapUI.Fill(new Rect(rect.x, rect.yMax - 3f, rect.width, 3f), ZzapUI.Accent);
                 }
                 else if (rect.Contains(Event.current.mousePosition))
                 {

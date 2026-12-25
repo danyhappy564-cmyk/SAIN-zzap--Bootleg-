@@ -28,6 +28,11 @@ public class PresetEditorDefaults : SAINSettingsBase<PresetEditorDefaults>, ISAI
     [Description("Show the F6 editor in Korean. Off = original English. Also switchable with the 한/EN button in the top bar.")]
     public bool KoreanUI = true;
 
+    /// <summary>Colour theme of the F6 window (UiThemes.cs), picked with the dots in the top bar.</summary>
+    [Category("General")]
+    [Hidden]
+    public string ColorTheme = "amber";
+
     [Category("General")]
     [Name("Show Developer Options")]
     [Description("Adds a Developer tab with the raid journal, test switches and debug tools. Normal play doesn't need any of it.")]

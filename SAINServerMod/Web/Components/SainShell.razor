@@ -1,20 +1,32 @@
 @namespace SAINServerMod.Web.Components
 @inject SainServerConfigService ServerConfig
 @inject NavigationManager Nav
+@inject IJSRuntime JS
+@using SAIN.Preset.Shared
+@using Microsoft.JSInterop
 
 @* The frame of every SAIN page: top bar (preset, find, language), menu on the left, save bar, page heading. *@
 <div class="sx @(_menuOpen ? "sx-menu-open" : null)" lang="@(Korean ? "ko" : "en")">
     <header class="sx-bar">
         <button type="button" class="sx-burger" aria-label="@T("메뉴", "Menu")" aria-expanded="@(_menuOpen ? "true" : "false")" @onclick="() => _menuOpen = !_menuOpen"><MudIcon Icon="@Icons.Material.Filled.Menu" /></button>
         <a class="sx-brand" href="@Link("quick")">
-            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" /><path d="M8 11.5h18M8 17h18M8 22.5h18" /><circle cx="20.5" cy="11.5" r="2.5" /><circle cx="13" cy="17" r="2.5" /><circle cx="18.5" cy="22.5" r="2.5" /></svg>
-            <span><b>SAIN</b><small>@SAIN.Preset.Shared.SAINVersionInfo.ZzapRelease</small></span>
+            <svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="56" /><g transform="translate(36 36) scale(.72)"><path d="M50 44H206V86L120 172H146V212H50V170L136 84H50Z" /><circle cx="184" cy="190" r="23" /></g></svg>
+            <span><b>SAIN <em>ZZAP</em></b><small>@SAIN.Preset.Shared.SAINVersionInfo.ZzapRelease</small></span>
         </a>
         @Picker
         <label class="sx-find">
             <MudIcon Icon="@Icons.Material.Outlined.Search" Size="Size.Small" />
             <input type="search" value="@_find" @oninput="OnFindInput" placeholder="@T("설정 찾기", "Find a setting")" aria-label="@T("모든 설정에서 찾기", "Find in all settings")" />
         </label>
+        <div class="sx-seg sx-themes" role="group" aria-label="@T("화면 색", "Colour")">
+            @foreach (var theme in UiTheme.All)
+            {
+                bool on = theme.Id == ServerConfig.Theme.Id;
+                <button type="button" class="@(on ? "on" : null)" aria-pressed="@(on ? "true" : "false")" aria-label="@T(theme.Korean, theme.English)" title="@T("화면 색: " + theme.Korean, "Colour: " + theme.English)"
+                        @onclick="() => ServerConfig.SetThemeAsync(theme)"><i style="background:@UiTheme.Hex(theme.Accent)"></i></button>
+            }
+        </div>
+        <button type="button" class="sx-help" data-sx-tour aria-label="@T("사용법 다시 보기", "Show the guide again")" title="@T("사용법 다시 보기", "Show the guide again")">?</button>
         <div class="sx-seg sx-lang" role="group" aria-label="@T("언어", "Language")">
             <button type="button" class="@(Korean ? "on" : null)" aria-pressed="@(Korean ? "true" : "false")" @onclick="() => SetLanguage(true)">한국어</button>
             <button type="button" class="@(Korean ? null : "on")" aria-pressed="@(Korean ? "false" : "true")" @onclick="() => SetLanguage(false)">English</button>
@@ -36,6 +48,11 @@
                 </a>
             }
         }
+        <div class="sx-switches" @onclick:stopPropagation="true">
+            @* sain-ui.js keeps these two: they belong to this browser, not to the server's settings. *@
+            <button type="button" role="switch" aria-checked="true" class="on" data-sx-switch="motion">@T("화면 움직임", "Motion")<i></i></button>
+            <button type="button" role="switch" aria-checked="true" class="on" data-sx-switch="intro">@T("시작 인트로", "Opening intro")<i></i></button>
+        </div>
         <a class="sx-nav sx-back" href="/"><MudIcon Icon="@Icons.Material.Outlined.ArrowBack" Size="Size.Small" /><span>@T("SPT 관리 화면으로", "Back to SPT admin")</span></a>
     </nav>
     @if (_menuOpen)
@@ -43,7 +60,7 @@
         <button type="button" class="sx-scrim" aria-label="@T("메뉴 닫기", "Close the menu")" @onclick="() => _menuOpen = false"></button>
     }
 
-    <main class="sx-main">
+    <main class="sx-main @_enter">
         @SaveBar
         <div class="sx-head">
             <div>
@@ -80,6 +97,9 @@
     private sealed record Item(string Id, string Name, string Icon, string Href);
 
     private bool _menuOpen;
+    private string? _shown;
+    /// <summary>Two names for the same entrance, swapped on every page change: a new name is what makes the browser play it again.</summary>
+    private string _enter = "sx-enter-a";
     private string? _find;
     private string _beforeFind = "quick";
     private CancellationTokenSource? _findDelay;
@@ -123,6 +143,12 @@
 
     protected override void OnParametersSet()
     {
+        if (_shown != Current)
+        {
+            // Search results change with every letter; they only get the entrance when the search opens.
+            _enter = _enter == "sx-enter-a" ? "sx-enter-b" : "sx-enter-a";
+            _shown = Current;
+        }
         if (Current == "find")
         {
             _find ??= Find;
@@ -132,6 +158,27 @@
         if (_findDelay == null)
         {
             _find = null;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await StartUiScript();
+        }
+    }
+
+    private async Task StartUiScript()
+    {
+        try
+        {
+            await using var script = await JS.InvokeAsync<IJSObjectReference>("import", SainAssets.UiScriptUrl);
+            await script.InvokeVoidAsync("ready", Korean);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or TaskCanceledException)
+        {
+            // Only the intro and motion are missing then; the settings work without them.
         }
     }
 
@@ -160,6 +207,7 @@
             return;
         }
         await ServerConfig.SetWebKoreanAsync(korean);
+        await StartUiScript();
         await OnLanguage.InvokeAsync();
     }
 }

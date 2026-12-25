@@ -66,7 +66,7 @@ public static class QuickObjectGUI
         }
         GUILayout.FlexibleSpace();
         GUILayout.EndHorizontal();
-        GUILayout.Label(T("노란 선: 기준 위치 · 빨강: 수치 증가 · 초록: 수치 감소 (강함의 뜻은 항목 설명 참고)", "Yellow: reference · red: higher value · green: lower value (see each setting's meaning)"), ZzapUI.Small);
+        GUILayout.Label(T($"밝은 선: 기준 위치 · <color={ZzapUI.HarderHex}>수치 증가</color> · <color={ZzapUI.EasierHex}>수치 감소</color> (강함의 뜻은 항목 설명 참고)", $"Light line: reference · <color={ZzapUI.HarderHex}>higher value</color> · <color={ZzapUI.EasierHex}>lower value</color> (see each setting's meaning)"), ZzapUI.Small);
         GUILayout.Space(6f);
     }
     public static void Draw(object target, object original, string key, Func<SAINPresetBundle, object> select = null, bool showReference = true)
@@ -96,7 +96,7 @@ public static class QuickObjectGUI
             int direction = Math.Abs(value - reference) < .00001f ? 0 : value > reference ? 1 : -1;
             GUILayout.BeginVertical(ZzapUI.Panel1);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent("<b>" + EditorText.Setting(field.Name) + "</b>" + (SettingsFieldStatus.IsNew(field.Field)?" <color=#6ea8ff>"+T("NEW","NEW")+"</color>":"") + (differs ? " <color=#e8b04b>●</color>" : ""), EditorText.Setting(field.Help)), ZzapUI.Name, GUILayout.MinWidth(100f), GUILayout.ExpandWidth(true));
+            GUILayout.Label(new GUIContent("<b>" + EditorText.Setting(field.Name) + "</b>" + (SettingsFieldStatus.IsNew(field.Field)?" " + ZzapUI.AccentTag + T("NEW","NEW")+"</color>":"") + (differs ? " " + ZzapUI.AccentTag + "●</color>" : ""), EditorText.Setting(field.Help)), ZzapUI.Name, GUILayout.MinWidth(100f), GUILayout.ExpandWidth(true));
             if (field.Toggle)
             {
                 bool on = ZzapUI.Switch(value >= .5f, 28f);
@@ -114,8 +114,8 @@ public static class QuickObjectGUI
             if (!field.Toggle)
             {
                 string change = direction == 0 ? T("변화 없음", "unchanged") : direction > 0 ? T("▲ 수치 증가", "▲ increased") : T("▼ 수치 감소", "▼ decreased");
-                string color = direction > 0 ? "#f27f8c" : direction < 0 ? "#5fd4a6" : "#7a86a0";
-                GUILayout.Label($"<color=#7a86a0>{ReferenceLabel} {reference:0.###}</color> → <b>{value:0.###}</b>  <color={color}>{change}</color>", ZzapUI.Small);
+                string color = direction > 0 ? ZzapUI.HarderHex : direction < 0 ? ZzapUI.EasierHex : ZzapUI.DimHex;
+                GUILayout.Label($"<color=#989ba2>{ReferenceLabel} {reference:0.###}</color> → <b>{value:0.###}</b>  <color={color}>{change}</color>", ZzapUI.Small);
                 float position = ZzapUI.DiffSlider(value, field.Min, field.Max, reference, direction, GUILayout.Height(26f), GUILayout.ExpandWidth(true));
                 if (Math.Abs(position - value) > .00001f) Set(field, (float)(Math.Round(position / field.Step) * field.Step), key);
             }

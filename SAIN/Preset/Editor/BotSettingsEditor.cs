@@ -124,7 +124,7 @@ public static class BotSettingsEditor
 
     private static void LockNote()
     {
-        GUILayout.Label("<color=#e8b04b>" + T("Advanced Movement가 설치되어 있지 않아 잠겨 있습니다. 설치하면 바로 바꿀 수 있고, 저장된 값은 그대로 남습니다.",
+        GUILayout.Label(ZzapUI.AccentTag + T("Advanced Movement가 설치되어 있지 않아 잠겨 있습니다. 설치하면 바로 바꿀 수 있고, 저장된 값은 그대로 남습니다.",
             "Locked because Advanced Movement isn't installed. Install it to change these; the saved values are kept.") + "</color>", ZzapUI.Small);
     }
 
@@ -150,7 +150,7 @@ public static class BotSettingsEditor
             bool on = tactic.Get(settings);
             GUILayout.BeginHorizontal(ZzapUI.Panel1, GUILayout.Height(52f));
             GUILayout.BeginVertical();
-            string dot = reference != null && tactic.Get(reference) != on ? " <color=#e8b04b>●</color>" : string.Empty;
+            string dot = reference != null && tactic.Get(reference) != on ? " " + ZzapUI.AccentTag + "●</color>" : string.Empty;
             GUILayout.Label("<b>" + tactic.Name(EditorText.Korean) + "</b>" + dot, ZzapUI.Name);
             GUILayout.Label(tactic.Help(EditorText.Korean), ZzapUI.Small);
             GUILayout.EndVertical();
@@ -170,7 +170,7 @@ public static class BotSettingsEditor
         }
         if (reference != null)
         {
-            GUILayout.Label(T("노란 점: 원래 프리셋과 다른 값", "Yellow dot: differs from the original preset"), ZzapUI.Small);
+            GUILayout.Label(T("색 점: 원래 프리셋과 다른 값", "Coloured dot: differs from the original preset"), ZzapUI.Small);
         }
     }
 }

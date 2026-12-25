@@ -239,6 +239,7 @@ public sealed class PresetGenerationService(
             else if (defaults != null && defaults.TryGetValue(type, out var fallback))
             {
                 merged[type] = cloner.Clone(fallback)!;
+                AddedBotTypes.CapHeadAim(type, merged[type]);
             }
         }
 

@@ -639,9 +639,15 @@ public class AttributesGUI
     private static string[] _personalityOptionLabels;
     private static bool _personalityOptionLabelsKorean;
     private static GUIStyle _personalityGridStyle;
+    private static int _personalityGridTheme;
 
     private static EPersonality EditPersonalityOverride(EPersonality current, float height)
     {
+        if (_personalityGridTheme != ZzapUI.ThemeVersion)
+        {
+            _personalityGridTheme = ZzapUI.ThemeVersion;
+            _personalityGridStyle = null;
+        }
         _personalityGridStyle ??= new GUIStyle(ZzapUI.Button)
         {
             onNormal = ZzapUI.Pill.normal,

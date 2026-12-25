@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EFT.UI;
+using SAIN.Preset.Shared;
 using UnityEngine;
 
 namespace SAIN.Editor;
@@ -12,27 +13,114 @@ namespace SAIN.Editor;
 /// </summary>
 public static class ZzapUI
 {
-    public static readonly Color Bg = Hex(0x090c12);
-    public static readonly Color Panel = Hex(0x11161f);
-    public static readonly Color PanelHover = Hex(0x1a2230);
-    public static readonly Color Field = Hex(0x0a0e14);
-    public static readonly Color Line = Hex(0x212a38);
-    public static readonly Color Control = Hex(0x1b2431);
-    public static readonly Color ControlHover = Hex(0x2b3647);
-    public static readonly Color Text = Hex(0xe8edf6);
-    public static readonly Color Muted = Hex(0x8f9bb0);
-    public static readonly Color Dim = Hex(0x7a86a0);
-    public static readonly Color Blue = Hex(0x6ea8ff);
-    public static readonly Color BlueLight = Hex(0xa9caff);
-    public static readonly Color BlueDark = Hex(0x1f3252);
-    public static readonly Color BluePanel = Hex(0x13233d);
-    public static readonly Color Yellow = Hex(0xe8b04b);
-    public static readonly Color YellowHover = Hex(0xf0c070);
-    public static readonly Color YellowTint = Hex(0x2a2314);
-    public static readonly Color Track = Hex(0x2b3647);
-    public static readonly Color Green = Hex(0x5fd4a6);
-    public static readonly Color Red = Hex(0xf27f8c);
-    public static readonly Color Base = Hex(0x8b8fa3);
+    // Neutral greys: the same for every colour theme and the same as the web pages (UiThemes.cs).
+    public static readonly Color Bg = Hex(UiTheme.Background);
+    public static readonly Color Panel = Hex(UiTheme.Surface);
+    public static readonly Color PanelHover = Hex(UiTheme.Raised);
+    public static readonly Color Field = Hex(UiTheme.Field);
+    public static readonly Color Line = Hex(UiTheme.Line);
+    public static readonly Color Control = Hex(UiTheme.Raised);
+    public static readonly Color ControlHover = Hex(UiTheme.Border);
+    public static readonly Color Text = Hex(UiTheme.Text);
+    public static readonly Color Muted = Hex(UiTheme.Muted);
+    public static readonly Color Dim = Hex(UiTheme.Dim);
+    public static readonly Color Track = Hex(UiTheme.Border);
+    public static readonly Color Good = Hex(UiTheme.Good);
+
+    // The chosen colour theme.
+    public static Color Accent { get; private set; }
+    public static Color AccentLight { get; private set; }
+    public static Color AccentTint { get; private set; }
+    public static Color AccentPanel { get; private set; }
+    public static Color Harder { get; private set; }
+    public static Color Easier { get; private set; }
+
+    /// <summary>The same colours for rich text: put the tag in front and "&lt;/color&gt;" behind.</summary>
+    public static string AccentHex { get; private set; }
+    public static string AccentTag { get; private set; }
+    public static string HarderHex { get; private set; }
+    public static string EasierHex { get; private set; }
+    public const string DimHex = "#989ba2";
+    public const string MutedHex = "#b3b5ba";
+
+    /// <summary>Goes up when the theme changes; whoever keeps a style or a text with a colour in it rebuilds on a new number.</summary>
+    public static int ThemeVersion { get; private set; }
+
+    private static UiTheme _theme;
+    private static Texture2D _accentBar;
+
+    static ZzapUI() => UseTheme(UiTheme.All[0]);
+
+    /// <summary>Follows the saved theme. Returns true when it changed. Call it only where styles may change (Layout).</summary>
+    public static bool SyncTheme(string id)
+    {
+        UiTheme theme = UiTheme.Find(id);
+        if (ReferenceEquals(theme, _theme))
+        {
+            return false;
+        }
+        UseTheme(theme);
+        return true;
+    }
+
+    private static void UseTheme(UiTheme theme)
+    {
+        _theme = theme;
+        Accent = Hex(theme.Accent);
+        AccentLight = Hex(theme.AccentLight);
+        AccentTint = Mix(Accent, Panel, 0.2f);
+        AccentPanel = Mix(Accent, Panel, 0.08f);
+        Harder = Hex(theme.Harder);
+        Easier = Hex(theme.Easier);
+        AccentHex = UiTheme.Hex(theme.Accent);
+        AccentTag = "<color=" + AccentHex + ">";
+        HarderHex = UiTheme.Hex(theme.Harder);
+        EasierHex = UiTheme.Hex(theme.Easier);
+        _ready = false;
+        ThemeVersion++;
+    }
+
+    private static Color Mix(Color color, Color over, float amount) => Color.Lerp(over, color, amount);
+
+    // The filled part of a slider: the accent getting slightly lighter to the right.
+    private static void AccentBar(Rect rect)
+    {
+        if (_accentBar == null)
+        {
+            _accentBar = new Texture2D(16, 1, TextureFormat.ARGB32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            _accentBarVersion = -1;
+        }
+        if (_accentBarVersion != ThemeVersion)
+        {
+            _accentBarVersion = ThemeVersion;
+            for (int x = 0; x < 16; x++) _accentBar.SetPixel(x, 0, Color.Lerp(Accent, AccentLight, x / 15f));
+            _accentBar.Apply();
+        }
+        GUI.DrawTexture(rect, _accentBar, ScaleMode.StretchToFill, true, 0, Color.white, 0, 0);
+    }
+
+    private static int _accentBarVersion;
+
+    /// <summary>One dot per colour theme, like the web pages. Returns the id that was clicked, or null.</summary>
+    public static string ThemeDots(Rect area)
+    {
+        string clicked = null;
+        float cell = area.width / UiTheme.All.Length;
+        for (int i = 0; i < UiTheme.All.Length; i++)
+        {
+            UiTheme theme = UiTheme.All[i];
+            var rect = new Rect(area.x + cell * i, area.y, cell, area.height);
+            if (GUI.Button(rect, new GUIContent(string.Empty, EditorText.Korean ? "화면 색: " + theme.Korean : "Colour: " + theme.English), GUIStyle.none)) clicked = theme.Id;
+            if (Event.current.type != EventType.Repaint) continue;
+            if (ReferenceEquals(theme, _theme))
+            {
+                Disc(new Rect(rect.center.x - 12f, rect.center.y - 12f, 24f, 24f), Text);
+                Disc(new Rect(rect.center.x - 10f, rect.center.y - 10f, 20f, 20f), Panel);
+            }
+            Disc(new Rect(rect.center.x - 7f, rect.center.y - 7f, 14f, 14f), Hex(theme.Accent));
+        }
+        return clicked;
+    }
 
     public const float ROW_HEIGHT = 30f;
     public const float PANEL_HEIGHT = 900f;
@@ -50,7 +138,7 @@ public static class ZzapUI
     public static GUIStyle Section;
     public static GUIStyle Value;
     public static GUIStyle Panel1;
-    public static GUIStyle PanelBlue;
+    public static GUIStyle PanelAccent;
     public static GUIStyle ListText;
     public static GUIStyle ListTextSelected;
     public static GUIStyle Count;
@@ -71,6 +159,7 @@ public static class ZzapUI
     public static GUIStyle Frame, Notice, DarkFrame, Quiet, Level, LevelOn, Tag, NewTag, Modal, SelectedRow, NoticeText;
 
     private static readonly Dictionary<Color, Texture2D> _textures = new();
+    private static readonly Dictionary<(Color, Color), Texture2D> _borders = new();
     private static Texture2D _circle;
     private static bool _ready;
 
@@ -145,8 +234,8 @@ public static class ZzapUI
         Rect button = GUILayoutUtility.GetLastRect();
         const float size = 19f;
         var mark = new Rect(button.center.x - size / 2f, button.center.y - size / 2f, size, size);
-        Color color = GUI.enabled ? (state == 0 ? Muted : Yellow) : Track;
-        Color inside = tinted ? YellowTint : Panel;
+        Color color = GUI.enabled ? (state == 0 ? Muted : Accent) : Track;
+        Color inside = tinted ? AccentTint : Panel;
         Disc(mark, color);
         if (state != 1)
         {
@@ -185,12 +274,12 @@ public static class ZzapUI
         Small = Label(12, Muted);
         Small.wordWrap = true;
         Small.alignment = TextAnchor.UpperLeft;
-        Section = Label(12, Yellow, FontStyle.Bold);
+        Section = Label(12, Accent, FontStyle.Bold);
         Value = Label(15, Color.white, FontStyle.Bold);
         Value.alignment = TextAnchor.MiddleRight;
         ListText = Label(14, Text);
         ListText.clipping = TextClipping.Clip;
-        ListTextSelected = Label(14, Yellow, FontStyle.Bold);
+        ListTextSelected = Label(14, Accent, FontStyle.Bold);
         ListTextSelected.clipping = TextClipping.Clip;
         Count = Label(12, Dim);
         Count.alignment = TextAnchor.MiddleRight;
@@ -200,18 +289,18 @@ public static class ZzapUI
         Placeholder = Label(13, Dim);
         TabText = Label(14, Muted);
         TabText.alignment = TextAnchor.MiddleCenter;
-        TabTextSelected = Label(14, Yellow, FontStyle.Bold);
+        TabTextSelected = Label(14, Accent, FontStyle.Bold);
         TabTextSelected.alignment = TextAnchor.MiddleCenter;
         SwitchText = Label(13, Muted);
-        SwitchTextOn = Label(13, Blue, FontStyle.Bold);
+        SwitchTextOn = Label(13, Accent, FontStyle.Bold);
         Header = Label(14, Text);
         Header.padding = new RectOffset(12, 8, 0, 0);
         Header.clipping = TextClipping.Clip;
 
         Panel1 = new GUIStyle(GUI.skin.box) { padding = new RectOffset(14, 14, 10, 12), margin = new RectOffset(0, 0, 0, 0) };
         Background(Panel1, Panel, Panel);
-        PanelBlue = new GUIStyle(Panel1);
-        Background(PanelBlue, BluePanel, BluePanel);
+        PanelAccent = new GUIStyle(Panel1);
+        Background(PanelAccent, AccentPanel, AccentPanel);
 
         FieldStyle = new GUIStyle(GUI.skin.textField)
         {
@@ -234,16 +323,16 @@ public static class ZzapUI
         TextColor(Button, Text);
 
         ButtonPrimary = new GUIStyle(Button) { fontStyle = FontStyle.Bold };
-        Background(ButtonPrimary, Yellow, YellowHover);
-        TextColor(ButtonPrimary, Hex(0x1a1a1a));
+        Background(ButtonPrimary, Accent, AccentLight);
+        TextColor(ButtonPrimary, Hex(UiTheme.OnAccent));
 
         Pill = new GUIStyle(Button) { fontSize = 12, fontStyle = FontStyle.Bold, padding = new RectOffset(10, 10, 2, 2) };
-        Background(Pill, YellowTint, YellowTint);
-        TextColor(Pill, Yellow);
+        Background(Pill, AccentTint, AccentTint);
+        TextColor(Pill, Accent);
 
         Badge = new GUIStyle(Pill) { fontSize = 11, padding = new RectOffset(6, 6, 1, 1), margin = new RectOffset(2, 6, 6, 6) };
         Frame = Bordered(Panel1, Panel, Line);
-        Notice = Bordered(Panel1, YellowTint, Hex(0x6b5b19));
+        Notice = Bordered(Panel1, AccentTint, Mix(Accent, Panel, 0.36f));
         NoticeText = new GUIStyle(Section) { wordWrap = true, alignment = TextAnchor.UpperLeft };
         DarkFrame = Bordered(Panel1, Field, Line);
         Quiet = new GUIStyle(Button);
@@ -253,27 +342,31 @@ public static class ZzapUI
         Level = Bordered(Button, Control, Track);
         Level.richText = true;
         Level.wordWrap = true;
-        LevelOn = Bordered(Level, YellowTint, Yellow);
-        TextColor(LevelOn, Yellow);
+        LevelOn = Bordered(Level, AccentTint, Accent);
+        TextColor(LevelOn, Accent);
         Tag = new GUIStyle(Badge) { margin = new RectOffset(4, 4, 2, 2) };
         Background(Tag, Control, Control);
         TextColor(Tag, Muted);
         NewTag = new GUIStyle(Tag);
-        Background(NewTag, Hex(0x193b2b), Hex(0x193b2b));
-        TextColor(NewTag, Green);
-        Modal = Bordered(Panel1, Panel, Hex(0x52525b));
+        Background(NewTag, Mix(Good, Panel, 0.16f), Mix(Good, Panel, 0.16f));
+        TextColor(NewTag, Good);
+        Modal = Bordered(Panel1, Panel, Hex(UiTheme.Border));
         Modal.padding = new RectOffset(24, 24, 22, 22);
         SelectedRow = new GUIStyle(GUIStyle.none);
-        Background(SelectedRow, YellowTint, YellowTint);
+        Background(SelectedRow, AccentTint, AccentTint);
     }
 
     private static GUIStyle Bordered(GUIStyle source, Color fill, Color border)
     {
         var style = new GUIStyle(source) { border = new RectOffset(1, 1, 1, 1) };
-        var texture = new Texture2D(3, 3) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point };
-        for (int y = 0; y < 3; y++)
-            for (int x = 0; x < 3; x++) texture.SetPixel(x, y, x == 1 && y == 1 ? fill : border);
-        texture.Apply();
+        if (!_borders.TryGetValue((fill, border), out var texture) || texture == null)
+        {
+            texture = new Texture2D(3, 3) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point };
+            for (int y = 0; y < 3; y++)
+                for (int x = 0; x < 3; x++) texture.SetPixel(x, y, x == 1 && y == 1 ? fill : border);
+            texture.Apply();
+            _borders[(fill, border)] = texture;
+        }
         style.normal.background = style.hover.background = style.active.background = texture;
         style.onNormal.background = style.onHover.background = style.onActive.background = texture;
         return style;
@@ -283,7 +376,7 @@ public static class ZzapUI
     {
         Rect rect = GUILayoutUtility.GetRect(12f, height, GUILayout.Width(12f), GUILayout.Height(height));
         if (changed && Event.current.type == EventType.Repaint)
-            Disc(new Rect(rect.x + 2f, rect.center.y - 4f, 8f, 8f), Yellow);
+            Disc(new Rect(rect.x + 2f, rect.center.y - 4f, 8f, 8f), Accent);
     }
 
     public static void StepHeading(string number, string title, string help = null, bool referenceMark = false)
@@ -296,7 +389,7 @@ public static class ZzapUI
         if (referenceMark)
         {
             Rect tick = GUILayoutUtility.GetRect(8f, 22f, GUILayout.Width(8f), GUILayout.Height(22f));
-            if (Event.current.type == EventType.Repaint) Fill(new Rect(tick.center.x, tick.center.y - 5f, 2f, 10f), Yellow);
+            if (Event.current.type == EventType.Repaint) Fill(new Rect(tick.center.x, tick.center.y - 5f, 2f, 10f), Text);
         }
         if (help != null) GUILayout.Label(help, Small, GUILayout.ExpandWidth(false));
         GUILayout.EndHorizontal();
@@ -403,7 +496,7 @@ public static class ZzapUI
 
     // ---------------------------------------------------------------- widgets
 
-    /// <summary>An on/off switch (blue when on) with "On"/"Off" next to it. Rows pass their height so it sits centred.</summary>
+    /// <summary>An on/off switch (accent when on) with "On"/"Off" next to it. Rows pass their height so it sits centred.</summary>
     public static bool Switch(bool value, float height = ROW_HEIGHT, string onText = null, string offText = null, bool showState = true)
     {
         EnsureStyles();
@@ -412,7 +505,7 @@ public static class ZzapUI
         {
             bool hover = rect.Contains(Event.current.mousePosition);
             var track = new Rect(rect.x + 2f, rect.center.y - 10f, 40f, 20f);
-            PillRect(track, value ? (hover ? BlueLight : Blue) : hover ? ControlHover : Track);
+            PillRect(track, value ? (hover ? AccentLight : Accent) : hover ? ControlHover : Track);
             float knobX = value ? track.xMax - 18f : track.x + 2f;
             Disc(new Rect(knobX, track.y + 2f, 16f, 16f), value ? Color.white : Hex(0xd4d4d8));
         }
@@ -427,7 +520,7 @@ public static class ZzapUI
         return value;
     }
 
-    /// <summary>A slider with a visible track: grey line, blue fill, round thumb. Same input handling as SAIN's slider.</summary>
+    /// <summary>A slider with a visible track: grey line, accent fill, round thumb. Same input handling as SAIN's slider.</summary>
     public static float Slider(float value, float min, float max, params GUILayoutOption[] options)
     {
         float newValue = SAINLayout.HorizontalSlider(value, min, max, null, options);
@@ -448,14 +541,14 @@ public static class ZzapUI
         float width = Mathf.Max(1f, rect.width - thumb);
         var track = new Rect(left, rect.center.y - 2f, width, 4f);
         Fill(track, Track);
-        Fill(new Rect(track.x, track.y, width * progress, track.height), Blue);
+        AccentBar(new Rect(track.x, track.y, width * progress, track.height));
         float size = hover ? thumb + 2f : thumb;
-        Disc(new Rect(left + width * progress - size / 2f, rect.center.y - size / 2f, size, size), hover ? Color.white : Blue);
+        Disc(new Rect(left + width * progress - size / 2f, rect.center.y - size / 2f, size, size), hover ? Color.white : Accent);
     }
 
     /// <summary>
-    /// Quick settings slider (user 2026-10-18, mockup 7): grey up to the lower of reference/value, the stretch between them in
-    /// red (bots stronger than the reference) or green (weaker), a yellow line at the reference and a ring at the value.
+    /// Quick settings slider (user 2026-10-18, mockup 7): the accent up to the lower of reference/value, the stretch between them in
+    /// the "harder" (bots stronger than the reference) or "easier" colour, a light line at the reference and a ring at the value.
     /// Positions are 0..1 along the slider (right = stronger bots).
     /// </summary>
     public static float DiffSlider(float position, float min, float max, float referencePosition, int direction, params GUILayoutOption[] options)
@@ -473,14 +566,14 @@ public static class ZzapUI
         float r = max > min ? Mathf.Clamp01(Mathf.InverseLerp(min, max, referencePosition)) : 0f;
         float y = rect.center.y;
         Fill(new Rect(left, y - 2f, width, 4f), Track);
-        Fill(new Rect(left, y - 2f, width * Mathf.Min(t, r), 4f), Base);
+        AccentBar(new Rect(left, y - 2f, width * Mathf.Min(t, r), 4f));
         if (direction != 0)
         {
             float from = Mathf.Min(t, r);
             float to = Mathf.Max(t, r);
-            Fill(new Rect(left + width * from, y - 3f, width * (to - from), 6f), direction > 0 ? Red : Green);
+            Fill(new Rect(left + width * from, y - 3f, width * (to - from), 6f), direction > 0 ? Harder : Easier);
         }
-        Fill(new Rect(left + width * r - 1f, y - 10f, 2f, 20f), Yellow);
+        Fill(new Rect(left + width * r - 1f, y - 10f, 2f, 20f), Text);
         bool hover = rect.Contains(Event.current.mousePosition);
         float size = hover ? thumb + 2f : thumb;
         var ring = new Rect(left + width * t - size / 2f, y - size / 2f, size, size);
@@ -501,7 +594,7 @@ public static class ZzapUI
         Fill(new Rect(x - 1f, sliderRect.center.y - 8f, 2f, 16f), color);
     }
 
-    /// <summary>One row of a left-hand list: yellow bar and tint when selected, a count on the right.</summary>
+    /// <summary>One row of a left-hand list: accent bar and tint when selected, a count on the right.</summary>
     public static bool ListItem(string text, string right, bool selected, string tooltip = null, float indent = 0f, float height = 30f, bool detailOnNewLine = false, bool inSelection = false, bool joined = false)
     {
         EnsureStyles();
@@ -515,8 +608,8 @@ public static class ZzapUI
         {
             if (selected || inSelection)
             {
-                Fill(rect, YellowTint);
-                if (selected && !joined) Fill(new Rect(rect.x, rect.y, 3f, rect.height), Yellow);
+                Fill(rect, AccentTint);
+                if (selected && !joined) Fill(new Rect(rect.x, rect.y, 3f, rect.height), Accent);
             }
             else if (rect.Contains(Event.current.mousePosition))
             {
@@ -547,7 +640,7 @@ public static class ZzapUI
         if (active && Event.current.type == EventType.Repaint)
         {
             Rect row = GUILayoutUtility.GetLastRect();
-            Fill(new Rect(row.x, row.y, 3f, row.height), Yellow);
+            Fill(new Rect(row.x, row.y, 3f, row.height), Accent);
         }
     }
 

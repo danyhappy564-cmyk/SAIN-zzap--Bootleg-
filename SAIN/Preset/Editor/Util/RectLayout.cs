@@ -51,11 +51,13 @@ public static class RectLayout
         AdvRect = new Rect(x, ButtonY, AdvWidth, ButtonHeight);
         x -= LangWidth + Gap;
         LangRect = new Rect(x, ButtonY, LangWidth, ButtonHeight);
+        x -= ThemeWidth + Gap;
+        ThemeRect = new Rect(x, ButtonY, ThemeWidth, ButtonHeight);
         DragRect = new Rect(0, 0, x - Gap, RectHeight);
         HeaderRect = new Rect(0, 0, width, RectHeight);
     }
 
-    // zzap fork (2026-10-18, mockup 5): a taller header, the buttons inset from the edges with gaps, a wide yellow Save button.
+    // zzap fork (2026-10-18, mockup 5): a taller header, the buttons inset from the edges with gaps, a wide Save button.
     private const float RectHeight = 44f;
     private const float ButtonHeight = 32f;
     private const float ButtonY = (RectHeight - ButtonHeight) / 2f;
@@ -64,12 +66,14 @@ public static class RectLayout
     private const float SaveAllWidth = 260f;
     private const float AdvWidth = 170f;
     private const float LangWidth = 84f;
+    private const float ThemeWidth = 84f;
 
     public static Rect ExitRect;
     public static Rect DragRect;
     public static Rect SaveAllRect;
     public static Rect AdvRect;
     public static Rect LangRect;
+    public static Rect ThemeRect;
     public static Rect HeaderRect;
 
     static RectLayout() => PlaceHeader(MainWindow.width);

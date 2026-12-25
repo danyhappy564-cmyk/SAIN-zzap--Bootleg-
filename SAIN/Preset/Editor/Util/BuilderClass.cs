@@ -449,7 +449,7 @@ public static class BuilderClass
     public static GUIStyle StyleHandler(bool selected, bool hovering)
     {
         var style = StylesClass.GetFontStyleDynamic(Style.selectionGrid, selected);
-        Color color = selected ? ZzapUI.YellowTint : hovering ? ZzapUI.ControlHover : ZzapUI.Control;
+        Color color = selected ? ZzapUI.AccentTint : hovering ? ZzapUI.ControlHover : ZzapUI.Control;
         ApplyToStyle.BackgroundAllStates(ZzapUI.Tex(color), style);
         return style;
     }
@@ -633,7 +633,7 @@ public static class BuilderClass
             ZzapUI.Fill(rect, rect.Contains(Event.current.mousePosition) ? ZzapUI.PanelHover : ZzapUI.Panel);
             if (value)
             {
-                ZzapUI.Fill(new Rect(rect.x, rect.y, 3f, rect.height), ZzapUI.Yellow);
+                ZzapUI.Fill(new Rect(rect.x, rect.y, 3f, rect.height), ZzapUI.Accent);
             }
         }
         GUI.Label(new Rect(rect.x + 10f, rect.y, rect.width - 14f, rect.height), (value ? "▾  " : "▸  ") + name, value ? ZzapUI.ListTextSelected : ZzapUI.ListText);

@@ -5,7 +5,7 @@
     {
         <button type="button" class="sain-refchip @(Value == name ? "on" : null)" aria-pressed="@(Value == name)" @onclick="() => ValueChanged.InvokeAsync(name)">@QuickSettings.ReferenceLabel(name, Korean)</button>
     }
-    <span class="sain-refbar-legend"><span class="sw tick"></span>@T("기준 위치", "reference") <span class="sw up"></span>@T("수치 증가", "higher value") <span class="sw down"></span>@T("수치 감소", "lower value")</span>
+    <span class="sain-refbar-legend"><span class="k"><span class="sw tick"></span>@T("기준 위치", "reference") </span><span class="k"><span class="sw up"></span>@T("수치 증가", "higher value") </span><span class="k"><span class="sw down"></span>@T("수치 감소", "lower value")</span></span>
 </div>
 @code {
     [Parameter] public IEnumerable<string> Names { get; set; } = Array.Empty<string>();

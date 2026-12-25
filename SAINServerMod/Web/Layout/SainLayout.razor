@@ -1,41 +1,68 @@
 @namespace SAINServerMod.Web.Layout
 @inherits LayoutComponentBase
+@implements IDisposable
+@using SAIN.Preset.Shared
+@inject SainServerConfigService ServerConfig
 
 @* The SAIN pages have their own frame (SainShell) instead of SPT's side rail; the way back to SPT is in the menu.
-   Colours: the same palette as wwwroot/css/sain.css :root. *@
+   Colours come from UiThemes.cs: MudBlazor gets them as a theme, sain.css as the variables below. *@
 <MudThemeProvider Theme="@_theme" IsDarkMode="true" />
+@((MarkupString)_variables)
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 @Body
 
 @code {
-    private readonly MudTheme _theme = new()
+    private MudTheme _theme = new();
+    private string _variables = string.Empty;
+
+    protected override void OnInitialized()
     {
-        PaletteDark = new PaletteDark
+        UseTheme(ServerConfig.Theme);
+        ServerConfig.ThemeChanged += OnThemeChanged;
+    }
+
+    public void Dispose() => ServerConfig.ThemeChanged -= OnThemeChanged;
+
+    private void OnThemeChanged() => _ = InvokeAsync(() =>
+    {
+        UseTheme(ServerConfig.Theme);
+        StateHasChanged();
+    });
+
+    private void UseTheme(UiTheme theme)
+    {
+        string accent = UiTheme.Hex(theme.Accent);
+        // :root:root outranks the defaults in sain.css whichever of the two loads last.
+        _variables = $"<style>:root:root{{--primary:{accent};--primary-2:{UiTheme.Hex(theme.AccentLight)};--harder:{UiTheme.Hex(theme.Harder)};--easier:{UiTheme.Hex(theme.Easier)}}}</style>";
+        _theme = new MudTheme
         {
-            Primary = "#6ea8ff",
-            PrimaryContrastText = "#06101f",
-            Secondary = "#a78bfa",
-            Warning = "#e8b04b",
-            WarningContrastText = "#1a1204",
-            Info = "#6ea8ff",
-            Success = "#5fd4a6",
-            Error = "#f27f8c",
-            Background = "#090c12",
-            Surface = "#141b26",
-            AppbarBackground = "#0b0f16",
-            TextPrimary = "#e8edf6",
-            TextSecondary = "#8f9bb0",
-            TextDisabled = "#5f6b80",
-            ActionDefault = "#a9b3c4",
-            Divider = "#212a38",
-            LinesDefault = "#212a38",
-            LinesInputs = "#2b3647",
-            TableLines = "#212a38",
-            TableStriped = "rgba(255,255,255,0.02)",
-            TableHover = "rgba(110,168,255,0.07)",
-        },
-        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "8px" },
-    };
+            PaletteDark = new PaletteDark
+            {
+                Primary = accent,
+                PrimaryContrastText = UiTheme.Hex(UiTheme.OnAccent),
+                Secondary = UiTheme.Hex(theme.AccentLight),
+                Warning = accent,
+                WarningContrastText = UiTheme.Hex(UiTheme.OnAccent),
+                Info = accent,
+                Success = UiTheme.Hex(UiTheme.Good),
+                Error = UiTheme.Hex(UiTheme.Bad),
+                Background = UiTheme.Hex(UiTheme.Background),
+                Surface = UiTheme.Hex(UiTheme.Surface),
+                AppbarBackground = UiTheme.Hex(UiTheme.Surface),
+                TextPrimary = UiTheme.Hex(UiTheme.Text),
+                TextSecondary = UiTheme.Hex(UiTheme.Muted),
+                TextDisabled = "#6f727a",
+                ActionDefault = UiTheme.Hex(UiTheme.Muted),
+                Divider = UiTheme.Hex(UiTheme.Line),
+                LinesDefault = UiTheme.Hex(UiTheme.Line),
+                LinesInputs = UiTheme.Hex(UiTheme.Border),
+                TableLines = UiTheme.Hex(UiTheme.Line),
+                TableStriped = "rgba(255,255,255,0.02)",
+                TableHover = "rgba(255,255,255,0.05)",
+            },
+            LayoutProperties = new LayoutProperties { DefaultBorderRadius = "8px" },
+        };
+    }
 }

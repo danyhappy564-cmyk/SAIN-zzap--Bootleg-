@@ -1,4 +1,5 @@
 using System.Reflection;
+using SAIN.Preset.Shared;
 using SAINServerMod.Models;
 using SAINServerMod.Utils;
 using SPTarkov.DI.Annotations;
@@ -28,6 +29,18 @@ public sealed class SainServerConfigService(ModHelper modHelper, JsonFileStoreUt
     {
         Web.Services.WebText.Korean = korean;
         Config.WebLanguage = korean ? "ko" : "en";
+        await SaveAsync();
+    }
+
+    /// <summary>Raised after the colour theme changed, so every open page redraws in it.</summary>
+    public event Action? ThemeChanged;
+
+    public UiTheme Theme => UiTheme.Find(Config.WebTheme);
+
+    public async Task SetThemeAsync(UiTheme theme)
+    {
+        Config.WebTheme = theme.Id;
+        ThemeChanged?.Invoke();
         await SaveAsync();
     }
 

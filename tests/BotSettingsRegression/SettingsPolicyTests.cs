@@ -1,6 +1,7 @@
 using System.Reflection;
 using SAIN.Preset.Server;
 using SAIN.Plugin;
+using SAIN.Preset.Shared;
 using SAIN.Preset.Shared.Preset;
 using SAIN.Preset.Shared.Enums;
 using SAIN.Preset.Shared.BotSettings.SAINSettings;
@@ -32,6 +33,23 @@ partial class Program
     }
     static List<EPersonality> Pool(ESainWildSpawnType role, SAINMindSettings mind)
         => ((IEnumerable<EPersonality>)Call("BotPersonalityPool", "Candidates", role, mind)).ToList();
+    static double Contrast(int a, int b)
+    {
+        double Luminance(int rgb)
+        {
+            double Channel(int c) { double v = c / 255.0; return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Channel((rgb >> 16) & 255) + 0.7152 * Channel((rgb >> 8) & 255) + 0.0722 * Channel(rgb & 255);
+        }
+        double x = Luminance(a), y = Luminance(b);
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
+    /// <summary>Distance between two hues in degrees.</summary>
+    static double Hue(int a, int b)
+    {
+        double Of(int rgb) => System.Drawing.Color.FromArgb((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255).GetHue();
+        double d = Math.Abs(Of(a) - Of(b));
+        return Math.Min(d, 360 - d);
+    }
     static void SettingsPolicyTests()
     {
         Test("shipped easy normal and hard datasets retain their family badge through level roundtrips", () =>
@@ -181,6 +199,49 @@ partial class Program
             Check(!(bool)Call("PresetSavePolicy", "IsProtected", "zzap 보통 [Modified]"), "user copy treated as bundled original");
             name = (string)Call("PresetSavePolicy", "NameForSave", "zzap 보통 [Modified]", "zzap 보통 [Modified]", taken);
             Check(name == "zzap 보통 [Modified]", "second save cloned user copy again");
+        });
+        Test("game-added bot types aim at the head like tuned PMCs and only when filled in", () =>
+        {
+            string root=Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../"));
+            Check(AddedBotTypes.All.Count == 16, "expected 16 types, got " + AddedBotTypes.All.Count);
+            foreach (string shipped in new[]{"zzap", "zzap 쉬움", "zzap 보통", "zzap TEST [시뮬 전용]"})
+            {
+                string json = File.ReadAllText(Path.Combine(root, "SAINServerMod", "Presets", shipped + ".json"));
+                var preset = Newtonsoft.Json.JsonConvert.DeserializeObject<SAINPresetBundle>(json);
+                var stored = AddedBotTypes.All.Where(t => preset.BotSettings.ContainsKey(t)).ToList();
+                Check(stored.Count == 0, shipped + " now stores its own values for " + string.Join(", ", stored));
+            }
+            SAINSettingsGroupClass Group(float chance)
+            {
+                var group = new SAINSettingsGroupClass(new[]{ESainBotDifficulty.easy, ESainBotDifficulty.normal, ESainBotDifficulty.hard, ESainBotDifficulty.impossible});
+                foreach (var s in group.Settings.Values) { s.Aiming.AimForHead = true; s.Aiming.AimForHeadChance = chance; }
+                return group;
+            }
+            foreach (var type in AddedBotTypes.All)
+            {
+                var group = Group(66f);
+                AddedBotTypes.CapHeadAim(type, group);
+                Check(group.Settings.Count == 4 && group.Settings.Values.All(s => s.Aiming.AimForHeadChance == 5f), type + " not capped");
+            }
+            var low = Group(1f);
+            AddedBotTypes.CapHeadAim(ESainWildSpawnType.blackDivision, low);
+            Check(low.Settings.Values.All(s => s.Aiming.AimForHeadChance == 1f), "a lower chance was raised");
+            var other = Group(66f);
+            AddedBotTypes.CapHeadAim(ESainWildSpawnType.marksman, other);
+            Check(other.Settings.Values.All(s => s.Aiming.AimForHeadChance == 66f), "sniper scavs changed");
+        });
+        Test("colour themes: known ids, readable accents and harder/easier colours that stay apart from the accent", () =>
+        {
+            Check(UiTheme.Find(null).Id == "amber" && UiTheme.Find("nope").Id == "amber" && UiTheme.Find("Celadon").Id == "celadon", "theme lookup");
+            Check(UiTheme.All.Select(t => t.Id).Distinct().Count() == UiTheme.All.Length, "two themes share an id");
+            foreach (var theme in UiTheme.All)
+            {
+                foreach (int color in new[]{theme.Accent, theme.AccentLight, theme.Harder, theme.Easier})
+                    Check(Contrast(color, UiTheme.Surface) >= 4.5, theme.Id + " " + UiTheme.Hex(color) + " too dark on a card");
+                Check(Contrast(theme.Accent, UiTheme.OnAccent) >= 4.5, theme.Id + " button text");
+                Check(Hue(theme.Accent, theme.Harder) >= 35 && Hue(theme.Accent, theme.Easier) >= 35 && Hue(theme.Harder, theme.Easier) >= 35, theme.Id + " colours too close");
+            }
+            Check(Contrast(UiTheme.Text, UiTheme.Surface) >= 7 && Contrast(UiTheme.Muted, UiTheme.Surface) >= 7 && Contrast(UiTheme.Dim, UiTheme.Surface) >= 4.5, "text contrast");
         });
         // A key written twice in the table compiles, but the table then throws the first time F6 draws in Korean (2026-12-26).
         Test("F6 Korean table opens and covers the text F6 asks for", () =>

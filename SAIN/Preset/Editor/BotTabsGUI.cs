@@ -53,7 +53,7 @@ internal static class BotTabsGUI
             string extra = badge?.Invoke(tab);
             if (!string.IsNullOrEmpty(extra))
             {
-                text += "  <color=#e8b04b>" + extra + "</color>";
+                text += "  " + ZzapUI.AccentTag + extra + "</color>";
             }
             if (GUILayout.Button(text, Current == tab ? ZzapUI.Pill : ZzapUI.Button, GUILayout.Height(30f), GUILayout.ExpandWidth(false)))
             {
@@ -93,8 +93,8 @@ internal static class BotTabsGUI
             string now = BotZzapSwitches.HasGlobalSwitch(sw)
                 ? T("  · 전역: ", "  · global: ") + (sw.Global(global) ? T("켬", "on") : T("끔", "off"))
                 : string.Empty;
-            GUILayout.Label("<b>" + EditorText.Setting(sw.Name) + "</b><size=12><color=#8f9bb0>" + now + "</color></size>"
-                + (value == null ? "  <color=#e8b04b>" + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
+            GUILayout.Label("<b>" + EditorText.Setting(sw.Name) + "</b><size=12><color=#b3b5ba>" + now + "</color></size>"
+                + (value == null ? "  " + ZzapUI.AccentTag + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
             GUILayout.Label(EditorText.Setting(sw.Description), ZzapUI.Small);
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
@@ -131,7 +131,7 @@ internal static class BotTabsGUI
         foreach (var map in BotMapModifiers.Maps)
         {
             bool changed = groups.Any(g => BotMapModifiers.Get(g, map) != null);
-            string label = BotMapModifiers.MapName(map, Korean) + (changed ? " <color=#e8b04b>●</color>" : string.Empty);
+            string label = BotMapModifiers.MapName(map, Korean) + (changed ? " " + ZzapUI.AccentTag + "●</color>" : string.Empty);
             if (GUILayout.Button(label, _map == map ? ZzapUI.Pill : ZzapUI.Button, GUILayout.Height(28f), GUILayout.MinWidth(96f)))
             {
                 var picked = map;
@@ -162,12 +162,12 @@ internal static class BotTabsGUI
             string globalText = globalMap != null && Math.Abs(field.Get(globalMap) - 1f) > 0.001f
                 ? T($"  · 전역 이 맵 {field.Get(globalMap):0.##}배", $"  · global on this map {field.Get(globalMap):0.##}x")
                 : string.Empty;
-            GUILayout.Label("<b>" + field.Name(Korean) + "</b><size=12><color=#8f9bb0>" + globalText + "</color></size>"
-                + (mixed ? "  <color=#e8b04b>" + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
+            GUILayout.Label("<b>" + field.Name(Korean) + "</b><size=12><color=#b3b5ba>" + globalText + "</color></size>"
+                + (mixed ? "  " + ZzapUI.AccentTag + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
             GUILayout.Label(field.Help(Korean), ZzapUI.Small);
             GUILayout.EndVertical();
             float next = ZzapUI.Slider(value, BotMapModifiers.MIN, BotMapModifiers.MAX, GUILayout.MinWidth(220f), GUILayout.ExpandWidth(true));
-            string color = Math.Abs(value - 1f) < 0.001f ? "#8f9bb0" : "#e8b04b";
+            string color = Math.Abs(value - 1f) < 0.001f ? ZzapUI.MutedHex : ZzapUI.AccentHex;
             GUILayout.Label($"<color={color}>{value:0.00}x</color>", ZzapUI.Value, GUILayout.Width(64f));
             bool reset = GUILayout.Button(T("1배", "1x"), ZzapUI.Button, GUILayout.Width(52f), GUILayout.Height(28f));
             GUILayout.EndHorizontal();

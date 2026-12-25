@@ -21,6 +21,7 @@ public static class QuickSettingsGUI
     private const float LEFT_WIDTH = 360f;
     private const float RESET_WIDTH = 74f;
 
+    private static int _stylesTheme;
     private static GUIStyle _cardTitle;
     private static GUIStyle _cardTitleLegacy;
     private static GUIStyle _title;
@@ -202,8 +203,8 @@ public static class QuickSettingsGUI
         if (Event.current.type == EventType.Repaint)
         {
             bool hover = rect.Contains(Event.current.mousePosition);
-            ZzapUI.Fill(rect, selected ? ZzapUI.YellowTint : hover ? ZzapUI.PanelHover : ZzapUI.Panel);
-            Color border = selected ? ZzapUI.Yellow : ZzapUI.Line;
+            ZzapUI.Fill(rect, selected ? ZzapUI.AccentTint : hover ? ZzapUI.PanelHover : ZzapUI.Panel);
+            Color border = selected ? ZzapUI.Accent : ZzapUI.Line;
             ZzapUI.Fill(new Rect(rect.x, rect.y, rect.width, 1f), border);
             ZzapUI.Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), border);
             ZzapUI.Fill(new Rect(rect.x, rect.y, 1f, rect.height), border);
@@ -212,11 +213,11 @@ public static class QuickSettingsGUI
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    ZzapUI.Fill(new Rect(rect.xMax - 12f - (3 - i) * 20f, rect.y + 15f, 16f, 5f), i < zzap.Level ? ZzapUI.Yellow : ZzapUI.Track);
+                    ZzapUI.Fill(new Rect(rect.xMax - 12f - (3 - i) * 20f, rect.y + 15f, 16f, 5f), i < zzap.Level ? ZzapUI.Accent : ZzapUI.Track);
                 }
             }
         }
-        string title = "<b>" + shownName + "</b>" + (showTag ? "  <color=#e8b04b>[" + tagText + "]</color>" : string.Empty);
+        string title = "<b>" + shownName + "</b>" + (showTag ? "  " + ZzapUI.AccentTag + "[" + tagText + "]</color>" : string.Empty);
         GUI.Label(new Rect(rect.x + 12f, rect.y + 6f, rect.width - 24f - (zzap != null ? 70f : 0f), 24f), title, legacy ? _cardTitleLegacy : _cardTitle);
         if (summaryHeight > 0f)
         {
@@ -267,7 +268,7 @@ public static class QuickSettingsGUI
         {
             return;
         }
-        GUILayout.BeginVertical(ZzapUI.PanelBlue);
+        GUILayout.BeginVertical(ZzapUI.PanelAccent);
         GUILayout.Label(
             string.Format(
                 T("저장 안 한 변경 {0}개가 있습니다. '{1}'(으)로 바꾸기 전에 어떻게 할까요?", "{0} unsaved changes. What should happen before switching to '{1}'?"),
@@ -422,7 +423,7 @@ public static class QuickSettingsGUI
     {
         int on = QuickSettings.LowSpecCount(view);
         int total = QuickSettings.LowSpec.Length;
-        GUILayout.BeginVertical(on == total ? ZzapUI.PanelBlue : ZzapUI.Panel1);
+        GUILayout.BeginVertical(on == total ? ZzapUI.PanelAccent : ZzapUI.Panel1);
         GUILayout.BeginHorizontal();
         GUILayout.Label(
             "<b>" + T("저사양 PC — 한 번에 맞추기", "Low-spec PC — one switch") + "</b>  <size=12>"
@@ -452,7 +453,7 @@ public static class QuickSettingsGUI
             for (int j = i; j < i + 3 && j < items.Length; j++)
             {
                 bool itemOn = items[j].IsLowSpec(view);
-                GUILayout.Label((itemOn ? "<color=#5fd4a6>● " : "<color=#8f9bb0>○ ") + items[j].Name(Korean) + "</color>", _small, GUILayout.Width(400f));
+                GUILayout.Label((itemOn ? "<color=#5fd4a6>● " : "<color=#b3b5ba>○ ") + items[j].Name(Korean) + "</color>", _small, GUILayout.Width(400f));
             }
             GUILayout.EndHorizontal();
         }
@@ -523,11 +524,11 @@ public static class QuickSettingsGUI
             }
         }
         GUILayout.Space(16f);
-        Swatch(ZzapUI.Yellow, 3f, 16f);
+        Swatch(ZzapUI.Text, 3f, 16f);
         GUILayout.Label(T("기준 위치", "reference"), _muted, GUILayout.Height(28f));
-        Swatch(ZzapUI.Red, 30f, 6f);
+        Swatch(ZzapUI.Harder, 30f, 6f);
         GUILayout.Label(T("기준보다 봇 강함 = 어려워짐", "bots stronger = harder"), _muted, GUILayout.Height(28f));
-        Swatch(ZzapUI.Green, 30f, 6f);
+        Swatch(ZzapUI.Easier, 30f, 6f);
         GUILayout.Label(T("봇 약함 = 쉬워짐", "bots weaker = easier"), _muted, GUILayout.Height(28f));
         GUILayout.Label(T("· 슬라이더는 오른쪽 = 봇 강함", "· right = stronger bots"), _muted, GUILayout.Height(28f));
         GUILayout.FlexibleSpace();
@@ -545,7 +546,7 @@ public static class QuickSettingsGUI
 
     private static string DeltaColor(int direction)
     {
-        return direction > 0 ? "#f27f8c" : direction < 0 ? "#5fd4a6" : "#7a86a0";
+        return direction > 0 ? ZzapUI.HarderHex : direction < 0 ? ZzapUI.EasierHex : ZzapUI.DimHex;
     }
 
     private static void Group(string group, QuickPresetView view)
@@ -581,7 +582,7 @@ public static class QuickSettingsGUI
 
     private static string ChangedMark(bool changed)
     {
-        return changed ? "  <color=#e8b04b><size=11>● " + T("바꿈", "changed") + "</size></color>" : string.Empty;
+        return changed ? "  " + ZzapUI.AccentTag + "<size=11>● " + T("바꿈", "changed") + "</size></color>" : string.Empty;
     }
 
     // Mockup 7: name and "reference → now  ▼ weaker · 25% slower" on top, the difference slider under it, the meaning below.
@@ -596,7 +597,7 @@ public static class QuickSettingsGUI
         GUILayout.BeginHorizontal();
         GUILayout.Label(new GUIContent("<b>" + q.Name(Korean) + "</b>" + ChangedMark(changed), q.Help(Korean)), _name, GUILayout.Height(24f));
         GUILayout.FlexibleSpace();
-        string delta = $"<color=#7a86a0>{ReferenceLabel(_reference)} {q.Format(reference, Korean)}</color>  →  <b>{q.Format(value, Korean)}</b>   "
+        string delta = $"<color=#989ba2>{ReferenceLabel(_reference)} {q.Format(reference, Korean)}</color>  →  <b>{q.Format(value, Korean)}</b>   "
             + $"<color={DeltaColor(direction)}><b>{q.DeltaText(value, reference, Korean)}</b></color>";
         GUILayout.Label(delta, _delta, GUILayout.Height(24f));
         float newValue = value;
@@ -647,8 +648,8 @@ public static class QuickSettingsGUI
         GUILayout.FlexibleSpace();
         string state = referenceOn ? T("켬", "on") : T("끔", "off");
         string note = referenceOn == on
-            ? $"<color=#7a86a0>{ReferenceLabel(_reference)}{T("과 같음", ": same")}</color>"
-            : $"<color=#7a86a0>{ReferenceLabel(_reference)} {state} →</color>";
+            ? $"<color=#989ba2>{ReferenceLabel(_reference)}{T("과 같음", ": same")}</color>"
+            : $"<color=#989ba2>{ReferenceLabel(_reference)} {state} →</color>";
         GUILayout.Label(note, _delta, GUILayout.Height(36f));
         bool newOn = ZzapUI.Switch(on, 36f);
         GUILayout.EndHorizontal();
@@ -667,33 +668,34 @@ public static class QuickSettingsGUI
     private static void EnsureStyles()
     {
         ZzapUI.EnsureStyles();
-        if (_cardTitle != null)
+        if (_stylesTheme == ZzapUI.ThemeVersion && _cardTitle != null)
         {
             return;
         }
+        _stylesTheme = ZzapUI.ThemeVersion;
         // One-line styles turn wrapping off: Unity's default label wraps, and next to the "reference -> now" text the names
         // were squeezed into two clipped lines (user's screenshot).
         _cardTitle = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 15, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip, wordWrap = false };
-        SetText(_cardTitle, new Color(0.93f, 0.93f, 0.95f));
+        SetText(_cardTitle, ZzapUI.Text);
         _cardTitleLegacy = new GUIStyle(_cardTitle);
-        SetText(_cardTitleLegacy, new Color(0.55f, 0.55f, 0.6f));
+        SetText(_cardTitleLegacy, ZzapUI.Dim);
 
         _title = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 15, alignment = TextAnchor.MiddleLeft, wordWrap = false };
         SetText(_title, Color.white);
 
         _name = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 14, alignment = TextAnchor.MiddleLeft, wordWrap = false };
-        SetText(_name, new Color(0.93f, 0.93f, 0.95f));
+        SetText(_name, ZzapUI.Text);
 
         _small = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 12, wordWrap = true, alignment = TextAnchor.UpperLeft };
-        SetText(_small, new Color(0.63f, 0.63f, 0.67f));
+        SetText(_small, ZzapUI.Muted);
 
         _muted = new GUIStyle(_small) { fontSize = 12 };
 
         _section = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false };
-        SetText(_section, new Color(0.98f, 0.8f, 0.08f));
+        SetText(_section, ZzapUI.Accent);
 
         _delta = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 13, alignment = TextAnchor.MiddleRight, wordWrap = false };
-        SetText(_delta, new Color(0.89f, 0.89f, 0.91f));
+        SetText(_delta, ZzapUI.Text);
 
         _value = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight };
         SetText(_value, Color.white);

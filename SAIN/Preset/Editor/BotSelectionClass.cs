@@ -205,8 +205,8 @@ public static class BotSelectionClass
         EnsureStyles();
         if (PresetHandler.EditorDefaults.BotSelectionIntroDismissed) return;
         GUILayout.BeginHorizontal(ZzapUI.Notice);
-        GUILayout.Label(T("<b><color=#e8b04b>처음이라면 여기부터</color></b>　이름을 누르면 한 봇, 왼쪽 동그라미를 누르면 여러 봇을 함께 조절해요. 손잡이를 움직인 뒤 [저장]을 눌러요.",
-            "<b><color=#e8b04b>New here? Start here</color></b>　Click a name to edit one bot, or use the circle to select several. Adjust the knobs, then [Save]."), _wrapSmall);
+        GUILayout.Label(T("<b>" + ZzapUI.AccentTag + "처음이라면 여기부터</color></b>　이름을 누르면 한 봇, 왼쪽 동그라미를 누르면 여러 봇을 함께 조절해요. 손잡이를 움직인 뒤 [저장]을 눌러요.",
+            "<b>" + ZzapUI.AccentTag + "New here? Start here</color></b>　Click a name to edit one bot, or use the circle to select several. Adjust the knobs, then [Save]."), _wrapSmall);
         if (GUILayout.Button(T("3단계 안내", "3-step guide"), ZzapUI.Quiet, GUILayout.ExpandWidth(false))) OpenHelp();
         if (GUILayout.Button(T("알겠어요", "Got it"), ZzapUI.Button, GUILayout.ExpandWidth(false)))
             Write(() => { PresetHandler.EditorDefaults.BotSelectionIntroDismissed = true; PresetHandler.ExportEditorDefaults(); });
@@ -237,9 +237,9 @@ public static class BotSelectionClass
         GUILayout.Space(18f);
         GUILayout.Label(HelpTitle(_helpStep), ZzapUI.Section);
         GUILayout.Label(_helpStep == 1
-            ? T("이름을 클릭하면 한 봇만 열립니다. 왼쪽 동그라미 또는 이름 Ctrl+클릭으로 묶음에 넣으면 동그라미가 노랗게 채워집니다. 팩션 동그라미는 그 팩션 전체를 고릅니다. 일부만 선택하면 반만 채워집니다.", "Click a name to open one bot. Use the circle or Ctrl+click a name to add it to the selection. A filled circle means selected; half-filled means some. A faction’s circle selects all its bot types.")
+            ? T("이름을 클릭하면 한 봇만 열립니다. 왼쪽 동그라미 또는 이름 Ctrl+클릭으로 묶음에 넣으면 동그라미가 채워집니다. 팩션 동그라미는 그 팩션 전체를 고릅니다. 일부만 선택하면 반만 채워집니다.", "Click a name to open one bot. Use the circle or Ctrl+click a name to add it to the selection. A filled circle means selected; half-filled means some. A faction’s circle selects all its bot types.")
             : _helpStep == 2
-            ? T("난이도 4개 중 하나를 고른 뒤 9개 손잡이로 조절해요. 묶음의 값이 서로 다르면 ‘섞임’으로 보입니다. 손잡이를 움직이면 같은 값이 모두에게 적용돼요. 노란 세로 금은 zzap 원본 자리, [원래대로]는 그 자리로 돌려요.", "Choose one of four Levels, then adjust the nine knobs. Different values in a selection appear as ‘mixed’. Moving a knob applies the same value to all selected bots. The yellow line marks zzap original; [Reset] restores it.")
+            ? T("난이도 4개 중 하나를 고른 뒤 9개 손잡이로 조절해요. 묶음의 값이 서로 다르면 ‘섞임’으로 보입니다. 손잡이를 움직이면 같은 값이 모두에게 적용돼요. 밝은 세로 금은 zzap 원본 자리, [원래대로]는 그 자리로 돌려요.", "Choose one of four Levels, then adjust the nine knobs. Different values in a selection appear as ‘mixed’. Moving a knob applies the same value to all selected bots. The light line marks zzap original; [Reset] restores it.")
             : T("마음에 드는 값은 [＋ 지금 값 저장]으로 슬롯에 보관해요. [...]에서 이름 바꾸기·덮어쓰기·삭제·공유를 할 수 있어요. F6와 웹이 같은 슬롯을 씁니다. 바꾼 값은 위의 [저장]을 눌러야 게임에 반영돼요. 기본 zzap 프리셋은 그대로 두고 ‘[Modified]’ 사본으로 저장됩니다.", "Keep values you like in a slot with [＋ Save current]. Use [...] to Rename, Overwrite, Delete, or share. Custom slots are shared by F6 and the web page. Click [Save] at the top to apply changes in game. Changes are saved as a '[Modified]' copy (the bundled zzap presets stay untouched)."), _wrapSmall);
         GUILayout.FlexibleSpace();
         ZzapUI.Separator(8f);
@@ -383,16 +383,16 @@ public static class BotSelectionClass
 
     private static string SectionLabel(string section) => section switch
     {
-        "Scavs" => T("스캐브 <color=#7a86a0>Scavs</color>", "Scavs"),
-        "PMCs" => T("PMC <color=#7a86a0>PMCs</color>", "PMCs"),
-        "Goons" => T("군즈 <color=#7a86a0>Goons</color>", "Goons"),
-        "Other" => T("기타 <color=#7a86a0>Other</color>", "Other"),
-        "Bosses" => T("보스 <color=#7a86a0>Bosses</color>", "Bosses"),
-        "Followers" => T("추종자 <color=#7a86a0>Followers</color>", "Followers"),
-        "Black Division" => T("블랙 디비전 <color=#7a86a0>Black Division</color>", "Black Division"),
-        "RUAF" => T("러시아군 <color=#7a86a0>RUAF</color>", "RUAF"),
-        "UNTAR" => T("평화유지군 <color=#7a86a0>UNTAR</color>", "UNTAR"),
-        "Remnant" => T("잔당 <color=#7a86a0>Remnant</color>", "Remnant"),
+        "Scavs" => T("스캐브 <color=#989ba2>Scavs</color>", "Scavs"),
+        "PMCs" => T("PMC <color=#989ba2>PMCs</color>", "PMCs"),
+        "Goons" => T("군즈 <color=#989ba2>Goons</color>", "Goons"),
+        "Other" => T("기타 <color=#989ba2>Other</color>", "Other"),
+        "Bosses" => T("보스 <color=#989ba2>Bosses</color>", "Bosses"),
+        "Followers" => T("추종자 <color=#989ba2>Followers</color>", "Followers"),
+        "Black Division" => T("블랙 디비전 <color=#989ba2>Black Division</color>", "Black Division"),
+        "RUAF" => T("러시아군 <color=#989ba2>RUAF</color>", "RUAF"),
+        "UNTAR" => T("평화유지군 <color=#989ba2>UNTAR</color>", "UNTAR"),
+        "Remnant" => T("잔당 <color=#989ba2>Remnant</color>", "Remnant"),
         _ => section,
     };
 
@@ -431,7 +431,7 @@ public static class BotSelectionClass
 
     private static string DeltaColor(int direction)
     {
-        return direction > 0 ? "#f27f8c" : direction < 0 ? "#5fd4a6" : "#7a86a0";
+        return direction > 0 ? ZzapUI.HarderHex : direction < 0 ? ZzapUI.EasierHex : ZzapUI.DimHex;
     }
 
     private static string PersonalityName(EPersonality personality)
@@ -529,6 +529,7 @@ public static class BotSelectionClass
         private string _context;
         private BotType _bot;
         private string _section;
+        private int _theme;
         private ESainBotDifficulty? _scope;
         private readonly Dictionary<BotFieldRow, ConfigInfoClass> _infos = new();
         private readonly Dictionary<BotType,SAINSettingsGroupClass> _baselines = new();
@@ -536,7 +537,7 @@ public static class BotSelectionClass
         public void Update()
         {
             var record = _loaded;
-            bool languageChanged = _korean != Korean;
+            bool languageChanged = _korean != Korean || _theme != ZzapUI.ThemeVersion;
             var global = SAINPlugin.LoadedPreset?.GlobalSettings;
             string context = SAINPlugin.LoadedPreset?.Info?.Name + JsonConvert.SerializeObject(global?.General?.VanillaBots)
                 + JsonConvert.SerializeObject(global?.Difficulty) + global?.Shoot?.BOT_RECOIL_COEF + global?.Aiming?.FasterCQBReactionsGlobal;
@@ -544,6 +545,7 @@ public static class BotSelectionClass
             if (ReferenceEquals(record, _record) && !languageChanged && !_dirty && !AllBadgesStale && _bot == _selected && _section == _selectedSection && _scope == _advScope) return;
             _record = record;
             _korean = Korean;
+            _theme = ZzapUI.ThemeVersion;
             _bot = _selected;
             _section = _selectedSection;
             _scope = _advScope;
@@ -671,11 +673,11 @@ public static class BotSelectionClass
                 view.Delta = !affected || LevelValues == null
                     ? $"<b>{knob.Format(view.Value, Korean)}</b>"
                     : view.Direction == 0
-                        ? $"<color=#7a86a0>{(Korean ? $"{levelName} 값 그대로" : $"{levelName} value")}</color>   <b>{knob.Format(view.Value, Korean)}</b>"
-                        : $"<color=#7a86a0>{levelName} {knob.Format(view.Reference, Korean)}</color> → <b>{knob.Format(view.Value, Korean)}</b>   <color={DeltaColor(view.Direction)}><b>{knob.DeltaText(view.Value, view.Reference, Korean)}</b></color>";
+                        ? $"<color=#989ba2>{(Korean ? $"{levelName} 값 그대로" : $"{levelName} value")}</color>   <b>{knob.Format(view.Value, Korean)}</b>"
+                        : $"<color=#989ba2>{levelName} {knob.Format(view.Reference, Korean)}</color> → <b>{knob.Format(view.Value, Korean)}</b>   <color={DeltaColor(view.Direction)}><b>{knob.DeltaText(view.Value, view.Reference, Korean)}</b></color>";
                 if (!affected)
                 {
-                    view.Note = $"<color=#7a86a0>{T("난이도와 무관", "Not affected by the level")}</color>";
+                    view.Note = $"<color=#989ba2>{T("난이도와 무관", "Not affected by the level")}</color>";
                 }
                 view.CurrentText = knob.Kind == BotKnobKind.Toggle ? (view.On ? T("켬", "On") : T("끔", "Off")) : knob.Format(view.Value, Korean);
                 view.BaseText = T("원본 ", "original ") + (knob.Kind == BotKnobKind.Toggle ? (baseline != null && knob.GetOn(BotLevels.NormalSlot(baseline)) ? T("켬", "On") : T("끔", "Off")) : knob.Format(view.Reference, Korean));
@@ -726,7 +728,7 @@ public static class BotSelectionClass
                     Label = new GUIContent(name, info.Description),
                     New = SettingsFieldStatus.IsNew(row.Field),
                     Mixed = IsBatch && BotSelectionSettings.FieldMixed(EditGroups(), row, Shown),
-                    RefText = refSlot != null ? $"<color=#7a86a0>{T("기준", "ref")} {row.Get(refSlot)}</color>" : null,
+                    RefText = refSlot != null ? $"<color=#989ba2>{T("기준", "ref")} {row.Get(refSlot)}</color>" : null,
                     Changed = changed,
                 });
             }
@@ -867,7 +869,7 @@ public static class BotSelectionClass
         }
         GUILayout.EndScrollView();
         ZzapUI.Separator(6f);
-        GUILayout.Label(T("이름 옆은 현재 난이도입니다.\n<color=#e8b04b>(조정됨)</color>은 난이도를 고른 뒤 값을 더 바꿨다는 뜻입니다.", "Next to the name is the current Level.\n<color=#e8b04b>(adjusted)</color> means changed after choosing a Level."), _wrapSmall);
+        GUILayout.Label(T("이름 옆은 현재 난이도입니다.\n" + ZzapUI.AccentTag + "(조정됨)</color>은 난이도를 고른 뒤 값을 더 바꿨다는 뜻입니다.", "Next to the name is the current Level.\n" + ZzapUI.AccentTag + "(adjusted)</color> means changed after choosing a Level."), _wrapSmall);
         GUILayout.EndVertical();
     }
 
@@ -1021,7 +1023,7 @@ public static class BotSelectionClass
         });
         if (_view.AdjustedLine != null)
         {
-            GUILayout.Label("<color=#e8b04b>" + _view.AdjustedLine + "</color>", _wrapSmall);
+            GUILayout.Label(ZzapUI.AccentTag + _view.AdjustedLine + "</color>", _wrapSmall);
         }
         SlotsRow();
         TabbedContent();
@@ -1114,7 +1116,7 @@ public static class BotSelectionClass
                     ToggleSwitch(view);
                 }
                 float position = ZzapUI.Slider(knob.ToSlider(view.Value), knob.Min, knob.Max, GUILayout.Height(24f), GUILayout.ExpandWidth(true));
-                ZzapUI.DrawTick(GUILayoutUtility.GetLastRect(), Mathf.InverseLerp(knob.Min, knob.Max, knob.ToSlider(view.Reference)), ZzapUI.Yellow);
+                ZzapUI.DrawTick(GUILayoutUtility.GetLastRect(), Mathf.InverseLerp(knob.Min, knob.Max, knob.ToSlider(view.Reference)), ZzapUI.Text);
                 // Only a moved slider writes: rounding an untouched value to the step would change presets on its own.
                 if (Mathf.Abs(position - knob.ToSlider(view.Value)) > 0.0001f)
                 {
@@ -1345,7 +1347,7 @@ public static class BotSelectionClass
     }
 
     private static void KnobHeading() => ZzapUI.StepHeading("02", _view.KnobHeading,
-        T("zzap 원본　<color=#6ea8ff>오른쪽일수록 강하게 →</color>", "zzap original　<color=#6ea8ff>Stronger to the right →</color>"), referenceMark: true);
+        T("zzap 원본　" + ZzapUI.AccentTag + "오른쪽일수록 강하게 →</color>", "zzap original　" + ZzapUI.AccentTag + "Stronger to the right →</color>"), referenceMark: true);
 
     // ---------------------------------------------------------------- the explicit selection
 

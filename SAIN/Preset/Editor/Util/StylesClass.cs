@@ -17,6 +17,14 @@ public static class StylesClass
         }
     }
 
+    /// <summary>After a colour theme change: drop every style and build them again.</summary>
+    public static void Rebuild()
+    {
+        Styles.Clear();
+        DynamicStyles.Clear();
+        CreateStyles();
+    }
+
     private static readonly Dictionary<Style, GUIStyle> Styles = new();
 
     public static GUIStyle GetStyle(Style key)
@@ -36,7 +44,7 @@ public static class StylesClass
             var normalStyle = new GUIStyle(originalStyle) { fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter };
             var activeStyle = new GUIStyle(originalStyle) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
 
-            var gold = ColorsClass.GetColor(ColorNames.Gold);
+            var gold = ZzapUI.Accent;
             TextColorAllStates(Color.white, normalStyle);
             TextColorAllStates(gold, activeStyle);
 
@@ -198,7 +206,7 @@ public static class StylesClass
         // blocks (user after the first in-game test: "nothing like the mockup outside Quick settings").
         Texture2D texControl = ZzapUI.Tex(ZzapUI.Control);
         Texture2D texControlHover = ZzapUI.Tex(ZzapUI.ControlHover);
-        Texture2D texSelected = ZzapUI.Tex(ZzapUI.YellowTint);
+        Texture2D texSelected = ZzapUI.Tex(ZzapUI.AccentTint);
         Texture2D texPanel = ZzapUI.Tex(ZzapUI.Panel);
         Texture2D texPanelHover = ZzapUI.Tex(ZzapUI.PanelHover);
         Texture2D texField = ZzapUI.Tex(ZzapUI.Field);
@@ -206,7 +214,7 @@ public static class StylesClass
         Texture2D texTrack = ZzapUI.Tex(ZzapUI.Track);
 
         Color text = ZzapUI.Text;
-        Color selectedText = ZzapUI.Yellow;
+        Color selectedText = ZzapUI.Accent;
 
         TextColorAllStates(text, selectedText, WindowStyle, ListStyle, ButtonStyle, ToggleStyle, TextFieldStyle, TextAreaStyle);
         TextColorHover(Color.white, selectedText, ListStyle, ButtonStyle, ToggleStyle);

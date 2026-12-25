@@ -35,7 +35,7 @@
     private string[] Titles=>new[]{T("봇 고르기","Choose bot types"),T("난이도와 손잡이","Level and knobs"),T("저장 · 슬롯 · 공유","Save · Slots · Sharing")};
     private string[] Texts=>new[]{
         T("이름을 클릭하면 한 봇만 열립니다. 왼쪽 ○ 또는 이름 Ctrl+클릭으로 묶음에 넣으면 ●가 됩니다. 팩션 ○는 그 팩션 전체를 고릅니다. 일부만 선택하면 ◐입니다.","Click a name to open one bot. Use ○ or Ctrl+click a name to add it to the selection. ○ = not selected, ● = selected, ◐ = some. A faction’s ○ selects all its bot types."),
-        T("난이도 4개 중 하나를 고른 뒤 9개 손잡이로 조절합니다. 묶음의 값이 서로 다르면 ‘섞임’으로 보입니다. 손잡이를 움직이면 같은 값이 모두에게 적용됩니다. 노란 세로 금은 zzap 원본 자리, [원래대로]는 그 자리로 돌립니다.","Choose one of four Levels, then adjust the nine knobs. Different values in a selection appear as ‘mixed’. Moving a knob applies the same value to all selected bots. The yellow line marks zzap original; [Reset] restores it."),
+        T("난이도 4개 중 하나를 고른 뒤 9개 손잡이로 조절합니다. 묶음의 값이 서로 다르면 ‘섞임’으로 보입니다. 손잡이를 움직이면 같은 값이 모두에게 적용됩니다. 밝은 세로 금은 zzap 원본 자리, [원래대로]는 그 자리로 돌립니다.","Choose one of four Levels, then adjust the nine knobs. Different values in a selection appear as ‘mixed’. Moving a knob applies the same value to all selected bots. The light line marks zzap original; [Reset] restores it."),
         T("마음에 드는 값은 [＋ 지금 값 저장]으로 슬롯에 보관합니다. ⋯에서 이름 바꾸기·덮어쓰기·삭제·공유를 할 수 있습니다. F6와 웹이 같은 슬롯을 씁니다. 바꾼 값은 위의 [저장]을 눌러야 게임에 반영됩니다. 기본 zzap 프리셋은 그대로 두고 ‘[Modified]’ 사본으로 저장됩니다.","Keep values you like in a slot with [＋ Save current]. Use ⋯ to Rename, Overwrite, Delete, or share. Custom slots are shared by F6 and the web page. Click [Save] at the top to apply changes in game. Changes are saved as a '[Modified]' copy (the bundled zzap presets stay untouched).")};
     public void Open() { _step=1; _open=true; StateHasChanged(); }
     private void Close()=>_open=false;
