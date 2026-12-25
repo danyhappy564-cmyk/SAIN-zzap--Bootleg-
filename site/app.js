@@ -26,6 +26,8 @@
     document.querySelectorAll(".lang button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.set === l));
     });
+    // a screenshot opens in the language on screen
+    document.querySelectorAll("a.screen img[data-ko]").forEach(function (img) { img.parentNode.setAttribute("href", img.getAttribute("data-" + l)); });
     // images that exist in both languages
     document.querySelectorAll("img[data-ko]").forEach(function (img) {
       if (img.dataset.deferred === "1") return; // loaded on demand
