@@ -1,0 +1,41 @@
+@namespace SAINServerMod.Web.Layout
+@inherits LayoutComponentBase
+
+@* The SAIN pages have their own frame (SainShell) instead of SPT's side rail; the way back to SPT is in the menu.
+   Colours: the same palette as wwwroot/css/sain.css :root. *@
+<MudThemeProvider Theme="@_theme" IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+@Body
+
+@code {
+    private readonly MudTheme _theme = new()
+    {
+        PaletteDark = new PaletteDark
+        {
+            Primary = "#6ea8ff",
+            PrimaryContrastText = "#06101f",
+            Secondary = "#a78bfa",
+            Warning = "#e8b04b",
+            WarningContrastText = "#1a1204",
+            Info = "#6ea8ff",
+            Success = "#5fd4a6",
+            Error = "#f27f8c",
+            Background = "#090c12",
+            Surface = "#141b26",
+            AppbarBackground = "#0b0f16",
+            TextPrimary = "#e8edf6",
+            TextSecondary = "#8f9bb0",
+            TextDisabled = "#5f6b80",
+            ActionDefault = "#a9b3c4",
+            Divider = "#212a38",
+            LinesDefault = "#212a38",
+            LinesInputs = "#2b3647",
+            TableLines = "#212a38",
+            TableStriped = "rgba(255,255,255,0.02)",
+            TableHover = "rgba(110,168,255,0.07)",
+        },
+        LayoutProperties = new LayoutProperties { DefaultBorderRadius = "8px" },
+    };
+}

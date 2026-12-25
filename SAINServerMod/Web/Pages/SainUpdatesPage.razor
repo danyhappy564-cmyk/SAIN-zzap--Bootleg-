@@ -1,7 +1,7 @@
 @page "/sain/updates"
 @implements IDisposable
 @attribute [Authorize(Policy = "Administrator")]
-@layout BaseMudBlazorLayout
+@layout SAINServerMod.Web.Layout.SainLayout
 @using SAINServerMod.Web.Updates
 @inject GitHubReleaseService ReleaseService
 
@@ -10,29 +10,14 @@
     <link rel="stylesheet" href="@SainAssets.CssUrl" />
 </HeadContent>
 
-<div class="spt-page">
-    <MudContainer MaxWidth="MaxWidth.False" Class="sain-container pa-4">
-        <SainNav Current="updates" />
-
-        <MudPaper Elevation="0" Class="spt-panel sain-hero pa-4 mb-4">
-            <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="3">
-                <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
-                    <div class="sain-hero-icon">
-                        <MudIcon Icon="@Icons.Material.Filled.SystemUpdateAlt" Color="Color.Warning" Size="Size.Large" />
-                    </div>
-                    <div>
-                        <MudText Typo="Typo.h5" Class="spt-title">@T("업데이트", "Updates")</MudText>
-                        <MudText Typo="Typo.caption" Class="spt-muted">@T($"SAIN zzap 포크 릴리즈 기록 · 지금 쓰는 릴리즈: {ZzapRelease.Label(ReleaseService.CurrentRelease)} (SAIN 내부 버전 v{ReleaseService.CurrentVersion}, 프리셋 호환용으로 고정)", $"SAIN zzap fork releases · running {ZzapRelease.Label(ReleaseService.CurrentRelease)} (SAIN internal version v{ReleaseService.CurrentVersion}, kept for preset compatibility)")</MudText>
-                    </div>
-                </MudStack>
-                <MudStack Row Spacing="2" Wrap="Wrap.Wrap">
+<SainShell Current="updates" Title="@T("업데이트", "Updates")" Lead="@(T($"SAIN zzap 포크 릴리즈 기록 · 지금 쓰는 릴리즈: {ZzapRelease.Label(ReleaseService.CurrentRelease)} (SAIN 내부 버전 v{ReleaseService.CurrentVersion}, 프리셋 호환용으로 고정)", $"SAIN zzap fork releases · running {ZzapRelease.Label(ReleaseService.CurrentRelease)} (SAIN internal version v{ReleaseService.CurrentVersion}, kept for preset compatibility)"))" OnLanguage="() => { }">
+<Actions>
                     <MudButton Href="@($"https://github.com/{ZzapRelease.Repository}/releases")" Target="_blank" Variant="Variant.Text"
                                EndIcon="@Icons.Material.Filled.OpenInNew">@T("GitHub 릴리즈", "GitHub releases")</MudButton>
                     <MudButton OnClick="OnRefreshClicked" Disabled="@(ReleaseService.State == ReleaseFeedState.Loading)"
                                Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh">@T("새로고침", "Refresh")</MudButton>
-                </MudStack>
-            </MudStack>
-        </MudPaper>
+</Actions>
+<ChildContent>
 
         <MudStack Spacing="4">
             @if (ReleaseService.UpdateAvailable && ReleaseService.LatestStable is { } latest)
@@ -53,14 +38,14 @@
 
             @if (ReleaseService.State == ReleaseFeedState.Loading && ReleaseService.Releases.Count == 0)
             {
-                <MudPaper Elevation="0" Class="spt-panel pa-4 sain-release-status">
+                <MudPaper Elevation="0" Class="sx-card sain-release-status">
                     <MudProgressCircular Indeterminate="true" Size="Size.Small" Color="Color.Warning" />
                     <span>@T("GitHub에서 릴리즈 확인 중…", "Checking GitHub for releases…")</span>
                 </MudPaper>
             }
             else if (ReleaseService.State == ReleaseFeedState.Unavailable)
             {
-                <MudPaper Elevation="0" Class="spt-panel pa-4 sain-release-status">
+                <MudPaper Elevation="0" Class="sx-card sain-release-status">
                     <MudIcon Icon="@Icons.Material.Filled.CloudOff" Color="Color.Default" />
                     <span>@T("GitHub에 연결하지 못했습니다. 서버가 인터넷에 연결되면 릴리즈 기록이 보입니다.", "Couldn't reach GitHub. Release history will show up once this server is online.")</span>
                 </MudPaper>
@@ -110,8 +95,8 @@
                 </ol>
             }
         </MudStack>
-    </MudContainer>
-</div>
+</ChildContent>
+</SainShell>
 
 @code {
     // Newest release is shown whole, older ones collapsed to their first paragraphs until "show all".

@@ -10,33 +10,6 @@
     int lowTotal = QuickSettings.LowSpec.Length;
 }
 
-<MudAlert Severity="Severity.Info" Dense="true" Variant="Variant.Outlined" Class="mb-3">
-    @T("자주 만지는 값만 모았습니다. 슬라이더는 모두 오른쪽으로 갈수록 봇이 강해집니다. 노란 선 = 비교 기준, 그 사이 색 막대 = 기준과의 차이, 아래 글씨 = 지금 값의 뜻. 더 자세한 값은 '전역 설정' 탭.",
-       "The values changed most often. Every slider makes bots stronger to the right. Yellow line = the reference, the coloured stretch = the difference, the line below = what the value means. Everything else is on 'Global settings'.")
-</MudAlert>
-
-<div class="sain-lowspec @(lowCount == lowTotal ? "sain-lowspec-on" : null)">
-    <div class="sain-lowspec-head">
-        <div>
-            <MudText Typo="Typo.subtitle2" Class="spt-title">@T("저사양 PC — 한 번에 맞추기", "Low-spec PC — one switch")</MudText>
-            <MudText Typo="Typo.caption" Class="spt-muted">@T("난이도는 그대로 두고 프레임을 잡아먹는 계산만 줄입니다. 아무 난이도에나 켤 수 있습니다.", "Keeps the difficulty, only cuts the costly calculations. Works on any difficulty.")</MudText>
-        </div>
-        <div class="sain-lowspec-ctl">
-            <MudSwitch T="bool" Value="@(lowCount == lowTotal)" ValueChanged="SetLowSpec" Color="Color.Info" />
-            <MudText Typo="Typo.caption" Class="@(lowCount > 0 ? "sain-blue" : "spt-muted")">
-                @(lowCount == lowTotal ? T("켬", "On") : lowCount == 0 ? T("끔", "Off") : T("일부", "Partly")) (@T($"{lowTotal}개 중 {lowCount}개", $"{lowCount} of {lowTotal}"))
-            </MudText>
-        </div>
-    </div>
-    <div class="sain-lowspec-items">
-        @foreach (var item in QuickSettings.LowSpec)
-        {
-            bool on = item.IsLowSpec(view);
-            <span class="@(on ? "sain-lowspec-item-on" : "spt-muted")">@(on ? "✓" : "·") @item.Name(Korean)</span>
-        }
-    </div>
-</div>
-
 <div class="sain-refbar">
     <span class="sain-refbar-label">@T("비교 기준", "Compare with")</span>
     @foreach (var name in ReferenceNames())
@@ -58,10 +31,7 @@
         <div class="sain-quick-card">
             <div class="sain-quick-head">
                 <MudText Typo="Typo.subtitle2" Class="spt-title">@QuickSettings.GroupName(group, Korean)</MudText>
-                @if (group != "log")
-                {
-                    <span class="sain-quick-dir">@T("← 봇 약하게 · 강하게 →", "← weaker bots · stronger →")</span>
-                }
+                <span class="sain-quick-dir">@T("← 봇 약하게 · 강하게 →", "← weaker bots · stronger →")</span>
             </div>
             @foreach (var q in QuickSettings.All.Where(x => x.Group == group))
             {
@@ -130,6 +100,28 @@
             }
         </div>
     }
+</div>
+
+<div class="sain-lowspec @(lowCount == lowTotal ? "sain-lowspec-on" : null)">
+    <div class="sain-lowspec-head">
+        <div>
+            <MudText Typo="Typo.subtitle2" Class="spt-title">@T("저사양 PC에 맞추기", "Low-spec PC")</MudText>
+            <MudText Typo="Typo.caption" Class="spt-muted">@T("난이도는 그대로 두고 프레임을 잡아먹는 계산만 줄입니다. 아무 난이도에나 켤 수 있습니다.", "Keeps the difficulty, only cuts the costly calculations. Works on any difficulty.")</MudText>
+        </div>
+        <div class="sain-lowspec-ctl">
+            <MudSwitch T="bool" Value="@(lowCount == lowTotal)" ValueChanged="SetLowSpec" Color="Color.Info" />
+            <MudText Typo="Typo.caption" Class="@(lowCount > 0 ? "sain-blue" : "spt-muted")">
+                @(lowCount == lowTotal ? T("켬", "On") : lowCount == 0 ? T("끔", "Off") : T("일부", "Partly")) (@T($"{lowTotal}개 중 {lowCount}개", $"{lowCount} of {lowTotal}"))
+            </MudText>
+        </div>
+    </div>
+    <div class="sain-lowspec-items">
+        @foreach (var item in QuickSettings.LowSpec)
+        {
+            bool on = item.IsLowSpec(view);
+            <span class="@(on ? "sain-lowspec-item-on" : "spt-muted")">@(on ? "✓" : "·") @item.Name(Korean)</span>
+        }
+    </div>
 </div>
 
 @code {

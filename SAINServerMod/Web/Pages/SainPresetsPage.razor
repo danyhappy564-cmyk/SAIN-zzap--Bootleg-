@@ -1,233 +1,300 @@
 @page "/sain/presets"
 @attribute [Authorize(Policy = "Administrator")]
 @implements IDisposable
-@layout BaseMudBlazorLayout
+@layout SAINServerMod.Web.Layout.SainLayout
 @inject SainPresetEditService Presets
 @inject PresetService PresetService
+@inject SainServerConfigService ServerConfig
+@inject NavigationManager Nav
 @inject ISnackbar Snackbar
 
-<PageTitle>@T("SAIN 프리셋", "SAIN Presets")</PageTitle>
+<PageTitle>@Titles().Title · SAIN</PageTitle>
 <HeadContent>
     <link rel="stylesheet" href="@SainAssets.CssUrl" />
 </HeadContent>
+<NavigationLock ConfirmExternalNavigation="_dirty" OnBeforeInternalNavigation="BeforeLeaving" />
 
-<div class="spt-page">
-    <MudContainer MaxWidth="MaxWidth.False" Class="sain-container pa-4">
-        <SainNav Current="presets" />
-        <MudPaper Elevation="0" Class="spt-panel sain-hero pa-4 mb-4">
-            <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="3">
-                <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
-                    <div class="sain-hero-icon">
-                        <MudIcon Icon="@Icons.Material.Filled.Tune" Color="Color.Warning" Size="Size.Large" />
-                    </div>
-                    <div>
-                        <MudText Typo="Typo.h5" Class="spt-title">@(_bundle!=null?T("봇 설정","Bot settings"):T("SAIN 프리셋", "SAIN Presets"))</MudText>
-                        <MudText Typo="Typo.caption" Class="spt-muted">
-                            @if (_bundle != null)
-                            {
-                                @T($"편집 중: {_bundle.Info.Name}", $"Editing {QuickSettings.DisplayName(_bundle.Info.Name, false)}")
-                                @if (_opened!.IsNewCustom)
-                                {
-                                    <span>@T(" (기본 프리셋 — 저장하면 편집 가능한 복사본이 만들어짐)", " (a default, saving creates an editable copy)")</span>
-                                }
-                                else if (IsZzap(_opened.OriginalName) && !Presets.IsForced(_opened.OriginalName))
-                                {
-                                    <span>@T(" (zzap 기본 프리셋 — 저장하면 '[Modified]' 복사본으로 저장, 원본은 그대로)", " (bundled zzap preset, saving makes a '[Modified]' copy and leaves the original as shipped)")</span>
-                                }
-                            }
-                            else
-                            {
-                                <text>@T("편집할 프리셋을 고르세요. 기본 프리셋은 처음 고칠 때 편집 가능한 복사본으로 만들어집니다.", "Pick a preset to edit. Default presets clone into an editable copy on first edit.")</text>
-                            }
-                        </MudText>
-                    </div>
-                </MudStack>
-                <MudStack Row AlignItems="AlignItems.Center" Spacing="3" Wrap="Wrap.Wrap">
-                    @if(_bundle==null) {
-                    <div class="sain-stat">
-                        <MudText Typo="Typo.caption">@T("프리셋", "Presets")</MudText>
-                        <MudText Typo="Typo.h5">@_items.Count</MudText>
-                    </div>
-                    <div class="sain-stat">
-                        <MudText Typo="Typo.caption">@T("사용자", "Custom")</MudText>
-                        <MudText Typo="Typo.h5">@_items.Count(i => i.IsCustom)</MudText>
-                    </div>
-                    }
-                    @if (_bundle != null)
+<SainShell Current="@Current" Title="@Titles().Title" Lead="@Titles().Lead" Changed="_changed" Find="@Q" OnLanguage="() => { }">
+    <Picker>
+        <div class="sx-picker">
+            <button type="button" class="sx-pick" aria-haspopup="true" aria-expanded="@(_picking ? "true" : "false")" @onclick="() => _picking = !_picking">
+                <small>@T("편집 중", "Editing")</small><b>@(_bundle == null ? T("고르기", "Pick one") : QuickSettings.DisplayName(_selectedName ?? "", Korean))</b>
+                <MudIcon Icon="@Icons.Material.Filled.ArrowDropDown" Size="Size.Small" />
+            </button>
+            @if (_picking)
+            {
+                <button type="button" class="sx-away" aria-label="@T("닫기", "Close")" @onclick="() => _picking = false"></button>
+                <div class="sx-menu">
+                    <h2>@T("내 프리셋", "My presets")</h2>
+                    @foreach (var item in Mine())
                     {
-                        <MudSwitch T="bool" @bind-Value="_showAdvanced" Color="Color.Primary" Label="@T("고급", "Advanced")" />
-                        <MudSwitch T="bool" @bind-Value="_showDeveloper" Color="Color.Secondary" Label="@T("개발자", "Developer")" />
-                        @if (_dirty) { <MudButton Size="Size.Small" Variant="Variant.Outlined" OnClick="RevertAsync">@T("되돌리기", "Revert")</MudButton> }
-                        <span class="sain-save-count">@T($"저장 안 한 변경 {_changed}개",$"{_changed} unsaved changes")</span>
-                        <MudButton Variant="Variant.Filled" Color="Color.Warning"
-                                   OnClick="SaveAsync">@T("저장", "Save")</MudButton>
-                        <button type="button" class="sain-guide-button" title="@T("3단계 안내","3-step guide")" @onclick="() => _guide?.Open()">?</button>
+                        @PickRow(item)
                     }
-                </MudStack>
-            </MudStack>
-        </MudPaper>
-        @if(_bundle!=null) { <BotSettingsGuide @ref="_guide" ShowButton="false" /> }
-
-        <div class="sain-shell">
-            <div class="sain-shell-nav">
-                <MudPaper Elevation="0" Class="spt-panel pa-4">
-                    @* zzap fork (2026-10-18): preset cards - zzap presets by difficulty with a level bar, SAIN's originals folded. *@
-                    <MudText Typo="Typo.overline" Class="sain-sec">@T("ZZAP 기본 프리셋 — 난이도 순", "ZZAP PRESETS — BY DIFFICULTY")</MudText>
+                    @if (!Mine().Any())
+                    {
+                        <p>@T("기본 프리셋을 고쳐 저장하면 여기에 생깁니다.", "Edit and save a bundled preset to get one.")</p>
+                    }
+                    <h2>@T("기본 프리셋", "Bundled presets")</h2>
                     @foreach (var item in ZzapItems())
                     {
-                        @PresetCard(item)
+                        @PickRow(item)
                     }
-                    <MudText Typo="Typo.overline" Class="sain-sec">@T("내 프리셋", "MY PRESETS")</MudText>
-                    @if (!_items.Any(i => i.IsCustom && !IsZzap(i.Name)))
+                    <a href="@SainShell.Link("presets")" @onclick="() => _picking = false">@T("만들기, 이름 바꾸기, 삭제 ›", "Create, rename, delete ›")</a>
+                </div>
+            }
+        </div>
+    </Picker>
+    <SaveBar>
+        @if (_dirty && _bundle != null)
+        {
+            <div class="sx-save" role="status">
+                <div>
+                    <b>@(_changed > 0 ? T($"저장하지 않은 변경 {_changed}개", $"{_changed} unsaved changes") : T("저장하지 않은 변경", "Unsaved changes"))</b>
+                    @if (SavesCopy)
                     {
-                        <MudText Typo="Typo.caption" Class="spt-muted d-block mb-2">@T("아직 없음 — 기본 프리셋을 고쳐 저장하면 여기에 복사본이 생깁니다.", "None yet - saving an edited default puts a copy here.")</MudText>
+                        <small>@T("기본 프리셋은 그대로 두고 '[Modified]' 복사본으로 저장합니다.", "The bundled preset stays as it is; this saves a '[Modified]' copy.")</small>
                     }
-                    @foreach (var item in _items.Where(i => i.IsCustom && !IsZzap(i.Name)))
-                    {
-                        @PresetCard(item)
-                    }
-
-                    <MudDivider Class="my-4" />
-
-                    <div class="sain-new-preset">
-                        <MudText Typo="Typo.overline" Class="spt-muted">@T("새 프리셋", "New preset")</MudText>
-                        <MudTextField T="string" @bind-Value="_newName" Placeholder="@T("이름", "Name")" Variant="Variant.Outlined"
-                                      Margin="Margin.Dense" />
-                        <MudSelect T="string" @bind-Value="_baseName" Label="@T("바탕 프리셋", "Based on")" Variant="Variant.Outlined"
-                                   Margin="Margin.Dense" Dense="true">
-                            @foreach (var def in ZzapItems())
-                            {
-                                <MudSelectItem T="string" Value="@def.Name">@QuickSettings.DisplayName(def.Name, Korean)</MudSelectItem>
-                            }
-                        </MudSelect>
-                        <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Add"
-                                   FullWidth="true" OnClick="CreateAsync">@T("만들기", "Create")</MudButton>
-                    </div>
-                </MudPaper>
+                </div>
+                @if (Current != "changes")
+                {
+                    <a class="sx-btn" href="@SainShell.Link("changes")">@T("바꾼 값 보기", "See changes")</a>
+                }
+                <button type="button" class="sx-btn" @onclick="RevertAsync">@T("모두 되돌리기", "Undo all")</button>
+                <button type="button" class="sx-btn primary" @onclick="SaveAsync">@T("저장", "Save")</button>
             </div>
+        }
+    </SaveBar>
+    <Actions>
+        @if (Current == "bots" && _bundle != null)
+        {
+            <button type="button" class="sx-btn" @onclick="() => _guide?.Open()">@T("사용법", "How it works")</button>
+        }
+    </Actions>
+    <ChildContent>
+        @if (Current == "presets")
+        {
+            @Manage()
+        }
+        else if (_bundle == null)
+        {
+            <div class="sx-empty">
+                @if (_loaded)
+                {
+                    <b>@T("열린 프리셋이 없습니다.", "No preset is open.")</b>
+                    <p>@T("위쪽에서 편집할 프리셋을 고르세요.", "Pick a preset at the top.")</p>
+                }
+                else
+                {
+                    <p>@T("프리셋을 여는 중입니다.", "Opening the preset.")</p>
+                }
+            </div>
+        }
+        else
+        {
+            @switch (Current)
+            {
+                case "bots":
+                    <BotSettingsGuide @ref="_guide" ShowButton="false" />
+                    <BotSettingsEditor Bundle="_bundle" Original="_original" Zzap="_zzap" References="_columns" OnChanged="MarkDirty" />
+                    break;
+                case SettingsMenu.PageGlobal:
+                case SettingsMenu.PageTactics:
+                case SettingsMenu.PageDeveloper:
+                    <SettingsBrowser Page="@Current" Group="@Group" Target="_bundle.GlobalSettings" Baseline="DefaultBundle?.GlobalSettings" ReferenceLabel="@DefaultLabel" OnChanged="MarkDirty" />
+                    break;
+                case "find":
+                    <SettingsBrowser Search="@(Q ?? "")" ShowDeveloper="ServerConfig.Config.ShowDeveloperMenu" Target="_bundle.GlobalSettings" Baseline="DefaultBundle?.GlobalSettings" ReferenceLabel="@DefaultLabel" OnChanged="MarkDirty" />
+                    break;
+                case "personality":
+                    <PersonalityEditor Bundle="_bundle" Original="_original" Defaults="DefaultBundle" References="_columns" OnChanged="MarkDirty" />
+                    break;
+                case "gear":
+                    <GearStealthEditor Bundle="_bundle" Original="_original" Defaults="DefaultBundle" References="_columns" OnChanged="MarkDirty" />
+                    break;
+                case "compare":
+                    <section class="sx-card"><PresetCompare Bundle="_bundle" CurrentName="@_bundle.Info.Name" Columns="_columns.Where(c => Listed(c.Name)).ToList()" /></section>
+                    break;
+                case "changes":
+                    <section class="sx-card"><PresetChanges Bundle="_bundle" Original="_original" Zzap="_zzap" OnChanged="MarkDirty" /></section>
+                    break;
+                default:
+                    <PresetQuickSettings Bundle="_bundle" Original="_original" Zzap="_zzap" References="_columns" OnChanged="MarkDirty" />
+                    break;
+            }
+        }
+    </ChildContent>
+</SainShell>
 
-            <div class="sain-shell-main">
-                <MudPaper Elevation="0" Class="spt-panel pa-4">
-                    @if (_bundle != null)
-                    {
-                        <CascadingValue Name="ShowAdvanced" Value="_showAdvanced">
-                        <CascadingValue Name="ShowDeveloper" Value="_showDeveloper">
-                            <PresetEditorBody Bundle="_bundle" OnChanged="MarkDirty" Original="_original" Zzap="_zzap" Columns="_columns" ChangedCount="_changed" />
-                        </CascadingValue>
-                        </CascadingValue>
-                    }
-                    else
-                    {
-                        <div class="sain-empty">
-                            <MudIcon Icon="@Icons.Material.Outlined.TouchApp" Size="Size.Large" Class="spt-muted" />
-                            <MudText Typo="Typo.body1" Class="spt-muted mt-2">@T("왼쪽에서 프리셋을 고르면 편집을 시작합니다.", "Select a preset from the left to start editing.")</MudText>
-                        </div>
-                    }
-                </MudPaper>
+@if (_ask != null)
+{
+    <div class="sx-modal" @onkeydown="@(e => { if (e.Key == "Escape") _ask = null; })">
+        <div class="sx-ask" role="alertdialog" aria-modal="true" aria-label="@_ask.Title">
+            <h2>@_ask.Title</h2>
+            <p>@_ask.Text</p>
+            <div>
+                <button type="button" class="sx-btn" @onclick="() => _ask = null">@T("취소", "Cancel")</button>
+                @foreach (var choice in _ask.Choices)
+                {
+                    <button type="button" class="sx-btn @choice.Style" @onclick="() => Answer(choice.Run)">@choice.Label</button>
+                }
             </div>
         </div>
-    </MudContainer>
-</div>
+    </div>
+}
 
 @code {
+    [SupplyParameterFromQuery(Name = "page")] public string? PageId { get; set; }
+    [SupplyParameterFromQuery(Name = "group")] public string? Group { get; set; }
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+
+    private sealed record Choice(string Label, string? Style, Func<Task> Run);
+    private sealed record Question(string Title, string Text, Choice[] Choices);
+
+    private static readonly string[] _pages = { "quick", "bots", "tactics", "global", "personality", "gear", "presets", "compare", "changes", "developer", "find" };
+
     private BotSettingsGuide? _guide;
     private IReadOnlyList<PresetListItem> _items = Array.Empty<PresetListItem>();
     private SAINPresetBundle? _original;
     private SAINPresetBundle? _zzap;
     private List<(string Name, SAINPresetBundle Bundle)> _columns = new();
     private int _changed;
-
-    private static IEnumerable<ZzapPresetCard> ZzapPresets => QuickSettings.ZzapPresets;
-
-    private List<PresetListItem> ZzapItems()
-    {
-        // The bundled zzap presets are files in the server mod's Presets folder, so they list as custom presets.
-        return ZzapPresets.Select(z => _items.FirstOrDefault(i => i.Name == z.Name)).Where(i => i != null).Select(i => i!).ToList();
-    }
-
-    private static bool IsZzap(string? name)
-    {
-        return ZzapPresets.Any(z => z.Name == name);
-    }
-
-    private RenderFragment PresetCard(PresetListItem item) => __builder =>
-    {
-        var z = QuickSettings.FindZzap(item.Name);
-        bool isZzap = z != null;
-        string desc = isZzap ? z!.Summary(Korean) : Short(item.Description);
-        string shown = QuickSettings.DisplayName(item.Name, Korean);
-        <div class="sain-pcard @(item.Name == _selectedName ? "sain-pcard-sel" : null) @(item.Disabled || z?.Legacy == true ? "sain-preset-disabled" : null)" @onclick="@(() => SelectAsync(item.Name))">
-            <div class="sain-pcard-top">
-                <span class="sain-pcard-name">
-                    @shown
-                    @if (isZzap && z!.TagKo != null && !shown.Contains("[" + z.Tag(Korean) + "]"))
-                    {
-                        <span class="sain-tagchip @(z.TagEn == "pick" ? "sain-tag-y" : z.TagEn == "sim only" ? "sain-tag-p" : null)">@z.Tag(Korean)</span>
-                    }
-                    @if (item.Disabled)
-                    {
-                        <span class="sain-tagchip">@T("숨김", "Hidden")</span>
-                    }
-                </span>
-                <span class="sain-pcard-actions" @onclick:stopPropagation="true">
-                    @if (isZzap)
-                    {
-                        <span class="sain-lv" style="margin-right:4px;">@for (int i = 1; i <= 3; i++) { <i class="@(i <= z!.Level ? "on" : null)"></i> }</span>
-                    }
-                        <MudTooltip Text="@T("복제", "Duplicate")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.ContentCopy" Size="Size.Small" OnClick="@(() => DuplicateAsync(item.Name))" OnClick:stopPropagation="true" />
-                        </MudTooltip>
-                        @if (item.IsCustom && !isZzap)
-                        {
-                            <MudTooltip Text="@T("이름 바꾸기", "Rename")">
-                                <MudIconButton Icon="@Icons.Material.Outlined.DriveFileRenameOutline" Size="Size.Small" OnClick="@(() => StartRename(item.Name))" />
-                            </MudTooltip>
-                            @if (_pendingDelete == item.Name)
-                            {
-                                <MudIconButton Icon="@Icons.Material.Filled.Check" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteAsync(item.Name))" OnClick:stopPropagation="true" />
-                                <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="@(() => _pendingDelete = null)" OnClick:stopPropagation="true" />
-                            }
-                            else
-                            {
-                                <MudTooltip Text="@T("삭제", "Delete")">
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => _pendingDelete = item.Name)" OnClick:stopPropagation="true" />
-                                </MudTooltip>
-                            }
-                        }
-                </span>
-            </div>
-            @if (_renaming == item.Name)
-            {
-                <div class="sain-pcard-rename" @onclick:stopPropagation="true">
-                    <MudTextField T="string" @bind-Value="_renameText" Label="@T("새 이름", "New name")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
-                    <MudIconButton Icon="@Icons.Material.Filled.Check" Size="Size.Small" Color="Color.Primary" OnClick="@(() => RenameAsync(item.Name))" />
-                    <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" OnClick="@(() => _renaming = null)" />
-                </div>
-            }
-            @if (!string.IsNullOrWhiteSpace(desc))
-            {
-                <div class="sain-pcard-desc">@desc</div>
-            }
-        </div>
-    };
-
-    private static string Short(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return string.Empty;
-        }
-        return text.Length <= 90 ? text : text[..90] + "…";
-    }
+    private bool _picking;
+    private bool _loaded;
+    private Question? _ask;
     private string? _selectedName;
     private OpenedPreset? _opened;
     private SAINPresetBundle? _bundle;
     private bool _dirty;
-    private bool _showAdvanced;
-    private bool _showDeveloper;
-    private string? _pendingDelete;
     private string _newName = string.Empty;
     private string _baseName = string.Empty;
+
+    private string Current => _pages.Contains(PageId) ? PageId! : "quick";
+
+    private SAINPresetBundle? DefaultBundle => _bundle == null ? null : PresetEditorReference.Defaults(_bundle.Info.Name, _columns.Select(c => c.Bundle), _original!);
+
+    // What the "reference" column is: the bundled preset this one was made from, else the saved state.
+    private string DefaultLabel => _columns.Where(c => ReferenceEquals(c.Bundle, DefaultBundle)).Select(c => c.Name).FirstOrDefault() ?? T("저장값", "Saved");
+
+    private bool SavesCopy => _opened != null && (_opened.IsNewCustom || IsZzap(_opened.OriginalName));
+
+    private (string Title, string Lead) Titles() => Current switch
+    {
+        "bots" => (T("봇별 설정", "Per bot"), T("봇 종류를 고르고 그 봇만 다르게 바꿉니다.", "Pick a bot type and change only that one.")),
+        "tactics" => (T("전술 (ZZAP)", "Tactics (ZZAP)"), T("이 포크에서 만든 전술입니다. 켜고 끄거나 확률을 바꿉니다.", "Tactics made in this fork. Switch them or change their chances.")),
+        "global" => (T("전역 설정", "Global settings"), T("모든 봇에게 똑같이 적용되는 값입니다.", "Values that apply to every bot.")),
+        "personality" => (T("성격", "Personalities"), T("봇이 받는 성격마다 싸우는 방식을 정합니다.", "How each personality fights.")),
+        "gear" => (T("장비 은밀성", "Gear stealth"), T("장비가 먼 거리에서 얼마나 눈에 덜 띄는지 정합니다.", "How hard gear is to spot from far away.")),
+        "presets" => (T("프리셋 관리", "Manage presets"), T("편집할 프리셋을 열고, 새로 만들고, 이름을 바꿉니다.", "Open, create and rename presets.")),
+        "compare" => (T("프리셋 비교", "Compare presets"), T("중요한 값을 기본 프리셋과 나란히 봅니다.", "The main values next to the bundled presets.")),
+        "changes" => (T("바꾼 값", "Changed values"), T("저장된 상태나 zzap 프리셋과 다른 값만 모았습니다.", "Only the values that differ from the saved state or zzap.")),
+        "developer" => (T("시험·기록 설정", "Tests and logs"), T("모드를 시험하고 기록할 때만 씁니다. 평소에는 바꿀 필요가 없습니다.", "For testing the mod. Leave these alone when playing.")),
+        "find" => (T("설정 찾기", "Find a setting"), T("전역 설정과 전술에서 찾은 결과입니다.", "Matches from global settings and tactics.")),
+        _ => (T("빠른 설정", "Quick settings"), T("이것만 바꿔도 체감이 달라집니다. 오른쪽으로 갈수록 봇이 강해집니다.", "The values you feel the most. Further right makes bots stronger.")),
+    };
+
+    private static IEnumerable<ZzapPresetCard> ZzapPresets => QuickSettings.ZzapPresets;
+
+    // The bundled zzap presets are files in the server mod's Presets folder, so they list as custom presets.
+    private List<PresetListItem> ZzapItems() => ZzapPresets.Where(z => Listed(z.Name)).Select(z => _items.FirstOrDefault(i => i.Name == z.Name)).Where(i => i != null).Select(i => i!).ToList();
+
+    private IEnumerable<PresetListItem> Mine() => _items.Where(i => i.IsCustom && !IsZzap(i.Name));
+
+    // Simulation is for developers: its preset stays out of the lists unless that menu is on or the preset is already open.
+    private bool Listed(string name) => name != QuickSettings.SimPreset || ServerConfig.Config.ShowDeveloperMenu || name == _selectedName;
+
+    private static bool IsZzap(string? name) => ZzapPresets.Any(z => z.Name == name);
+
+    private static RenderFragment Level(int level) => @<span class="sx-lv" title="@T($"난이도 {level}/3", $"Difficulty {level}/3")">@for (int i = 1; i <= 3; i++) { <i class="@(i <= level ? "on" : null)"></i> }</span>;
+
+    private RenderFragment PickRow(PresetListItem item) => __builder =>
+    {
+        var z = QuickSettings.FindZzap(item.Name);
+        <button type="button" class="@(item.Name == _selectedName ? "on" : null)" @onclick="() => OpenPreset(item.Name)">
+            <span>@QuickSettings.DisplayName(item.Name, Korean)</span>
+            @if (z != null) { @Level(z.Level) }
+        </button>
+    };
+
+    private RenderFragment Manage() => __builder =>
+    {
+        <section class="sx-card">
+            <header><div><h2>@T("내 프리셋", "My presets")</h2><p>@T("이름을 바꾸거나 지울 수 있습니다.", "These can be renamed and deleted.")</p></div></header>
+            @foreach (var item in Mine())
+            {
+                @ManageRow(item)
+            }
+            @if (!Mine().Any())
+            {
+                <p class="sx-note">@T("아직 없습니다. 기본 프리셋을 고쳐 저장하거나 아래에서 새로 만드세요.", "None yet. Edit and save a bundled preset, or create one below.")</p>
+            }
+            <div class="sx-new">
+                <MudTextField T="string" @bind-Value="_newName" Label="@T("새 프리셋 이름", "New preset name")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                <MudSelect T="string" @bind-Value="_baseName" Label="@T("바탕 프리셋", "Based on")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    @foreach (var item in _items)
+                    {
+                        <MudSelectItem T="string" Value="@item.Name">@QuickSettings.DisplayName(item.Name, Korean)</MudSelectItem>
+                    }
+                </MudSelect>
+                <button type="button" class="sx-btn primary" disabled="@string.IsNullOrWhiteSpace(_newName)" @onclick="() => Guard(CreateAsync)">@T("만들기", "Create")</button>
+            </div>
+        </section>
+        <section class="sx-card">
+            <header><div><h2>@T("기본 프리셋", "Bundled presets")</h2><p>@T("원본은 바뀌지 않습니다. 고쳐서 저장하면 복사본이 생깁니다.", "The originals never change. Saving an edit makes a copy.")</p></div></header>
+            @foreach (var item in ZzapItems())
+            {
+                @ManageRow(item)
+            }
+        </section>
+        @if (_bundle != null)
+        {
+            <section class="sx-card">
+                <header><div><h2>@T($"'{QuickSettings.DisplayName(_selectedName ?? "", Korean)}' 정보", $"About '{QuickSettings.DisplayName(_selectedName ?? "", Korean)}'")</h2><p>@T("이름을 바꿔 저장하면 게임 목록에도 새 이름으로 나옵니다.", "A changed name also shows in the game's list after saving.")</p></div></header>
+                <div class="sx-form">
+                    <MudTextField T="string" Value="_bundle.Info.Name" ValueChanged="@(v => SetInfo(v, _bundle.Info.Name, s => _bundle.Info.Name = s))" Label="@T("이름", "Name")" ReadOnly="@(!_bundle.Info.CanEditName)" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                    <MudTextField T="string" Value="_bundle.Info.Creator" ValueChanged="@(v => SetInfo(v, _bundle.Info.Creator, s => _bundle.Info.Creator = s))" Label="@T("만든 사람", "Creator")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                    <MudTextField T="string" Value="_bundle.Info.Description" ValueChanged="@(v => SetInfo(v, _bundle.Info.Description, s => _bundle.Info.Description = s))" Label="@T("설명", "Description")" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" Immediate="true" Class="wide" />
+                </div>
+            </section>
+        }
+    };
+
+    private RenderFragment ManageRow(PresetListItem item) => __builder =>
+    {
+        var z = QuickSettings.FindZzap(item.Name);
+        bool open = item.Name == _selectedName;
+        string shown = QuickSettings.DisplayName(item.Name, Korean);
+        <div class="sx-row sx-preset @(open ? "on" : null)">
+            <div class="sx-text">
+                <b>@shown @if (z?.TagKo != null && !shown.Contains("[" + z.Tag(Korean) + "]")) { <em>@z.Tag(Korean)</em> }</b>
+                @if (z != null) { <small>@z.Summary(Korean)</small> }
+                @if (_renaming == item.Name)
+                {
+                    <div class="sx-rename">
+                        <MudTextField T="string" @bind-Value="_renameText" Label="@T("새 이름", "New name")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                        <button type="button" class="sx-btn primary" @onclick="() => RenameAsync(item.Name)">@T("바꾸기", "Rename")</button>
+                        <button type="button" class="sx-btn" @onclick="() => _renaming = null">@T("취소", "Cancel")</button>
+                    </div>
+                }
+            </div>
+            @if (z != null) { @Level(z.Level) }
+            <div class="sx-acts">
+                @if (open)
+                {
+                    <span class="sx-now">@T("편집 중", "Editing")</span>
+                }
+                else
+                {
+                    <button type="button" class="sx-btn" @onclick="() => OpenPreset(item.Name)">@T("열기", "Open")</button>
+                }
+                <button type="button" class="sx-btn" @onclick="() => Guard(() => DuplicateAsync(item.Name))">@T("복제", "Duplicate")</button>
+                @if (z == null)
+                {
+                    <button type="button" class="sx-btn" @onclick="() => StartRename(item.Name)">@T("이름 바꾸기", "Rename")</button>
+                    <button type="button" class="sx-btn danger" @onclick="() => AskDelete(item.Name)">@T("삭제", "Delete")</button>
+                }
+            </div>
+        </div>
+    };
 
     protected override void OnInitialized()
     {
@@ -241,8 +308,7 @@
         PresetService.CustomPresetsChanged -= OnPresetsChangedExternally;
     }
 
-    // A save/delete from another web session or an in-game client: refresh the sidebar list without
-    // touching the preset the admin currently has open.
+    // A save/delete from another web session or an in-game client: refresh the list without touching the open preset.
     private void OnPresetsChangedExternally()
     {
         _ = InvokeAsync(() =>
@@ -273,6 +339,50 @@
                 _columns.Add((z.Name, bundle));
             }
         }
+        await SelectAsync(Presets.StartPreset());
+        _loaded = true;
+    }
+
+    // ---- unsaved changes are never dropped without asking ----
+
+    private Task Guard(Func<Task> action)
+    {
+        _picking = false;
+        if (!_dirty)
+        {
+            return action();
+        }
+        _ask = new Question(T("저장하지 않은 변경이 있습니다", "There are unsaved changes"),
+            T($"'{_selectedName}'에서 바꾼 값을 먼저 저장할까요?", $"Save the changes to '{_selectedName}' first?"), new[]
+            {
+                new Choice(T("버리기", "Discard"), "danger", () => { _dirty = false; return action(); }),
+                new Choice(T("저장하고 계속", "Save and continue"), "primary", async () => { await SaveAsync(); if (!_dirty) { await action(); } }),
+            });
+        return Task.CompletedTask;
+    }
+
+    private Task Answer(Func<Task> run)
+    {
+        _ask = null;
+        return run();
+    }
+
+    private async Task BeforeLeaving(LocationChangingContext context)
+    {
+        var target = Nav.ToAbsoluteUri(context.TargetLocation);
+        if (!_dirty || target.AbsolutePath.TrimEnd('/').Equals("/sain/presets", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+        context.PreventNavigation();
+        await Guard(() => { Nav.NavigateTo(target.ToString()); return Task.CompletedTask; });
+        StateHasChanged();
+    }
+
+    private Task OpenPreset(string name)
+    {
+        _picking = false;
+        return name == _selectedName ? Task.CompletedTask : Guard(() => SelectAsync(name));
     }
 
     private async Task SelectAsync(string? name)
@@ -281,17 +391,13 @@
         {
             return;
         }
-        if (_dirty)
-        {
-            Snackbar.Add(T("저장 안 한 변경을 버렸습니다.", "Discarded unsaved changes."), Severity.Info);
-        }
+        _countCts?.Cancel();
         _selectedName = name;
         _opened = await Presets.OpenAsync(name);
         _bundle = _opened?.Bundle;
         _original = _bundle == null ? null : SainPresetEditService.Clone(_bundle);
         _changed = 0;
         _dirty = false; // defaults stay untouched until an actual edit; the working copy is deep-cloned
-        _pendingDelete = null;
     }
 
     private CancellationTokenSource? _countCts;
@@ -319,14 +425,21 @@
         }, TaskScheduler.Default);
     }
 
+    // Only mark dirty when the text actually changed, the field's initial value event is ignored.
+    private void SetInfo(string? value, string? current, Action<string> setter)
+    {
+        if (string.Equals(value ?? "", current ?? "", StringComparison.Ordinal))
+        {
+            return;
+        }
+        setter(value ?? "");
+        MarkDirty();
+    }
+
     private async Task RevertAsync()
     {
-        _dirty = false;
-        if (_selectedName != null)
-        {
-            await SelectAsync(_selectedName);
-        }
-        Snackbar.Add(T("저장 안 한 변경을 버렸습니다.", "Discarded unsaved changes."), Severity.Info);
+        await SelectAsync(_selectedName);
+        Snackbar.Add(T("바꾼 값을 모두 되돌렸습니다.", "All changes undone."), Severity.Info);
     }
 
     private async Task SaveAsync()
@@ -355,7 +468,7 @@
         bool renamed = !string.Equals(_bundle.Info.Name, _opened.OriginalName, StringComparison.Ordinal);
         if (renamed && IsZzap(_bundle.Info.Name))
         {
-            Snackbar.Add(T("zzap 기본 프리셋 이름은 쓸 수 없습니다. 다른 이름을 넣어 주세요.", "That name belongs to a bundled zzap preset. Pick another name."), Severity.Warning);
+            Snackbar.Add(T("기본 프리셋 이름은 쓸 수 없습니다. 다른 이름을 넣어 주세요.", "That name belongs to a bundled preset. Pick another name."), Severity.Warning);
             return;
         }
         if (zzapCopy)
@@ -366,7 +479,7 @@
             }
             else if (Presets.CustomExists(_bundle.Info.Name))
             {
-                Snackbar.Add(T($"'{_bundle.Info.Name}' 이름의 사용자 프리셋이 이미 있습니다.", $"A custom preset named '{_bundle.Info.Name}' already exists."), Severity.Warning);
+                Snackbar.Add(T($"'{_bundle.Info.Name}' 이름의 프리셋이 이미 있습니다.", $"A preset named '{_bundle.Info.Name}' already exists."), Severity.Warning);
                 return;
             }
             _bundle.Info.Creator = "user";
@@ -381,34 +494,33 @@
         var savedName = await Presets.SaveAsync(_bundle, renamedFrom, zzapCopy ? _opened.OriginalName : null);
         // zzap (user 2026-10-20): the game switches to the copy by itself when it uses this zzap preset (or an earlier copy of it).
         Snackbar.Add(zzapCopy
-            ? T($"'{_opened.OriginalName}'은(는) 그대로 두고 '{savedName}'(으)로 저장했습니다. 게임이 '{_opened.OriginalName}'(또는 그 복사본)을 쓰고 있으면 이 프리셋으로 바로 바뀝니다 — 레이드 중이면 레이드가 끝난 뒤. 다른 프리셋을 쓰고 있으면 F6에서 고르세요.",
-                $"'{_opened.OriginalName}' left as shipped - saved as '{savedName}'. A game using '{_opened.OriginalName}' (or a copy of it) switches to it now - after the raid if one is running. Otherwise pick it in F6.")
-            : T($"'{savedName}' 저장. 접속 중인 게임이 다시 불러옵니다.", $"Saved '{savedName}'. Connected game clients will reload it."), Severity.Success);
+            ? T($"'{savedName}'(으)로 저장했습니다. 게임이 '{_opened.OriginalName}'을(를) 쓰고 있으면 이 프리셋으로 바뀝니다. 레이드 중이면 끝난 뒤에 바뀝니다.",
+                $"Saved as '{savedName}'. A game using '{_opened.OriginalName}' switches to it, after the raid if one is running.")
+            : T($"'{savedName}'에 저장했습니다. 접속 중인 게임이 다시 불러옵니다.", $"Saved '{savedName}'. Connected games reload it."), Severity.Success);
 
         Reload();
-        _dirty = false; // before re-opening: SelectAsync reports discarded changes while this is set
         await SelectAsync(savedName); // re-open as an existing custom so further edits don't re-clone
     }
 
     private async Task CreateAsync()
     {
-        if (string.IsNullOrWhiteSpace(_newName) || string.IsNullOrWhiteSpace(_baseName))
+        string name = _newName.Trim();
+        if (name.Length == 0 || string.IsNullOrWhiteSpace(_baseName))
         {
-            Snackbar.Add(T("이름과 바탕 프리셋을 넣어 주세요.", "Enter a name and a base preset."), Severity.Warning);
             return;
         }
-        if (Presets.CustomExists(_newName))
+        if (Presets.CustomExists(name))
         {
-            Snackbar.Add(T($"'{_newName}' 이름의 사용자 프리셋이 이미 있습니다.", $"A custom preset named '{_newName}' already exists."), Severity.Warning);
+            Snackbar.Add(T($"'{name}' 이름의 프리셋이 이미 있습니다.", $"A preset named '{name}' already exists."), Severity.Warning);
             return;
         }
-        var created = await Presets.DuplicateAsync(_baseName, _newName.Trim());
+        var created = await Presets.DuplicateAsync(_baseName, name);
         if (created != null)
         {
             _newName = string.Empty;
             Reload();
             await SelectAsync(created);
-            Snackbar.Add(T($"'{created}' 만듦.", $"Created '{created}'."), Severity.Success);
+            Snackbar.Add(T($"'{created}'을(를) 만들고 열었습니다.", $"Created and opened '{created}'."), Severity.Success);
         }
     }
 
@@ -425,7 +537,7 @@
         {
             Reload();
             await SelectAsync(created);
-            Snackbar.Add(T($"'{created}'로 복제.", $"Duplicated to '{created}'."), Severity.Success);
+            Snackbar.Add(T($"'{created}'(으)로 복제하고 열었습니다.", $"Duplicated and opened '{created}'."), Severity.Success);
         }
     }
 
@@ -434,7 +546,6 @@
 
     private void StartRename(string name)
     {
-        _pendingDelete = null;
         _renaming = name;
         _renameText = name;
     }
@@ -450,12 +561,12 @@
         }
         if (_dirty && string.Equals(_selectedName, oldName, StringComparison.Ordinal))
         {
-            Snackbar.Add(T("저장 안 한 변경이 있습니다. 먼저 저장하거나 되돌린 뒤 이름을 바꾸세요.", "There are unsaved changes. Save or revert them first, then rename."), Severity.Warning);
+            Snackbar.Add(T("저장하지 않은 변경이 있습니다. 먼저 저장하거나 되돌린 뒤 이름을 바꾸세요.", "There are unsaved changes. Save or undo them first, then rename."), Severity.Warning);
             return;
         }
         if (PresetSavePolicy.IsProtected(newName) || Presets.CustomExists(newName))
         {
-            Snackbar.Add(T($"'{newName}' 이름은 쓸 수 없습니다(이미 있거나 기본 프리셋 이름).", $"'{newName}' can't be used (already taken or a bundled preset's name)."), Severity.Warning);
+            Snackbar.Add(T($"'{newName}' 이름은 쓸 수 없습니다. 이미 있거나 기본 프리셋 이름입니다.", $"'{newName}' can't be used. It is taken or belongs to a bundled preset."), Severity.Warning);
             return;
         }
         var renamed = await Presets.RenameAsync(oldName, newName);
@@ -471,23 +582,22 @@
         {
             await SelectAsync(renamed);
         }
-        Snackbar.Add(T($"'{oldName}' → '{renamed}' 이름을 바꿨습니다. 게임이 이 프리셋을 쓰고 있으면 새 이름으로 따라갑니다.", $"Renamed '{oldName}' to '{renamed}'. A game using it follows the new name."), Severity.Success);
+        Snackbar.Add(T($"'{oldName}'을(를) '{renamed}'(으)로 바꿨습니다. 이 프리셋을 쓰는 게임도 새 이름으로 따라갑니다.", $"Renamed '{oldName}' to '{renamed}'. A game using it follows."), Severity.Success);
     }
+
+    private void AskDelete(string name) => _ask = new Question(T($"'{name}'을(를) 지울까요?", $"Delete '{name}'?"),
+        T("프리셋 파일이 지워지고 되돌릴 수 없습니다.", "The preset file is removed for good."), new[] { new Choice(T("삭제", "Delete"), "danger", () => DeleteAsync(name)) });
 
     private async Task DeleteAsync(string name)
     {
-        _pendingDelete = null;
         if (await Presets.DeleteAsync(name))
         {
+            Reload();
             if (string.Equals(_selectedName, name, StringComparison.Ordinal))
             {
-                _selectedName = null;
-                _bundle = null;
-                _opened = null;
-                _dirty = false;
+                await SelectAsync(Presets.StartPreset());
             }
-            Reload();
-            Snackbar.Add(T($"'{name}' 삭제.", $"Deleted '{name}'."), Severity.Success);
+            Snackbar.Add(T($"'{name}'을(를) 지웠습니다.", $"Deleted '{name}'."), Severity.Success);
         }
     }
 }

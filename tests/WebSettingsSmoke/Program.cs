@@ -50,7 +50,7 @@ foreach(var mode in new[]{"sain","perbot","global","fixed"})
     var group=bundle.BotSettings[role]; bundle.BotSettings=new(){{role,group}};
     group.UseVanillaAI=mode=="perbot"; bundle.GlobalSettings.General.VanillaBots.VanillaScavs=mode=="global";
     var html=await Render<BotSettingsEditor>("bot-"+mode,new(){{"Bundle",bundle},{"Original",Read("zzap 쉬움")},{"References",refs},{"Zzap",hard}});
-    Check(!html.Split("</aside>")[0].Contains("class=\"sain-bot-item "),mode+" bot groups initially collapsed");
+    Check(html.Split("</aside>")[0].Split("class=\"sain-bot-item ").Length==2,mode+" opens the group of the chosen bot");
     Check(html.Contains("사용할 AI"),mode+" can open bot panel and AI controls");
     Check(html.Contains("Ctrl+클릭") && html.Contains("봇 고르기"),mode+" selection hints and chooser heading render");
     Check(html.Contains("쉬움</b><small>여유롭게"),mode+" difficulty name and mockup subtitle render");
@@ -62,22 +62,41 @@ foreach(var mode in new[]{"sain","perbot","global","fixed"})
     Check(html.Contains(">빠른 설정") && html.Contains(">성격") && html.Contains(">ZZAP (전술 등..)") && html.Contains(">맵별 보정") && html.Contains(">고급 · 숫자로 직접"),mode+" bot settings tabs render");
     Check(!html.Contains("생성할 때 균등 무작위"),mode+" personality pick is on its own tab");
 }
-var globalHtml=await Render<SainSectionEditor>("global",new(){{"Target",easy.GlobalSettings},{"Original",normal.GlobalSettings}});
-Check(globalHtml.Contains("빠른 조절")&&globalHtml.Contains("고급 · 모든 설정"),"global quick and advanced controls render");
-Check(globalHtml.Contains("새 항목만 보기")&&globalHtml.Contains("바뀐 항목만 보기"),"global new and changed filters render above settings");
-// 2026-11-04: ZZAP / Simulation tabs and the per-bot ZZAP and per-map panels.
-var zzapHtml=await Render<SainSectionEditor>("global-zzap",new(){{"Target",easy.GlobalSettings},{"Original",normal.GlobalSettings},{"Scope",ZzapTactics.TabZzap}});
-Check(zzapHtml.Contains("한눈에 켜고 끄기")&&zzapHtml.Contains("QEQE 기울이기 사격")&&zzapHtml.Contains("다이아몬드 스텝"),"ZZAP tab starts with the plain switches");
-Check(!globalHtml.Contains("문 전술 (zzap)")&&zzapHtml.Contains("문 전술 (zzap)"),"zzap sections moved from global to the ZZAP tab");
-var simHtml=await Render<SainSectionEditor>("global-sim",new(){{"Target",easy.GlobalSettings},{"Original",normal.GlobalSettings},{"Scope",ZzapTactics.TabSim}});
-Check(simHtml.Contains("시뮬레이션 랩")&&!simHtml.Contains("문 전술 (zzap)"),"Simulation tab lists only the simulation lab");
+// The settings pages (2026-12-26): one component, headings and names from SettingsMenu.
+Task<string> Browse(string file,string page,string? group=null,string? search=null,bool developer=false)=>Render<SettingsBrowser>(file,new(){{"Target",easy.GlobalSettings},{"Baseline",hard.GlobalSettings},{"Page",page},{"Group",group},{"Search",search},{"ShowDeveloper",developer}});
+int Rows(string html)=>html.Split("data-path=\"").Length-1;
+foreach(var g in SettingsMenu.Groups)
+{
+    if(g.Id=="advmove") continue;
+    var page=await Browse("menu-"+g.Page+"-"+g.Id,g.Page,g.Id);
+    Check(page.Contains(g.Name(true))&&Rows(page)>0,g.Page+"/"+g.Id+" lists its settings");
+}
+var tacticsHtml=await Browse("menu-tactics",SettingsMenu.PageTactics);
+Check(tacticsHtml.Contains("한눈에 켜고 끄기")&&tacticsHtml.Contains("QEQE 기울이기 사격")&&tacticsHtml.Contains("다이아몬드 스텝"),"tactics page starts with the plain switches");
+var foundHtml=await Browse("find-ko",SettingsMenu.PageGlobal,search:"수류탄");
+Check(Rows(foundHtml)>0,"settings search finds a Korean word");
+Check(Rows(await Browse("find-none",SettingsMenu.PageGlobal,search:"없는낱말"))==0,"settings search says when nothing matches");
+Check(!(await Browse("find-sim",SettingsMenu.PageGlobal,search:"시뮬")).Contains("page=developer")&&(await Browse("find-sim-dev",SettingsMenu.PageGlobal,search:"시뮬",developer:true)).Contains("page=developer"),"developer settings are found only with the developer menu on");
+// Quick settings: what the page calls "zzap" has to be what the zzap file holds, and a value has to read back as written.
+var zzapView=SainPresetEditService.View(Read("zzap"));
+foreach(var q in QuickSettings.All.Where(q=>q.Kind==QuickKind.Number))
+{
+    float before=q.Get(zzapView);
+    Check(Math.Abs(before-q.ZzapValue)<0.011f,$"quick {q.Id}: zzap is {before}, the page says {q.ZzapValue}");
+    foreach(float target in new[]{q.Min,(q.Min+q.Max)/2f,q.Max})
+    {
+        q.Set(zzapView,target); float got=q.Get(zzapView);
+        Check(Math.Abs(got-target)<=Math.Max(q.Step,0.011f),$"quick {q.Id}: wrote {target}, reads {got}");
+    }
+    q.Set(zzapView,before);
+}
 var botGroups=easy.BotSettings.Values.Take(2).ToList();
 var botZzapHtml=await Render<BotZzapPanel>("bot-zzap",new(){{"Groups",botGroups},{"Global",easy.GlobalSettings}});
 Check(botZzapHtml.Contains("전역 따름")&&botZzapHtml.Contains("근접전 zzap 행동 전체"),"per-bot ZZAP switches render");
 var botMapsHtml=await Render<BotMapsPanel>("bot-maps",new(){{"Groups",botGroups},{"Global",easy.GlobalSettings}});
 Check(botMapsHtml.Contains("연구소")&&botMapsHtml.Contains("청각 거리")&&botMapsHtml.Contains("바꾼 맵 없음"),"per-map panel renders");
 var guideHtml=await Render<BotSettingsGuide>("guide-ko",new());
-Check(guideHtml.Contains("처음이라면 여기부터")&&guideHtml.Contains("알겠어요")&&guideHtml.Contains("3단계 안내"),"page-level guide includes first-use text, dismiss and help actions");
+Check(guideHtml.Contains("처음이라면 여기부터")&&guideHtml.Contains("닫기")&&guideHtml.Contains("3단계 안내"),"page-level guide includes first-use text, dismiss and help actions");
 var personalityHtml=await Render<PersonalityEditor>("personality",new(){{"Bundle",easy},{"Original",normal}});
 Check(personalityHtml.Contains("기본값으로")&&!personalityHtml.Contains("수치 −10%")&&!personalityHtml.Contains("수치 +10%"),"personality toolbar contains only the defaults action");
 var gearHtml=await Render<GearStealthEditor>("gear",new(){{"Bundle",easy},{"Original",normal}});
@@ -112,6 +131,9 @@ var listed=generation.AllBotTypes().ToDictionary(t=>t.WildSpawnType);
 var noBots=new[]{ESainWildSpawnType.test,ESainWildSpawnType.bossTest,ESainWildSpawnType.followerTest,ESainWildSpawnType.spiritSpring,ESainWildSpawnType.spiritWinter,
     // Unlisted long before this check (season event types, they use the fallback settings).
     ESainWildSpawnType.arenaFighter,ESainWildSpawnType.sectactPriestEvent,ESainWildSpawnType.skier,ESainWildSpawnType.sectantPredvestnik,ESainWildSpawnType.sectantPrizrak,ESainWildSpawnType.sectantOni};
+var unnamed=listed.Keys.Where(k=>Enum.IsDefined(k)&&!SAIN.Editor.BotNames.HasKorean(k.ToString())).ToList();
+Check(unnamed.Count==0,"bot types without a Korean name: "+string.Join(", ",unnamed));
+Check(SAIN.Editor.BotNames.Matches("bossScourgeEventLab","Scourge","스커지")&&SAIN.Editor.BotNames.Matches("bossScourgeEventLab","Scourge","scour")&&!SAIN.Editor.BotNames.Matches("bossKilla","Killa","스커지"),"bots are found by Korean and English name");
 var lost=Enum.GetValues<ESainWildSpawnType>().Where(r=>!listed.ContainsKey(r)&&!DefaultBotTypes.StrictExclusionList.Contains(r)&&!noBots.Contains(r)).ToList();
 Check(lost.Count==0,"bot types SAIN doesn't know: "+string.Join(", ",lost));
 foreach(var type in listed.Values.Where(t=>t.FactionLayers!=null||t.CombatLayerPriority>0))
@@ -124,7 +146,7 @@ foreach(var role in Enum.GetValues<ESainWildSpawnType>().Where(RoleFactions.IsFa
 }
 // A string parameter written as Name="_field" passes the text "_field", not the value: the settings search and the
 // "Compare with" bar were broken that way. Every component's string parameters are checked in the .razor sources.
-var stringParameters=typeof(SainSectionEditor).Assembly.GetTypes().Where(t=>typeof(IComponent).IsAssignableFrom(t))
+var stringParameters=typeof(SettingsBrowser).Assembly.GetTypes().Where(t=>typeof(IComponent).IsAssignableFrom(t))
     .ToDictionary(t=>t.FullName!,t=>(t.Name,Names:t.GetProperties().Where(p=>p.PropertyType==typeof(string)&&p.IsDefined(typeof(ParameterAttribute),false)).Select(p=>p.Name).ToArray())).Values.Where(t=>t.Names.Length>0).ToArray();
 var literals=new List<string>();
 foreach(string file in Directory.GetFiles(Path.Combine(root,"SAINServerMod/Web"),"*.razor",SearchOption.AllDirectories))

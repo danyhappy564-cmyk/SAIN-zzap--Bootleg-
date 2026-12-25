@@ -1,57 +1,109 @@
 @namespace SAINServerMod.Web.Components
 
-@if(ShowFilters) {
-<div class="sain-setting-filters">
-    <MudSwitch T="bool" @bind-Value="_newOnly" Label="@T("새 항목만 보기","New only")" />
-    <MudSwitch T="bool" @bind-Value="_changedOnly" Label="@T("바뀐 항목만 보기","Changed only")" />
-    <small>@T("기준: zzap 원본 · 두 필터는 함께 적용됩니다","Compared with zzap original · both filters apply together")</small>
-</div>
+@* The list of setting rows used on every page: name and what it does, the control, the reference value, back to the reference. *@
+@{
+    var rows = Visible();
+    var main = FoldAdvanced ? rows.Where(r => !IsAdvanced(r)).ToList() : rows;
+    var advanced = FoldAdvanced ? rows.Where(IsAdvanced).ToList() : new List<SettingsObjectField>();
+    // A section that is all advanced would open empty, so it is shown unfolded.
+    if (main.Count == 0) { main = advanced; advanced = new(); }
 }
-@{ string? heading=null; }
-@foreach(var row in Rows())
+@RowList(main)
+@if (advanced.Count > 0)
 {
-    var member=new SainMember(row.Owner,row.Field);
-    var editor=new SainValue { Meta=member.Meta,ValueType=member.ValueType,Getter=member.GetValue,Setter=member.SetValue,CanWrite=member.CanWrite };
-    <div class="sain-bot-advanced-row sain-filtered-row" data-path="@row.Path">
-        @if(heading!=row.Heading) { heading=row.Heading; <strong>@string.Join(" › ",row.Heading.Split(" › ").Select(Setting))</strong> }
-        <div class="sain-filtered-field">
-        @switch(member.Kind)
-        {
-            case SainFieldKind.Dictionary:
-                <SainDictionaryEditor Member="member" OnChanged="OnChanged" />
-                break;
-            case SainFieldKind.List:
-                <SainListEditor Value="editor" OnChanged="OnChanged" />
-                break;
-            default:
-                <SainFieldEditor Value="editor" OnChanged="OnChanged" Changed="row.Changed" />
-                break;
-        }
-        </div>
-        <div class="sain-filtered-reference"><small>@T("zzap ","zzap ")@Value(row.Baseline!)</small><button type="button" disabled="@(!row.Changed)" @onclick="() => Reset(row)">@T("원래대로","Reset")</button></div>
-    </div>
+    <details class="sx-more">
+        <summary>@T($"고급 설정 {advanced.Count}개", $"{advanced.Count} advanced settings")@if (advanced.Any(r => r.Changed)) { <span class="sain-diff">@T($"기준과 다름 {advanced.Count(r => r.Changed)}", $"{advanced.Count(r => r.Changed)} differ")</span> }</summary>
+        @RowList(advanced)
+    </details>
 }
+@if (rows.Count == 0) { <p class="sx-note">@T("해당하는 설정이 없습니다.", "No settings here.")</p> }
+
 @code {
     [Parameter] public object? Target { get; set; }
     [Parameter] public object? Baseline { get; set; }
+    /// <summary>Ready rows instead of Target / Baseline.</summary>
+    [Parameter] public IReadOnlyList<SettingsObjectField>? Items { get; set; }
     [Parameter] public string? Search { get; set; }
+    [Parameter] public string ReferenceLabel { get; set; } = "zzap";
     [Parameter] public EventCallback OnChanged { get; set; }
-    [Parameter] public bool ShowFilters { get; set; }=true;
-    [Parameter] public bool NewOnly { get; set; }
-    [Parameter] public bool ChangedOnly { get; set; }
-    /// <summary>zzap (2026-11-04): which rows to list, by path inside Target (the ZZAP / Simulation tabs split).</summary>
-    [Parameter] public Func<string,bool>? Keep { get; set; }
-    [CascadingParameter(Name="ShowAdvanced")] public bool ShowAdvanced { get; set; }=true;
-    [CascadingParameter(Name="ShowDeveloper")] public bool ShowDeveloper { get; set; }
-    private bool _newOnly,_changedOnly;
-    private IEnumerable<SettingsObjectField> Rows() => SettingsFieldStatus.Rows(Target!,Baseline!).Where(r=>
-        (Keep==null || Keep(r.Path)) && (!(_newOnly || NewOnly) || r.New) && (!(_changedOnly || ChangedOnly) || r.Changed)
-        && SainReflection.IsVisible(SainMeta.Read(r.Field),ShowAdvanced,ShowDeveloper)
-        && (string.IsNullOrWhiteSpace(Search) || (r.Path+" "+Setting(SainMeta.Read(r.Field).Name)+" "+SainMeta.Read(r.Field).Name+" "+Setting(SainMeta.Read(r.Field).Description??"")).Contains(Search,StringComparison.OrdinalIgnoreCase)));
+    [Parameter] public bool FoldAdvanced { get; set; }
+    /// <summary>Drop the first level of the heading (the page already shows it).</summary>
+    [Parameter] public bool HideHeading { get; set; }
+
+    private List<SettingsObjectField> Visible() => (Items ?? (Target == null ? Array.Empty<SettingsObjectField>() : SettingsFieldStatus.Rows(Target, Baseline!).ToArray()))
+        .Where(r => string.IsNullOrWhiteSpace(Search) || Matches(r, Search)).ToList();
+
+    /// <summary>Every word of the search has to be in the Korean or English name, the description or the path.</summary>
+    public static bool Matches(SettingsObjectField row, string? search)
+    {
+        var meta = SainMeta.Read(row.Field);
+        var group = SettingsMenu.Find(row.Path);
+        string text = string.Join(" ", row.Path, meta.Name, Setting(meta.Name), meta.Description, Setting(meta.Description ?? ""), row.Heading, group?.NameKo, group?.NameEn);
+        return (search ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => text.Contains(w, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static bool IsAdvanced(SettingsObjectField row) => SainMeta.Read(row.Field).Advanced;
+
+    private string Heading(SettingsObjectField row)
+    {
+        var parts = row.Heading.Split(" › ", StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (HideHeading && parts.Count > 0) parts.RemoveAt(0);
+        if (HideHeading && parts.Count > 0 && row.Path.StartsWith("General.", StringComparison.Ordinal)) parts.RemoveAt(0);
+        return string.Join(" › ", parts.Select(Setting));
+    }
+
+    private RenderFragment RowList(IReadOnlyList<SettingsObjectField> list) => __builder =>
+    {
+        string? heading = null;
+        foreach (var row in list)
+        {
+            string now = Heading(row);
+            if (heading != now)
+            {
+                heading = now;
+                if (now.Length > 0)
+                {
+                    <h3 class="sx-sub">@now</h3>
+                }
+            }
+            var member = new SainMember(row.Owner, row.Field);
+            <div class="sx-row @(row.Changed ? "changed" : null) @(member.Kind is SainFieldKind.Dictionary or SainFieldKind.List ? "wide" : null)" data-path="@row.Path" @key="row.Path">
+                <div class="sx-edit">
+                    @switch (member.Kind)
+                    {
+                        case SainFieldKind.Dictionary:
+                            <SainDictionaryEditor Member="member" OnChanged="OnChanged" />
+                            break;
+                        case SainFieldKind.List:
+                            <SainListEditor Value="Editor(member)" OnChanged="OnChanged" />
+                            break;
+                        default:
+                            <SainFieldEditor Value="Editor(member)" OnChanged="OnChanged" ShowReset="false" />
+                            break;
+                    }
+                </div>
+                <div class="sx-ref"><small>@ReferenceLabel</small><span>@Shown(row)</span></div>
+                <button type="button" class="sx-reset" disabled="@(!row.Changed)" title="@T($"{ReferenceLabel} 값으로 되돌리기", $"Back to the {ReferenceLabel} value")" aria-label="@T($"{Setting(member.Meta.Name)} 되돌리기", $"Reset {member.Meta.Name}")" @onclick="() => Reset(row)"><MudIcon Icon="@Icons.Material.Outlined.RestartAlt" Size="Size.Small" /></button>
+            </div>
+        }
+    };
+
+    private static SainValue Editor(SainMember member) => new() { Meta = member.Meta, ValueType = member.ValueType, Getter = member.GetValue, Setter = member.SetValue, CanWrite = member.CanWrite };
+
+    private static string Shown(SettingsObjectField row) => row.Baseline switch
+    {
+        null => "–",
+        float f => f.ToString("0.###"),
+        bool b => b ? T("켬", "On") : T("끔", "Off"),
+        System.Collections.ICollection c => T($"{c.Count}줄", $"{c.Count} rows"),
+        _ => Value(row.Baseline),
+    };
+
     private async Task Reset(SettingsObjectField row)
     {
-        var options=SAINServerMod.Utils.SAINJsonUtil.Indented;
-        var copy=System.Text.Json.JsonSerializer.Deserialize(System.Text.Json.JsonSerializer.Serialize(row.Baseline,options),row.Field.FieldType,options);
-        row.Field.SetValue(row.Owner,copy); await OnChanged.InvokeAsync();
+        var options = SAINServerMod.Utils.SAINJsonUtil.Indented;
+        var copy = System.Text.Json.JsonSerializer.Deserialize(System.Text.Json.JsonSerializer.Serialize(row.Baseline, options), row.Field.FieldType, options);
+        row.Field.SetValue(row.Owner, copy);
+        await OnChanged.InvokeAsync();
     }
 }

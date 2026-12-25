@@ -9,4 +9,7 @@ public sealed class SAINServerConfig
 
     /// <summary>zzap: language of the SAIN web pages, "ko" (default) or "en".</summary>
     public string WebLanguage { get; set; } = "ko";
+
+    /// <summary>Show the simulation, test and log pages in the web menu. Off: most players never need them.</summary>
+    public bool ShowDeveloperMenu { get; set; }
 }

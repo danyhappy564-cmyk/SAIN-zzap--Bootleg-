@@ -166,6 +166,14 @@ public sealed class PresetService(ModHelper modHelper, JsonFileStoreUtil jsonFil
         }
     }
 
+    /// <summary>The preset of the player's own that was saved last, or null.</summary>
+    public string? NewestCustom()
+    {
+        Directory.CreateDirectory(_root);
+        return Directory.GetFiles(_root, "*.json").Where(f => !PresetSavePolicy.IsProtected(Path.GetFileNameWithoutExtension(f)))
+            .OrderByDescending(File.GetLastWriteTimeUtc).Select(Path.GetFileNameWithoutExtension).FirstOrDefault();
+    }
+
     public List<string> ListCustom()
     {
         Directory.CreateDirectory(_root);

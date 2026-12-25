@@ -21,7 +21,7 @@
 else
 {
     <MudText Typo="Typo.caption" Class="spt-muted d-block mb-2">
-        @T($"{diffs.Count}개 다름{(diffs.Count >= 500 ? " (500개까지만 표시)" : "")}. ↺ = 비교 기준 값으로 되돌리기(저장해야 남음).", $"{diffs.Count} differ{(diffs.Count >= 500 ? " (first 500 shown)" : "")}. ↺ = back to the reference value (save to keep).")
+        @T($"{diffs.Count}개 다름. ↺ = 비교 기준 값으로 되돌리기(저장해야 남음).", $"{diffs.Count} differ. ↺ = back to the reference value (save to keep).")
     </MudText>
     <div class="sain-table-wrap">
         <table class="sain-compare sain-changes">

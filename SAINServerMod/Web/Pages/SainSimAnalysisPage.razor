@@ -1,7 +1,7 @@
 @page "/sain/sim/analysis"
 @attribute [Authorize(Policy = "Administrator")]
 @implements IDisposable
-@layout BaseMudBlazorLayout
+@layout SAINServerMod.Web.Layout.SainLayout
 @using SAINServerMod.SimLab
 @inject SimLabService Sim
 @inject ISnackbar Snackbar
@@ -13,21 +13,8 @@
 
 @* zzap fork (2026-10-18, user: "make the sim analysis as readable as the sim page"): run totals on top, a map table on the left,
    the picked map's details in tabs on the right, the six header buttons folded into a summary button and a manage menu. *@
-<div class="spt-page">
-    <MudContainer MaxWidth="MaxWidth.False" Class="sain-container pa-4">
-        <SainNav Current="simAnalysis" />
-        <MudPaper Elevation="0" Class="spt-panel sain-hero pa-4 mb-4" Style="overflow:visible;">
-            <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="3">
-                <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
-                    <div class="sain-hero-icon">
-                        <MudIcon Icon="@Icons.Material.Filled.Analytics" Color="Color.Warning" Size="Size.Large" />
-                    </div>
-                    <div>
-                        <MudText Typo="Typo.h5" Class="spt-title">@T("시뮬 분석", "Sim Analysis")</MudText>
-                        <MudText Typo="Typo.caption" Class="spt-muted">@T("맵마다 무엇이 문제였는지 · 1분마다 받은 기록이라 강제 종료된 판도 남습니다.", "What went wrong on each map · reported every minute, so even a killed game keeps its record.")</MudText>
-                    </div>
-                </MudStack>
-                <MudStack Row Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+<SainShell Current="analysis" Title="@T("시뮬 분석", "Simulation analysis")" Lead="@(T("맵마다 무엇이 문제였는지 봅니다. 강제로 끝난 판도 1분마다 남습니다.", "What went wrong on each map. Killed runs keep their per-minute records."))" OnLanguage="() => { }">
+<Actions>
                     <MudSelect T="string" Value="_runId" ValueChanged="SelectRun" Label="@T("실행", "Run")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Style="min-width:250px;">
                         @foreach (var r in _runs)
                         {
@@ -60,19 +47,18 @@
                             <div class="sain-menu">
                                 @if (_run != null)
                                 {
-                                    <div class="sain-menu-it" style="color:#f87171;" @onclick="@(() => { _menu = null; DeleteRun(); })">@T($"이 실행 삭제 ({_run.RunId})", $"Delete this run ({_run.RunId})")</div>
+                                    <div class="sain-menu-it" style="color:var(--red);" @onclick="@(() => { _menu = null; DeleteRun(); })">@T($"이 실행 삭제 ({_run.RunId})", $"Delete this run ({_run.RunId})")</div>
                                 }
-                                <div class="sain-menu-it" style="color:#f87171;" @onclick="@(() => { _menu = null; _showBulk = true; })">@T("기록 일괄 삭제…", "Bulk delete…")</div>
+                                <div class="sain-menu-it" style="color:var(--red);" @onclick="@(() => { _menu = null; _showBulk = true; })">@T("기록 일괄 삭제…", "Bulk delete…")</div>
                             </div>
                         }
                     </div>
-                </MudStack>
-            </MudStack>
-        </MudPaper>
+</Actions>
+<ChildContent>
 
         @if (_showBulk)
         {
-            <MudPaper Elevation="0" Class="spt-panel pa-4 mb-4">
+            <MudPaper Elevation="0" Class="sx-card mb-4">
                 <MudText Typo="Typo.subtitle1" Class="spt-title mb-2">@T("기록 일괄 삭제", "Bulk delete")</MudText>
                 <MudCheckBox T="bool" @bind-Value="_delServer" Label="@T($"서버 시뮬 기록 전부 (실행 {_runs.Count}개 + 요약 md)", $"All server sim records ({_runs.Count} runs + summaries)")" />
                 <MudCheckBox T="bool" @bind-Value="_delPc" Label="@T("PC의 시뮬 기록 파일 (BepInEx/config/SAIN-zzap/SimLab/*.jsonl)", "Sim files on this PC (BepInEx/config/SAIN-zzap/SimLab/*.jsonl)")" />
@@ -104,7 +90,7 @@
         {
             @if (_summary != null)
             {
-                <MudPaper Elevation="0" Class="spt-panel pa-4 mb-4">
+                <MudPaper Elevation="0" Class="sx-card mb-4">
                     <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
                         <MudText Typo="Typo.subtitle1" Class="spt-title">@T("Claude용 요약", "Summary for Claude")</MudText>
                         <MudStack Row Spacing="2">
@@ -134,7 +120,7 @@
                 int done = _run.Maps.Count(x => x.Status == "done");
                 int running = _run.Maps.Count(x => x.Status == "running");
                 var m = SelectedMap();
-            <MudPaper Elevation="0" Class="spt-panel pa-4 mb-4">
+            <MudPaper Elevation="0" Class="sx-card mb-4">
                 <div class="sain-kpis">
                     <div class="sain-kpi"><div class="sain-kpi-l">@T("맵", "Maps")</div><div class="sain-kpi-v">@_run.Maps.Count</div><div class="sain-kpi-s">@T($"끝남 {done} · 진행 중 {running}", $"done {done} · running {running}")</div></div>
                     <div class="sain-kpi"><div class="sain-kpi-l">@T("진행 시간", "Played")</div><div class="sain-kpi-v">@played.ToString("0")<small>/@planned.ToString("0")@T("분", " min")</small></div><div class="sain-kpi-s">@(string.IsNullOrEmpty(_run.Preset) ? T("직접 설정", "manual settings") : _run.Preset)</div></div>
@@ -147,7 +133,7 @@
             </MudPaper>
 
             <div class="sain-split">
-                <MudPaper Elevation="0" Class="spt-panel pa-4">
+                <MudPaper Elevation="0" Class="sx-card">
                     <MudText Typo="Typo.subtitle1" Class="spt-title mb-1">@T("맵별 한눈에", "Maps at a glance")</MudText>
                     <MudText Typo="Typo.caption" Class="spt-muted d-block mb-2">@T("줄을 누르면 오른쪽에 자세히 나옵니다.", "Click a row for its details on the right.")</MudText>
                     <div class="sain-table-wrap">
@@ -182,7 +168,7 @@
                 {
                     var b = m.Last;
                     var mapFindings = findings[m];
-                    <MudPaper Elevation="0" Class="spt-panel pa-4">
+                    <MudPaper Elevation="0" Class="sx-card">
                         <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap">
                             <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
                                 <MudText Typo="Typo.h6" Class="spt-title">@(m.Index + 1). @SimLabDefaults.DisplayName(m.Map) — @ScenarioOf(m)</MudText>
@@ -484,8 +470,8 @@
                 }
             </div>
         }
-    </MudContainer>
-</div>
+</ChildContent>
+</SainShell>
 
 @code {
     private List<SimRunRecord> _runs = [];

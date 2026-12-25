@@ -1,15 +1,14 @@
 @namespace SAINServerMod.Web.Components
 @using SAIN.Preset.Shared.GearStealthValues
 
-<div class="sain-editor-body">
-    <aside class="spt-panel pa-3" style="min-width:190px">
-        <MudText Typo="Typo.overline">@T("장비 종류", "Equipment")</MudText>
+<div class="sx-split">
+    <nav class="sx-index" aria-label="@T("장비 종류", "Equipment")">
         @foreach (var type in Bundle.GearStealthValues.Keys)
         {
-            <MudButton FullWidth="true" Variant="@(type == _type ? Variant.Filled : Variant.Text)" Color="Color.Primary" OnClick="() => Select(type)">@Value(type) (@Bundle.GearStealthValues[type].Count)</MudButton>
+            <button type="button" class="@(type == _type ? "on" : null)" @onclick="() => Select(type)"><span>@Value(type)</span><small>@Bundle.GearStealthValues[type].Count</small></button>
         }
-    </aside>
-    <div class="flex-grow-1" style="min-width:0">
+    </nav>
+    <div class="sx-pane"><section class="sx-card">
         <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@T("높을수록 먼 거리에서 눈에 덜 띕니다. 1배는 기본값입니다. 30m 이내에는 미적용, 30~60m에서 점차 적용됩니다. 소음 설정은 아닙니다.", "Higher makes gear harder to see at range. 1 is neutral. Fades in from 30–60m; no effect under 30m. Does not change sound.")</MudAlert>
         <PresetReferencePicker Names="References.Select(r=>r.Name)" Value="@_reference" ValueChanged="SelectReference" />
         <MudTextField T="string" @bind-Value="_query" Immediate="true" Placeholder="@T("장비 이름 / ID 검색", "Search name / ID")" Variant="Variant.Outlined" Margin="Margin.Dense" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" />
@@ -35,7 +34,7 @@
             </div>
         }
         @if (!Visible.Any()) { <MudText Class="spt-muted">@T("검색 결과가 없습니다.", "No matching equipment.")</MudText> }
-    </div>
+    </section></div>
 </div>
 @code {
     [Parameter, EditorRequired] public SAINPresetBundle Bundle { get; set; } = default!;

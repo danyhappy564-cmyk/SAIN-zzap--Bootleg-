@@ -80,7 +80,14 @@
                 {
                     <div class="sain-bot-copy-head">
                         <h3 class="sain-bot-section">@SectionName(section.Name)</h3>
-                        <MudButton Size="Size.Small" OnClick="() => SelectCopySection(section)">@T("전부 선택", "Select all")</MudButton>
+                        @if (section.Bots.Any(b => CanEdit(b.Type)))
+                        {
+                            <MudButton Size="Size.Small" OnClick="() => SelectCopySection(section)">@T("전부 선택", "Select all")</MudButton>
+                        }
+                        else
+                        {
+                            <small class="spt-muted">@T("SAIN을 쓰지 않아 복사할 수 없습니다", "Not on SAIN, so nothing to copy to")</small>
+                        }
                     </div>
                     @foreach (var bot in section.Bots)
                     {
@@ -140,7 +147,7 @@
             </MudAlert>
             }
             <fieldset disabled="@(!EditableViews().Any())" style="border:0;padding:0;min-width:0" class="@(_selectedView.Ai.UsesVanilla ? "sain-bot-dim" : null)">
-            <div class="sain-step-heading"><span class="sain-step">01</span><strong>@T("난이도 고르기", "Choose Level")</strong><small>@T("고르면 아래 값이 해당 단계로 바뀝니다", "Sets the values below to this Level")</small></div>
+            <div class="sain-step-heading"><strong>@T("난이도 고르기", "Choose Level")</strong><small>@T("고르면 아래 값이 해당 단계로 바뀝니다", "Sets the values below to this Level")</small></div>
             <div class="sain-bot-levels">
                 @foreach (var level in Levels)
                 {
@@ -180,12 +187,12 @@
             {
             @if (_tab == "personality")
             {
-                <div class="sain-step-heading"><span class="sain-step">P</span><strong>@T("성격 — 이 봇 종류에 정해 주기", "Personality — fix it for these bot types")</strong><small>@T("지정 안 함 = 성격 확률대로 섞음", "Unassigned = mixed by the personality chances")</small></div>
+                <div class="sain-step-heading"><strong>@T("성격 — 이 봇 종류에 정해 주기", "Personality — fix it for these bot types")</strong><small>@T("지정 안 함 = 성격 확률대로 섞음", "Unassigned = mixed by the personality chances")</small></div>
                 <p class="sain-bot-help">@T("성격마다 하는 행동(누가 다이아몬드 스텝·돌격을 하는지 등)은 '성격' 탭에서 바꿉니다. 난이도 4칸 모두에 적용됩니다.", "What each personality does (who diamond-steps, pushes...) is on the Personalities tab. Applies to all four difficulty slots.")</p>
             }
             else
             {
-                <div class="sain-step-heading"><span class="sain-step">02</span><strong>@T("손잡이로 세부 조절", "Fine-tune with knobs")</strong><small><i class="sain-ref-line"></i> @T("zzap 원본", "zzap original")　<span class="sain-blue">@T("오른쪽일수록 강하게 →", "Stronger to the right →")</span></small></div>
+                <div class="sain-step-heading"><strong>@T("손잡이로 세부 조절", "Fine-tune with knobs")</strong><small><i class="sain-ref-line"></i> @T("zzap 원본", "zzap original")　<span class="sain-blue">@T("오른쪽일수록 강하게 →", "Stronger to the right →")</span></small></div>
             }
 
             @if (_settings == null)
@@ -269,7 +276,7 @@
             }
             else
             {
-                <div class="sain-step-heading"><span class="sain-step">03</span><strong>@T($"고급 · 숫자로 직접 설정 {_advancedRows.Count}개", $"Advanced · exact numbers {_advancedRows.Count}")</strong> <span class="sain-new">NEW @_advancedRows.Count(r=>r.Editor.Meta.New)</span></div>
+                <div class="sain-step-heading"><strong>@T($"고급 · 숫자로 직접 설정 {_advancedRows.Count}개", $"Advanced · exact numbers {_advancedRows.Count}")</strong> <span class="sain-new">NEW @_advancedRows.Count(r=>r.Editor.Meta.New)</span></div>
                 <div class="sain-advanced-body">
                 <div class="sain-refbar sain-bot-scope">
                     <span class="sain-refbar-label">@T("묶음", "Group")</span>
@@ -359,7 +366,10 @@
     [Parameter] public IReadOnlyList<(string Name, SAINPresetBundle Bundle)> References { get; set; } = Array.Empty<(string, SAINPresetBundle)>();
     [Parameter] public EventCallback OnChanged { get; set; }
 
-    private sealed record BotOption(ESainWildSpawnType Type, string Name, string Section);
+    private sealed record BotOption(ESainWildSpawnType Type, string English, string Section)
+    {
+        public string Name => SAIN.Editor.BotNames.Show(Type.ToString(), English, Korean);
+    }
     private sealed record BotSection(string Name, List<BotOption> Bots);
     private sealed record SpawnSummary(Dictionary<ESainBotDifficulty, int> Totals, string Detail);
     // zzap (2026-10-23): cache sources, badges and computed knob references outside the render path.
@@ -410,7 +420,8 @@
     private (float Sight, float Spotting, float Scatter, float Hearing, float Accuracy, float Recoil, bool Cqb)? _globalKey;
     private SAINPresetBundle? _defaultBundle;
     private bool _lastKorean;
-    private ESainWildSpawnType _botType;
+    // The enum's first value is the scav sniper, which never uses SAIN: open on a PMC so the first screen can be edited.
+    private ESainWildSpawnType _botType = ESainWildSpawnType.pmcUSEC;
     private ESainBotDifficulty? _scope;
     private ESainBotDifficulty _shown;
     private ESainBotDifficulty _advancedShown;
@@ -507,7 +518,7 @@
     }
     private bool _copying;
     private int _advancedChanged;
-    private string BotName => _group?.Name ?? _botType.ToString();
+    private string BotName => SAIN.Editor.BotNames.Show(_botType.ToString(), _group?.Name ?? _botType.ToString(), Korean);
 
     // zzap (2026-10-23): slot scope belongs only to the advanced editor; knobs always affect all slots.
     private string ScopeLine
@@ -571,7 +582,7 @@
                 .Select(kv => new BotOption(kv.Key, kv.Value.Name ?? kv.Key.ToString(),
                     sectionByType.TryGetValue(kv.Key, out var section) ? section : "Other"))
                 .OrderBy(b => sectionOrder.TryGetValue(b.Section, out int i) ? i : int.MaxValue)
-                .ThenBy(b => botOrder.TryGetValue(b.Type, out int i) ? i : int.MaxValue).ThenBy(b => b.Name).ToList();
+                .ThenBy(b => botOrder.TryGetValue(b.Type, out int i) ? i : int.MaxValue).ThenBy(b => b.English).ToList();
             if (_allBots.All(b => b.Type != _botType))
             {
                 _botType = _allBots.FirstOrDefault()?.Type ?? default;
@@ -581,6 +592,7 @@
             if(_selection.Count==0) _editingSelection=false;
             CancelCopy();
             _collapsedSections.UnionWith(_allBots.Select(b=>b.Section));
+            _collapsedSections.Remove(_allBots.FirstOrDefault(b => b.Type == _botType)?.Section ?? "");
         }
         if (bundleChanged || languageChanged)
         {
@@ -703,8 +715,7 @@
     {
         _query = query ?? string.Empty;
         string term = _query.Trim();
-        _visibleSections = _allBots.Where(b => b.Name.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || b.Type.ToString().Contains(term, StringComparison.OrdinalIgnoreCase))
+        _visibleSections = _allBots.Where(b => SAIN.Editor.BotNames.Matches(b.Type.ToString(), b.English, term))
             .GroupBy(b => b.Section).Select(g => new BotSection(g.Key, g.ToList())).ToList();
     }
 

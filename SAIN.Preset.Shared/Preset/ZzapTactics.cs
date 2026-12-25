@@ -60,6 +60,12 @@ public static class ZzapTactics
         _ => TabAll,
     };
 
+    // Switches whose settings are on the global page (they came with the original mod or COMET, or are about sound).
+    private static readonly string[] _onGlobal = { "withdraw", "calmshot", "scenelight" };
+
+    /// <summary>The page whose "at a glance" list shows this switch (SettingsMenu.PageTactics / PageGlobal).</summary>
+    public static string PageOf(ZzapTactic tactic) => tactic.Group == GroupSound || Array.IndexOf(_onGlobal, tactic.Id) >= 0 ? SettingsMenu.PageGlobal : SettingsMenu.PageTactics;
+
     public static readonly ZzapTactic[] All =
     {
         new()

@@ -1,0 +1,99 @@
+@namespace SAINServerMod.Web.Components
+@using SAIN.Preset.Shared.GlobalSettings
+
+@* One page of the global settings (SettingsMenu): headings on the left, the rows of the chosen heading on the right.
+   With Search it lists matches from every page under their heading instead. *@
+@if (Search != null)
+{
+    var hits = Rows(SettingsMenu.Groups.Where(g => ShowDeveloper || g.Page != SettingsMenu.PageDeveloper)).Where(r => SettingsFilteredEditor.Matches(r, Search)).ToList();
+    if (hits.Count == 0)
+    {
+        <div class="sx-empty">
+            <b>@T($"'{Search}'에 맞는 설정이 없습니다.", $"No setting matches '{Search}'.")</b>
+            <p>@T("짧은 낱말로 다시 찾아 보세요. 예: 조준, 수류탄, 발소리. 봇 이름은 '봇별 설정'에서 찾습니다.", "Try one short word, for example aim, grenade or footstep. Bot names are searched on the Per bot page.")</p>
+        </div>
+    }
+    else
+    {
+        <p class="sx-note">@T($"{hits.Count}개 찾음", $"{hits.Count} found")</p>
+        @foreach (var found in hits.GroupBy(r => SettingsMenu.Find(r.Path)!))
+        {
+            <section class="sx-card">
+                <header><h2>@found.Key.Name(Korean)</h2><a href="@(SainShell.Link(found.Key.Page) + "&group=" + found.Key.Id)">@PageName(found.Key.Page) ›</a></header>
+                <SettingsFilteredEditor Items="found.ToList()" ReferenceLabel="@ReferenceLabel" OnChanged="OnChanged" />
+            </section>
+        }
+    }
+}
+else
+{
+    var groups = SettingsMenu.OnPage(Page).ToList();
+    bool overview = Page == SettingsMenu.PageTactics;
+    var active = groups.FirstOrDefault(g => g.Id == Group) ?? (overview ? null : groups.First());
+    <div class="sx-split">
+        <nav class="sx-index" aria-label="@T("묶음", "Sections")">
+            @if (overview)
+            {
+                <a class="@(active == null ? "on" : null)" href="@SainShell.Link(Page)"><span>@T("한눈에 켜고 끄기", "At a glance")</span></a>
+            }
+            @foreach (var g in groups)
+            {
+                var rows = Rows(new[] { g });
+                int changed = rows.Count(r => r.Changed);
+                <a class="@(g == active ? "on" : null)" href="@(SainShell.Link(Page) + "&group=" + g.Id)">
+                    <span>@g.Name(Korean)</span>
+                    @if (changed > 0) { <i title="@T($"기준과 다른 값 {changed}개", $"{changed} differ from the reference")">@changed</i> }
+                </a>
+            }
+        </nav>
+        <div class="sx-pane">
+            @if (active == null)
+            {
+                <ZzapOverview Target="Target" Reference="Baseline" OnChanged="OnChanged" />
+            }
+            else
+            {
+                var rows = Rows(new[] { active });
+                bool locked = active.Id == "advmove" && !ClientMods.AdvancedMovementInstalled;
+                <section class="sx-card" @key="active.Id">
+                    <header><div><h2>@active.Name(Korean)</h2><p>@active.Hint(Korean)</p></div></header>
+                    @if (locked)
+                    {
+                        <p class="sx-warn">@T("Advanced Movement가 설치되어 있지 않아 잠겨 있습니다. 설치하면 바로 바꿀 수 있고, 저장된 값은 그대로 남습니다.", "Locked because Advanced Movement isn't installed. Install it to edit these; saved values are kept.")</p>
+                    }
+                    <fieldset disabled="@locked" class="@(locked ? "sx-locked" : null)">
+                        <SettingsFilteredEditor Items="rows" ReferenceLabel="@ReferenceLabel" OnChanged="OnChanged" FoldAdvanced="true" HideHeading="true" />
+                    </fieldset>
+                </section>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public GlobalSettingsClass Target { get; set; } = default!;
+    [Parameter] public GlobalSettingsClass? Baseline { get; set; }
+    [Parameter] public string ReferenceLabel { get; set; } = "zzap";
+    [Parameter] public string Page { get; set; } = SettingsMenu.PageGlobal;
+    [Parameter] public string? Group { get; set; }
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public bool ShowDeveloper { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private List<SettingsObjectField> _all = new();
+
+    protected override void OnParametersSet() => _all = SettingsFieldStatus.Rows(Target, Baseline).ToList();
+
+    private List<SettingsObjectField> Rows(IEnumerable<SettingsGroup> groups)
+    {
+        var wanted = groups.ToHashSet();
+        return _all.Where(r => wanted.Contains(SettingsMenu.Find(r.Path)!)).ToList();
+    }
+
+    private static string PageName(string page) => page switch
+    {
+        SettingsMenu.PageTactics => T("전술 (ZZAP)", "Tactics (ZZAP)"),
+        SettingsMenu.PageDeveloper => T("시험·기록 설정", "Tests and logs"),
+        _ => T("전역 설정", "Global settings"),
+    };
+}

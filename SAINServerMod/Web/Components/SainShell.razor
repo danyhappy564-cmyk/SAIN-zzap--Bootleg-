@@ -1,0 +1,165 @@
+@namespace SAINServerMod.Web.Components
+@inject SainServerConfigService ServerConfig
+@inject NavigationManager Nav
+
+@* The frame of every SAIN page: top bar (preset, find, language), menu on the left, save bar, page heading. *@
+<div class="sx @(_menuOpen ? "sx-menu-open" : null)" lang="@(Korean ? "ko" : "en")">
+    <header class="sx-bar">
+        <button type="button" class="sx-burger" aria-label="@T("메뉴", "Menu")" aria-expanded="@(_menuOpen ? "true" : "false")" @onclick="() => _menuOpen = !_menuOpen"><MudIcon Icon="@Icons.Material.Filled.Menu" /></button>
+        <a class="sx-brand" href="@Link("quick")">
+            <svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="8" /><path d="M8 11.5h18M8 17h18M8 22.5h18" /><circle cx="20.5" cy="11.5" r="2.5" /><circle cx="13" cy="17" r="2.5" /><circle cx="18.5" cy="22.5" r="2.5" /></svg>
+            <span><b>SAIN</b><small>@SAIN.Preset.Shared.SAINVersionInfo.ZzapRelease</small></span>
+        </a>
+        @Picker
+        <label class="sx-find">
+            <MudIcon Icon="@Icons.Material.Outlined.Search" Size="Size.Small" />
+            <input type="search" value="@_find" @oninput="OnFindInput" placeholder="@T("설정 찾기", "Find a setting")" aria-label="@T("모든 설정에서 찾기", "Find in all settings")" />
+        </label>
+        <div class="sx-seg sx-lang" role="group" aria-label="@T("언어", "Language")">
+            <button type="button" class="@(Korean ? "on" : null)" aria-pressed="@(Korean ? "true" : "false")" @onclick="() => SetLanguage(true)">한국어</button>
+            <button type="button" class="@(Korean ? null : "on")" aria-pressed="@(Korean ? "false" : "true")" @onclick="() => SetLanguage(false)">English</button>
+        </div>
+    </header>
+
+    <nav class="sx-drawer" aria-label="@T("SAIN 메뉴", "SAIN menu")" @onclick="() => _menuOpen = false">
+        @foreach (var group in Menu())
+        {
+            <h2>@group.Title</h2>
+            @foreach (var item in group.Items)
+            {
+                <a class="sx-nav @(item.Id == Current ? "on" : null)" href="@item.Href" aria-current="@(item.Id == Current ? "page" : null)">
+                    <MudIcon Icon="@item.Icon" Size="Size.Small" /><span>@item.Name</span>
+                    @if (item.Id == "changes" && Changed > 0)
+                    {
+                        <i>@Changed</i>
+                    }
+                </a>
+            }
+        }
+        <a class="sx-nav sx-back" href="/"><MudIcon Icon="@Icons.Material.Outlined.ArrowBack" Size="Size.Small" /><span>@T("SPT 관리 화면으로", "Back to SPT admin")</span></a>
+    </nav>
+    @if (_menuOpen)
+    {
+        <button type="button" class="sx-scrim" aria-label="@T("메뉴 닫기", "Close the menu")" @onclick="() => _menuOpen = false"></button>
+    }
+
+    <main class="sx-main">
+        @SaveBar
+        <div class="sx-head">
+            <div>
+                <h1 tabindex="-1">@Title</h1>
+                @if (!string.IsNullOrEmpty(Lead))
+                {
+                    <p>@Lead</p>
+                }
+            </div>
+            @if (Actions != null)
+            {
+                <div class="sx-actions">@Actions</div>
+            }
+        </div>
+        @* A new key after a language switch redraws every component in the new language without losing unsaved edits. *@
+        <div @key="Korean">@ChildContent</div>
+    </main>
+</div>
+
+@code {
+    /// <summary>The menu entry to mark: a page of the preset editor ("quick", "bots", ...) or "server" / "updates" / "sim" / "analysis".</summary>
+    [Parameter] public string Current { get; set; } = string.Empty;
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Lead { get; set; }
+    [Parameter] public int Changed { get; set; }
+    [Parameter] public string? Find { get; set; }
+    /// <summary>Bind it (even to nothing) so the page redraws its own title after a language switch.</summary>
+    [Parameter] public EventCallback OnLanguage { get; set; }
+    [Parameter] public RenderFragment? Picker { get; set; }
+    [Parameter] public RenderFragment? SaveBar { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private sealed record Item(string Id, string Name, string Icon, string Href);
+
+    private bool _menuOpen;
+    private string? _find;
+    private string _beforeFind = "quick";
+    private CancellationTokenSource? _findDelay;
+
+    public static string Link(string page) => "/sain/presets?page=" + page;
+
+    private static Item P(string id, string ko, string en, string icon) => new(id, T(ko, en), icon, Link(id));
+
+    private IEnumerable<(string Title, Item[] Items)> Menu()
+    {
+        yield return (T("봇 설정", "Bot settings"), new[]
+        {
+            P("quick", "빠른 설정", "Quick settings", Icons.Material.Outlined.Speed),
+            P("bots", "봇별 설정", "Per bot", Icons.Material.Outlined.SmartToy),
+            P("tactics", "전술 (ZZAP)", "Tactics (ZZAP)", Icons.Material.Outlined.Bolt),
+            P("global", "전역 설정", "Global settings", Icons.Material.Outlined.Public),
+            P("personality", "성격", "Personalities", Icons.Material.Outlined.Psychology),
+            P("gear", "장비 은밀성", "Gear stealth", Icons.Material.Outlined.Shield),
+        });
+        yield return (T("프리셋", "Presets"), new[]
+        {
+            P("presets", "프리셋 관리", "Manage presets", Icons.Material.Outlined.Inventory2),
+            P("compare", "프리셋 비교", "Compare presets", Icons.Material.Outlined.CompareArrows),
+            P("changes", "바꾼 값", "Changed values", Icons.Material.Outlined.Difference),
+        });
+        yield return (T("서버", "Server"), new[]
+        {
+            new Item("server", T("서버 설정", "Server settings"), Icons.Material.Outlined.AdminPanelSettings, "/sain/server-settings"),
+            new Item("updates", T("업데이트", "Updates"), Icons.Material.Outlined.SystemUpdateAlt, "/sain/updates"),
+        });
+        if (ServerConfig.Config.ShowDeveloperMenu || Current is "developer" or "sim" or "analysis")
+        {
+            yield return (T("개발자", "Developer"), new[]
+            {
+                P("developer", "시험·기록 설정", "Tests and logs", Icons.Material.Outlined.BugReport),
+                new Item("sim", T("시뮬레이션", "Simulation"), Icons.Material.Outlined.Science, "/sain/sim"),
+                new Item("analysis", T("시뮬 분석", "Simulation analysis"), Icons.Material.Outlined.Analytics, "/sain/sim/analysis"),
+            });
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Current == "find")
+        {
+            _find ??= Find;
+            return;
+        }
+        _beforeFind = Current is "server" or "updates" or "sim" or "analysis" or "" ? "quick" : Current;
+        if (_findDelay == null)
+        {
+            _find = null;
+        }
+    }
+
+    private async Task OnFindInput(ChangeEventArgs e)
+    {
+        _find = e.Value?.ToString() ?? string.Empty;
+        _findDelay?.Cancel();
+        var delay = _findDelay = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(220, delay.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+        _findDelay = null;
+        string text = _find.Trim();
+        Nav.NavigateTo(text.Length == 0 ? Link(_beforeFind) : Link("find") + "&q=" + Uri.EscapeDataString(text), replace: Current == "find");
+    }
+
+    private async Task SetLanguage(bool korean)
+    {
+        if (Korean == korean)
+        {
+            return;
+        }
+        await ServerConfig.SetWebKoreanAsync(korean);
+        await OnLanguage.InvokeAsync();
+    }
+}

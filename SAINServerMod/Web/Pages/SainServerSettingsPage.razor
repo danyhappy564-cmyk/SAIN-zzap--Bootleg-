@@ -1,7 +1,7 @@
 @page "/sain/server-settings"
 @attribute [Authorize(Policy = "Administrator")]
 @implements IDisposable
-@layout BaseMudBlazorLayout
+@layout SAINServerMod.Web.Layout.SainLayout
 @using SAIN.Preset.Shared.Models.WS
 @using SAINServerMod.Ws
 @using SPTarkov.Server.Core.Servers
@@ -18,28 +18,18 @@
     <link rel="stylesheet" href="@SainAssets.CssUrl" />
 </HeadContent>
 
-<div class="spt-page">
-    <MudContainer MaxWidth="MaxWidth.False" Class="sain-container pa-4">
-        <SainNav Current="settings" />
-        <MudPaper Elevation="0" Class="spt-panel sain-hero pa-4 mb-4">
-            <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Spacing="3">
-                <MudStack Row AlignItems="AlignItems.Center" Spacing="3">
-                    <div class="sain-hero-icon">
-                        <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings" Color="Color.Warning" Size="Size.Large" />
-                    </div>
-                    <div>
-                        <MudText Typo="Typo.h5" Class="spt-title">@T("서버 설정", "Server Settings")</MudText>
-                        <MudText Typo="Typo.caption" Class="spt-muted">@T("SAIN 프리셋과 게임 안 편집 권한 관리.", "Admin controls for SAIN presets and in-game editing.")</MudText>
-                    </div>
-                </MudStack>
+<SainShell Current="server" Title="@T("서버 설정", "Server settings")" Lead="@(T("모든 플레이어에게 적용되는 SAIN 설정입니다.", "SAIN settings for every player on this server."))" OnLanguage="() => { }">
+<Actions>
                 <MudButton Variant="Variant.Filled" Color="Color.Warning" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync">@T("저장", "Save")</MudButton>
-            </MudStack>
-        </MudPaper>
+</Actions>
+<ChildContent>
 
         <div class="sain-settings-grid">
-            <MudPaper Elevation="0" Class="spt-panel pa-4">
+            <MudPaper Elevation="0" Class="sx-card">
                 <MudText Typo="Typo.subtitle1" Class="spt-title mb-1">@T("프리셋", "Presets")</MudText>
                 <MudStack Spacing="3">
+                    @if (_presets.Any(p => !p.IsCustom))
+                    {
                     <div>
                         <MudText Typo="Typo.overline" Class="spt-muted mb-1">@T("쓸 수 있는 기본 프리셋", "Available default presets")</MudText>
                         <MudText Typo="Typo.caption" Class="spt-muted d-block mb-2">@T("끄면 게임 안 목록에서 그 기본 프리셋이 숨겨집니다.", "Turn individual defaults off to hide them from players in-game.")</MudText>
@@ -67,6 +57,7 @@
                         </div>
                     </div>
                     <MudDivider />
+                    }
                     <div>
                         <MudSelect T="string" Value="ForcedValue" ValueChanged="OnForcedChanged" Label="@T("모든 플레이어에게 프리셋 강제", "Force a preset for all players")"
                                    Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" Style="max-width:360px;">
@@ -83,7 +74,7 @@
                 </MudStack>
             </MudPaper>
 
-            <MudPaper Elevation="0" Class="spt-panel pa-4">
+            <MudPaper Elevation="0" Class="sx-card">
                 <MudText Typo="Typo.subtitle1" Class="spt-title mb-1">@T("게임 안 편집", "In-game editing")</MudText>
                 <MudStack Spacing="3">
                     <div>
@@ -122,9 +113,17 @@
                     </div>
                 </MudStack>
             </MudPaper>
+
+            <MudPaper Elevation="0" Class="sx-card">
+                <MudText Typo="Typo.subtitle1" Class="spt-title mb-1">@T("이 관리 페이지", "This web page")</MudText>
+                <MudSwitch T="bool" @bind-Value="ServerConfig.Config.ShowDeveloperMenu" Color="Color.Primary" Label="@T("개발자 메뉴 보기", "Show the developer menu")" />
+                <MudText Typo="Typo.caption" Class="spt-muted">
+                    @T("시뮬레이션, 시험 스위치, 기록 설정이 왼쪽 메뉴에 나옵니다. 플레이만 한다면 켤 필요가 없습니다.", "Adds simulation, test switches and log settings to the menu. Not needed for playing.")
+                </MudText>
+            </MudPaper>
         </div>
-    </MudContainer>
-</div>
+</ChildContent>
+</SainShell>
 
 @code {
     private const string NoneOption = "\0none";

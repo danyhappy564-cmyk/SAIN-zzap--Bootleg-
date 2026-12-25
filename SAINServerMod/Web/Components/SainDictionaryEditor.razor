@@ -3,7 +3,7 @@
 
 @if (_dict == null || _dict.Count == 0)
 {
-    <MudText Typo="Typo.caption" Class="spt-muted">No entries.</MudText>
+    <MudText Typo="Typo.caption" Class="spt-muted">@T("아직 항목이 없습니다.", "No entries yet.")</MudText>
 }
 else if (_radioMode)
 {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using SAIN.Preset.Shared.BotSettings.SAINSettings;
 using SAIN.Preset.Shared.GlobalSettings;
+using SAIN.Preset.Shared.GlobalSettings.Categories.General;
 
 namespace SAIN.Preset.Shared.Preset;
 
@@ -152,7 +153,7 @@ public static class QuickSettings
         "pmcUSEC", "pmcBEAR", "exUsec", "pmcBot", "arenaFighter", "arenaFighterEvent",
     };
 
-    public static readonly string[] Groups = { "aim", "sense", "tactics", "log" };
+    public static readonly string[] Groups = { "aim", "sense", "behavior" };
 
     /// <summary>The bundled zzap presets in difficulty order (same list as PresetHandler's ordering and tools/presets/make_variants.py).</summary>
     public static readonly ZzapPresetCard[] ZzapPresets =
@@ -162,6 +163,9 @@ public static class QuickSettings
         new() { Name = "zzap", Level = 3, TagKo = "추천", TagEn = "pick", Ko = "하드코어. 조준 0.3초 · 시야 2배 · 반동 거의 없음 · 전술 전부", En = "Hardcore. Aim 0.3 s · sight 2x · almost no recoil · every tactic" },
         new() { Name = "zzap TEST [시뮬 전용]", Level = 3, TagKo = "시뮬 전용", TagEn = "sim only", Ko = "봇끼리 시뮬레이션용. 실제 플레이엔 쓰지 마세요", En = "For bot-vs-bot simulation. Not for real raids" },
     };
+
+    /// <summary>The preset for bot-vs-bot simulation. Lists leave it out unless the developer menu is on or it is the one in use.</summary>
+    public const string SimPreset = "zzap TEST [시뮬 전용]";
 
     public static ZzapPresetCard FindZzap(string name) => ZzapPresets.FirstOrDefault(z => z.Name == name);
 
@@ -235,10 +239,9 @@ public static class QuickSettings
     {
         return group switch
         {
-            "aim" => korean ? "사격 · 조준" : "Shooting · aim",
-            "sense" => korean ? "시야 · 청각" : "Sight · hearing",
-            "tactics" => korean ? "zzap 전술 빈도" : "zzap tactic frequency",
-            "log" => korean ? "기록 · 제보용" : "Logs · for bug reports",
+            "aim" => korean ? "조준과 사격" : "Aiming and shooting",
+            "sense" => korean ? "보고 듣기" : "Sight and hearing",
+            "behavior" => korean ? "행동" : "Behaviour",
             _ => group,
         };
     }
@@ -359,27 +362,75 @@ public static class QuickSettings
             : (k ? $"시야에 들어온 적을 SAIN 기본보다 {Pct(v - 1f)}% 빨리 알아챔 (zzap = SAIN 기본)" : $"notices a visible enemy {Pct(v - 1f)}% sooner than SAIN default (zzap = SAIN default)");
     }
 
+    // Chances the "tactic use" slider scales, each with zzap's own value (the code default) as 100%.
+    private static readonly (Func<GeneralSettings, float> Get, Action<GeneralSettings, float> Set)[] _tacticChances =
+    {
+        (g => g.DoorTactics.DoorModRamChance, (g, x) => g.DoorTactics.DoorModRamChance = x),
+        (g => g.CloseCombat.CornerJiggleChance, (g, x) => g.CloseCombat.CornerJiggleChance = x),
+        (g => g.CloseCombat.LeanSpamChance, (g, x) => g.CloseCombat.LeanSpamChance = x),
+        (g => g.CloseCombat.CornerChasePrefireChance, (g, x) => g.CloseCombat.CornerChasePrefireChance = x),
+        (g => g.SquadCombat.ManeuverChance, (g, x) => g.SquadCombat.ManeuverChance = x),
+        (g => g.Reposition.RelocateChance, (g, x) => g.Reposition.RelocateChance = x),
+        (g => g.Reposition.BaitPeekChance, (g, x) => g.Reposition.BaitPeekChance = x),
+        (g => g.Reposition.FakeReloadChance, (g, x) => g.Reposition.FakeReloadChance = x),
+    };
+
+    private static void SetTacticUse(QuickPresetView v, float percent)
+    {
+        var defaults = new GeneralSettings();
+        float factor = Math.Clamp(percent, 0f, 150f) / 100f;
+        v.Global.General.DoorTactics.ChanceMultiplier = factor;
+        foreach (var chance in _tacticChances)
+        {
+            chance.Set(v.Global.General, (float)Math.Round(Math.Min(chance.Get(defaults) * factor, 100f)));
+        }
+    }
+
+    // Shown for PMCs like aim time and fire rate. An average over every type said 36% for a preset whose PMCs use 5%, because the types a
+    // preset has no values for are filled in from the SAIN difficulty it is based on (66% for the hardest one).
+    private static float HeadAim(QuickPresetView v)
+    {
+        return FirstPmc(v, s => s.Aiming.AimForHead ? s.Aiming.AimForHeadChance : 0f, 0f);
+    }
+
+    private static void SetHeadAim(QuickPresetView v, float percent)
+    {
+        var all = Settings(v, false).ToList();
+        bool nobody = all.All(s => !s.Aiming.AimForHead);
+        foreach (var s in all)
+        {
+            if (nobody && percent > 0f)
+            {
+                s.Aiming.AimForHead = true;
+            }
+            if (s.Aiming.AimForHead)
+            {
+                s.Aiming.AimForHeadChance = percent;
+            }
+        }
+    }
+
     public static readonly QuickSetting[] All =
     {
-        new()
-        {
-            Id = "recoil", Group = "aim", Kind = QuickKind.Number, Min = 0.01f, Max = 3f, Step = 0.05f,
-            ZzapValue = 0.1f, HigherIsStronger = false, Describe = Recoil,
-            Change = (v, r, k) => r <= 0.0001f ? Num(v) : (k ? $"반동 {Num(v / r)}배" : $"{Num(v / r)}x the recoil"),
-            NameKo = "반동 크기", NameEn = "Recoil",
-            HelpKo = "전역 반동 배율. 클수록 봇 총이 많이 튐 (zzap 0.1, 쉬움 3.0)", HelpEn = "Global recoil multiplier. Higher = bots' guns kick more (zzap 0.1, easy 3.0)",
-            Get = v => v.Global.Shoot.BOT_RECOIL_COEF, Set = (v, x) => v.Global.Shoot.BOT_RECOIL_COEF = x,
-        },
         new()
         {
             Id = "aimTime", Group = "aim", Kind = QuickKind.Number, Min = 0.1f, Max = 3f, Step = 0.05f,
             ZzapValue = 0.3f, HigherIsStronger = false, UnitKo = "초", UnitEn = " s",
             Describe = (v, k) => k ? $"적을 보고 {Num(v)}초 뒤 조준을 끝내고 쏘기 시작 (zzap 0.3초)" : $"settles its aim {Num(v)} s after seeing you, then fires (zzap 0.3 s)",
             Change = Diff("초", " s", "느림", "빠름", "slower", "faster"),
-            NameKo = "조준 시간 (PMC, 초)", NameEn = "Aim time (PMC, s)",
+            NameKo = "조준 시간 (PMC)", NameEn = "Aim time (PMC)",
             HelpKo = "PMC가 조준을 끝내는 최대 시간. 작을수록 빨리 맞힘 — 모든 PMC 종류·난이도에 같이 적용", HelpEn = "Longest time a PMC takes to settle its aim. Lower = hits sooner - written to every PMC type and difficulty",
             Get = v => FirstPmc(v, s => s.Aiming.MAX_AIM_TIME, 1f),
             Set = (v, x) => { foreach (var s in Settings(v, true)) { s.Aiming.MAX_AIM_TIME = x; } },
+        },
+        new()
+        {
+            Id = "scatter", Group = "aim", Kind = QuickKind.Number, Min = 0.1f, Max = 3f, Step = 0.05f,
+            ZzapValue = 1f, HigherIsStronger = false, Describe = Scatter,
+            Change = Ratio("더 퍼짐", "덜 퍼짐", "wider", "tighter", "퍼짐", "the spread"),
+            NameKo = "탄 퍼짐", NameEn = "Bullet scatter",
+            HelpKo = "전역 탄 퍼짐 배율. 클수록 빗나감", HelpEn = "Global scatter multiplier. Higher = more misses",
+            Get = v => v.Global.Difficulty.ScatteringCoef, Set = (v, x) => v.Global.Difficulty.ScatteringCoef = x,
         },
         new()
         {
@@ -393,12 +444,15 @@ public static class QuickSettings
         },
         new()
         {
-            Id = "scatter", Group = "aim", Kind = QuickKind.Number, Min = 0.1f, Max = 3f, Step = 0.05f,
-            ZzapValue = 1f, HigherIsStronger = false, Describe = Scatter,
-            Change = Ratio("더 퍼짐", "덜 퍼짐", "wider", "tighter", "퍼짐", "the spread"),
-            NameKo = "탄 퍼짐", NameEn = "Bullet scatter",
-            HelpKo = "전역 탄 퍼짐 배율. 클수록 빗나감", HelpEn = "Global scatter multiplier. Higher = more misses",
-            Get = v => v.Global.Difficulty.ScatteringCoef, Set = (v, x) => v.Global.Difficulty.ScatteringCoef = x,
+            Id = "headAim", Group = "aim", Kind = QuickKind.Number, Min = 0f, Max = 100f, Step = 1f,
+            ZzapValue = 5f, UnitKo = "%", UnitEn = "%",
+            Describe = (v, k) => v < 0.5f
+                ? (k ? "머리를 겨누지 않음 — 빗나간 탄이 맞을 수는 있음" : "never aims at the head - a stray shot can still hit it")
+                : (k ? $"PMC가 조준할 때 {v:0}% 확률로 머리를 겨눔 (zzap 5%)" : $"a PMC aims at the head {v:0}% of the time (zzap 5%)"),
+            Change = Diff("%p", " pts", "더", "덜", "more", "less"),
+            NameKo = "머리 노리기", NameEn = "Head aiming",
+            HelpKo = "봇이 몸 대신 머리를 겨눌 확률. 지금 값은 PMC 기준이고, 바꾸면 머리를 노리는 모든 봇에 같은 값이 들어감. SAIN을 쓰는 봇에만 적용", HelpEn = "Chance that a bot aims at the head instead of the body. The value shown is the PMCs'; changing it writes one value to every bot that aims at heads. Only bots that use SAIN",
+            Get = HeadAim, Set = SetHeadAim,
         },
         new()
         {
@@ -406,7 +460,7 @@ public static class QuickSettings
             ZzapValue = 2f, UnitKo = "배", UnitEn = "x",
             Describe = (v, k) => (k ? "보는 거리: " : "sight range: ") + VsSain(v, k) + (k ? " (zzap 2배)" : " (zzap 2x)"),
             Change = Ratio("김", "짧음", "farther", "shorter", "거리", "the range"),
-            NameKo = "시야 거리 배율", NameEn = "Sight distance",
+            NameKo = "시야 거리", NameEn = "Sight distance",
             HelpKo = "봇이 볼 수 있는 거리 (SAIN 기본 1, zzap 2)", HelpEn = "How far bots can see (SAIN default 1, zzap 2)",
             Get = v => v.Global.Difficulty.VisibleDistCoef, Set = (v, x) => v.Global.Difficulty.VisibleDistCoef = x,
         },
@@ -415,7 +469,7 @@ public static class QuickSettings
             Id = "gainSight", Group = "sense", Kind = QuickKind.Number, Min = 0.2f, Max = 2f, Step = 0.05f,
             ZzapValue = 1f, Describe = Spotting,
             Change = Ratio("빨리", "늦게", "sooner", "later", "발견 속도", "the spotting speed"),
-            NameKo = "발견 속도 배율", NameEn = "Spotting speed",
+            NameKo = "발견 속도", NameEn = "Spotting speed",
             HelpKo = "보인 적을 알아채는 속도. 작을수록 늦게 발견", HelpEn = "How fast a visible enemy is noticed. Lower = later",
             Get = v => v.Global.Difficulty.GainSightCoef, Set = (v, x) => v.Global.Difficulty.GainSightCoef = x,
         },
@@ -425,9 +479,45 @@ public static class QuickSettings
             ZzapValue = 1f,
             Describe = (v, k) => (k ? "발소리·총소리를 듣는 거리: " : "hears steps and shots at ") + VsSain(v, k) + (k ? " (zzap = SAIN 기본)" : " (zzap = SAIN default)"),
             Change = Ratio("김", "짧음", "farther", "shorter", "청각 거리", "the hearing range"),
-            NameKo = "청각 거리 배율", NameEn = "Hearing distance",
+            NameKo = "듣는 거리", NameEn = "Hearing distance",
             HelpKo = "발소리·총소리를 듣는 거리", HelpEn = "How far footsteps and shots are heard",
             Get = v => v.Global.Difficulty.HearingDistanceCoef, Set = (v, x) => v.Global.Difficulty.HearingDistanceCoef = x,
+        },
+        new()
+        {
+            Id = "tactics", Group = "behavior", Kind = QuickKind.Number, Min = 0f, Max = 150f, Step = 5f,
+            ZzapValue = 100f, UnitKo = "%", UnitEn = "%",
+            Describe = (v, k) => v < 0.5f ? (k ? "특별한 전술을 거의 안 씀" : "hardly any special tactics")
+                : v < 62f ? (k ? "가끔 씀 — 쉬움 프리셋은 50%" : "now and then - the Easy preset uses 50%")
+                : v < 90f ? (k ? "보통 — 보통 프리셋은 75%" : "a moderate amount - the Normal preset uses 75%")
+                : v <= 110f ? (k ? "자주 씀 — zzap 기본" : "often - zzap's default")
+                : (k ? "아주 자주 씀 — 기본보다 많음" : "very often - more than zzap's default"),
+            Change = Diff("%p", " pts", "더", "덜", "more", "less"),
+            NameKo = "전술 사용량", NameEn = "Tactic use",
+            HelpKo = "문 진입, 코너 피킹·미리 쏘기, 분대 우회, 자리 옮기기를 시도할 확률을 한꺼번에 조절. 100%가 zzap 기본이며, 하나씩 바꾸려면 '전술 (ZZAP)'에서", HelpEn = "One slider for the chance of door entries, corner peeks and prefire, squad flanks and changing position. 100% is zzap's default; set them one by one under Tactics (ZZAP)",
+            Get = v => v.Global.General.DoorTactics.ChanceMultiplier * 100f, Set = SetTacticUse,
+        },
+        new()
+        {
+            Id = "talk", Group = "behavior", Kind = QuickKind.Toggle,
+            ZzapValue = 1f,
+            NameKo = "봇 대사", NameEn = "Bot voices",
+            HelpKo = "봇이 말하고 소리치게 함. 끄면 모두 조용해짐", HelpEn = "Bots talk and shout. Off keeps all of them quiet",
+            Get = v => v.Global.Talk.AllBotsTalk ? 1f : 0f, Set = (v, x) => v.Global.Talk.AllBotsTalk = On(x),
+        },
+    };
+
+    /// <summary>Values left out of the quick page (they are on the full pages) but still worth a line when presets are compared.</summary>
+    public static readonly QuickSetting[] More =
+    {
+        new()
+        {
+            Id = "recoil", Group = "aim", Kind = QuickKind.Number, Min = 0.01f, Max = 3f, Step = 0.05f,
+            ZzapValue = 0.1f, HigherIsStronger = false, Describe = Recoil,
+            Change = (v, r, k) => r <= 0.0001f ? Num(v) : (k ? $"반동 {Num(v / r)}배" : $"{Num(v / r)}x the recoil"),
+            NameKo = "반동 크기", NameEn = "Recoil",
+            HelpKo = "전역 반동 배율. 클수록 봇 총이 많이 튐 (zzap 0.1, 쉬움 3.0)", HelpEn = "Global recoil multiplier. Higher = bots' guns kick more (zzap 0.1, easy 3.0)",
+            Get = v => v.Global.Shoot.BOT_RECOIL_COEF, Set = (v, x) => v.Global.Shoot.BOT_RECOIL_COEF = x,
         },
         new()
         {
@@ -444,19 +534,7 @@ public static class QuickSettings
         },
         new()
         {
-            Id = "doorMulti", Group = "tactics", Kind = QuickKind.Number, Min = 0f, Max = 2f, Step = 0.05f,
-            ZzapValue = 1f, UnitKo = "배", UnitEn = "x",
-            Describe = (v, k) => v <= 0.001f
-                ? (k ? "문 전술을 안 씀" : "no door tactics")
-                : (k ? $"문 피킹·방 진입·가두기를 zzap 기본 빈도의 {Pct(v)}%로 씀" : $"door peeks, room clears and traps at {Pct(v)}% of zzap's frequency"),
-            Change = Ratio("더 자주", "덜", "more often", "less often"),
-            NameKo = "문 전술 배율", NameEn = "Door tactic multiplier",
-            HelpKo = "문 피킹·방 진입·가두기 시작 확률에 곱함", HelpEn = "Multiplies the start chance of door peeks, room clears and traps",
-            Get = v => v.Global.General.DoorTactics.ChanceMultiplier, Set = (v, x) => v.Global.General.DoorTactics.ChanceMultiplier = x,
-        },
-        new()
-        {
-            Id = "ramClear", Group = "tactics", Kind = QuickKind.Number, Min = 0f, Max = 100f, Step = 5f,
+            Id = "ramClear", Group = "behavior", Kind = QuickKind.Number, Min = 0f, Max = 100f, Step = 5f,
             ZzapValue = 50f, UnitKo = "%", UnitEn = "%",
             Describe = (v, k) => k ? $"방에 들어갈 때 {v:0}% 확률로 문을 박차 엶 (zzap 50%)" : $"rams the door on {v:0}% of room entries (zzap 50%)",
             Change = Diff("%p", " pts", "더", "덜", "more", "less"),
@@ -466,7 +544,7 @@ public static class QuickSettings
         },
         new()
         {
-            Id = "prefire", Group = "tactics", Kind = QuickKind.Number, Min = 0f, Max = 100f, Step = 5f,
+            Id = "prefire", Group = "behavior", Kind = QuickKind.Number, Min = 0f, Max = 100f, Step = 5f,
             ZzapValue = 60f, UnitKo = "%", UnitEn = "%",
             Describe = (v, k) => k ? $"코너 돌기 전 {v:0}% 확률로 미리 쏨 (zzap 60%)" : $"fires before the corner {v:0}% of the time (zzap 60%)",
             Change = Diff("%p", " pts", "더", "덜", "more", "less"),
@@ -476,39 +554,17 @@ public static class QuickSettings
         },
         new()
         {
-            Id = "squadStorm", Group = "tactics", Kind = QuickKind.Toggle,
+            Id = "squadStorm", Group = "behavior", Kind = QuickKind.Toggle,
             ZzapValue = 1f,
             NameKo = "분대 일제 돌격", NameEn = "Squad storm",
             HelpKo = "적이 약해 보이면 분대가 한꺼번에 밀고 들어감", HelpEn = "The squad rushes together when the enemy looks weak",
             Get = v => v.Global.General.SquadCombat.SquadStorm ? 1f : 0f, Set = (v, x) => v.Global.General.SquadCombat.SquadStorm = On(x),
         },
-        new()
-        {
-            Id = "journal", Group = "log", Kind = QuickKind.Toggle,
-            ZzapValue = 0f,
-            NameKo = "레이드 일지", NameEn = "Raid journal",
-            HelpKo = "BepInEx/config/SAIN-zzap/Journal 에 레이드마다 기록 — 버그 제보할 때만 켜기", HelpEn = "One file per raid in BepInEx/config/SAIN-zzap/Journal - only needed for bug reports",
-            Get = v => v.Global.General.PlayerStyle.RaidJournal ? 1f : 0f, Set = (v, x) => v.Global.General.PlayerStyle.RaidJournal = On(x),
-        },
-        new()
-        {
-            Id = "diag", Group = "log", Kind = QuickKind.Toggle,
-            ZzapValue = 0f,
-            NameKo = "진단 로그", NameEn = "Diagnostic logs",
-            HelpKo = "문 전술·분대 교전·재배치·정지 및 매복 기록을 LogOutput.log에 — 제보 끝나면 끄기", HelpEn = "Door / squad / reposition / freeze logs in LogOutput.log - switch off after the report",
-            Get = v => v.Global.General.DoorTactics.DiagnosticLogs || v.Global.General.SquadCombat.DiagnosticLogs || v.Global.General.Reposition.DiagnosticLogs || v.Global.General.FreezeAmbush.DiagnosticLogs ? 1f : 0f,
-            Set = (v, x) =>
-            {
-                bool on = On(x);
-                v.Global.General.DoorTactics.DiagnosticLogs = on;
-                v.Global.General.SquadCombat.DiagnosticLogs = on;
-                v.Global.General.Reposition.DiagnosticLogs = on;
-                v.Global.General.FreezeAmbush.DiagnosticLogs = on;
-            },
-        },
     };
 
-    public static QuickSetting Find(string id) => All.FirstOrDefault(q => q.Id == id);
+    public static IEnumerable<QuickSetting> Compared => All.Concat(More);
+
+    public static QuickSetting Find(string id) => Compared.FirstOrDefault(q => q.Id == id);
 
     public static readonly LowSpecItem[] LowSpec =
     {

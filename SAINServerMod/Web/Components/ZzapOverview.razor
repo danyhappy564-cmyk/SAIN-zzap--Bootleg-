@@ -1,48 +1,34 @@
 @namespace SAINServerMod.Web.Components
+@using SAIN.Preset.Shared.GlobalSettings
 
-@* zzap (user 2026-11-04: "ZZAP settings are too hard - simply: can it QEQE, does it diamond step"): the main zzap switches in
-   plain words, same list as F6 (ZzapTactics). The exact numbers stay in each section on the left. *@
-<div class="sain-global-heading">
-    <p>@T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정' 탭의 ZZAP 칸에서 바꾸세요. 세부 숫자는 왼쪽 각 묶음에 있습니다.",
-          "Applies to all bots. To differ by bot type use the ZZAP part of the Bot settings tab. Exact numbers are in each section on the left.")</p>
-</div>
-<div class="sain-zzap-overview">
-    @{ string? lastGroup = null; }
-    @foreach (var tactic in ZzapTactics.All)
-    {
-        var t = tactic;
-        if (t.Group != lastGroup)
+@* The main tactic switches in plain words, same list as F6 (ZzapTactics). The exact numbers are under each heading on the left. *@
+<p class="sx-note">@T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정'의 ZZAP 탭에서 바꿉니다.", "Applies to every bot. To differ by bot type, use the ZZAP tab on the Per bot page.")</p>
+@foreach (var group in ZzapTactics.All.Where(t => ZzapTactics.PageOf(t) == SettingsMenu.PageTactics).GroupBy(t => t.Group))
+{
+    bool locked = group.Key == ZzapTactics.GroupAdvMove && !ClientMods.AdvancedMovementInstalled;
+    <section class="sx-card">
+        <header><h2>@ZzapTactics.GroupName(group.Key, Korean)</h2></header>
+        @if (locked)
         {
-            lastGroup = t.Group;
-            <h4 class="sain-zzap-group">@ZzapTactics.GroupName(t.Group, Korean)</h4>
-            @if (t.Group == ZzapTactics.GroupAdvMove && !ClientMods.AdvancedMovementInstalled)
-            {
-                <MudAlert Severity="Severity.Warning" Dense="true" Class="my-2 sain-advmove-locked">@T("Advanced Movement가 설치되어 있지 않아 잠겼습니다. 설치하면 바로 켜고 끌 수 있습니다(저장된 값은 그대로 둡니다).", "Locked: Advanced Movement isn't installed. Install it to change these (saved values are kept).")</MudAlert>
-            }
+            <p class="sx-warn">@T("Advanced Movement가 설치되어 있지 않아 잠겨 있습니다. 설치하면 바로 켜고 끌 수 있고, 저장된 값은 그대로 남습니다.", "Locked because Advanced Movement isn't installed. Install it to switch these; saved values are kept.")</p>
         }
-        bool locked = t.Group == ZzapTactics.GroupAdvMove && !ClientMods.AdvancedMovementInstalled;
-        bool on = t.Get(Target);
-        var reference = Reference();
-        bool differs = reference != null && t.Get(reference) != on;
-        <div class="sain-zzap-row">
-            <div class="sain-zzap-text">
-                <strong>@t.Name(Korean)</strong>
-                @if (differs) { <span class="sain-diff" title="@T("비교 기준과 다름", "Differs from the reference")">●</span> }
-                <small>@t.Help(Korean)</small>
+        @foreach (var tactic in group)
+        {
+            var t = tactic;
+            bool on = t.Get(Target);
+            bool differs = Reference != null && t.Get(Reference) != on;
+            <div class="sx-row sx-switch @(differs ? "changed" : null)" data-tactic="@t.Id">
+                <div class="sx-text"><b>@t.Name(Korean)</b><small>@t.Help(Korean)</small></div>
+                <MudSwitch T="bool" Value="on" ValueChanged="@(v => Set(t, v))" Color="Color.Primary" Disabled="locked" Label="@(on ? T("켬", "On") : T("끔", "Off"))" />
             </div>
-            <MudSwitch T="bool" Value="on" ValueChanged="@(v => Set(t, v))" Color="Color.Primary" Disabled="locked" Label="@(locked ? T("잠김", "Locked") : on ? T("켬", "On") : T("끔", "Off"))" />
-        </div>
-    }
-</div>
-<small class="spt-muted">@T("● = zzap 원본과 다름", "● = differs from zzap original")</small>
+        }
+    </section>
+}
 
 @code {
-    [Parameter, EditorRequired] public SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass Target { get; set; } = default!;
-    [Parameter] public IReadOnlyList<(string Name, object Target)> References { get; set; } = Array.Empty<(string, object)>();
+    [Parameter, EditorRequired] public GlobalSettingsClass Target { get; set; } = default!;
+    [Parameter] public GlobalSettingsClass? Reference { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
-
-    private SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass? Reference()
-        => References.FirstOrDefault(r => r.Name == "zzap").Target as SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass;
 
     private async Task Set(ZzapTactic tactic, bool value)
     {

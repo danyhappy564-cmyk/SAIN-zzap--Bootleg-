@@ -10,10 +10,10 @@
         <thead>
             <tr>
                 <th>@T("항목", "Setting")</th>
-                <th class="sain-compare-me">@T("편집 중", "Editing")<br /><span class="spt-muted">@CurrentName</span></th>
+                <th class="sain-compare-me">@T("편집 중", "Editing")<br /><span class="spt-muted">@QuickSettings.DisplayName(CurrentName, Korean)</span></th>
                 @foreach (var col in Columns)
                 {
-                    <th>@col.Name</th>
+                    <th>@QuickSettings.DisplayName(col.Name, Korean)</th>
                 }
             </tr>
         </thead>
@@ -22,11 +22,11 @@
                 var me = SainPresetEditService.View(Bundle);
                 var views = Columns.Select(c => SainPresetEditService.View(c.Bundle)).ToList();
             }
-            @foreach (var q in QuickSettings.All)
+            @foreach (var q in QuickSettings.Compared)
             {
                 <tr>
                     <td>@q.Name(Korean)</td>
-                    <td class="sain-compare-me" title="@q.Text(q.Get(me), Korean)">@Show(q, q.Get(me))<div class="sain-quick-desc">@q.Text(q.Get(me), Korean)</div></td>
+                    <td class="sain-compare-me" title="@q.Text(q.Get(me), Korean)">@Show(q, q.Get(me))@if (q.Kind != QuickKind.Toggle) { <div class="sain-quick-desc">@q.Text(q.Get(me), Korean)</div> }</td>
                     @foreach (var v in views)
                     {
                         <td title="@q.Text(q.Get(v), Korean)">@Show(q, q.Get(v))</td>

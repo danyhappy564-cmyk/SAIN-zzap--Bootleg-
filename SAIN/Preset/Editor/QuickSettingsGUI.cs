@@ -77,13 +77,11 @@ public static class QuickSettingsGUI
         GUILayout.BeginVertical();
         Group("aim", view);
         GUILayout.Space(10f);
-        Group("tactics", view);
+        Group("behavior", view);
         GUILayout.EndVertical();
         GUILayout.Space(10f);
         GUILayout.BeginVertical();
         Group("sense", view);
-        GUILayout.Space(10f);
-        Group("log", view);
         GUILayout.EndVertical();
         GUILayout.EndHorizontal();
         GUILayout.Space(6f);
@@ -556,10 +554,7 @@ public static class QuickSettingsGUI
         GUILayout.BeginHorizontal();
         GUILayout.Label("<b>" + QuickSettings.GroupName(group, Korean) + "</b>", _title);
         GUILayout.FlexibleSpace();
-        if (group != "log")
-        {
-            GUILayout.Label(T("← 봇 약하게 · 강하게 →", "← weaker bots · stronger →"), _small);
-        }
+        GUILayout.Label(T("← 봇 약하게 · 강하게 →", "← weaker bots · stronger →"), _small);
         GUILayout.EndHorizontal();
         foreach (var q in QuickSettings.All)
         {

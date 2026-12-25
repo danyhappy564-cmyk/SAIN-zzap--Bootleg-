@@ -15,7 +15,8 @@ public sealed record SainDiffEntry(string Where, string Name, string Before, str
 public static class SainDiff
 {
     private const int MaxDepth = 10;
-    private const int MaxEntries = 500;
+    /// <summary>Far above any real preset; only a guard against a runaway walk.</summary>
+    private const int MaxEntries = 20000;
 
     public static List<SainDiffEntry> Compare(SAINPresetBundle edited, SAINPresetBundle reference)
     {
@@ -23,6 +24,23 @@ public static class SainDiff
         Walk(edited.GlobalSettings, reference.GlobalSettings, WebText.T("전역", "Global"), list, 0);
         WalkDictionary(edited.BotSettings, reference.BotSettings, WebText.T("봇", "Bots"), list, 0);
         WalkDictionary(edited.Personalities, reference.Personalities, WebText.T("성격", "Personalities"), list, 0);
+        foreach (var (type, items) in edited.GearStealthValues)
+        {
+            if (!reference.GearStealthValues.TryGetValue(type, out var others))
+            {
+                continue;
+            }
+            var before = others.GroupBy(i => (i.ItemID, i.Name)).ToDictionary(g => g.Key, g => g.First().StealthValue);
+            string where = WebText.T("장비 은밀성", "Gear stealth") + " › " + WebText.Value(type);
+            foreach (var item in items)
+            {
+                if (before.TryGetValue((item.ItemID, item.Name), out float value) && !Same(value, item.StealthValue))
+                {
+                    var target = item;
+                    list.Add(new SainDiffEntry(where, item.Name, Show(value), Show(item.StealthValue), () => target.StealthValue = value));
+                }
+            }
+        }
         return list;
     }
 

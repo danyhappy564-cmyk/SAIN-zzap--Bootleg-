@@ -35,6 +35,13 @@ public sealed class SainPresetEditService(
         return items;
     }
 
+    /// <summary>What the page opens with: the forced preset, else the player's last saved one, else zzap.</summary>
+    public string StartPreset()
+    {
+        string? forced = serverConfig.Config.ForcedPresetName;
+        return !string.IsNullOrEmpty(forced) && CustomExists(forced) ? forced : presetService.NewestCustom() ?? "zzap";
+    }
+
     /// <summary>A deep copy (safe to read) of any preset - default or custom (the bundled zzap presets are custom files). Null if missing.</summary>
     public async Task<SAINPresetBundle?> ReadOnlyCopyAsync(string name)
     {

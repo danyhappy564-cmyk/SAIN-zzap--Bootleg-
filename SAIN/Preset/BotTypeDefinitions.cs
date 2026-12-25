@@ -19,6 +19,13 @@ public sealed class BotType
     public string BaseBrain;
     public int CombatLayerPriority;
     public List<string> FactionLayers;
+
+    private string _shownKo, _shownEn;
+
+    /// <summary>The name to put on screen (Korean or English). Name stays the English key.</summary>
+    public string Shown => SAIN.Editor.EditorText.Korean
+        ? _shownKo ??= SAIN.Editor.BotNames.Show(WildSpawnType.ToString(), Name, true)
+        : _shownEn ??= SAIN.Editor.BotNames.Show(WildSpawnType.ToString(), Name, false);
 }
 
 public class BotTypeDefinitions

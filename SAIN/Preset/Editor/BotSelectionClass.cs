@@ -570,9 +570,9 @@ public static class BotSelectionClass
             }
 
             BotCount = T($"{BotTypeDefinitions.BotTypes.Count}종", $"{BotTypeDefinitions.BotTypes.Count} types");
-            var selectedNames = string.Join(" · ", BotTypeDefinitions.BotTypes.Values.Where(b => _selection.Contains(b)).Select(b => b.Name));
+            var selectedNames = string.Join(" · ", BotTypeDefinitions.BotTypes.Values.Where(b => _selection.Contains(b)).Select(b => b.Shown));
             SelectionTitle = T($"선택한 {_selection.Count}종 함께 편집 ({selectedNames})", $"Editing {TypesEn(_selection.Count)} together ({selectedNames})");
-            KeptSelection = T($"지금은 {_selected?.Name} 한 봇만 편집합니다. 묶음은 유지됩니다.", $"Currently editing only {_selected?.Name}. Your selection is kept.");
+            KeptSelection = T($"지금은 {_selected?.Shown} 한 봇만 편집합니다. 묶음은 유지됩니다.", $"Currently editing only {_selected?.Shown}. Your selection is kept.");
             int knobCount = BotQuickSettings.All.Count(k => k.Id != PERSONALITY); // the personality pick has its own tab
             KnobHeading = T($"손잡이로 세부 조절 {knobCount}개", $"Fine-tune with knobs {knobCount}");
             Knobs.Clear();
@@ -590,12 +590,12 @@ public static class BotSelectionClass
             {
                 return;
             }
-            TargetTitle = IsBatch ? T($"선택한 {_selection.Count}종", $"{_selection.Count} selected bot {(_selection.Count == 1 ? "type" : "types")}") : _bot.Name;
-            TargetLine = (IsBatch ? selectedNames : SectionLabel(_bot.Section) + " · " + _bot.Name) + "　" +
+            TargetTitle = IsBatch ? T($"선택한 {_selection.Count}종", $"{_selection.Count} selected bot {(_selection.Count == 1 ? "type" : "types")}") : _bot.Shown;
+            TargetLine = (IsBatch ? selectedNames : SectionLabel(_bot.Section) + " · " + _bot.Shown) + "　" +
                 (Targets().Count == 1 ? T("이 봇의 값만 바뀝니다.", "Changes apply to this bot only.") : T("같은 설정을 여러 봇에 한 번에 바꿉니다.", "Change the same settings for all selected bots at once."));
             PoolText = PoolLabel();
             SlotNote = T("F6와 웹은 같은 내 설정 슬롯을 함께 씁니다. 슬롯을 누르면 지금 편집 중인 봇에 적용됩니다.", "Custom slots are shared by F6 and the web page. Click a slot to apply it to the bots being edited.");
-            if (IsBatch) SlotNote = T($"F6와 웹은 같은 내 설정 슬롯을 함께 씁니다. 섞인 값 저장 시 {_bot.Name} 값을 저장합니다.", $"Custom slots are shared by F6 and the web page. When values are mixed, {_bot.Name} values are saved.");
+            if (IsBatch) SlotNote = T($"F6와 웹은 같은 내 설정 슬롯을 함께 씁니다. 섞인 값 저장 시 {_bot.Shown} 값을 저장합니다.", $"Custom slots are shared by F6 and the web page. When values are mixed, {_bot.Shown} values are saved.");
             Src = Sources(_bot);
             Reference = Src.BaselineBot ?? Src.Reference;
             Badges[_bot] = Badge = BadgeText(Group, Src);
@@ -765,7 +765,7 @@ public static class BotSelectionClass
                 {
                     anySain = true;
                 }
-                SectionRows.Add(new SectionRow { Name = bot.Name, Badge = BadgeText(group, src), Ai = AiLabel(BotSelectionClass.Ai(bot)) });
+                SectionRows.Add(new SectionRow { Name = bot.Shown, Badge = BadgeText(group, src), Ai = AiLabel(BotSelectionClass.Ai(bot)) });
             }
             SectionVanilla = anyVanilla && anySain ? null : anyVanilla;
             foreach (var level in Levels)
@@ -796,7 +796,7 @@ public static class BotSelectionClass
         foreach (string section in Sections)
         {
             var bots = BotsBySection[section];
-            bool anyMatch = search.Length == 0 || bots.Any(b => b.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
+            bool anyMatch = search.Length == 0 || bots.Any(b => SAIN.Editor.BotNames.Matches(b.WildSpawnType.ToString(), b.Name, search));
             if (!anyMatch)
             {
                 continue;
@@ -837,7 +837,7 @@ public static class BotSelectionClass
             }
             foreach (var bot in bots)
             {
-                if (search.Length > 0 && bot.Name.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0)
+                if (search.Length > 0 && !SAIN.Editor.BotNames.Matches(bot.WildSpawnType.ToString(), bot.Name, search))
                 {
                     continue;
                 }
@@ -850,7 +850,7 @@ public static class BotSelectionClass
                 if(ZzapUI.SelectMark(bundled?1:0,T("묶음에 넣기/빼기","Add to / remove from selection"),29f,52f,active || bundled)) Write(()=>ToggleSelection(captured));
                 GUI.enabled=true;
                 bool ctrl=Event.current.control || SAINEditor.CtrlKeyPressed;
-                if (ZzapUI.ListItem(bot.Name, badge, active, bot.Description, 0f, 52f, detailOnNewLine: true, inSelection: bundled, joined: true))
+                if (ZzapUI.ListItem(bot.Shown, badge, active, bot.Description, 0f, 52f, detailOnNewLine: true, inSelection: bundled, joined: true))
                 {
                     Write(() =>
                     {
@@ -1006,7 +1006,7 @@ public static class BotSelectionClass
         }
         if (RoleFactions.HasFactionLayers(group.WildSpawnType))
         {
-            FullSainRow(group, bot.Name);
+            FullSainRow(group, bot.Shown);
         }
         Color old = GUI.color;
         if (_view.Vanilla)
@@ -1449,7 +1449,7 @@ public static class BotSelectionClass
                 }
                 var captured = bot;
                 bool picked = _copyTargets.Contains(bot);
-                if (ZzapUI.ListItem((picked ? "☑  " : "☐  ") + bot.Name, null, picked, null, 12f, 26f))
+                if (ZzapUI.ListItem((picked ? "☑  " : "☐  ") + bot.Shown, null, picked, null, 12f, 26f))
                 {
                     Write(() =>
                     {

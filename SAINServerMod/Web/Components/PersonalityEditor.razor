@@ -2,32 +2,30 @@
 @using SAIN.Preset.Shared.Models.Preset.Personalities
 @using SAIN.Preset.Shared.Personalities.BasePersonality
 
-<div class="sain-editor-body">
-<aside class="spt-panel pa-3" style="min-width:190px">
-    <MudText Typo="Typo.overline">@T("성격", "Personalities")</MudText>
+<div class="sx-split">
+<nav class="sx-index" aria-label="@T("성격", "Personalities")">
     @foreach (var key in _keys)
     {
-        <MudButton FullWidth="true" Variant="@(key == _selected ? Variant.Filled : Variant.Text)" Color="Color.Primary" OnClick="() => OnSelected(key)">@Value(key)</MudButton>
+        <button type="button" class="@(key == _selected ? "on" : null)" @onclick="() => OnSelected(key)"><span>@Value(key)</span></button>
     }
-</aside>
-<div class="flex-grow-1">
+</nav>
+<div class="sx-pane">
 @if (_settings != null)
 {
-    @* zzap (2026-10-23): the description comes from code, not from the text an old preset stored (it could be in either language). *@
-    @if (!string.IsNullOrWhiteSpace(PersonalitySettingsClass.DescriptionOf(_selected)))
-    {
-        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mb-3">@Setting(PersonalitySettingsClass.DescriptionOf(_selected))</MudAlert>
-    }
-    <QuickObjectEditor Target="_settings" Original="Saved" Defaults="DefaultSettings" References="ReferenceSettings" OnChanged="OnChanged" />
-    <MudExpansionPanels Elevation="0" Class="mt-3"><MudExpansionPanel Text="@T("고급 · 성격의 모든 설정", "Advanced · all personality settings")">
-        <SainSectionEditor Target="_settings" Original="Saved" Defaults="DefaultSettings" References="ReferenceSettings" OnChanged="OnChanged" />
-    </MudExpansionPanel></MudExpansionPanels>
+    <section class="sx-card" @key="_selected">
+        @* The description comes from code, not from the text an old preset stored (it could be in either language). *@
+        <header><div><h2>@Value(_selected)</h2><p>@Setting(PersonalitySettingsClass.DescriptionOf(_selected))</p></div></header>
+        <QuickObjectEditor Target="_settings" Original="Saved" Defaults="DefaultSettings" References="ReferenceSettings" OnChanged="OnChanged" />
+        <details class="sx-more">
+            <summary>@T("이 성격의 모든 설정", "All settings of this personality")</summary>
+            <SettingsFilteredEditor Target="_settings" Baseline="@(DefaultSettings ?? Saved)" OnChanged="OnChanged" />
+        </details>
+    </section>
 }
 else
 {
-    <MudText Typo="Typo.caption" Class="spt-muted">@T("이 프리셋에는 성격 데이터가 없습니다.", "This preset has no personality data.")</MudText>
+    <div class="sx-empty"><p>@T("이 프리셋에는 성격 데이터가 없습니다.", "This preset has no personality data.")</p></div>
 }
-
 </div></div>
 
 @code {
