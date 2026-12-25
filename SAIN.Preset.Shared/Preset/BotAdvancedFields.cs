@@ -35,8 +35,8 @@ public static class BotAdvancedFields
             }
             foreach (var field in category.FieldType.GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
-                string name = field.GetCustomAttribute<NameAttribute>()?.Value;
-                if (name == null || field.GetCustomAttribute<HiddenAttribute>() != null)
+                string name = field.GetCustomAttribute<NameAttribute>()?.Value ?? field.Name;
+                if (field.GetCustomAttribute<HiddenAttribute>() != null)
                 {
                     continue;
                 }

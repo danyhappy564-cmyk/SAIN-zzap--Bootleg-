@@ -117,6 +117,49 @@ partial class Program
             Check(SAIN.Preset.Shared.BotSettings.SAINSettings.Categories.SAINZzapBotSettings.Allows(SAIN.Preset.Shared.BotSettings.SAINSettings.Categories.EZzapToggle.On, false), "on wins");
             Check(BotAdvancedFields.Rows().Any(r => r.Category.Name == "Zzap"), "ZZAP rows in the advanced list");
         });
+        Test("Settings menu: every global setting sits under exactly one heading and no heading is empty", () =>
+        {
+            var rows = SettingsFieldStatus.Rows(new SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass(), null).ToList();
+            var lost = rows.Where(r => SettingsMenu.Find(r.Path) == null).Select(r => r.Path).ToList();
+            Check(rows.Count > 500 && lost.Count == 0, "no heading: " + string.Join(", ", lost));
+            var used = rows.Select(r => SettingsMenu.Find(r.Path).Id).ToHashSet();
+            Check(SettingsMenu.Groups.All(g => used.Contains(g.Id)), "empty: " + string.Join(", ", SettingsMenu.Groups.Where(g => !used.Contains(g.Id)).Select(g => g.Id)));
+            Check(SettingsMenu.Groups.Select(g => g.Id).Distinct().Count() == SettingsMenu.Groups.Length, "duplicate id");
+            foreach (var g in SettingsMenu.Groups)
+                foreach (string rule in g.Paths)
+                    Check(rows.Any(r => SettingsMenu.Find(r.Path) == g && r.Path.StartsWith(rule.TrimEnd('*'), StringComparison.Ordinal)), g.Id + " rule matches nothing: " + rule);
+            foreach (var page in rows.GroupBy(r => SettingsMenu.PageOf(r.Path))) Console.WriteLine($"  {page.Key}: " + string.Join(" ", page.GroupBy(r => SettingsMenu.Find(r.Path).Id).Select(x => x.Key + "=" + x.Count())));
+        });
+        Test("Every setting that is not hidden is listed in the editors, in Korean too", () =>
+        {
+            var lost = new List<string>(); var english = new List<string>(); int count = 0;
+            var listed = SettingsFieldStatus.Rows(new SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass(), null).Select(r => r.Path).ToHashSet();
+            void Walk(object target, string path, int depth)
+            {
+                foreach (var f in target.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (f.IsInitOnly || f.GetCustomAttribute<SAIN.Preset.Shared.Attributes.HiddenAttribute>() != null) continue;
+                    string name = f.GetCustomAttribute<SAIN.Preset.Shared.Attributes.NameAttribute>()?.Value ?? f.GetCustomAttribute<SAIN.Preset.Shared.Attributes.NameAndDescriptionAttribute>()?.Name ?? f.Name;
+                    object v = f.GetValue(target); string key = path + f.Name;
+                    if (f.FieldType.IsPrimitive || f.FieldType.IsEnum || v is string || v is System.Collections.IEnumerable) { if (f.FieldType != typeof(string)) { count++; if (!listed.Contains(key)) lost.Add(key); if (!SAIN.Editor.KoreanSettingText.Map.ContainsKey(name)) english.Add(key); } }
+                    else if (v != null && f.FieldType.IsClass && depth < 6) Walk(v, key + ".", depth + 1);
+                }
+            }
+            Walk(new SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass(), "", 0);
+            var personality = new SAIN.Preset.Shared.Personalities.BasePersonality.PersonalitySettingsClass();
+            listed = SettingsFieldStatus.Rows(personality, null).Select(r => r.Path).ToHashSet(); Walk(personality, "", 0);
+            listed = BotAdvancedFields.List().Select(r => r.Category.Name + "." + r.Field.Name).ToHashSet();
+            foreach (var category in typeof(SAINSettingsClass).GetFields().Where(c => c.FieldType.IsClass && c.FieldType != typeof(string)))
+                foreach (var f in category.FieldType.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(f => f.GetCustomAttribute<SAIN.Preset.Shared.Attributes.HiddenAttribute>() == null))
+                { count++; if (!listed.Contains(category.Name + "." + f.Name)) lost.Add("bot " + category.Name + "." + f.Name); }
+            Check(lost.Count == 0, lost.Count + " not listed: " + string.Join(" ", lost));
+            Check(english.Count == 0, english.Count + " without Korean: " + string.Join(" ", english));
+            Console.WriteLine("  settings listed: " + count);
+        });
+        Test("NEW marks this release only", () =>
+        {
+            Check(SettingsFieldStatus.IsNew(SAIN.Preset.Shared.SAINVersionInfo.ZzapRelease), "this release"); Check(!SettingsFieldStatus.IsNew("rebuild1") && !SettingsFieldStatus.IsNew("remake8"), "older releases");
+        });
         Test("Every slider keeps its default: in range and on a step", () =>
         {
             // The third MinMax number is steps per 1.0 (10 = 0.1). A 0.5 there saved only even numbers, a 0.1 only tens.
@@ -141,6 +184,9 @@ partial class Program
             Check(ZzapTactics.TabOf("General.SimLab.Enabled") == ZzapTactics.TabSim, "sim");
             Check(ZzapTactics.TabOf("General.Doors.CloseDoors") == ZzapTactics.TabAll, "vanilla doors stay");
             Check(ZzapTactics.TabOf("Aiming.X") == ZzapTactics.TabAll, "other categories stay");
+            Check(ZzapTactics.TabOf("General.ContactAvoidance.Withdraw") == ZzapTactics.TabAll && ZzapTactics.TabOf("General.SquadCombat.SquadSiegeWatchMin") == ZzapTactics.TabAll
+                && ZzapTactics.TabOf("General.CloseCombat.RepeatedPeekHold") == ZzapTactics.TabAll && ZzapTactics.TabOf("General.Senses.CalmFirstShot") == ZzapTactics.TabAll, "what came from COMET / SAIN is a global setting");
+            Check(ZzapTactics.TabOf("General.DoorTactics.TestModeDoorMods") == ZzapTactics.TabSim && ZzapTactics.TabOf("General.SquadCombat.DiagnosticLogs") == ZzapTactics.TabSim && ZzapTactics.TabOf("General.Debug.GlobalDebugMode") == ZzapTactics.TabSim, "tests and diagnostics are for developers");
             var g = new SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass();
             var general = typeof(SAIN.Preset.Shared.GlobalSettings.Categories.General.GeneralSettings);
             foreach (var name in ZzapTactics.ZzapSections.Concat(ZzapTactics.SimSections)) Check(general.GetField(name) != null, "missing section " + name);

@@ -52,18 +52,13 @@ public static class ZzapTactics
     public const string TabZzap = "zzap";
     public const string TabSim = "sim";
 
-    /// <summary>Which tab a setting belongs to, by its path from the global settings ("General.DoorTactics.Enabled" -> zzap).</summary>
-    public static string TabOf(string globalPath)
+    /// <summary>Which tab a setting belongs to, by its path from the global settings ("General.DoorTactics.Enabled" -> zzap). The list is <see cref="SettingsMenu"/>.</summary>
+    public static string TabOf(string globalPath) => SettingsMenu.PageOf(globalPath) switch
     {
-        if (globalPath == null || !globalPath.StartsWith("General.", StringComparison.Ordinal))
-        {
-            return TabAll;
-        }
-        string rest = globalPath.Substring("General.".Length);
-        int dot = rest.IndexOf('.');
-        string section = dot < 0 ? rest : rest.Substring(0, dot);
-        return IsZzapSection(section) ? TabZzap : IsSimSection(section) ? TabSim : TabAll;
-    }
+        SettingsMenu.PageTactics => TabZzap,
+        SettingsMenu.PageDeveloper => TabSim,
+        _ => TabAll,
+    };
 
     public static readonly ZzapTactic[] All =
     {

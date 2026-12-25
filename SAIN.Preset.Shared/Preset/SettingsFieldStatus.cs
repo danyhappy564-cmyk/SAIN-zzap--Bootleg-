@@ -17,7 +17,12 @@ public static class SettingsFieldStatus
         release=release.Trim();
         // Rebuild 번호는 1부터 다시 세므로 remake와 겹치지 않게 100을 더합니다.
         if(release.StartsWith("rebuild",StringComparison.OrdinalIgnoreCase))
-            return int.TryParse(release.Substring(7).Trim().Split('.')[0],out int rebuild)?100+rebuild:0;
+        {
+            // 1.0에서 들어온 것이 1.1에서도 NEW로 남지 않게 가운데 번호까지 봅니다(1.1.0과 1.1.1은 같은 판).
+            string[] parts=release.Substring(7).Trim().Split('.');
+            if(!int.TryParse(parts[0],out int rebuild)) return 0;
+            return 10000+rebuild*100+(parts.Length>1 && int.TryParse(parts[1],out int minor)?minor:0);
+        }
         string number=release.StartsWith("remake",StringComparison.OrdinalIgnoreCase)?release.Substring(6)
             :release.StartsWith("remix",StringComparison.OrdinalIgnoreCase)?release.Substring(5):"";
         string major=number.Split('.')[0];
@@ -36,7 +41,9 @@ public static class SettingsFieldStatus
             object reference=baseline!=null && baseline.GetType()==target.GetType()?field.GetValue(baseline):null;
             bool hasBaseline=baseline!=null && baseline.GetType()==target.GetType();
             string key=path.Length==0?field.Name:path+"."+field.Name;
-            bool named=field.GetCustomAttribute<NameAttribute>()!=null || field.GetCustomAttribute<NameAndDescriptionAttribute>()!=null;
+            // 이름표가 없어도 나열합니다(필드 이름으로 보임). 전에는 건너뛰어 100개 가까이가 어느 화면에도 없었습니다. 이름·설명 글(string)만 뺍니다.
+            bool named=field.GetCustomAttribute<NameAttribute>()!=null || field.GetCustomAttribute<NameAndDescriptionAttribute>()!=null
+                || field.FieldType!=typeof(string);
             if(field.FieldType==typeof(float) || field.FieldType==typeof(int) || field.FieldType==typeof(bool) || field.FieldType.IsEnum)
             {
                 if(named) yield return new SettingsObjectField(key,field,target,reference,heading,hasBaseline);

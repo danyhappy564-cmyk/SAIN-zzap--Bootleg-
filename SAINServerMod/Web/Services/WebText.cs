@@ -24,8 +24,24 @@ public static class WebText
         {
             return english ?? string.Empty;
         }
-        return Korean && KoreanSettingText.Map.TryGetValue(english, out string? korean) ? korean : english;
+        return Korean && (KoreanSettingText.Map.TryGetValue(english, out string? korean) || ByFieldName.Value.TryGetValue(Plain(english), out korean)) ? korean : english;
     }
+
+    // A setting without a name of its own is shown as its field name spaced out ("MaxVisionRanges" -> "Max Vision Ranges"), while the Korean text is kept under the field name.
+    private static readonly Lazy<Dictionary<string, string>> ByFieldName = new(() =>
+    {
+        var map = new Dictionary<string, string>();
+        foreach (var (key, value) in KoreanSettingText.Map)
+        {
+            if (!key.Contains(' '))
+            {
+                map.TryAdd(Plain(key), value);
+            }
+        }
+        return map;
+    });
+
+    private static string Plain(string name) => name.Length > 60 ? name : name.Replace(" ", "").Replace("_", "").ToLowerInvariant();
 
     /// <summary>Enum option value ("EnumType.Value" key, same as F6). Personalities, bot types, decisions stay English.</summary>
     public static string Value(object? value)
