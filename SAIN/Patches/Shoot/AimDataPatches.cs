@@ -158,15 +158,62 @@ internal class DoHitAffectPatch : ModulePatch
     }
 }
 
+#if SPT5
+/// <summary>
+/// CheckDistAndRecalc writes the end point itself (UpdateEndTargetPoint is compiled into it), except when it starts the aim
+/// over through RecalcTarget. <see cref="AimOffsetPatch"/> must not write the end point in that case either.
+/// </summary>
+internal class AimRecalcFlagPatch : ModulePatch
+{
+    /// <summary>The aim that was started over last; cleared when CheckDistAndRecalc begins. Main thread only.</summary>
+    internal static bool Restarted;
+
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotAimingData), nameof(BotAimingData.RecalcTarget));
+    }
+
+    [PatchPrefix]
+    public static void PatchPrefix()
+    {
+        Restarted = true;
+    }
+}
+#endif
+
 internal class AimOffsetPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        return AccessTools.Method(typeof(BotAimingData), nameof(BotAimingData.CheckDistAndRecalc));
+#else
         return AccessTools.Method(typeof(BotAimingData), nameof(BotAimingData.UpdateEndTargetPoint));
+#endif
     }
 
+#if SPT5
+    [PatchPrefix]
+    public static void PatchPrefix()
+    {
+        AimRecalcFlagPatch.Restarted = false;
+    }
+
+    [PatchPostfix]
+    public static void PatchPostfix(BotAimingData __instance)
+    {
+        if (!AimRecalcFlagPatch.Restarted)
+        {
+            SetEndTargetPoint(__instance);
+        }
+    }
+
+    /// <summary>Returns true when the game's own end point stays.</summary>
+    private static bool SetEndTargetPoint(BotAimingData __instance)
+#else
     [PatchPrefix]
     public static bool PatchPrefix(BotAimingData __instance)
+#endif
     {
         if (!SAINEnableClass.IsBotInCombat(__instance._owner))
         {
