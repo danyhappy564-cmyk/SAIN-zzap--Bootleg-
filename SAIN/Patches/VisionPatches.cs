@@ -183,6 +183,23 @@ public class DisableLookUpdatePatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // LookSensor.Activate is compiled into BotOwner.Activate, so the registration can only be taken back right after it.
+        return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.Activate));
+    }
+
+    [PatchPostfix]
+    public static void Patch(BotOwner __instance)
+    {
+        if (SAINEnableClass.IsBotExcluded(__instance))
+        {
+            return;
+        }
+
+        LookSensor look = __instance.LookSensor;
+        look?._taskManager?.UnregisterRegularTask(look.Cast<IAITaskUpdatable>());
+    }
+#else
         return AccessTools.Method(typeof(LookSensor), nameof(LookSensor.Activate));
     }
 
@@ -197,6 +214,7 @@ public class DisableLookUpdatePatch : ModulePatch
         __instance.CalcVisibleDistance();
         return false;
     }
+#endif
 }
 
 public class GlobalLookSettingsPatch : ModulePatch
