@@ -42,7 +42,7 @@ internal static class BotSlotsGUI
         GUILayout.Space(10f);
         GUILayout.BeginVertical(ZzapUI.Frame);
         GUILayout.BeginHorizontal();
-        GUILayout.Label(T("내 설정","Custom"),ZzapUI.Name,GUILayout.ExpandWidth(false));
+        GUILayout.Label(T("내 설정","Custom"),ZzapUI.NameLine,GUILayout.ExpandWidth(false));
         if(_slots==null) GUILayout.Label(_message??T("불러오는 중…","Loading…"),ZzapUI.Small);
         else {
             // At most nine slots; compact rows wrap at three on narrower windows.

@@ -686,7 +686,7 @@ public static class QuickSettingsGUI
         _name = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 14, alignment = TextAnchor.MiddleLeft, wordWrap = false };
         SetText(_name, ZzapUI.Text);
 
-        _small = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 12, wordWrap = true, alignment = TextAnchor.UpperLeft };
+        _small = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 12, wordWrap = true, alignment = TextAnchor.UpperLeft, clipping = TextClipping.Overflow };
         SetText(_small, ZzapUI.Muted);
 
         _muted = new GUIStyle(_small) { fontSize = 12 };

@@ -274,6 +274,7 @@ public static class ZzapUI
         Small = Label(12, Muted);
         Small.wordWrap = true;
         Small.alignment = TextAnchor.UpperLeft;
+        Small.clipping = TextClipping.Overflow; // the measured height can be a pixel short on a scaled screen
         Section = Label(12, Accent, FontStyle.Bold);
         Value = Label(15, Color.white, FontStyle.Bold);
         Value.alignment = TextAnchor.MiddleRight;
@@ -285,7 +286,7 @@ public static class ZzapUI
         Count.alignment = TextAnchor.MiddleRight;
         _listWrap = new GUIStyle(ListText) { wordWrap = true, alignment = TextAnchor.UpperLeft };
         _listWrapSelected = new GUIStyle(ListTextSelected) { wordWrap = true, alignment = TextAnchor.UpperLeft };
-        _listDetail = new GUIStyle(Small) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+        _listDetail = new GUIStyle(Small) { wordWrap = true, clipping = TextClipping.Clip, alignment = TextAnchor.UpperLeft };
         Placeholder = Label(13, Dim);
         TabText = Label(14, Muted);
         TabText.alignment = TextAnchor.MiddleCenter;
@@ -338,7 +339,7 @@ public static class ZzapUI
         Quiet = new GUIStyle(Button);
         Background(Quiet, Panel, PanelHover);
         QuietLeft = new GUIStyle(Quiet) { alignment = TextAnchor.MiddleLeft };
-        SmallLine = new GUIStyle(Small) { wordWrap = false };
+        SmallLine = new GUIStyle(Small) { wordWrap = false, clipping = TextClipping.Clip };
         Level = Bordered(Button, Control, Track);
         Level.richText = true;
         Level.wordWrap = true;
@@ -370,6 +371,17 @@ public static class ZzapUI
         style.normal.background = style.hover.background = style.active.background = texture;
         style.onNormal.background = style.onHover.background = style.onActive.background = texture;
         return style;
+    }
+
+    /// <summary>
+    /// A setting's name as wide as its text. One line when it fits in <paramref name="room"/>, wrapped at that width when it does not:
+    /// a wrapping style that is only as wide as its text breaks in two on a scaled screen and loses the top and bottom of the letters.
+    /// </summary>
+    public static void NameLabel(GUIContent content, float room)
+    {
+        EnsureStyles();
+        bool fits = NameLine.CalcSize(content).x <= room;
+        GUILayout.Label(content, fits ? NameLine : Name, fits ? GUILayout.ExpandWidth(false) : GUILayout.Width(room));
     }
 
     public static void ChangeMark(bool changed, float height = 22f)

@@ -168,7 +168,7 @@ internal static class SettingsFilterGUI
             GUILayout.BeginHorizontal();
             GUILayout.BeginVertical(GUILayout.Width(ZzapUI.NAME_WIDTH));
             GUILayout.BeginHorizontal();
-            GUILayout.Label(row.Label, ZzapUI.Name, GUILayout.ExpandWidth(false));
+            ZzapUI.NameLabel(row.Label, ZzapUI.NAME_WIDTH - (row.New ? 70f : 22f));
             ZzapUI.ChangeMark(row.Changed);
             if (row.New) GUILayout.Label("NEW", ZzapUI.NewTag, GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
