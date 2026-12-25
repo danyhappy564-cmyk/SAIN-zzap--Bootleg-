@@ -386,3 +386,28 @@ details.fold .fix { background: var(--bg); }
 @media (max-width: 760px) { .faq-group { grid-template-columns: minmax(0, 1fr); padding: 20px 0; } .faq details { scroll-margin-top: 124px; } }
 @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
 ::selection { background: var(--accent); color: var(--on-accent); }
+
+/* ── opening scene in the first screen (app.js moves it) ── */
+.intro { background: var(--bg); }
+.stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.set { position: absolute; left: 0; top: 0; width: 720px; height: 405px; transform-origin: 0 0; transform: scale(var(--s, .7)); }
+.set .row { position: absolute; left: 0; right: 0; top: 104px; display: flex; align-items: center; justify-content: center; gap: 26px; font-size: 64px; }
+.set svg { width: 108px; height: 108px; flex: none; overflow: visible; }
+.set .ring, .set .tile { transform-box: view-box; transform-origin: 128px 128px; }
+.set .box { fill: var(--accent); }
+.set .letter { fill: var(--bg); }
+.set .ring { fill: none; stroke: var(--accent); stroke-width: 4; opacity: 0; }
+.set i { position: absolute; }
+.set .ground { left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2) 25%, var(--line-2) 75%, transparent); }
+.set .flash, .set .shot { opacity: 0; }
+.set .flash { background: #ffe2a8; clip-path: polygon(100% 50%, 62% 60%, 70% 88%, 46% 66%, 18% 74%, 34% 50%, 18% 26%, 46% 34%, 70% 12%, 62% 40%); }
+.set .fly { border-radius: 50%; background: var(--accent); transform-origin: 50% 100%; }
+.set .bot { background: var(--red); clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); }
+.set .shot::before { content: ""; position: absolute; left: 0; top: calc(50% - 1.5px); width: 40px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--red) 60%, #ffe2a8); }
+.set .word { display: flex; gap: .26em; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.set .word span { position: relative; color: var(--accent); }
+.set .word small { position: absolute; left: 50%; top: 100%; translate: -50% 0; font-size: .34em; font-weight: 400; line-height: 1.4; color: var(--muted); }
+.replay { position: absolute; right: 10px; bottom: 10px; min-height: 36px; padding: 0 12px; font: 500 13px/1 var(--sans); color: var(--muted); background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; cursor: pointer; }
+.replay:hover { color: var(--text); border-color: var(--accent); }
+.replay[hidden] { display: none; }
+@media (max-width: 640px) { .replay { position: static; display: block; width: 100%; min-height: 44px; border-width: 1px 0 0; border-radius: 0; } }
