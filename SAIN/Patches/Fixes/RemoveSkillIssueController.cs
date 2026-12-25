@@ -15,7 +15,12 @@ public class RemoveSkillIssueController : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // Player.ApplyShot calls the controller directly - BotOwner's method of the same name only forwards to it and is never called.
+        return AccessTools.Method(typeof(BotEnemiesMissController), nameof(BotEnemiesMissController.ShouldApplyDamage));
+#else
         return AccessTools.Method(typeof(BotOwner), nameof(BotOwner.ShouldApplyDamage));
+#endif
     }
 
 #if SPT5
