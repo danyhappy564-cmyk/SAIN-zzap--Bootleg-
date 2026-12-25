@@ -7,6 +7,7 @@
 **Install:** from 1.0.1, extract `SAIN.REBUILD.1.0.2.7z` over your SPT folder. For a first install, or coming from 1.0.0, follow the 1.0.1 instructions right below and use the 1.0.2 file.
 
 - **Zombie-only maps:** the game gives the zombie versions of Factory and Labs their own map names (`factory_event`, `laboratory_event`). SAIN did not know them, so the per-map modifiers were left out and every bot logged an error. They now use the Factory and Labs settings.
+- **PMC squadmates that spawn late:** a squadmate who spawned a few seconds after the leader could end up on his own squad's enemy list and get shot as soon as he joined. The game only spares members who have already joined, and until then he was judged like any other PMC of the same side, who are mostly hostile. PMCs that spawn as one squad are now allies from the start.
 - **Maps SAIN does not know:** if the game adds a new map, bots run without per-map modifiers (1x) instead of logging errors for each bot. The log mentions it once.
 - **Cleanup after a raid:** the map's list of spawn points is let go when the raid ends.
 
