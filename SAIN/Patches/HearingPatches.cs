@@ -44,7 +44,12 @@ public class GrenadeCollisionPatch2 : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
+#if SPT5
+        // Throwable's own body is compiled into Grenade.OnCollisionHandler, so a patch on it never runs
+        return AccessTools.Method(typeof(Grenade), nameof(Grenade.OnCollisionHandler));
+#else
         return AccessTools.Method(typeof(Throwable), nameof(Throwable.OnCollisionHandler));
+#endif
     }
 
     [PatchPostfix]
