@@ -19,7 +19,7 @@ public static class GUITabs
         EditTabsClass.BeginScrollView();
         BeginHorizontal(12f);
         BeginVertical();
-        if (selectedTab == EEditorTab.BotSettings || selectedTab == EEditorTab.Home) BotSelectionClass.Guidance();
+        if (selectedTab == EEditorTab.BotSettings) BotSelectionClass.Guidance();
         switch (selectedTab)
         {
             case EEditorTab.Quick:
@@ -27,15 +27,19 @@ public static class GUITabs
                 break;
 
             case EEditorTab.Home:
-                Home();
+                Global(SettingsMenu.PageGlobal, "Global Settings", "Values that apply to every bot, one group at a time.");
                 break;
 
             case EEditorTab.Zzap:
-                ScopedGlobal(BotSettingsEditor.GlobalScope.Zzap);
+                Global(SettingsMenu.PageTactics, "Tactics (ZZAP)", "The tactics made for this version: switches in plain words first, exact numbers per group.");
                 break;
 
             case EEditorTab.Simulation:
-                ScopedGlobal(BotSettingsEditor.GlobalScope.Sim);
+                Global(SettingsMenu.PageDeveloper, "Developer", "Simulation, test switches and logs. Not needed for playing.");
+                break;
+
+            case EEditorTab.Presets:
+                PresetSelection.PresetSelectionMenu();
                 break;
 
             case EEditorTab.BotSettings:
@@ -62,52 +66,8 @@ public static class GUITabs
         EditTabsClass.EndScrollView();
     }
 
-    private static bool _presetManagerOpen;
-
-    public static void Home()
-    {
-        // zzap fork (2026-10-18): presets are picked on the Quick Settings tab; the old manager (rename, description, delete,
-        // save as new) stays here folded.
-        _presetManagerOpen = BuilderClass.ExpandableMenu(
-            EditorText.UI("Preset management (rename, description, delete)"),
-            _presetManagerOpen,
-            EditorText.UI("Presets are picked on the Quick Settings tab. Here: rename, change the description, save as new, delete."),
-            28f
-        );
-        if (_presetManagerOpen)
-        {
-            PresetSelection.PresetSelectionMenu();
-        }
-        Space(8f);
-
-        BotSettingsEditor.ShowAllSettingsGUI(
-            SAINPlugin.LoadedPreset.GlobalSettings,
-            out bool newEdit,
-            "Global Settings",
-            string.Format(EditorText.UI("Server preset '{0}'"), QuickSettings.DisplayName(SAINPlugin.LoadedPreset.Info.Name, EditorText.Korean)),
-            35f,
-            out bool saved
-        );
-
-        if (saved)
-        {
-            SAINPresetClass.ExportAll(SAINPlugin.LoadedPreset);
-            ConfigEditingTracker.Clear();
-        }
-    }
-
-    private static void ScopedGlobal(BotSettingsEditor.GlobalScope scope)
-    {
-        BotSettingsEditor.ShowAllSettingsGUI(
-            SAINPlugin.LoadedPreset.GlobalSettings,
-            out _,
-            "Global Settings",
-            string.Empty,
-            35f,
-            out _,
-            scope
-        );
-    }
+    private static void Global(string page, string title, string hint) =>
+        BotSettingsEditor.Page(SAINPlugin.LoadedPreset.GlobalSettings, page, EditorText.UI(title), EditorText.UI(hint));
 
     public static void BotSettings()
     {

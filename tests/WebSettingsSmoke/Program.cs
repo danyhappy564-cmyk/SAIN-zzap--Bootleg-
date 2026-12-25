@@ -59,7 +59,7 @@ foreach(var mode in new[]{"sain","perbot","global","fixed"})
     if(mode=="global") Check(html.Contains("바닐라 · 전역 우선"),"global priority explanation");
     if(mode=="fixed") Check(html.Contains("바닐라 · 고정"),"Zryachiy fixed vanilla explanation");
     // 2026-11-04: the personality pick moved to its own tab; the page opens on Quick and lists every tab.
-    Check(html.Contains(">빠른 설정") && html.Contains(">성격") && html.Contains(">ZZAP (전술 등..)") && html.Contains(">맵별 보정") && html.Contains(">고급 · 숫자로 직접"),mode+" bot settings tabs render");
+    Check(html.Contains(">빠른 설정") && html.Contains(">성격") && html.Contains(">전술 (ZZAP)") && html.Contains(">맵별 보정") && html.Contains(">고급 · 숫자로 직접"),mode+" bot settings tabs render");
     Check(!html.Contains("생성할 때 균등 무작위"),mode+" personality pick is on its own tab");
 }
 // The settings pages (2026-12-26): one component, headings and names from SettingsMenu.

@@ -12,26 +12,26 @@ namespace SAIN.Editor;
 /// </summary>
 public static class ZzapUI
 {
-    public static readonly Color Bg = Hex(0x0e0e11);
-    public static readonly Color Panel = Hex(0x17171c);
-    public static readonly Color PanelHover = Hex(0x202027);
-    public static readonly Color Field = Hex(0x0b0b0e);
-    public static readonly Color Line = Hex(0x2a2a31);
-    public static readonly Color Control = Hex(0x26262d);
-    public static readonly Color ControlHover = Hex(0x33333c);
-    public static readonly Color Text = Hex(0xe4e4e7);
-    public static readonly Color Muted = Hex(0xa1a1aa);
-    public static readonly Color Dim = Hex(0x71717a);
-    public static readonly Color Blue = Hex(0x38bdf8);
-    public static readonly Color BlueLight = Hex(0x7dd3fc);
-    public static readonly Color BlueDark = Hex(0x0c4a6e);
-    public static readonly Color BluePanel = Hex(0x0a2430);
-    public static readonly Color Yellow = Hex(0xfacc15);
-    public static readonly Color YellowHover = Hex(0xfde047);
-    public static readonly Color YellowTint = Hex(0x2b250d);
-    public static readonly Color Track = Hex(0x3f3f46);
-    public static readonly Color Green = Hex(0x4ade80);
-    public static readonly Color Red = Hex(0xf87171);
+    public static readonly Color Bg = Hex(0x090c12);
+    public static readonly Color Panel = Hex(0x11161f);
+    public static readonly Color PanelHover = Hex(0x1a2230);
+    public static readonly Color Field = Hex(0x0a0e14);
+    public static readonly Color Line = Hex(0x212a38);
+    public static readonly Color Control = Hex(0x1b2431);
+    public static readonly Color ControlHover = Hex(0x2b3647);
+    public static readonly Color Text = Hex(0xe8edf6);
+    public static readonly Color Muted = Hex(0x8f9bb0);
+    public static readonly Color Dim = Hex(0x7a86a0);
+    public static readonly Color Blue = Hex(0x6ea8ff);
+    public static readonly Color BlueLight = Hex(0xa9caff);
+    public static readonly Color BlueDark = Hex(0x1f3252);
+    public static readonly Color BluePanel = Hex(0x13233d);
+    public static readonly Color Yellow = Hex(0xe8b04b);
+    public static readonly Color YellowHover = Hex(0xf0c070);
+    public static readonly Color YellowTint = Hex(0x2a2314);
+    public static readonly Color Track = Hex(0x2b3647);
+    public static readonly Color Green = Hex(0x5fd4a6);
+    public static readonly Color Red = Hex(0xf27f8c);
     public static readonly Color Base = Hex(0x8b8fa3);
 
     public const float ROW_HEIGHT = 30f;

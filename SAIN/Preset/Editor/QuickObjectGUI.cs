@@ -96,7 +96,7 @@ public static class QuickObjectGUI
             int direction = Math.Abs(value - reference) < .00001f ? 0 : value > reference ? 1 : -1;
             GUILayout.BeginVertical(ZzapUI.Panel1);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(new GUIContent("<b>" + EditorText.Setting(field.Name) + "</b>" + (SettingsFieldStatus.IsNew(field.Field)?" <color=#38bdf8>"+T("NEW","NEW")+"</color>":"") + (differs ? " <color=#facc15>●</color>" : ""), EditorText.Setting(field.Help)), ZzapUI.Name, GUILayout.MinWidth(100f), GUILayout.ExpandWidth(true));
+            GUILayout.Label(new GUIContent("<b>" + EditorText.Setting(field.Name) + "</b>" + (SettingsFieldStatus.IsNew(field.Field)?" <color=#6ea8ff>"+T("NEW","NEW")+"</color>":"") + (differs ? " <color=#e8b04b>●</color>" : ""), EditorText.Setting(field.Help)), ZzapUI.Name, GUILayout.MinWidth(100f), GUILayout.ExpandWidth(true));
             if (field.Toggle)
             {
                 bool on = ZzapUI.Switch(value >= .5f, 28f);
@@ -114,8 +114,8 @@ public static class QuickObjectGUI
             if (!field.Toggle)
             {
                 string change = direction == 0 ? T("변화 없음", "unchanged") : direction > 0 ? T("▲ 수치 증가", "▲ increased") : T("▼ 수치 감소", "▼ decreased");
-                string color = direction > 0 ? "#f87171" : direction < 0 ? "#4ade80" : "#71717a";
-                GUILayout.Label($"<color=#71717a>{ReferenceLabel} {reference:0.###}</color> → <b>{value:0.###}</b>  <color={color}>{change}</color>", ZzapUI.Small);
+                string color = direction > 0 ? "#f27f8c" : direction < 0 ? "#5fd4a6" : "#7a86a0";
+                GUILayout.Label($"<color=#7a86a0>{ReferenceLabel} {reference:0.###}</color> → <b>{value:0.###}</b>  <color={color}>{change}</color>", ZzapUI.Small);
                 float position = ZzapUI.DiffSlider(value, field.Min, field.Max, reference, direction, GUILayout.Height(26f), GUILayout.ExpandWidth(true));
                 if (Math.Abs(position - value) > .00001f) Set(field, (float)(Math.Round(position / field.Step) * field.Step), key);
             }

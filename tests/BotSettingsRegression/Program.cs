@@ -177,19 +177,20 @@ partial class Program
             }
             Check(seen > 300 && bad.Count == 0, $"{bad.Count} of {seen}: " + string.Join(", ", bad));
         });
-        Test("ZZAP and Simulation tabs split the global settings", () =>
+        Test("Every global setting has one place: tactics, global or developer", () =>
         {
-            Check(ZzapTactics.TabOf("General.DoorTactics.Enabled") == ZzapTactics.TabZzap, "door");
-            Check(ZzapTactics.TabOf("General.CloseCombat.DiamondStep") == ZzapTactics.TabZzap, "close combat");
-            Check(ZzapTactics.TabOf("General.SimLab.Enabled") == ZzapTactics.TabSim, "sim");
-            Check(ZzapTactics.TabOf("General.Doors.CloseDoors") == ZzapTactics.TabAll, "vanilla doors stay");
-            Check(ZzapTactics.TabOf("Aiming.X") == ZzapTactics.TabAll, "other categories stay");
-            Check(ZzapTactics.TabOf("General.ContactAvoidance.Withdraw") == ZzapTactics.TabAll && ZzapTactics.TabOf("General.SquadCombat.SquadSiegeWatchMin") == ZzapTactics.TabAll
-                && ZzapTactics.TabOf("General.CloseCombat.RepeatedPeekHold") == ZzapTactics.TabAll && ZzapTactics.TabOf("General.Senses.CalmFirstShot") == ZzapTactics.TabAll, "what came from COMET / SAIN is a global setting");
-            Check(ZzapTactics.TabOf("General.DoorTactics.TestModeDoorMods") == ZzapTactics.TabSim && ZzapTactics.TabOf("General.SquadCombat.DiagnosticLogs") == ZzapTactics.TabSim && ZzapTactics.TabOf("General.Debug.GlobalDebugMode") == ZzapTactics.TabSim, "tests and diagnostics are for developers");
+            Check(SettingsMenu.PageOf("General.DoorTactics.Enabled") == SettingsMenu.PageTactics, "door");
+            Check(SettingsMenu.PageOf("General.CloseCombat.DiamondStep") == SettingsMenu.PageTactics, "close combat");
+            Check(SettingsMenu.PageOf("General.SimLab.Enabled") == SettingsMenu.PageDeveloper, "sim");
+            Check(SettingsMenu.PageOf("General.Doors.CloseDoors") == SettingsMenu.PageGlobal, "vanilla doors stay");
+            Check(SettingsMenu.PageOf("Aiming.X") == SettingsMenu.PageGlobal, "other categories stay");
+            Check(SettingsMenu.PageOf("General.ContactAvoidance.Withdraw") == SettingsMenu.PageGlobal && SettingsMenu.PageOf("General.SquadCombat.SquadSiegeWatchMin") == SettingsMenu.PageGlobal
+                && SettingsMenu.PageOf("General.CloseCombat.RepeatedPeekHold") == SettingsMenu.PageGlobal && SettingsMenu.PageOf("General.Senses.CalmFirstShot") == SettingsMenu.PageGlobal, "what came from COMET / SAIN is a global setting");
+            Check(SettingsMenu.PageOf("General.DoorTactics.TestModeDoorMods") == SettingsMenu.PageDeveloper && SettingsMenu.PageOf("General.SquadCombat.DiagnosticLogs") == SettingsMenu.PageDeveloper && SettingsMenu.PageOf("General.Debug.GlobalDebugMode") == SettingsMenu.PageDeveloper, "tests and diagnostics are for developers");
             var g = new SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass();
-            var general = typeof(SAIN.Preset.Shared.GlobalSettings.Categories.General.GeneralSettings);
-            foreach (var name in ZzapTactics.ZzapSections.Concat(ZzapTactics.SimSections)) Check(general.GetField(name) != null, "missing section " + name);
+            var lost = SettingsFieldStatus.Rows(g, null).Where(r => SettingsMenu.Find(r.Path) == null).Select(r => r.Path).ToList();
+            Check(lost.Count == 0, "settings without a menu group: " + string.Join(", ", lost.Take(10)));
+            Check(ZzapTactics.All.All(x => SettingsMenu.OnPage(ZzapTactics.PageOf(x)).Any()), "every switch is on a page");
             foreach (var t in ZzapTactics.All) { bool v = t.Get(g); t.Set(g, !v); Check(t.Get(g) == !v, "switch " + t.Id); t.Set(g, v); }
         });
         Test("Sound switches: defaults keep bots talking, the fix on, and each group has a heading", () =>

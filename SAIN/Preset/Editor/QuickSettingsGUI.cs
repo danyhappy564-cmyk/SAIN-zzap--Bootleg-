@@ -86,8 +86,8 @@ public static class QuickSettingsGUI
         GUILayout.EndHorizontal();
         GUILayout.Space(6f);
         GUILayout.Label(
-            T("위쪽 '저장'을 눌러야 게임과 봇에 적용됩니다. 나머지 설정은 '전역 설정 (전체)' 탭.",
-              "Press 'Save' at the top to apply to the game and bots. Everything else is on 'Global settings (all)'."),
+            T("위쪽 '저장'을 눌러야 게임과 봇에 적용됩니다. 나머지 설정은 '전역 설정'과 '봇별 설정'에 있습니다.",
+              "Press 'Save' at the top to apply to the game and bots. Everything else is under 'Global Settings' and 'Bots'."),
             _muted);
         GUILayout.EndVertical();
 
@@ -148,7 +148,7 @@ public static class QuickSettingsGUI
         bool any = false;
         foreach (var def in customs)
         {
-            if (QuickSettings.FindZzap(def.Name) != null)
+            if (QuickSettings.FindZzap(def.Name) != null || (def.Name == QuickSettings.SimPreset && !PresetHandler.EditorDefaults.DevBotConfigs && SAINPlugin.LoadedPreset.Info.Name != def.Name))
             {
                 continue;
             }
@@ -216,7 +216,7 @@ public static class QuickSettingsGUI
                 }
             }
         }
-        string title = "<b>" + shownName + "</b>" + (showTag ? "  <color=#facc15>[" + tagText + "]</color>" : string.Empty);
+        string title = "<b>" + shownName + "</b>" + (showTag ? "  <color=#e8b04b>[" + tagText + "]</color>" : string.Empty);
         GUI.Label(new Rect(rect.x + 12f, rect.y + 6f, rect.width - 24f - (zzap != null ? 70f : 0f), 24f), title, legacy ? _cardTitleLegacy : _cardTitle);
         if (summaryHeight > 0f)
         {
@@ -452,7 +452,7 @@ public static class QuickSettingsGUI
             for (int j = i; j < i + 3 && j < items.Length; j++)
             {
                 bool itemOn = items[j].IsLowSpec(view);
-                GUILayout.Label((itemOn ? "<color=#4ade80>● " : "<color=#a1a1aa>○ ") + items[j].Name(Korean) + "</color>", _small, GUILayout.Width(400f));
+                GUILayout.Label((itemOn ? "<color=#5fd4a6>● " : "<color=#8f9bb0>○ ") + items[j].Name(Korean) + "</color>", _small, GUILayout.Width(400f));
             }
             GUILayout.EndHorizontal();
         }
@@ -545,7 +545,7 @@ public static class QuickSettingsGUI
 
     private static string DeltaColor(int direction)
     {
-        return direction > 0 ? "#f87171" : direction < 0 ? "#4ade80" : "#71717a";
+        return direction > 0 ? "#f27f8c" : direction < 0 ? "#5fd4a6" : "#7a86a0";
     }
 
     private static void Group(string group, QuickPresetView view)
@@ -581,7 +581,7 @@ public static class QuickSettingsGUI
 
     private static string ChangedMark(bool changed)
     {
-        return changed ? "  <color=#facc15><size=11>● " + T("바꿈", "changed") + "</size></color>" : string.Empty;
+        return changed ? "  <color=#e8b04b><size=11>● " + T("바꿈", "changed") + "</size></color>" : string.Empty;
     }
 
     // Mockup 7: name and "reference → now  ▼ weaker · 25% slower" on top, the difference slider under it, the meaning below.
@@ -596,7 +596,7 @@ public static class QuickSettingsGUI
         GUILayout.BeginHorizontal();
         GUILayout.Label(new GUIContent("<b>" + q.Name(Korean) + "</b>" + ChangedMark(changed), q.Help(Korean)), _name, GUILayout.Height(24f));
         GUILayout.FlexibleSpace();
-        string delta = $"<color=#71717a>{ReferenceLabel(_reference)} {q.Format(reference, Korean)}</color>  →  <b>{q.Format(value, Korean)}</b>   "
+        string delta = $"<color=#7a86a0>{ReferenceLabel(_reference)} {q.Format(reference, Korean)}</color>  →  <b>{q.Format(value, Korean)}</b>   "
             + $"<color={DeltaColor(direction)}><b>{q.DeltaText(value, reference, Korean)}</b></color>";
         GUILayout.Label(delta, _delta, GUILayout.Height(24f));
         float newValue = value;
@@ -647,8 +647,8 @@ public static class QuickSettingsGUI
         GUILayout.FlexibleSpace();
         string state = referenceOn ? T("켬", "on") : T("끔", "off");
         string note = referenceOn == on
-            ? $"<color=#71717a>{ReferenceLabel(_reference)}{T("과 같음", ": same")}</color>"
-            : $"<color=#71717a>{ReferenceLabel(_reference)} {state} →</color>";
+            ? $"<color=#7a86a0>{ReferenceLabel(_reference)}{T("과 같음", ": same")}</color>"
+            : $"<color=#7a86a0>{ReferenceLabel(_reference)} {state} →</color>";
         GUILayout.Label(note, _delta, GUILayout.Height(36f));
         bool newOn = ZzapUI.Switch(on, 36f);
         GUILayout.EndHorizontal();

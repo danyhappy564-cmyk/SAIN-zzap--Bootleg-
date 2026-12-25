@@ -23,13 +23,13 @@
         {
             bool changed = DefaultValues.TryGetValue(Key(item),out float baseline) && Math.Abs(item.StealthValue-baseline)>.00001f;
             <div class="spt-panel pa-3 mb-2" @key="Key(item)">
-                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                    <MudCheckBox T="bool" Value="_selected.Contains(Key(item))" ValueChanged="v => Check(item,v)" Label="@(item.Name + (changed ? " ●" : ""))" Dense="true" Class="flex-grow-1" />
-                    <MudNumericField T="float" Value="item.StealthValue" ValueChanged="v => Set(item,v)" Min=".1f" Max="2f" Step=".01f" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:120px;flex:none" aria-label="@item.Name" />
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="sain-gear-row">
+                    <MudCheckBox T="bool" Value="_selected.Contains(Key(item))" ValueChanged="v => Check(item,v)" Label="@(Shown(item.Name) + (changed ? " ●" : ""))" Dense="true" Class="flex-grow-1" />
+                    <MudNumericField T="float" Value="item.StealthValue" ValueChanged="v => Set(item,v)" Min=".1f" Max="2f" Step=".01f" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:120px;flex:none" aria-label="@Shown(item.Name)" />
                     <MudButton Size="Size.Small" Disabled="@(!changed)" OnClick="() => Set(item,baseline)">@T("기본값", "Default")</MudButton>
                 </MudStack>
                 <div class="sain-qref">@(_reference.Length==0?T("저장값","Saved"):_reference) @Compared(item).ToString("0.###")× → @item.StealthValue.ToString("0.###")×</div>
-                <ReferenceValueSlider Reference="Compared(item)" Value="item.StealthValue" ValueChanged="v => Set(item,v)" Min=".1f" Max="2f" Step=".01f" Label="@item.Name" />
+                <ReferenceValueSlider Reference="Compared(item)" Value="item.StealthValue" ValueChanged="v => Set(item,v)" Min=".1f" Max="2f" Step=".01f" Label="@Shown(item.Name)" />
                 <MudText Typo="Typo.caption" Class="spt-muted">@item.ItemID</MudText>
             </div>
         }
@@ -57,6 +57,9 @@
         if(name.Length>0&&bundle==null) _reference="";
         Comparison=Values(bundle??Original);
     }
+    /// <summary>Saved names look like JACK_PYKE; short ones (6B47) are model numbers and stay.</summary>
+    private static string Shown(string? name) => name == null ? "" : string.Join(" ", name.Split('_', StringSplitOptions.RemoveEmptyEntries)
+        .Select(w => w.Length < 4 || w.Any(char.IsDigit) ? w : char.ToUpperInvariant(w[0]) + w[1..].ToLowerInvariant()));
     private static string Key(ItemStealthValue item) => item.EquipmentType+":"+item.ItemID+":"+item.Name;
     private IEnumerable<ItemStealthValue> Items => Bundle.GearStealthValues.GetValueOrDefault(_type) ?? new();
     private IEnumerable<ItemStealthValue> Visible => Items.Where(i=>string.IsNullOrWhiteSpace(_query) || (i.Name??"").Contains(_query,StringComparison.OrdinalIgnoreCase) || (i.ItemID??"").Contains(_query,StringComparison.OrdinalIgnoreCase));

@@ -20,20 +20,22 @@ internal static class KoreanUIText
 
         // Tabs
         { "Home", "홈" },
-        { "★ Quick Settings", "★ 빠른 설정" },
+        { "Quick Settings", "빠른 설정" },
         { "Pick a preset, the low-spec switch and the most changed values in plain words.", "프리셋 고르기, 저사양 PC 스위치, 자주 바꾸는 값을 쉬운 말로." },
-        { "Global Settings (all)", "전역 설정 (전체)" },
-        { "ZZAP (tactics etc.)", "ZZAP (전술 등..)" },
-        { "The zzap tactics for all bots: switches in plain words first, exact numbers per group.", "모든 봇의 zzap 전술: 먼저 쉬운 말 스위치, 세부 숫자는 묶음별로." },
-        { "Simulation", "시뮬레이션" },
-        { "Simulation Lab: bot-vs-bot test raids.", "시뮬레이션 랩: 봇끼리 싸우는 시험 레이드." },
-        { "Every global SAIN setting, one group at a time (pick a group on the left or search).", "SAIN 전역 설정 전부를 묶음별로(왼쪽에서 묶음을 고르거나 검색)." },
+        { "Global Settings", "전역 설정" },
+        { "Tactics (ZZAP)", "전술 (ZZAP)" },
+        { "The tactics made for this version: switches in plain words first, exact numbers per group.", "이 판에서 만든 전술입니다. 쉬운 말 스위치가 먼저, 세부 숫자는 묶음별로 있습니다." },
+        { "Developer", "개발자" },
+        { "Simulation, test switches and logs. Not needed for playing.", "시뮬레이션, 시험 스위치, 기록입니다. 플레이에는 필요 없습니다." },
+        { "Values that apply to every bot, one group at a time.", "모든 봇에게 똑같이 적용되는 값입니다." },
+        { "Presets", "프리셋 관리" },
+        { "Rename, describe, copy or delete your presets.", "내 프리셋의 이름·설명을 바꾸거나 복사하고 지웁니다." },
         { "Preset management (rename, description, delete)", "프리셋 관리 (이름·설명 바꾸기, 삭제)" },
         { "Presets are picked on the Quick Settings tab. Here: rename, change the description, save as new, delete.", "프리셋 고르기는 '빠른 설정' 탭에서. 여기서는 이름·설명 바꾸기, 새로 저장, 삭제." },
         { "Groups", "묶음" },
         { "Unsaved changes: {0}", "저장 안 한 변경 {0}개" },
         { "Select preset and modify global SAIN settings.", "프리셋을 고르고 SAIN 전역 설정을 수정합니다." },
-        { "Bot Settings", "봇 종류별" },
+        { "Bots", "봇별 설정" },
         {
             "Modify Settings that are unique to particular bot types for individual difficulties. Difficulty is determined on spawn by EFT, and is changed by selecting the Difficulty value when starting a raid. As Online is a mix of all difficulties.",
             "봇 종류별·난이도별 고유 설정을 수정합니다. 난이도는 봇이 생성될 때 EFT가 정하고, 레이드 시작 시 난이도 선택으로 바뀝니다. '온라인'은 모든 난이도가 섞여 있습니다."
@@ -45,8 +47,8 @@ internal static class KoreanUIText
         },
         { "Equipment Stealth", "장비 은밀성" },
         { "Modify the stealth value that certain pieces of equipment provide.", "장비별 은신 값을 수정합니다." },
-        { "Advanced Options", "고급" },
-        { "Edit at your own risk. Enable additional advanced config options here", "수정은 본인 책임입니다. 추가 고급 설정을 여기서 켭니다" },
+        { "F6 Window", "F6 창 설정" },
+        { "How this window looks and what it shows (saved on this PC, not in the preset).", "이 창의 모양과 보여 줄 항목입니다. 프리셋이 아니라 이 PC에 저장됩니다." },
 
         // Save / unsaved
         { "Save and Export", "저장 및 내보내기" },

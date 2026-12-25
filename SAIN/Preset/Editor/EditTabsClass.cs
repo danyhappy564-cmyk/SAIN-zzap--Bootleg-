@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SAIN.Plugin;
 using UnityEngine;
 using static SAIN.Editor.RectLayout;
 using static SAIN.Editor.SAINLayout;
@@ -14,29 +15,24 @@ internal class EditTabsClass
             // zzap fork (2026-10-18, mockup 5): quick settings first, the full global settings next.
             {
                 EEditorTab.Quick,
-                new TabClass { Name = "★ Quick Settings", ToolTip = "Pick a preset, the low-spec switch and the most changed values in plain words." }
-            },
-            {
-                EEditorTab.Home,
-                new TabClass { Name = "Global Settings (all)", ToolTip = "Every global SAIN setting, one group at a time (pick a group on the left or search)." }
-            },
-            // zzap (user 2026-11-04): the zzap tactics and the simulation settings on their own tabs.
-            {
-                EEditorTab.Zzap,
-                new TabClass { Name = "ZZAP (tactics etc.)", ToolTip = "The zzap tactics for all bots: switches in plain words first, exact numbers per group." }
-            },
-            {
-                EEditorTab.Simulation,
-                new TabClass { Name = "Simulation", ToolTip = "Simulation Lab: bot-vs-bot test raids." }
+                new TabClass { Name = "Quick Settings", ToolTip = "Pick a preset, the low-spec switch and the most changed values in plain words." }
             },
             {
                 EEditorTab.BotSettings,
                 new TabClass
                 {
-                    Name = "Bot Settings",
+                    Name = "Bots",
                     ToolTip =
                         "Modify Settings that are unique to particular bot types for individual difficulties. Difficulty is determined on spawn by EFT, and is changed by selecting the Difficulty value when starting a raid. As Online is a mix of all difficulties.",
                 }
+            },
+            {
+                EEditorTab.Zzap,
+                new TabClass { Name = "Tactics (ZZAP)", ToolTip = "The tactics made for this version: switches in plain words first, exact numbers per group." }
+            },
+            {
+                EEditorTab.Home,
+                new TabClass { Name = "Global Settings", ToolTip = "Values that apply to every bot, one group at a time." }
             },
             {
                 EEditorTab.Personalities,
@@ -52,12 +48,21 @@ internal class EditTabsClass
                 new TabClass { Name = "Equipment Stealth", ToolTip = "Modify the stealth value that certain pieces of equipment provide." }
             },
             {
+                EEditorTab.Presets,
+                new TabClass { Name = "Presets", ToolTip = "Rename, describe, copy or delete your presets." }
+            },
+            {
                 EEditorTab.Advanced,
                 new TabClass
                 {
-                    Name = "Advanced Options",
-                    ToolTip = "Edit at your own risk. Enable additional advanced config options here",
+                    Name = "F6 Window",
+                    ToolTip = "How this window looks and what it shows (saved on this PC, not in the preset).",
                 }
+            },
+            // Last and hidden unless "Show Developer Options" is on: normal players have no use for it (user 2026-12-26).
+            {
+                EEditorTab.Simulation,
+                new TabClass { Name = "Developer", ToolTip = "Simulation, test switches and logs. Not needed for playing." }
             },
         };
 
@@ -80,6 +85,10 @@ internal class EditTabsClass
     public static EEditorTab TabSelectMenu(float minHeight = 30, float speed = 3, float closeSpeedMulti = 0.66f)
     {
         ZzapUI.EnsureStyles();
+        if (!Shown(SelectedTab) && !_pendingTab.HasValue)
+        {
+            _pendingTab = EEditorTab.Quick;
+        }
         if (_pendingTab.HasValue && Event.current.type == EventType.Layout)
         {
             SelectedTab = _pendingTab.Value;
@@ -112,6 +121,11 @@ internal class EditTabsClass
         int index = 0;
         foreach (var tab in TabClasses)
         {
+            if (!Shown(tab.Key))
+            {
+                index++;
+                continue;
+            }
             bool selected = tab.Key == SelectedTab;
             var style = selected ? ZzapUI.TabTextSelected : ZzapUI.TabText;
             var label = new GUIContent(_localizedTabs[index]);
@@ -140,6 +154,8 @@ internal class EditTabsClass
         }
         return SelectedTab;
     }
+
+    private static bool Shown(EEditorTab tab) => tab != EEditorTab.Simulation || PresetHandler.EditorDefaults.DevBotConfigs;
 
     private static EEditorTab? _pendingTab;
     private static string[] _localizedTabs;
@@ -187,4 +203,5 @@ public enum EEditorTab
     Advanced,
     Zzap,
     Simulation,
+    Presets,
 }

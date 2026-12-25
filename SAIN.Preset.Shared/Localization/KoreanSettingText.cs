@@ -184,7 +184,7 @@ public static class KoreanSettingText
         { "ScatteringCoef", "탄 퍼짐 계수" },
         { "HearingDistCoef", "청력 거리 계수" },
         // zzap 2026-11-04: SAINZzapBotSettings (bot settings > ZZAP)
-        { "Zzap", "ZZAP (전술 등..)" },
+        { "Zzap", "전술 (ZZAP)" },
         { "Door Tactics", "문 전술" },
         { "Door ambush, jump peek, fake grenade, room clearing, door ramming. Global = the ZZAP tab's switch.", "문 앞 매복·점프 피킹·가짜 수류탄·방 정리·문 박차기. 전역 따름 = ZZAP 탭의 스위치." },
         { "Squad Combat", "분대 교전" },

@@ -23,21 +23,10 @@ public sealed class ZzapTactic
 
 /// <summary>
 /// zzap (user 2026-11-04: "ZZAP settings in the global settings are too hard - make it simple: can it QEQE, does it diamond step...").
-/// The global settings sections that belong to the ZZAP and Simulation tabs (F6 and web), and the main switches of the zzap
-/// tactics shown first on the ZZAP tab. The switches only read and write the existing settings - nothing new is saved.
+/// The main switches of the zzap tactics, shown first on the tactics page (F6 and web). The switches only read and write the existing settings - nothing new is saved.
 /// </summary>
 public static class ZzapTactics
 {
-    /// <summary>GeneralSettings fields shown on the ZZAP tab instead of "Global settings (all)".</summary>
-    public static readonly string[] ZzapSections = { "DoorTactics", "FreezeAmbush", "SquadCombat", "CloseCombat", "ContactAvoidance", "Senses", "Reposition", "PlayerStyle", "AdvancedMovement" };
-
-    /// <summary>GeneralSettings fields shown on the Simulation tab.</summary>
-    public static readonly string[] SimSections = { "SimLab" };
-
-    public static bool IsZzapSection(string field) => Array.IndexOf(ZzapSections, field) >= 0;
-
-    public static bool IsSimSection(string field) => Array.IndexOf(SimSections, field) >= 0;
-
     public const string GroupTactics = "tactics";
     public const string GroupSound = "sound";
     public const string GroupAdvMove = "advmove";
@@ -47,18 +36,6 @@ public static class ZzapTactics
         : group == GroupAdvMove
         ? (korean ? "슬라이딩·다이빙 (Advanced Movement 필요)" : "Slides and dives (needs Advanced Movement)")
         : (korean ? "전술" : "Tactics");
-
-    public const string TabAll = "all";
-    public const string TabZzap = "zzap";
-    public const string TabSim = "sim";
-
-    /// <summary>Which tab a setting belongs to, by its path from the global settings ("General.DoorTactics.Enabled" -> zzap). The list is <see cref="SettingsMenu"/>.</summary>
-    public static string TabOf(string globalPath) => SettingsMenu.PageOf(globalPath) switch
-    {
-        SettingsMenu.PageTactics => TabZzap,
-        SettingsMenu.PageDeveloper => TabSim,
-        _ => TabAll,
-    };
 
     // Switches whose settings are on the global page (they came with the original mod or COMET, or are about sound).
     private static readonly string[] _onGlobal = { "withdraw", "calmshot", "scenelight" };

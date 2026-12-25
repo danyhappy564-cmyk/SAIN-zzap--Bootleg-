@@ -1276,3 +1276,18 @@ body:has(.sx) { background: radial-gradient(900px 500px at 82% -8%, #16233a66, t
   .sx-menu { top: 100px; }
 }
 @media (max-width: 640px) { .sx .sain-compare { min-width: 600px; } .sx .sain-compare td, .sx .sain-compare th { white-space: normal; word-break: keep-all; } }
+
+/* Quick settings: two columns filled top to bottom, so a short card doesn't leave a hole beside a long one. */
+@media (min-width: 1100px) { .sx .sain-quick-grid { display: block; columns: 2; column-gap: 18px; } .sx .sain-quick-card { break-inside: avoid; margin-bottom: 18px; } }
+/* The reference mark sits where the handle's centre would be. */
+.sain-dl { left: 10px; right: 10px; }
+/* Rows inside a card (personality, gear): a line between them, not a card in a card. */
+.sx .sx-card .spt-panel { background: none; border: 0; border-top: 1px solid #1f2835; border-radius: 0; box-shadow: none; padding: 14px 0 !important; margin: 0 !important; }
+.sx .sain-gear-row { display: grid !important; grid-template-columns: minmax(0, 1fr) 120px 84px; }
+.sx .mud-button { text-transform: none; letter-spacing: 0; }
+.sx .spt-table-title, .sx .spt-eyebrow { text-transform: none; letter-spacing: 0; }
+.sx .sain-object-row { flex-wrap: nowrap !important; }
+.sx .sain-object-row > .mud-typography { flex: 1 1 0; min-width: 0; }
+.sx .sain-object-row > .mud-input-control { flex: 0 0 120px !important; }
+.sx .sain-object-row > .mud-input-control-boolean-input { flex: 0 0 auto !important; }
+.sx .sain-object-row > .mud-button { flex: 0 0 84px; }

@@ -13,7 +13,7 @@
         bool differs = hasDefault && Math.Abs(field.Value-baseline)>.00001f;
         float compared = _comparison.GetValueOrDefault(field.Key,field.Value);
         <div class="spt-panel pa-3 mb-2" @key="field.Key">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Wrap="Wrap.Wrap" Class="sain-object-row">
                 <MudText Typo="Typo.body2" Class="flex-grow-1">@Setting(field.Name) @if(differs) { <span class="sain-diff">●</span> }</MudText>
                 @if(SettingsFieldStatus.IsNew(field.Field)) { <span class="sain-new">@T("NEW","NEW")</span> }
                 @if (field.Toggle)

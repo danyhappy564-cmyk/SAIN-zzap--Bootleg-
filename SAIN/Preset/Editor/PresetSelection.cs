@@ -156,6 +156,10 @@ public static class PresetSelection
         for (int i = 0; i < PresetHandler.CustomPresetOptions.Count; i++)
         {
             var preset = PresetHandler.CustomPresetOptions[i];
+            if (preset.Name == QuickSettings.SimPreset && !PresetHandler.EditorDefaults.DevBotConfigs && SAINPlugin.LoadedPreset?.Info?.Name != preset.Name)
+            {
+                continue;
+            }
             if (preset.IsCustom == true)
             {
                 bool selected =

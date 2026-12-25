@@ -37,7 +37,7 @@ internal static class BotTabsGUI
     {
         Tab.Quick => T("빠른 설정", "Quick"),
         Tab.Personality => T("성격", "Personality"),
-        Tab.Zzap => T("ZZAP (전술 등..)", "ZZAP (tactics etc.)"),
+        Tab.Zzap => T("전술 (ZZAP)", "Tactics (ZZAP)"),
         Tab.Maps => T("맵별 보정", "Per map"),
         _ => T("고급 · 숫자로 직접", "Advanced · exact numbers"),
     };
@@ -53,7 +53,7 @@ internal static class BotTabsGUI
             string extra = badge?.Invoke(tab);
             if (!string.IsNullOrEmpty(extra))
             {
-                text += "  <color=#facc15>" + extra + "</color>";
+                text += "  <color=#e8b04b>" + extra + "</color>";
             }
             if (GUILayout.Button(text, Current == tab ? ZzapUI.Pill : ZzapUI.Button, GUILayout.Height(30f), GUILayout.ExpandWidth(false)))
             {
@@ -79,8 +79,8 @@ internal static class BotTabsGUI
 
     public static void ZzapPanel(List<SAINSettingsGroupClass> groups, Action<Action> write, Action<string, object> track)
     {
-        ZzapUI.StepHeading("Z", T("ZZAP (전술 등..) — 이 봇 종류만 따로", "ZZAP (tactics etc.) — for these bot types only"),
-            T("전역 따름 = 'ZZAP (전술 등..)' 탭의 스위치대로", "Global = as on the 'ZZAP (tactics etc.)' tab"));
+        ZzapUI.StepHeading("Z", T("전술 (ZZAP) — 이 봇 종류만 따로", "Tactics (ZZAP) — for these bot types only"),
+            T("전역 따름 = '전술 (ZZAP)' 탭의 스위치대로", "Global = as on the 'Tactics (ZZAP)' tab"));
         GUILayout.Label(T("난이도 4칸 모두에 적용됩니다. 켬은 전역 스위치·'스캐브 제외'보다 우선합니다(누가 다이아몬드 스텝을 하는지 같은 성격 규칙은 그대로).",
             "Applies to all four difficulty slots. On wins over the global switch and Skip Scavs (personality rules such as who diamond-steps stay)."), ZzapUI.Small);
         var global = SAINPlugin.LoadedPreset.GlobalSettings;
@@ -93,8 +93,8 @@ internal static class BotTabsGUI
             string now = BotZzapSwitches.HasGlobalSwitch(sw)
                 ? T("  · 전역: ", "  · global: ") + (sw.Global(global) ? T("켬", "on") : T("끔", "off"))
                 : string.Empty;
-            GUILayout.Label("<b>" + EditorText.Setting(sw.Name) + "</b><size=12><color=#a1a1aa>" + now + "</color></size>"
-                + (value == null ? "  <color=#facc15>" + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
+            GUILayout.Label("<b>" + EditorText.Setting(sw.Name) + "</b><size=12><color=#8f9bb0>" + now + "</color></size>"
+                + (value == null ? "  <color=#e8b04b>" + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
             GUILayout.Label(EditorText.Setting(sw.Description), ZzapUI.Small);
             GUILayout.EndVertical();
             GUILayout.FlexibleSpace();
@@ -131,7 +131,7 @@ internal static class BotTabsGUI
         foreach (var map in BotMapModifiers.Maps)
         {
             bool changed = groups.Any(g => BotMapModifiers.Get(g, map) != null);
-            string label = BotMapModifiers.MapName(map, Korean) + (changed ? " <color=#facc15>●</color>" : string.Empty);
+            string label = BotMapModifiers.MapName(map, Korean) + (changed ? " <color=#e8b04b>●</color>" : string.Empty);
             if (GUILayout.Button(label, _map == map ? ZzapUI.Pill : ZzapUI.Button, GUILayout.Height(28f), GUILayout.MinWidth(96f)))
             {
                 var picked = map;
@@ -162,12 +162,12 @@ internal static class BotTabsGUI
             string globalText = globalMap != null && Math.Abs(field.Get(globalMap) - 1f) > 0.001f
                 ? T($"  · 전역 이 맵 {field.Get(globalMap):0.##}배", $"  · global on this map {field.Get(globalMap):0.##}x")
                 : string.Empty;
-            GUILayout.Label("<b>" + field.Name(Korean) + "</b><size=12><color=#a1a1aa>" + globalText + "</color></size>"
-                + (mixed ? "  <color=#facc15>" + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
+            GUILayout.Label("<b>" + field.Name(Korean) + "</b><size=12><color=#8f9bb0>" + globalText + "</color></size>"
+                + (mixed ? "  <color=#e8b04b>" + T("섞임", "mixed") + "</color>" : string.Empty), ZzapUI.Name);
             GUILayout.Label(field.Help(Korean), ZzapUI.Small);
             GUILayout.EndVertical();
             float next = ZzapUI.Slider(value, BotMapModifiers.MIN, BotMapModifiers.MAX, GUILayout.MinWidth(220f), GUILayout.ExpandWidth(true));
-            string color = Math.Abs(value - 1f) < 0.001f ? "#a1a1aa" : "#facc15";
+            string color = Math.Abs(value - 1f) < 0.001f ? "#8f9bb0" : "#e8b04b";
             GUILayout.Label($"<color={color}>{value:0.00}x</color>", ZzapUI.Value, GUILayout.Width(64f));
             bool reset = GUILayout.Button(T("1배", "1x"), ZzapUI.Button, GUILayout.Width(52f), GUILayout.Height(28f));
             GUILayout.EndHorizontal();
