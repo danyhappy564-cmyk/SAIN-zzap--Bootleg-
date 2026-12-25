@@ -15,13 +15,13 @@ internal class EditTabsClass
             // zzap fork (2026-10-18, mockup 5): quick settings first, the full global settings next.
             {
                 EEditorTab.Quick,
-                new TabClass { Name = "Quick Settings", ToolTip = "Pick a preset, the low-spec switch and the most changed values in plain words." }
+                new TabClass { Name = "Quick settings", ToolTip = "Pick a preset, the low-spec switch and the most changed values in plain words." }
             },
             {
                 EEditorTab.BotSettings,
                 new TabClass
                 {
-                    Name = "Bots",
+                    Name = "Per bot",
                     ToolTip =
                         "Modify Settings that are unique to particular bot types for individual difficulties. Difficulty is determined on spawn by EFT, and is changed by selecting the Difficulty value when starting a raid. As Online is a mix of all difficulties.",
                 }
@@ -32,7 +32,7 @@ internal class EditTabsClass
             },
             {
                 EEditorTab.Home,
-                new TabClass { Name = "Global Settings", ToolTip = "Values that apply to every bot, one group at a time." }
+                new TabClass { Name = "Global settings", ToolTip = "Values that apply to every bot, one group at a time." }
             },
             {
                 EEditorTab.Personalities,
@@ -45,17 +45,17 @@ internal class EditTabsClass
             },
             {
                 EEditorTab.EquipmentStealth,
-                new TabClass { Name = "Equipment Stealth", ToolTip = "Modify the stealth value that certain pieces of equipment provide." }
+                new TabClass { Name = "Gear stealth", ToolTip = "Modify the stealth value that certain pieces of equipment provide." }
             },
             {
                 EEditorTab.Presets,
-                new TabClass { Name = "Presets", ToolTip = "Rename, describe, copy or delete your presets." }
+                new TabClass { Name = "Manage presets", ToolTip = "Rename, describe, copy or delete your presets." }
             },
             {
                 EEditorTab.Advanced,
                 new TabClass
                 {
-                    Name = "F6 Window",
+                    Name = "F6 window",
                     ToolTip = "How this window looks and what it shows (saved on this PC, not in the preset).",
                 }
             },

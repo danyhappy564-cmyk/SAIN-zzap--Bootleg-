@@ -76,8 +76,8 @@ public static class BotSettingsEditor
         else if (selected == OVERVIEW)
         {
             ZzapUI.PanelHeading(T("한눈에 켜고 끄기", "Main switches"),
-                T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정'의 ZZAP 칸에서 바꾸고, 세부 숫자는 왼쪽 묶음에서 바꿉니다.",
-                    "Applies to every bot. To differ by bot type, use the ZZAP part of 'Bots'. The exact numbers are in the groups on the left."));
+                T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정'의 전술 (ZZAP) 칸에서 바꾸고, 세부 숫자는 왼쪽 묶음에서 바꿉니다.",
+                    "Applies to every bot. To differ by bot type, use the Tactics (ZZAP) tab in 'Per bot'. The exact numbers are in the groups on the left."));
             state.Scroll = BeginScrollView(state.Scroll, GUILayout.ExpandHeight(true));
             Overview(settings, baseline);
             EndScrollView();
@@ -149,12 +149,11 @@ public static class BotSettingsEditor
             }
             bool on = tactic.Get(settings);
             GUILayout.BeginHorizontal(ZzapUI.Panel1, GUILayout.Height(52f));
-            GUILayout.BeginVertical();
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
             string dot = reference != null && tactic.Get(reference) != on ? " " + ZzapUI.AccentTag + "●</color>" : string.Empty;
             GUILayout.Label("<b>" + tactic.Name(EditorText.Korean) + "</b>" + dot, ZzapUI.Name);
             GUILayout.Label(tactic.Help(EditorText.Korean), ZzapUI.Small);
             GUILayout.EndVertical();
-            GUILayout.FlexibleSpace();
             bool next = locked ? on : ZzapUI.Switch(on, 30f, T("켬", "On"), T("끔", "Off"));
             if (locked)
             {

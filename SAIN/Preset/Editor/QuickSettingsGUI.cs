@@ -88,7 +88,7 @@ public static class QuickSettingsGUI
         GUILayout.Space(6f);
         GUILayout.Label(
             T("위쪽 '저장'을 눌러야 게임과 봇에 적용됩니다. 나머지 설정은 '전역 설정'과 '봇별 설정'에 있습니다.",
-              "Press 'Save' at the top to apply to the game and bots. Everything else is under 'Global Settings' and 'Bots'."),
+              "Press 'Save' at the top to apply to the game and bots. Everything else is under 'Global settings' and 'Per bot'."),
             _muted);
         GUILayout.EndVertical();
 

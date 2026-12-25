@@ -27,7 +27,7 @@ public static class GUITabs
                 break;
 
             case EEditorTab.Home:
-                Global(SettingsMenu.PageGlobal, "Global Settings", "Values that apply to every bot, one group at a time.");
+                Global(SettingsMenu.PageGlobal, "Global settings", "Values that apply to every bot, one group at a time.");
                 break;
 
             case EEditorTab.Zzap:
