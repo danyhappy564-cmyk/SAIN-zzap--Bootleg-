@@ -6,11 +6,11 @@
   var META = {
     ko: {
       title: "SAIN zzap — 문 앞에서 멈추지 않고 고인물처럼 싸우는 봇",
-      desc: "SPT 4.1용 SAIN 포크. 문 끼임 수정, 실제 고인물 플레이를 흉내 낸 전술 행동, 바로 쓰는 zzap 프리셋."
+      desc: "SPT 5.0용 SAIN 포크. 문 끼임 수정, 실제 고인물 플레이를 흉내 낸 전술 행동, 바로 쓰는 zzap 프리셋."
     },
     en: {
       title: "SAIN zzap — bots that don't freeze at doors and fight like veterans",
-      desc: "A SAIN fork for SPT 4.1: door-stuck fixes, tactics modelled on veteran play, and ready-made zzap presets."
+      desc: "A SAIN fork for SPT 5.0: door-stuck fixes, tactics modelled on veteran play, and ready-made zzap presets."
     }
   };
 
@@ -33,9 +33,10 @@
       if (img.getAttribute("src") !== want) img.setAttribute("src", want);
       if (img.dataset["alt" + l]) img.alt = img.dataset["alt" + l];
     });
-    document.querySelectorAll("details.gif[open] img[data-deferred]").forEach(function (img) {
+    document.querySelectorAll("details.fold[open] img[data-deferred]").forEach(function (img) {
       img.setAttribute("src", img.dataset[l]);
     });
+    filterFaq();
     if (save) {
       store(l);
       try {
@@ -46,13 +47,44 @@
     }
   }
 
+  // questions: keep the ones that hold every word typed, in the language on screen
+  function filterFaq() {
+    var box = document.getElementById("faqQ");
+    if (!box) return;
+    var l = root.lang, words = box.value.trim().toLowerCase().split(" ").filter(Boolean), shown = 0;
+    var items = document.querySelectorAll(".faq details");
+    box.placeholder = box.getAttribute("data-ph-" + l);
+    items.forEach(function (d) {
+      var text = "";
+      d.querySelectorAll('[lang="' + l + '"]').forEach(function (s) { text += " " + s.textContent.toLowerCase(); });
+      var hit = words.every(function (w) { return text.indexOf(w) >= 0; });
+      d.hidden = !hit;
+      if (hit) shown++;
+      if (words.length && hit && shown <= 3) { d.open = true; d.dataset.found = "1"; }
+      else if (d.dataset.found) { d.open = false; delete d.dataset.found; }
+    });
+    document.querySelectorAll(".faq-group").forEach(function (g) { g.hidden = !g.querySelector("details:not([hidden])"); });
+    document.getElementById("faqCount").textContent = words.length
+      ? (l === "ko" ? items.length + "개 중 " + shown + "개" : shown + " of " + items.length)
+      : (l === "ko" ? "질문 " + items.length + "개" : items.length + " questions");
+    document.getElementById("faqEmpty").hidden = !(words.length && !shown);
+  }
+  function openFromHash() {
+    var d = location.hash.indexOf("#faq-") === 0 && document.getElementById(location.hash.slice(1));
+    if (d) { d.open = true; d.scrollIntoView(); }
+  }
+  var faqBox = document.getElementById("faqQ");
+  if (faqBox) faqBox.addEventListener("input", filterFaq);
+  window.addEventListener("hashchange", openFromHash);
+
   document.querySelectorAll(".lang button").forEach(function (b) {
     b.addEventListener("click", function () { setLang(b.dataset.set, true); });
   });
   setLang(root.getAttribute("data-lang") || "ko", false);
+  openFromHash();
 
   // big GIFs inside <details> load only when opened (saves phone data)
-  document.querySelectorAll("details.gif").forEach(function (det) {
+  document.querySelectorAll("details.fold").forEach(function (det) {
     det.addEventListener("toggle", function () {
       if (!det.open) return;
       det.querySelectorAll("img[data-deferred]").forEach(function (img) {
