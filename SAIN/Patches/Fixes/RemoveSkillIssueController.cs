@@ -25,9 +25,17 @@ public class RemoveSkillIssueController : ModulePatch
 
 #if SPT5
     // SPT 5.0 (IL2CPP): game methods are native code, transpilers can't rewrite them - a prefix that always says "apply" instead.
+    // SAIN bots only: snipers, Zryachiy and the BTR gunner stay on the game's AI, where "Aim for the head" does nothing,
+    // so the player keeps the game's own protection from them.
     [PatchPrefix]
-    public static bool Prefix(ref bool __result)
+    public static bool Prefix(BotEnemiesMissController __instance, ref bool __result)
     {
+        BotOwner owner = __instance._owner;
+        if (owner == null || SAINEnableClass.IsBotExcluded(owner.ProfileId))
+        {
+            return true;
+        }
+
         __result = true;
         return false;
     }
