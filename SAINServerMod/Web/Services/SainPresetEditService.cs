@@ -13,7 +13,8 @@ namespace SAINServerMod.Web.Services;
 public sealed record PresetListItem(string Name, string? Description, bool IsCustom, string? BaseDifficulty, bool Disabled = false);
 
 /// <summary>A preset opened for editing, plus whether saving it will create a brand-new custom preset.</summary>
-public sealed record OpenedPreset(SAINPresetBundle Bundle, bool IsNewCustom, string? OriginalName);
+/// <param name="Stamp">Which version of the file this was read from (<see cref="SainPresetEditService.StampAsync"/>).</param>
+public sealed record OpenedPreset(SAINPresetBundle Bundle, bool IsNewCustom, string? OriginalName, string? Stamp = null);
 
 [Injectable(InjectionType.Singleton)]
 public sealed class SainPresetEditService(
@@ -79,7 +80,7 @@ public sealed class SainPresetEditService(
                 bundle.Info ??= new SAINPresetDefinition { Name = name };
                 bundle.Info.IsCustom = true;
                 bundle.Info.CanEditName = true;
-                return new OpenedPreset(presetGeneration.ComposeCustom(bundle), IsNewCustom: false, OriginalName: name);
+                return new OpenedPreset(presetGeneration.ComposeCustom(bundle), IsNewCustom: false, OriginalName: name, StampOf(customJson));
             }
         }
 
@@ -93,6 +94,18 @@ public sealed class SainPresetEditService(
         deep.Info ??= new SAINPresetDefinition { Name = generated.Info.Name };
         deep.Info.CanEditName = true;
         return new OpenedPreset(deep, IsNewCustom: true, OriginalName: generated.Info.Name);
+    }
+
+    /// <summary>A mark of what the preset file holds now, null when there is no such file. It changes when the game or another window saves.</summary>
+    public async Task<string?> StampAsync(string name)
+    {
+        var json = await presetService.GetCustomAsync(name);
+        return string.IsNullOrWhiteSpace(json) ? null : StampOf(json);
+    }
+
+    private static string StampOf(string json)
+    {
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json)));
     }
 
     /// <summary>The server's forced preset: saving it keeps the name (the forced name is what loads), even for a bundled zzap preset.</summary>

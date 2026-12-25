@@ -1150,6 +1150,11 @@ body:has(.sx) { background: radial-gradient(900px 480px at 88% -10%, color-mix(i
 
 /* one setting = one row: name and what it does | control | reference | back to the reference */
 .sx-row { display: grid; grid-template-columns: minmax(0, 1fr) 86px 34px; align-items: center; gap: 16px; padding: 12px 4px; border-top: 1px solid var(--raised); }
+.sx-test { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 18px !important; padding: 12px 16px; }
+.sx-test > div { flex: 1 1 260px; }
+.sx-test b { display: block; font-size: 14px; font-weight: 650; }
+.sx-test span { color: var(--text); }
+.sx-test small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
 .sx-row:first-child, header + .sx-row, .sx-sub + .sx-row, .sx-warn + .sx-row { border-top: 0; }
 .sx-row.changed { box-shadow: inset 3px 0 var(--primary); padding-left: 14px; }
 .sx-row.wide { align-items: start; }

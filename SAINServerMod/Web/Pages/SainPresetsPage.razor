@@ -54,6 +54,10 @@
                     {
                         <small>@T("기본 프리셋은 그대로 두고 '[Modified]' 복사본으로 저장합니다.", "The bundled preset stays as it is; this saves a '[Modified]' copy.")</small>
                     }
+                    @if (_elsewhere)
+                    {
+                        <small>@T("게임이나 다른 창에서도 이 프리셋을 저장했습니다. 저장하면 양쪽 변경을 합치고, 같은 값은 여기서 바꾼 것을 씁니다.", "This preset was also saved in the game or another window. Saving keeps both sets of changes; where both changed a value, yours is used.")</small>
+                    }
                 </div>
                 @if (Current != "changes")
                 {
@@ -91,6 +95,10 @@
         }
         else
         {
+            @if (Current != "developer")
+            {
+                <TestSwitchNotice Bundle="_bundle" OnChanged="MarkDirty" />
+            }
             @switch (Current)
             {
                 case "bots":
@@ -165,6 +173,8 @@
     private OpenedPreset? _opened;
     private SAINPresetBundle? _bundle;
     private bool _dirty;
+    private bool _saving;
+    private bool _elsewhere; // the open preset's file was saved by the game or another window while this page has unsaved edits
     private string _newName = string.Empty;
     private string _baseName = string.Empty;
 
@@ -308,14 +318,36 @@
         PresetService.CustomPresetsChanged -= OnPresetsChangedExternally;
     }
 
-    // A save/delete from another web session or an in-game client: refresh the list without touching the open preset.
+    // A save/delete from another web session or an in-game client: refresh the list, and the open preset if it was the one saved.
     private void OnPresetsChangedExternally()
     {
-        _ = InvokeAsync(() =>
+        _ = InvokeAsync(async () =>
         {
             Reload();
+            await FollowAsync();
             StateHasChanged();
         });
+    }
+
+    // Without edits here the page shows the newer values. With edits it only says so; SaveAsync puts the two together.
+    private async Task FollowAsync()
+    {
+        if (_saving || _opened is not { IsNewCustom: false, OriginalName: { } name })
+        {
+            return;
+        }
+        var stamp = await Presets.StampAsync(name);
+        if (_saving || stamp == null || _opened?.OriginalName != name || stamp == _opened.Stamp)
+        {
+            return;
+        }
+        if (_dirty)
+        {
+            _elsewhere = true;
+            return;
+        }
+        await SelectAsync(name);
+        Snackbar.Add(T("게임이나 다른 창에서 저장한 값을 불러왔습니다.", "Loaded the values saved in the game or another window."), Severity.Info);
     }
 
     private void Reload()
@@ -397,6 +429,7 @@
         _bundle = _opened?.Bundle;
         _original = _bundle == null ? null : SainPresetEditService.Clone(_bundle);
         _changed = 0;
+        _elsewhere = false;
         _dirty = false; // defaults stay untouched until an actual edit; the working copy is deep-cloned
     }
 
@@ -443,6 +476,23 @@
     }
 
     private async Task SaveAsync()
+    {
+        if (_bundle == null || _opened == null || _saving)
+        {
+            return;
+        }
+        _saving = true;
+        try
+        {
+            await WriteAsync();
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task WriteAsync()
     {
         if (_bundle == null || _opened == null)
         {
@@ -491,12 +541,25 @@
         }
 
         var renamedFrom = _opened.IsNewCustom || zzapCopy ? null : _opened.OriginalName;
+        int kept = 0;
+        if (renamedFrom != null && _original != null && await Presets.StampAsync(renamedFrom) != _opened.Stamp
+            && await Presets.OpenAsync(renamedFrom) is { IsNewCustom: false } newer)
+        {
+            var merged = SainPresetMerge.Merge(_original, _bundle, newer.Bundle);
+            kept = SainDiff.Count(merged, _bundle);
+            _bundle = merged;
+        }
         var savedName = await Presets.SaveAsync(_bundle, renamedFrom, zzapCopy ? _opened.OriginalName : null);
         // zzap (user 2026-10-20): the game switches to the copy by itself when it uses this zzap preset (or an earlier copy of it).
         Snackbar.Add(zzapCopy
             ? T($"'{savedName}'(으)로 저장했습니다. 게임이 '{_opened.OriginalName}'을(를) 쓰고 있으면 이 프리셋으로 바뀝니다. 레이드 중이면 끝난 뒤에 바뀝니다.",
                 $"Saved as '{savedName}'. A game using '{_opened.OriginalName}' switches to it, after the raid if one is running.")
             : T($"'{savedName}'에 저장했습니다. 접속 중인 게임이 다시 불러옵니다.", $"Saved '{savedName}'. Connected games reload it."), Severity.Success);
+
+        if (kept > 0)
+        {
+            Snackbar.Add(T($"게임이나 다른 창에서 저장한 값 {kept}개도 함께 남겼습니다.", $"Also kept {kept} values saved in the game or another window."), Severity.Info);
+        }
 
         Reload();
         await SelectAsync(savedName); // re-open as an existing custom so further edits don't re-clone

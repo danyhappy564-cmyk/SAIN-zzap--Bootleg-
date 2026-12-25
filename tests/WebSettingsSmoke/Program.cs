@@ -158,6 +158,37 @@ foreach(string file in Directory.GetFiles(Path.Combine(root,"SAINServerMod/Web")
                 if(System.Text.RegularExpressions.Regex.IsMatch(tag.Value,"\\s"+name+"=\"_\\w+\"")) literals.Add(Path.GetFileName(file)+" "+component+"."+name);
 }
 Check(stringParameters.Length>=5&&literals.Count==0,"string parameters get values, not field names: "+string.Join(", ",literals));
+// The page and the game each save a whole preset: a page save must not drop what the game saved after the page opened it.
+{
+    var opened=Read("zzap"); var page=Read("zzap"); var game=Read("zzap");
+    var usec=ESainWildSpawnType.pmcUSEC; var difficulty=opened.BotSettings[usec].Settings.Keys.First(); var gear=opened.GearStealthValues.Keys.First();
+    page.BotSettings[usec].Settings[difficulty].Aiming.AimForHeadChance=11f;
+    page.GlobalSettings.General.Reposition.FakeReloadChance=12f;
+    page.Info.Name="renamed on the page";
+    game.BotSettings[usec].Settings[difficulty].Aiming.AimForHeadChance=22f;
+    game.GlobalSettings.General.DoorTactics.DoorModRamMoveChance=44f;
+    game.Personalities[EPersonality.GigaChad].Behavior.General.AggressionMultiplier=1.75f;
+    game.GearStealthValues[gear][0].StealthValue=0.33f;
+    var merged=SainPresetMerge.Merge(opened,page,game);
+    Check(merged.BotSettings[usec].Settings[difficulty].Aiming.AimForHeadChance==11f,"merge: a value changed on both sides is the page's");
+    Check(merged.GlobalSettings.General.Reposition.FakeReloadChance==12f&&merged.Info.Name=="renamed on the page","merge: the page's own changes stay");
+    Check(merged.GlobalSettings.General.DoorTactics.DoorModRamMoveChance==44f&&merged.Personalities[EPersonality.GigaChad].Behavior.General.AggressionMultiplier==1.75f&&merged.GearStealthValues[gear][0].StealthValue==0.33f,"merge: what the game saved in between stays");
+    Check(SAINJsonUtil.Serialize(SainPresetMerge.Merge(opened,Read("zzap"),game))==SAINJsonUtil.Serialize(game),"merge: with no edits on the page the newer file comes out unchanged");
+    Check(SAINJsonUtil.Serialize(SainPresetMerge.Merge(opened,page,Read("zzap")))==SAINJsonUtil.Serialize(page),"merge: with nothing new in the file the page's copy comes out unchanged");
+}
+
+// Test switches sit in a hidden menu: a preset carrying one has to say so.
+{
+    foreach(var card in QuickSettings.ZzapPresets.Where(z=>z.Name!=QuickSettings.SimPreset)) Check(!TestSwitches.AnyOn(Read(card.Name).GlobalSettings),card.Name+" ships with every test switch off");
+    var bundle=Read("zzap"); bundle.Info.Name="mine"; bundle.GlobalSettings.General.Reposition.TestMode=true;
+    async Task<string> Notice(string name,SAINPresetBundle b)=>await Render<TestSwitchNotice>(name,new(){["Bundle"]=b});
+    string on=await Notice("test-switch-on",bundle), sim=await Notice("test-switch-sim",Read(QuickSettings.SimPreset)), off=await Notice("test-switch-off",Read("zzap"));
+    Check(on.Contains("테스트 모드: 항상 위치 변경")&&on.Contains("모두 끄기"),"a test switch left on shows its name and an off button");
+    Check(sim.Contains("시뮬레이션 모드")&&!sim.Contains("모두 끄기"),"the sim preset says what it is and has no off button");
+    Check(string.IsNullOrWhiteSpace(off),"no notice when every test switch is off");
+    TestSwitches.TurnOff(bundle.GlobalSettings);
+    Check(!TestSwitches.AnyOn(bundle.GlobalSettings)&&SAINJsonUtil.Serialize(bundle.GlobalSettings)==SAINJsonUtil.Serialize(Read("zzap").GlobalSettings),"turning the test switches off changes nothing else");
+}
 Console.WriteLine($"web smoke: {count} passed, 0 failed; static HTML: {outDir}");
 
 sealed class JsStub:IJSRuntime

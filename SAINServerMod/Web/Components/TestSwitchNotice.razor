@@ -1,0 +1,32 @@
+@namespace SAINServerMod.Web.Components
+
+@* The switches live in the developer menu, which is hidden by default: say so wherever the preset is edited. *@
+@if (TestSwitches.AnyOn(Bundle.GlobalSettings))
+{
+    <div class="sx-warn sx-test" role="status">
+        <div>
+            <b>@T("시험용 스위치가 켜져 있습니다", "Test switches are on")</b>
+            <span>@string.Join(", ", TestSwitches.Names(Bundle.GlobalSettings, WebText.Korean))</span>
+            <small>@(IsSim
+                ? T("봇끼리 돌리는 시험 전용 프리셋입니다. 실제로 플레이할 때는 다른 프리셋을 고르세요.", "This preset is only for unattended bot tests. Pick another one to play.")
+                : T("봇이 시험할 때처럼 억지로 움직입니다. 실제로 플레이할 때는 끄세요.", "Bots are forced to act as in a test. Turn them off to play."))</small>
+        </div>
+        @if (!IsSim)
+        {
+            <button type="button" class="sx-btn" @onclick="TurnOff">@T("모두 끄기", "Turn all off")</button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public SAINPresetBundle Bundle { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private bool IsSim => Bundle.Info?.Name == QuickSettings.SimPreset;
+
+    private Task TurnOff()
+    {
+        TestSwitches.TurnOff(Bundle.GlobalSettings);
+        return OnChanged.InvokeAsync();
+    }
+}

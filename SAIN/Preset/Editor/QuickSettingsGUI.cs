@@ -69,6 +69,7 @@ public static class QuickSettingsGUI
         GUILayout.Space(14f);
 
         GUILayout.BeginVertical();
+        TestNotice(preset);
         LowSpec(view);
         GUILayout.Space(10f);
         _refValues = ReferenceValues(preset);
@@ -415,6 +416,34 @@ public static class QuickSettingsGUI
         PresetSelection.DeletePreset(def);
         PresetHandler.LoadCustomPresetOptions();
         Sounds.PlaySound(EUISoundType.MalfunctionExamined);
+    }
+
+    // ---------------------------------------------------------------- test switches left on (their tab is hidden by default)
+
+    private static void TestNotice(SAINPresetClass preset)
+    {
+        if (!TestSwitches.AnyOn(preset.GlobalSettings))
+        {
+            return;
+        }
+        bool sim = preset.Info?.Name == QuickSettings.SimPreset;
+        GUILayout.BeginHorizontal(ZzapUI.Notice);
+        GUILayout.Label(
+            "<b>" + T("시험용 스위치가 켜져 있습니다", "Test switches are on") + "</b>  " + string.Join(", ", TestSwitches.Names(preset.GlobalSettings, Korean))
+                + "\n<size=12>" + (sim
+                    ? T("봇끼리 돌리는 시험 전용 프리셋입니다. 실제로 플레이할 때는 다른 프리셋을 고르세요.", "This preset is only for unattended bot tests. Pick another one to play.")
+                    : T("봇이 시험할 때처럼 억지로 움직입니다. 실제로 플레이할 때는 끄세요.", "Bots are forced to act as in a test. Turn them off to play.")) + "</size>",
+            ZzapUI.NoticeText);
+        if (!sim && GUILayout.Button(T("모두 끄기", "Turn all off"), ZzapUI.Button, GUILayout.Height(28f), GUILayout.Width(110f)))
+        {
+            ZzapUI.Defer(() =>
+            {
+                TestSwitches.TurnOff(preset.GlobalSettings);
+                ConfigEditingTracker.Add("Test switches", false);
+            });
+        }
+        GUILayout.EndHorizontal();
+        GUILayout.Space(10f);
     }
 
     // ---------------------------------------------------------------- low-spec switch
