@@ -192,7 +192,7 @@ public static class QuickSettingsGUI
         string tagText = zzap?.TagKo == null ? null : zzap.Tag(Korean);
         string shownName = QuickSettings.DisplayName(def.Name, Korean);
         bool showTag = tagText != null && shownName.IndexOf("[" + tagText + "]", System.StringComparison.Ordinal) < 0;
-        string summary = zzap != null ? zzap.Summary(Korean) : Short(def.Description);
+        string summary = zzap != null ? zzap.Summary(Korean) : Short(QuickSettings.DisplayDescription(def.Description, Korean));
         bool legacy = zzap?.Legacy == true;
 
         float width = LEFT_WIDTH - (deletable ? (_pendingDelete == def.Name ? 62f : 34f) : 0f);
@@ -224,7 +224,7 @@ public static class QuickSettingsGUI
         {
             GUI.Label(new Rect(rect.x + 12f, rect.y + 32f, rect.width - 24f, summaryHeight), summary, _small);
         }
-        if (GUI.Button(rect, new GUIContent(string.Empty, def.Description), GUIStyle.none) && !selected)
+        if (GUI.Button(rect, new GUIContent(string.Empty, QuickSettings.DisplayDescription(def.Description, Korean)), GUIStyle.none) && !selected)
         {
             Sounds.PlaySound(EUISoundType.MenuCheckBox);
             var picked = def;

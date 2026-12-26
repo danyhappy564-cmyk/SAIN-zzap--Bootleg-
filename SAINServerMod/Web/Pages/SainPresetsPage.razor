@@ -262,7 +262,7 @@
                 <div class="sx-form">
                     <MudTextField T="string" Value="_bundle.Info.Name" ValueChanged="@(v => SetInfo(v, _bundle.Info.Name, s => _bundle.Info.Name = s))" Label="@T("이름", "Name")" ReadOnly="@(!_bundle.Info.CanEditName)" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
                     <MudTextField T="string" Value="_bundle.Info.Creator" ValueChanged="@(v => SetInfo(v, _bundle.Info.Creator, s => _bundle.Info.Creator = s))" Label="@T("만든 사람", "Creator")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
-                    <MudTextField T="string" Value="_bundle.Info.Description" ValueChanged="@(v => SetInfo(v, _bundle.Info.Description, s => _bundle.Info.Description = s))" Label="@T("설명", "Description")" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" Immediate="true" Class="wide" />
+                    <MudTextField T="string" Value="@QuickSettings.DisplayDescription(_bundle.Info.Description, Korean)" ValueChanged="@(v => SetInfo(v, QuickSettings.DisplayDescription(_bundle.Info.Description, Korean), s => _bundle.Info.Description = s))" Label="@T("설명", "Description")" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" Immediate="true" Class="wide" />
                 </div>
             </section>
         }

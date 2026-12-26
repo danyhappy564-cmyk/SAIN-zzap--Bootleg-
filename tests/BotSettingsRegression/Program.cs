@@ -218,6 +218,16 @@ partial class Program
             Check(QuickSettings.DisplayName("zzap TEST [시뮬 전용]", false) == "zzap TEST [sim only]", "test");
             Check(QuickSettings.DisplayName("zzap 쉬움", true) == "zzap 쉬움", "korean unchanged");
             Check(QuickSettings.DisplayName("내 프리셋", false) == "내 프리셋", "user name unchanged");
+            string[] shipped = Directory.GetFiles(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../SAINServerMod/Presets")), "*.json"); Check(shipped.Length == 4, "four shipped presets"); foreach (string file in shipped)
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+                string stored = doc.RootElement.GetProperty("Info").GetProperty("Description").GetString();
+                string card = QuickSettings.FindZzap(Path.GetFileNameWithoutExtension(file)).En;
+                Check(QuickSettings.DisplayDescription(stored, false) == card, "shipped description in English: " + Path.GetFileName(file));
+                Check(QuickSettings.DisplayDescription("[Modified] [Modified] " + stored, false) == "[Modified] " + card, "copy description in English");
+                Check(QuickSettings.DisplayDescription("[Modified] " + stored, true) == "[Modified] " + stored, "Korean description unchanged");
+            }
+            Check(QuickSettings.DisplayDescription("내가 쓴 설명", false) == "내가 쓴 설명", "player's own description unchanged");
             Check(QuickSettings.ZzapPresets.All(z => PresetSavePolicy.IsProtected(z.Name)), "bundled keys");
             Check(string.Join("|", QuickSettings.ReferenceOrder.Select(n => QuickSettings.ReferenceLabel(n, true))) == "쉬움|보통|zzap (어려움)|저장된 값", "reference order");
         });

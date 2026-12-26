@@ -212,6 +212,40 @@ public static class QuickSettings
         return name;
     }
 
+    // How the shipped descriptions begin. A copy keeps the shipped text under whatever name the player gives it, so the text is
+    // matched and not the name.
+    private static readonly (string Ko, string Preset)[] _shippedDescriptions =
+    {
+        ("[시뮬 전용]", SimPreset),
+        ("zzap 난이도 1/3", "zzap 쉬움"),
+        ("zzap 난이도 2/3", "zzap 보통"),
+        ("SAIN zzap 포크 전용", "zzap"),
+    };
+
+    /// <summary>The preset description as shown: the shipped text is Korean, so the English UI gets the English card line instead
+    /// (also for "[Modified]" copies and copies under another name). Anything the player wrote stays. Never store the result.</summary>
+    public static string DisplayDescription(string description, bool korean)
+    {
+        const string modified = "[Modified] ";
+        if (korean || string.IsNullOrEmpty(description))
+        {
+            return description;
+        }
+        string text = description;
+        while (text.StartsWith(modified, StringComparison.Ordinal))
+        {
+            text = text.Substring(modified.Length);
+        }
+        foreach (var (ko, preset) in _shippedDescriptions)
+        {
+            if (text.StartsWith(ko, StringComparison.Ordinal))
+            {
+                return (text.Length < description.Length ? modified : "") + FindZzap(preset).En;
+            }
+        }
+        return description;
+    }
+
     /// <summary>
     /// zzap (user 2026-10-18 "make a copy"): saving a bundled zzap preset writes "name [Modified]" instead of the file itself -
     /// a mod update replaces the bundled files, which used to wipe the player's changes. Next free name: [Modified], [Modified 2] ... [Modified 99].

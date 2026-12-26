@@ -131,7 +131,7 @@ public static class PresetSelection
                 Toggle(
                     selected,
                     QuickSettings.DisplayName(preset.Name, EditorText.Korean),
-                    preset.Description,
+                    QuickSettings.DisplayDescription(preset.Description, EditorText.Korean),
                     EUISoundType.MenuCheckBox,
                     Height(PRESET_OPTION_HEIGHT),
                     Width(PRESET_OPTION_WIDTH)
@@ -169,7 +169,7 @@ public static class PresetSelection
                     Toggle(
                         selected,
                         QuickSettings.DisplayName(preset.Name, EditorText.Korean),
-                        preset.Description,
+                        QuickSettings.DisplayDescription(preset.Description, EditorText.Korean),
                         EUISoundType.MenuCheckBox,
                         Height(PRESET_OPTION_HEIGHT),
                         Width(PRESET_OPTION_WIDTH)
