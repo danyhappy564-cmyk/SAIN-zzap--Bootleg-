@@ -2,6 +2,17 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.1.1 (SPT 5.0)
+
+**Install:** from 1.0.1 or later, extract `SAIN.REBUILD.1.1.1.7z` over your SPT folder. Your settings carry over.
+
+Only Fika (co-op) changes. Single-player is the same as 1.1.0. Fixed by comparing with the Fika 3.0.0 code; a real co-op raid has not been tried yet.
+
+- **Teammates waiting for a revive:** the safety net that finishes half-processed deaths could kill a downed player after 1.5 seconds. With Fika it is used on bots only.
+- **Bot door rams:** the door broke on the host only. It now goes through the call Fika sends to every player.
+- **Doors turned the other way:** only the host would see these, so bots do not do it with Fika. Rams only go the way the door normally opens.
+- **Headless host:** its placeholder character is left out of play style recording.
+
 ## Rebuild 1.1.0 (SPT 5.0)
 
 **Install:** from 1.0.1 or 1.0.2, extract `SAIN.REBUILD.1.1.0.7z` over your SPT folder. For a first install, or coming from 1.0.0, follow the 1.0.1 instructions below and use the 1.1.0 file.

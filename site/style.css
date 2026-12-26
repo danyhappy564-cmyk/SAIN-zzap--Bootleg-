@@ -417,3 +417,5 @@ a.screen { display: block; }
 a.screen:hover { border-color: var(--accent); }
 a.screen:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 figure.themes { margin: 22px 0 0; }
+.compat-ver { margin: 28px 0 10px; font-size: 18px; }
+.compat-note { margin: 0 0 14px; color: var(--dim); }
