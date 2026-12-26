@@ -331,7 +331,7 @@ public static class QuickSettingsGUI
         {
             return string.Empty;
         }
-        return text.Length <= 70 ? text : text.Substring(0, 70) + "…";
+        return text.Length <= 90 ? text : text.Substring(0, 90) + "…";
     }
 
     private static void CreateCopy()
