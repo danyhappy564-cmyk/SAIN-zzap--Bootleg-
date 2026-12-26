@@ -19,6 +19,7 @@
   - Features that came from COMET and SAIN (withdrawing, sieges, grenade suppression, picking up magazines, first shot, darkness) are under Global settings.
   - The simulation and diagnostic switches are in a developer menu that is hidden by default. Turn it on in the F6 window settings, or in Server settings on the web page.
   - About 90 settings that no screen used to list are there now: flashlight, cover, vision speed, weapon handling, and personality search and talk.
+  - Saving in F6 or a second tab while you edit on the web page no longer gets lost. The web page merges both sets of changes when you save. When a test switch is on, F6 and the web page say so.
   - Three settings that did nothing (No Door Animations, Fall Landing Sound, Reaction delays by sound) are gone from the screens.
 
 ## Rebuild 1.0.2 (SPT 5.0)
