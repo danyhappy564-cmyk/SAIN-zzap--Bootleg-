@@ -215,6 +215,12 @@ internal static class UnprocessedDeathRescue
         {
             return;
         }
+        // zzap (2026-12-26): a player waiting for a revive in Fika reads as "not alive, no corpse" on the host - forcing OnDead on
+        // him would kill a teammate who can still get up. Human deaths are Fika's to process; only bots are rescued there.
+        if (ModDetection.ProjectFikaLoaded && !player.IsAI)
+        {
+            return;
+        }
         if (player.HealthController.IsAlive)
         {
             CheckAliveWithCorpse(player);

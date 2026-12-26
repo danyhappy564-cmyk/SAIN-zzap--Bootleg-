@@ -57,7 +57,8 @@ public static class BotDoorBreacher
     /// <summary>F6 Door Tactics > "Bot Sprint Ram" on (no other mod needed).</summary>
     public static bool Active => Settings?.BotRamEnabled == true;
 
-    public static bool BothSides => Settings?.BotRamBothSides != false;
+    /// <summary>With Fika only the door's own way: the turned leaf would exist on the host only (see BotDoorPushOpen).</summary>
+    public static bool BothSides => Settings?.BotRamBothSides != false && !ModDetection.ProjectFikaLoaded;
 
     /// <summary>Bot speed (m/s) needed to burst a door - SAIN's own, not doordash's "Velocity Threshold".</summary>
     public static float MinSpeed => Mathf.Max(0.5f, Settings?.BotRamMinSpeed ?? 1.6f);
@@ -444,9 +445,19 @@ public static class BotDoorBreacher
         try
         {
             SwingFlip.Begin(door, towardBot);
-            door.LockForInteraction();
-            door.SetUser(player);
-            door.Interact(new InteractionResult(EInteractionType.Breach));
+            var breach = new InteractionResult(EInteractionType.Breach);
+            // zzap (2026-12-26): Fika only tells the other players about a door through Player.ExecuteInteraction. Calling the door
+            // directly burst it on the host alone, and bots ran through a door that was still shut for everyone else.
+            if (ModDetection.ProjectFikaLoaded)
+            {
+                player.ExecuteInteraction(door, breach);
+            }
+            else
+            {
+                door.LockForInteraction();
+                door.SetUser(player);
+                door.Interact(breach);
+            }
         }
         catch (Exception ex)
         {

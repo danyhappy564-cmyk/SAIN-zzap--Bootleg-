@@ -91,7 +91,8 @@ public sealed class PlayerStyleRecorder
 
     private static bool Enabled
     {
-        get { return GlobalSettingsClass.Instance?.General?.PlayerStyle?.Enabled == true; }
+        // zzap (2026-12-26): a headless host's main player is a stand-in nobody plays - nothing to learn from.
+        get { return GlobalSettingsClass.Instance?.General?.PlayerStyle?.Enabled == true && !ModDetection.ProjectFikaHeadlessLoaded; }
     }
 
     public void Update()

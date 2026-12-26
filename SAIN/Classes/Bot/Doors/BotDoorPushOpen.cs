@@ -24,7 +24,9 @@ public static class BotDoorPushOpen
 {
     public static bool Active { get; private set; }
 
-    private static bool Enabled => GlobalSettingsClass.Instance?.General?.Doors?.InvertDoors == true;
+    // zzap (2026-12-26): off with Fika. The turned leaf exists on the host only - everyone else would see (and shoot at) a door
+    // standing on the other side of the frame.
+    private static bool Enabled => GlobalSettingsClass.Instance?.General?.Doors?.InvertDoors == true && !ModDetection.ProjectFikaLoaded;
 
     public static void Begin(WorldInteractiveObject obj, EDoorState state)
     {
