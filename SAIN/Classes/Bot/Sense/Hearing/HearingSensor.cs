@@ -81,6 +81,11 @@ public class HearingSensor : BotComponentClassBase
                 if (!ShallReactToGunshot(sound)) return;
             }
             EstimatedPosition = HearingDispersion.CalcRandomizedPosition(sound, 1f);
+            // Before the sound moves the last known spot: a bush is only shot at near where he was already believed to be
+            if ((sound.IsGunShot || sound.SoundType == SAIN.Preset.Shared.Enums.SAINSoundType.Bush) && !HearingInput.IsIgnoringSounds(sound.IsGunShot))
+            {
+                Bot.Suppression.HearBushSound(sound.Enemy, EstimatedPosition, sound.Sound.TimeCreated, sound.IsGunShot);
+            }
             Bot.Squad.SquadInfo?.AddPointToSearch(sound.Enemy, EstimatedPosition, sound, Bot);
             OnEnemySoundHeard?.Invoke(sound, sound.Enemy);
         }

@@ -103,6 +103,12 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     private const float GRENADE_REACT_DISTANCE = 18f;
 
     /// <summary>
+    /// zzap (SAIN 5.0.0-rc4, own fix by Fums): a grenade the bot already runs from stays the danger up to here. With one ring it
+    /// ran out of 18 m, turned back toward the thrower, was inside again and turned round, until the blast.
+    /// </summary>
+    private const float GRENADE_RELEASE_DISTANCE = 23f;
+
+    /// <summary>
     /// Beyond this range, cover between the bot and the blast is enough to justify holding position.
     /// Closer than this a frag still reaches around most things, so the bot moves regardless.
     /// </summary>
@@ -442,7 +448,7 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
     private void UpdateDangerGrenade()
     {
         GrenadeTrackerClass closest = null;
-        float closestSqrDist = GRENADE_REACT_DISTANCE * GRENADE_REACT_DISTANCE;
+        float closestSqrDist = float.MaxValue;
         Vector3 botPosition = Bot.Position;
 
         foreach (var tracker in EnemyGrenadesList.Values)
@@ -452,7 +458,9 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
                 continue;
             }
             float sqrDist = (tracker.DangerPoint - botPosition).sqrMagnitude;
-            if (sqrDist < closestSqrDist)
+            bool dodging = tracker == DangerGrenade;
+            float radius = dodging ? GRENADE_RELEASE_DISTANCE : GRENADE_REACT_DISTANCE;
+            if (sqrDist < radius * radius && sqrDist < closestSqrDist)
             {
                 closestSqrDist = sqrDist;
                 closest = tracker;
@@ -483,8 +491,14 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
             return;
         }
 
+        if (DangerGrenade == closest && closestSqrDist > GRENADE_REACT_DISTANCE * GRENADE_REACT_DISTANCE && !_keptPastRing)
+        {
+            _keptPastRing = true;
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("grenade.keptPast18m");
+        }
         if (DangerGrenade != closest)
         {
+            _keptPastRing = false;
             DangerGrenade = closest;
             SetReaction(GetReaction(), closestSqrDist);
             return;
@@ -497,6 +511,59 @@ public class GrenadeReactionClass : BotSubClass<BotGrenadeManager>, IBotClass
         // stuck at whatever it was last set to. Found via the same stuck-reaction investigation that
         // added the gas dodge window in the first place.
         SetReaction(GetReaction(), closestSqrDist);
+    }
+
+    private bool _keptPastRing;
+
+    // zzap (SAIN 5.0.0-rc4 by Chazut and ArchangelWTF): squadmates running from one grenade do not all pick the same spot.
+    private const float MATE_RANGE = 25f;
+    private const float SHARED_SPOT = 3f;
+    private Vector3 _escapeGoal;
+    private Grenade _escapeFrom;
+    private float _escapeUntil;
+
+    /// <summary>A squadmate near by is on its way to this spot from the same grenade.</summary>
+    public bool SharesDestination(Vector3 point)
+    {
+        var members = Bot.Squad?.Members;
+        Grenade grenade = DangerGrenade?.Grenade;
+        if (members == null || members.Count <= 1 || grenade == null)
+        {
+            return false;
+        }
+        foreach (var mate in members.Values)
+        {
+            if (mate == null || mate == Bot || mate.IsDead || !mate.BotActive
+                || (mate.Position - Bot.Position).sqrMagnitude > MATE_RANGE * MATE_RANGE)
+            {
+                continue;
+            }
+            var other = mate.Grenade?.GrenadeReactionClass;
+            if (other == null || other._escapeUntil <= Time.time || other._escapeFrom != grenade
+                || Mathf.Abs(point.y - other._escapeGoal.y) > 1.5f)
+            {
+                continue;
+            }
+            Vector3 offset = point - other._escapeGoal;
+            if (offset.x * offset.x + offset.z * offset.z < SHARED_SPOT * SHARED_SPOT)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void RecordEscape(Vector3 point, float until)
+    {
+        _escapeFrom = DangerGrenade?.Grenade;
+        _escapeGoal = point;
+        _escapeUntil = until;
+    }
+
+    public void ReleaseEscape()
+    {
+        _escapeFrom = null;
+        _escapeUntil = 0f;
     }
 
     private const float OWN_REACT_RADIUS = 6f;

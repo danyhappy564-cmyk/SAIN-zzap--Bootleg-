@@ -3,6 +3,7 @@ using EFT;
 using SAIN.Helpers;
 using SAIN.Models.Enums;
 using SAIN.Preset.Shared.Enums;
+using SAIN.Preset.Shared.GlobalSettings;
 using SAIN.SAINComponent.Classes.EnemyClasses;
 using SAIN.SAINComponent.Classes.Mover;
 using SAIN.SAINComponent.Classes.Tactics;
@@ -99,14 +100,22 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
         }
 
         bool sprint = blastIsImminent || reaction == EGrenadeReaction.Retreat || reaction == EGrenadeReaction.Scatter;
+        bool spread = GlobalSettingsClass.Instance?.General?.SquadCombat?.SpreadGrenadeEscapes == true;
+        bool sawShared = false;
+        Vector3? sharedExit = null;
 
         if (!blastIsImminent)
         {
             float minDistance = reaction == EGrenadeReaction.Relocate ? 4f : 8f;
             CoverPoint point = Bot.Cover.FindPointInDirection(-escapeDirection, COVER_DOT_THRESHOLD, minDistance);
+            if (point != null && spread && reactions.SharesDestination(point.Position))
+            {
+                sawShared = true;
+                point = null;
+            }
             if (point != null && Bot.Mover.GoToCoverPoint(point, sprint, sprint ? ESprintUrgency.High : ESprintUrgency.Low))
             {
-                _destination = point.Position;
+                Commit(reactions, point.Position, sawShared);
                 return;
             }
         }
@@ -124,15 +133,27 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
                     continue;
                 }
 
-                bool moving = sprint
-                    ? Bot.Mover.RunToPoint(sampled.Value, false, -1, ESprintUrgency.High)
-                    : Bot.Mover.WalkToPoint(sampled.Value, false);
-                if (moving)
+                if (spread && reactions.SharesDestination(sampled.Value))
                 {
-                    _destination = sampled.Value;
+                    sawShared = true;
+                    sharedExit ??= sampled.Value;
+                    continue;
+                }
+
+                if (GoTo(sampled.Value, sprint))
+                {
+                    Commit(reactions, sampled.Value, sawShared);
                     return;
                 }
             }
+        }
+
+        // One way out for everybody: getting away matters more than spacing.
+        if (sharedExit != null && GoTo(sharedExit.Value, sprint))
+        {
+            TacticDiagnostics.Count("grenade.spread.onlyOneExit");
+            Commit(reactions, sharedExit.Value, false);
+            return;
         }
 
         _destination = null;
@@ -143,6 +164,19 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
             Logger.LogWarning($"[{Bot.name}] could not find anywhere to go to avoid grenade");
         }
 #endif
+    }
+
+    private bool GoTo(Vector3 point, bool sprint) =>
+        sprint ? Bot.Mover.RunToPoint(point, false, -1, ESprintUrgency.High) : Bot.Mover.WalkToPoint(point, false);
+
+    private void Commit(SAIN.SAINComponent.Classes.WeaponFunction.GrenadeReactionClass reactions, Vector3 point, bool avoidedMate)
+    {
+        _destination = point;
+        reactions.RecordEscape(point, _nextRepathTime);
+        if (avoidedMate)
+        {
+            TacticDiagnostics.Count("grenade.spread.otherWay");
+        }
     }
 
     private bool ShallPickNewDestination(Vector3 dangerPoint)
@@ -198,6 +232,7 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
     public override void Stop()
     {
         base.Stop();
+        Bot.Grenade.GrenadeReactionClass.ReleaseEscape();
         _destination = null;
         Bot.Mover.Prone.SetProne(false);
         Bot.Mover.SetTargetMoveSpeed(1f);

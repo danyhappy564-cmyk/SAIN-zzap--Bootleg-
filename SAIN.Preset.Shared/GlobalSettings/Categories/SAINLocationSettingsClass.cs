@@ -14,11 +14,19 @@ public class SAINLocationSettingsClass : SAINSettingsBase<SAINLocationSettingsCl
         addNewLocations();
     }
 
+    // zzap (SAIN 5.0.0-rc4 by Chazut): loading a preset replaces the list made above, so a preset saved before a map existed left
+    // that map without its multipliers (Icebreaker, the dark Labs).
+    public override void Update()
+    {
+        LocationSettings ??= new();
+        addNewLocations();
+    }
+
     private void addNewLocations()
     {
         foreach (ELocation type in (ELocation[])Enum.GetValues(typeof(ELocation)))
         {
-            if (LocationSettings.ContainsKey(type))
+            if (LocationSettings.TryGetValue(type, out var settings) && settings != null)
             {
                 continue;
             }
@@ -27,7 +35,7 @@ public class SAINLocationSettingsClass : SAINSettingsBase<SAINLocationSettingsCl
             {
                 continue;
             }
-            LocationSettings.Add(type, new DifficultySettings());
+            LocationSettings[type] = new DifficultySettings();
         }
     }
 

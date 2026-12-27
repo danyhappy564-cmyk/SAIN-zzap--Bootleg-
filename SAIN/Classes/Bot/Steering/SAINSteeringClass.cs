@@ -39,6 +39,11 @@ public class SAINSteeringClass : BotComponentClassBase
     public bool SteerByPriority(Enemy enemy = null, bool lookRandom = true, bool ignoreRunningPath = false)
     {
         enemy ??= Bot.GoalEnemy;
+        if (enemy != null && Bot.Suppression.TurningToBush(enemy, out Vector3 bush))
+        {
+            LookToPoint(bush);
+            return true;
+        }
 
         switch (_steerPriorityClass.GetCurrentSteerPriority(lookRandom, ignoreRunningPath, enemy))
         {

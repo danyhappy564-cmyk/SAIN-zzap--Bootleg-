@@ -125,6 +125,11 @@ public class EnemyVisionClass(EnemyData enemyData) : EnemyBase(enemyData, enemyD
             IsVisible = EnemyInfo.IsVisible;
         }
 
+        if (IsVisible != wasVisible)
+        {
+            EnemyParts.OnVisibilityChanged(IsVisible);
+        }
+
         if (IsVisible)
         {
             BotOwner.Memory.SetLastTimeSeeEnemy();
@@ -150,9 +155,10 @@ public class EnemyVisionClass(EnemyData enemyData) : EnemyBase(enemyData, enemyD
 
         if (!IsVisible)
         {
-            if (wasVisible)
+            if (wasVisible && Enemy.KnownPlaces.LastSeenPlace is { } lastSeen)
             {
-                Enemy.UpdateLastSeenPosition(EnemyTransform.Position, currentTime);
+                // zzap (SAIN 5.0.0-rc4 by Chazut): tell the squad where he was last seen. This used to read where he is now, behind the wall.
+                Bot.Squad.SquadInfo?.ReportEnemyPosition(Enemy, lastSeen, true, currentTime);
             }
 
             if (Seen && TimeSinceSeen > _lostContactMinSeenTime && _nextReportLostVisualTime < currentTime)

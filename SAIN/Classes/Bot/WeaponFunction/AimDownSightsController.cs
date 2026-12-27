@@ -140,6 +140,8 @@ public class AimDownSightsController : BotComponentClassBase
     }
 
     private float _timeLastADSUpdate;
+    private const float KEEP_AIM_AFTER_SHOT = 0.3f;
+    private float _lastShooting = -1f;
 
     public EAimDownSightsStatus CurrentADSstatus { get; private set; }
     public EAimDownSightsStatus LastADSstatus { get; private set; }
@@ -159,9 +161,16 @@ public class AimDownSightsController : BotComponentClassBase
         // 15:34 sim (user: "bots walk slowly aiming, even when shot"): ADS cuts EFT move speed to 1/3, and it stayed on for
         // every non-sprint move with an enemy seen in the last 5 s - 28 of 41 bots killed while moving to cover / retreating /
         // pushing died at ADS-walk speed. Moving for one of those and not firing right now -> hip, full speed.
-        if (Bot.Mover.Moving && !BotOwner.ShootData.Shooting
+        // zzap (SAIN 5.0.0-rc4 by Chazut): running from a grenade counts too, and the gun stays up for 0.3 s after a shot - it went
+        // down and up again between the bursts.
+        if (BotOwner.ShootData.Shooting)
+        {
+            _lastShooting = Time.time;
+        }
+        if (Bot.Mover.Moving && Time.time - _lastShooting > KEEP_AIM_AFTER_SHOT
             && (currentDecision == ECombatDecision.SeekCover || currentDecision == ECombatDecision.Retreat
-                || currentDecision == ECombatDecision.RunAway || currentDecision == ECombatDecision.RushEnemy)
+                || currentDecision == ECombatDecision.RunAway || currentDecision == ECombatDecision.RushEnemy
+                || currentDecision == ECombatDecision.AvoidGrenade)
             && !(currentDecision == ECombatDecision.SeekCover && Bot.Cover.CoverInUse != null))
         {
             return EAimDownSightsStatus.None;

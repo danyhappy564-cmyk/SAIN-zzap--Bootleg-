@@ -106,6 +106,16 @@ public class SquadCombatSettings : SAINSettingsBase<SquadCombatSettings>, ISAINS
     public float SquadSiegeContactAge = 15f;
 
     [DataMember]
+    [Name("Sidestep When A Squadmate Blocks The Shot")]
+    [Description("A bot standing and shooting whose line of fire is blocked by a squadmate for 0.75 s steps 2-3 m to the side away from him instead of waiting with the gun up. At most twice per firing position, 2.5 s apart (from SAIN 5.0.0-rc4).")]
+    public bool SidestepForShot = true;
+
+    [DataMember]
+    [Name("Spread Out From A Grenade")]
+    [Description("Squadmates running from the same grenade don't pick a spot within 3 m of the one a mate is already running to. If there is only one way out they still all take it (from SAIN 5.0.0-rc4).")]
+    public bool SpreadGrenadeEscapes = true;
+
+    [DataMember]
     [Name("Fire Lane Guard")]
     [Description("Bots never walk deeper into a squadmate's line of fire (held just outside, or step out sideways if already in it; let through after 1.5s so nobody gets stuck), and a shooter holds fire when a squadmate is about to cross the line (position 0.3s ahead). Field report: bots hanging back ran up to the enemy through the teammates' fire and got team-killed.")]
     public bool FireLaneGuard = true;

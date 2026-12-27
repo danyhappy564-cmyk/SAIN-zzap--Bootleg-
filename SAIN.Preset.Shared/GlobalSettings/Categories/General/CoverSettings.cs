@@ -63,6 +63,12 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     public float ForgetUnreachableInCover = 45f;
 
     [DataMember]
+    [Name("Forget Far Enemy That Stays Away")]
+    [Description("Seconds. An enemy more than 100 m away who stays out of sight and doesn't shoot at the bot for this long is let go, so the bot doesn't sit in cover for minutes over someone it only glimpses. Seeing him, his shots or him coming closer start the time again; a bot already searching for him goes on. 0 = off (from SAIN 5.0.0-rc4: 60).")]
+    [MinMax(0f, 300f, 5f)]
+    public float ForgetFarEnemy = 60f;
+
+    [DataMember]
     [Name("Forget Enemy When Search Never Starts")]
     [Description("Seconds. A PMC whose search on an unvisited spot never gets moving this long (a path is there, but it stands still with no news, not seeing, aiming, shooting nor shot at) lets that enemy go - hearing or seeing him again brings him back. 0 = off (from COMET 1.3.0 by Chazut: 45).")]
     [MinMax(0f, 300f, 5f)]

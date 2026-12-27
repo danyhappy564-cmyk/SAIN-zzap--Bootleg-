@@ -119,6 +119,14 @@ public class EnemyKnownChecker(EnemyData enemyData)
             return false;
         }
 
+        // zzap (SAIN 5.0.0-rc4, own fix by Fums): three scavs held cover for 4-6 minutes against a PMC 150 m off who never came closer,
+        // because every glimpse of him started the forget time again.
+        if (!searching && FarAndNotClosing(currentTime))
+        {
+            if (Enemy.EnemyKnown) SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotFar");
+            return false;
+        }
+
         if (timeSinceUpdate <= forgetEnemyTime)
         {
             return true;
@@ -133,6 +141,22 @@ public class EnemyKnownChecker(EnemyData enemyData)
         //    Logger.LogDebug($"enemy forgotten. timesinceupdate: {timeSinceUpdate} forgetenemytime: {Bot.Info.ForgetEnemyTime}");
 
         return false;
+    }
+
+    private const float FAR_ENEMY_DISTANCE = 100f;
+    private float _lastNearOrThreat = -1f;
+
+    /// <summary>For Cover.ForgetFarEnemy seconds in a row: over 100 m away, out of sight and not shooting at this bot.</summary>
+    private bool FarAndNotClosing(float currentTime)
+    {
+        float giveUp = SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetFarEnemy ?? 0f;
+        if (giveUp <= 0f || _lastNearOrThreat < 0f || Enemy.RealDistance <= FAR_ENEMY_DISTANCE || Enemy.IsVisible
+            || Enemy.Status.ShotAtMeRecently || Enemy.Status.ShotMeRecently)
+        {
+            _lastNearOrThreat = currentTime;
+            return false;
+        }
+        return currentTime - _lastNearOrThreat > giveUp;
     }
 
     private readonly UnreachableContactWatch _unreachable = new();

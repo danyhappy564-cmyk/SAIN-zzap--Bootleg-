@@ -279,7 +279,19 @@ public sealed class CornerChase(BotComponent bot)
                 Bot.Mover.SetTargetMoveSpeed(0.6f);
                 if (lastKnown != null && cornerDist < 4f)
                 {
-                    Vector3 target = SAIN.SAINComponent.Classes.Mover.SAINSteeringClass.ClampPitch(Bot.Transform.WeaponRoot, lastKnown.Value + Vector3.up * 1.2f, Bot.Transform.LookDirection);
+                    // zzap (SAIN 5.0.0-rc4 by Chazut): at the height and spot his chest was last open, if that was here and just now.
+                    Vector3 aim = lastKnown.Value + Vector3.up * 1.2f;
+                    if (enemy.Vision.EnemyParts.TryGetLastClearChest(Time.time, 2.5f, out Vector3 chest)
+                        && new Vector2(chest.x - corner.x, chest.z - corner.z).sqrMagnitude < 9f)
+                    {
+                        aim = chest;
+                        if (_prefireStart < 0f && !_chestAimCounted)
+                        {
+                            _chestAimCounted = true;
+                            TacticDiagnostics.Count("chase.prefire.atLastSeenChest");
+                        }
+                    }
+                    Vector3 target = SAIN.SAINComponent.Classes.Mover.SAINSteeringClass.ClampPitch(Bot.Transform.WeaponRoot, aim, Bot.Transform.LookDirection);
                     LookPoint = target;
                     TickPrefire(settings, enemy, target);
                 }
@@ -289,6 +301,7 @@ public sealed class CornerChase(BotComponent bot)
     }
 
     private bool _styleCounted;
+    private bool _chestAimCounted;
 
     // zzap (user 2026-10-10: "the jump shot aims badly and the jump length is awkward"): the hop came at a fixed 1.8m from the
     // corner whatever the speed, and the bot fired in the air (EFT's spread while airborne is huge). Now: take off so the peak
@@ -398,6 +411,7 @@ public sealed class CornerChase(BotComponent bot)
         _jumpTime = 0f;
         _landPlantUntil = 0f;
         _prefireDone = false;
+        _chestAimCounted = false;
         _wideReached = false;
         _slid = false;
         _slideMissed = false;

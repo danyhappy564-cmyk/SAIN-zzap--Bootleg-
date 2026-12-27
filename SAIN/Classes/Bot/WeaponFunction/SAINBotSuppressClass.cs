@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace SAIN.SAINComponent.Classes.WeaponFunction;
 
-public class SAINBotSuppressClass : BotComponentClassBase
+public partial class SAINBotSuppressClass : BotComponentClassBase
 {
     public event Action<ESuppressionState> OnSuppressionStateChanged;
 
@@ -50,6 +50,7 @@ public class SAINBotSuppressClass : BotComponentClassBase
     {
         checkState();
         decaySuppression();
+        TickBushCue();
         CheckEndSuppression();
         base.ManualUpdate();
     }
@@ -66,11 +67,11 @@ public class SAINBotSuppressClass : BotComponentClassBase
             {
                 ResetSuppressing();
             }
-            else if (_suppressTime < Time.time)
+            else if (_suppressTime < Time.time || (_firingAtBush && !MayKeepFiringAtBush(EnemyBeingSuppressed)))
             {
                 ResetSuppressing();
             }
-            else
+            else if (!_firingAtBush)
             {
                 UpdateSuppressionVector();
             }
@@ -277,6 +278,10 @@ public class SAINBotSuppressClass : BotComponentClassBase
             {
                 return false;
             }
+            if (TryBushBurst(Enemy))
+            {
+                return true;
+            }
             if (withBehaviorChecks && !CanSuppressEnemy(Enemy))
             {
                 return false;
@@ -439,6 +444,7 @@ public class SAINBotSuppressClass : BotComponentClassBase
             EnemyBeingSuppressed = null;
         }
         SuppressingTarget = false;
+        _firingAtBush = false;
         Bot.ManualShoot.Reset();
         _suppressTime = 0;
         //}
@@ -641,6 +647,10 @@ public class SAINBotSuppressClass : BotComponentClassBase
 
     private void EnemyRemoved(string profileId, Enemy enemy)
     {
+        if (_bushCue == enemy)
+        {
+            _bushCue = null;
+        }
         if (LastSuppressByEnemy == enemy)
         {
             LastSuppressByEnemy = null;

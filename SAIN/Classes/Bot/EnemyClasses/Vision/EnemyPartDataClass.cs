@@ -73,7 +73,22 @@ public class EnemyPartDataClass
     public void SetLineOfSight(Vector3 castPoint, EBodyPartColliderType colliderType, RaycastHit raycastHit, ERaycastCheck type, float time)
     {
         _raycastResults[(int)type].Update(castPoint, _colliderDictionary[colliderType], raycastHit, time);
+        // Shoot is the last of the three rays to one point
+        if (TrackClearPoint && type == ERaycastCheck.Shoot
+            && _raycastResults[(int)ERaycastCheck.LineofSight].TimeLastSuccess == time
+            && _raycastResults[(int)ERaycastCheck.Vision].TimeLastSuccess == time
+            && _raycastResults[(int)ERaycastCheck.Shoot].TimeLastSuccess == time)
+        {
+            ClearPoint = castPoint;
+            ClearPointTime = time;
+        }
     }
+
+    // zzap (SAIN 5.0.0-rc4 by Chazut): the last spot in the world where this part was fully open to this bot. It stays where it was
+    // once he is out of sight; ShootPoint moves on with his body.
+    internal bool TrackClearPoint;
+    internal Vector3 ClearPoint { get; private set; }
+    internal float ClearPointTime { get; set; } = -1f;
 
     public SAINBodyPartRaycast GetRaycast()
     {

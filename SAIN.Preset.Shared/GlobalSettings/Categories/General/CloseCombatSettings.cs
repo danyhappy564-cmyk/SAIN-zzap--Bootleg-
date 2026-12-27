@@ -121,6 +121,35 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     public bool DiamondStepTestMode = false;
 
     [DataMember]
+    [Name("Fire At Sounds In Bushes")]
+    [Description("OFF by default. A bot that hears a rustle or a shot from a bush, close to where it already believes its hidden enemy is, fires one short burst into the leaves. It aims at the bush, not at you, and never through walls or squadmates. Normally zzap bots don't shoot through leaves, to save ammo (from SAIN 5.0.0-rc4).")]
+    public bool BushFire = false;
+
+    [DataMember]
+    [Name("Fire At Bushes: Rustle Chance")]
+    [Description("Percent, rolled when the sound is a rustle.")]
+    [MinMax(0f, 100f, 1f)]
+    public float BushFireRustleChance = 40f;
+
+    [DataMember]
+    [Name("Fire At Bushes: Gunshot Chance")]
+    [Description("Percent, rolled when the sound is a gunshot.")]
+    [MinMax(0f, 100f, 1f)]
+    public float BushFireShotChance = 65f;
+
+    [DataMember]
+    [Name("Fire At Bushes: Max Distance")]
+    [Description("Meters. Bushes further away than this are not shot at.")]
+    [MinMax(5f, 80f, 1f)]
+    public float BushFireMaxDistance = 35f;
+
+    [DataMember]
+    [Name("Fire At Bushes: Wait Between Bursts")]
+    [Description("Seconds before the same bot thinks about a bush again.")]
+    [MinMax(1f, 30f, 1f)]
+    public float BushFireCooldown = 4f;
+
+    [DataMember]
     [Name("Corner Hold Aim Offset")]
     [Description("Holding a corner/doorway: how far off the wall edge the gun is held, toward the open side the enemy steps out to, as a fraction of the distance to the corner (clamped 0.6-1.5m). 0 = right along the edge (hugs the wall), 0.3 = default (~17 degrees off the edge).")]
     [MinMax(0f, 0.6f, 100f)]
