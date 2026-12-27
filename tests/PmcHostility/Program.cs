@@ -45,5 +45,24 @@ Test("SPT fills in the user's pmc.json afterwards", () =>
     var t = low.BotLocationModifier.AdditionalHostilitySettings!.ToDictionary(x => x.BotRole);
     Check(t["pmcUSEC"].BearEnemyChance == 63 && t["pmcBEAR"].UsecEnemyChance == 64, "pmc.json not applied");
 });
+static void Adjust(LocationBase map, PmcConfig cfg)
+{
+    var type = typeof(LocationLifecycleService); var svc = RuntimeHelpers.GetUninitializedObject(type);
+    type.GetFields(BindingFlags.NonPublic | BindingFlags.Instance).Single(f => f.FieldType == typeof(PmcConfig)).SetValue(svc, cfg);
+    type.GetMethod("AdjustBotHostilitySettings", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(svc, [map]);
+}
+static PmcConfig Cfg(params ChancedEnemy[] chances)
+{
+    var cfg = (PmcConfig)RuntimeHelpers.GetUninitializedObject(typeof(PmcConfig));
+    cfg.HostilitySettings = new() { ["pmcusec"] = new() { BearEnemyChance = 100, ChancedEnemies = [.. chances] }, ["pmcbear"] = new() { UsecEnemyChance = 100, ChancedEnemies = [.. chances] } };
+    return cfg;
+}
+static string Chances(LocationBase map, string role) => string.Join(",", map.BotLocationModifier.AdditionalHostilitySettings!.First(x => x.BotRole == role).ChancedEnemies?.Select(x => $"{x.Role}:{x.EnemyChance}") ?? []);
+Test("SPT still clears the scav chance on its own", () => { var map = High(); Adjust(map, Cfg()); Check(!Chances(map, "pmcUSEC").Contains("assault"), "SPT keeps it now - this fix can go: " + Chances(map, "pmcUSEC")); });
+Test("the map's scav chance comes back for both sides", () => { var map = High(); var kept = PmcHostility.MapChances(map); Adjust(map, Cfg()); Check(PmcHostility.RestoreMapChances(map, kept).Count == 1, "not reported"); Check(Chances(map, "pmcUSEC").Contains("assault:80") && Chances(map, "pmcBEAR").Contains("assault:80"), Chances(map, "pmcUSEC")); });
+Test("a second mod doing the same adds nothing", () => { var map = High(); var kept = PmcHostility.MapChances(map); Adjust(map, Cfg()); PmcHostility.RestoreMapChances(map, kept); var once = Chances(map, "pmcUSEC"); Check(PmcHostility.RestoreMapChances(map, kept).Count == 0 && Chances(map, "pmcUSEC") == once, "added twice"); });
+Test("a chance set in pmc.json wins", () => { var map = High(); var kept = PmcHostility.MapChances(map); Adjust(map, Cfg(new ChancedEnemy { Role = "assault", EnemyChance = 5 })); PmcHostility.RestoreMapChances(map, kept); Check(Chances(map, "pmcUSEC") == "assault:5", Chances(map, "pmcUSEC")); });
+Test("always friends stay friends", () => { var map = High(); var kept = PmcHostility.MapChances(map); Adjust(map, Cfg()); foreach (var e in map.BotLocationModifier.AdditionalHostilitySettings!) e.AlwaysFriends = ["assault"]; Check(PmcHostility.RestoreMapChances(map, kept).Count == 0, "added"); });
+Test("no table, no harm", () => { Check(PmcHostility.MapChances(null).Count == 0 && PmcHostility.MapChances(Map()).Count == 0 && PmcHostility.RestoreMapChances(Map(), PmcHostility.MapChances(High())).Count == 0 && PmcHostility.RestoreMapChances(High(), null).Count == 0, "added"); });
 Console.WriteLine(failed == 0 ? "ALL PASS" : $"{failed} FAILED");
 return failed == 0 ? 0 : 1;

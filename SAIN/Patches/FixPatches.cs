@@ -148,6 +148,34 @@ internal class EnableVaultPatch : ModulePatch
     }
 }
 
+/// <summary>
+/// zzap 2026-12-27: the game reads the inserted magazine without checking that there is one. A quick reload drops it, so a bot
+/// whose fight ended in the middle of one went back to patrol with an empty magazine well, and PatrolAssaultLayer threw every
+/// frame until the next fight: the bot stood still and never reloaded (Customs, Reshala guard, 336 times in 5 s). Any size
+/// above zero makes the game see a gun that needs a reload.
+/// </summary>
+internal class NoMagazineSizePatch : ModulePatch
+{
+    private const int AssumedSize = 30;
+
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.PropertyGetter(typeof(BotReload), nameof(BotReload.MaxBulletCount));
+    }
+
+    [PatchPrefix]
+    public static bool Patch(BotReload __instance, ref int __result)
+    {
+        var weapon = __instance.ShootController?.Item;
+        if (weapon == null || weapon.ReloadMode == EFT.InventoryLogic.Weapon.EReloadMode.OnlyBarrel || weapon.GetCurrentMagazine() != null)
+        {
+            return true;
+        }
+        __result = AssumedSize;
+        return false;
+    }
+}
+
 internal class FightShallReloadFixPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()

@@ -57,6 +57,60 @@ public static class PmcHostility
         return added;
     }
 
+    /// <summary>The map's own chances of the PMC entries, taken before SPT clears them. Role → chance per enemy role.</summary>
+    public static Dictionary<string, List<ChancedEnemy>> MapChances(LocationBase? location)
+    {
+        var kept = new Dictionary<string, List<ChancedEnemy>>(StringComparer.OrdinalIgnoreCase);
+        if (location?.BotLocationModifier?.AdditionalHostilitySettings is not { } list)
+        {
+            return kept;
+        }
+        foreach (var role in _pmcRoles)
+        {
+            if (Find(list, role)?.ChancedEnemies is { } chances)
+            {
+                kept[role] = chances.Select(x => x with { }).ToList();
+            }
+        }
+        return kept;
+    }
+
+    /// <summary>
+    /// zzap 2026-12-27: SPT clears the PMC entries' chances and writes back only the two PMC sides from pmc.json. The map's chance
+    /// to be hostile to scavs (assault, assaultGroup: 70-100%) was lost, so the game fell back to "warn" and PMCs rarely shot scavs
+    /// first. Only roles pmc.json (or another mod) left open get the map's value back. Returns what was put back.
+    /// Gravity 2.0.6 does the same; whichever runs second finds the role already there and adds nothing.
+    /// </summary>
+    public static IReadOnlyList<string> RestoreMapChances(LocationBase? location, IReadOnlyDictionary<string, List<ChancedEnemy>>? kept)
+    {
+        if (kept is null || location?.BotLocationModifier?.AdditionalHostilitySettings is not { } list)
+        {
+            return [];
+        }
+        HashSet<string> back = [];
+        foreach (var (role, chances) in kept)
+        {
+            if (Find(list, role) is not { } entry)
+            {
+                continue;
+            }
+            foreach (var chance in chances)
+            {
+                if (entry.AlwaysEnemies?.Contains(chance.Role) == true || entry.AlwaysFriends?.Contains(chance.Role) == true)
+                {
+                    continue;
+                }
+                if (entry.ChancedEnemies?.Any(x => x.Role == chance.Role) == true)
+                {
+                    continue;
+                }
+                (entry.ChancedEnemies ??= []).Add(chance with { });
+                back.Add($"{chance.Role} {chance.EnemyChance}%");
+            }
+        }
+        return [.. back];
+    }
+
     private static AdditionalHostilitySettings? Find(IEnumerable<AdditionalHostilitySettings> list, string role)
     {
         return list.FirstOrDefault(x => string.Equals(x?.BotRole, role, StringComparison.OrdinalIgnoreCase));
@@ -76,8 +130,9 @@ public sealed class PmcHostilityPatch() : AbstractPatch("zzap.SAIN.PmcHostilityP
     }
 
     [PatchPrefix]
-    public static void Prefix(LocationBase location)
+    public static void Prefix(LocationBase location, out Dictionary<string, List<ChancedEnemy>>? __state)
     {
+        __state = null;
         try
         {
             var added = PmcHostility.Fill(location, Donor?.Invoke());
@@ -85,10 +140,30 @@ public sealed class PmcHostilityPatch() : AbstractPatch("zzap.SAIN.PmcHostilityP
             {
                 Info?.Invoke($"[SAIN] {location.Id}: added the PMC hostility entries missing from the SPT map data ({string.Join(", ", added)})");
             }
+            __state = PmcHostility.MapChances(location);
         }
         catch (Exception ex)
         {
             Warn?.Invoke($"[SAIN] Could not add the PMC hostility entries: {ex.Message}");
+        }
+    }
+
+    // first of the postfixes: the simulation lab rewrites the table for its raids after this one
+    [PatchPostfix]
+    [HarmonyPriority(Priority.First)]
+    public static void Postfix(LocationBase location, Dictionary<string, List<ChancedEnemy>>? __state)
+    {
+        try
+        {
+            var back = PmcHostility.RestoreMapChances(location, __state);
+            if (back.Count > 0)
+            {
+                Info?.Invoke($"[SAIN] {location.Id}: restored the map's chance for PMCs to be hostile to scavs ({string.Join(", ", back)})");
+            }
+        }
+        catch (Exception ex)
+        {
+            Warn?.Invoke($"[SAIN] Could not restore the PMC chance against scavs: {ex.Message}");
         }
     }
 }
