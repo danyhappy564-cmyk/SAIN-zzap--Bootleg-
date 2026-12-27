@@ -19,7 +19,8 @@ New behaviour
 - **Falling back without cover:** a bot with nowhere to hide used to give up on falling back. It now runs 6 to 13 m away from the enemy.
 - **Frags first, then flashbangs:** a bot holding a smoke grenade now looks for a frag in its gear before it attacks. Flashbang attacks can be turned off, and are off in the zzap easy preset.
 - **Simple fights far from players:** two bots fighting each other more than 150 m from every player no longer start door, squad or reposition tactics. They still see, hear, shoot, take cover and heal as usual, and a bot that knows a player is an enemy is not affected. Turn off `Performance › Simple Fights Far From Players` if you watch bots in free-cam.
-- **PMCs and cultists fight each other, and so do raiders and the Scourge squad on Labs:** the map data says nothing about them, so they walked past each other. Two switches turn this off, from the next raid on.
+- **You decide who fights whom:** the web page has a new `Who fights whom` screen. Set each of 14 bot sides to enemy, neutral or friend toward the others, fixed or as a percentage. The default is the game's own relations, and changes apply from the next raid. One button turns pairs the game leaves neutral, such as PMCs and cultists, into enemies.
+- **Targets in the dark are noticed later:** judged by the lamps and the sun at that spot, a bot takes up to 35% longer to first notice someone. No effect within 6 m, on someone seen in the last 10 seconds, for a bot with night vision, or against a white flashlight. Turn it off under `Global settings › Senses`.
 
 Fixed
 
@@ -30,6 +31,7 @@ Fixed
 - **Running toward the grenade in a tight corridor:** a bot no longer dodges to a spot closer to the grenade than where it stands.
 - **Creeping past every door:** bots slow down only for a door they are about to go through, not for one beside the corridor.
 - **A newcomer treated as an enemy by his own group:** the handling PMCs had now covers scav and boss groups too.
+- **PMCs walking past Black Division, Wedge and the Russian soldiers:** most maps leave these relations blank. They are now enemies.
 - **Prefire at corners:** aimed where the enemy's chest was last seen, not where he is behind the wall. Squadmates are told the last seen spot as well.
 - **The game's own orders to throw grenades through doors:** no longer given to a bot SAIN is fighting with.
 - **Maps missing from older presets:** their multipliers are filled in.
