@@ -218,6 +218,24 @@ SAIN 5.0 RC3 (same authors, same licenses), reworked in Rebuild 1.0.1:
 13. Bullet drop is no longer added when a bot shoots at another bot — `AimClass`.
 14. Smaller fixes: fewer allocations in cover paths and player data, sounds with empty hands, unknown map names logged once.
 
+SAIN 5.0 RC4 (Chazut, https://github.com/Chazut/SAIN, with the SPT 5.0 port by Fums, https://github.com/MrFums, and ArchangelWTF; same
+MIT license), reworked in Rebuild 1.1.3:
+
+15. The first-contact aim delay is used up once, and a bot that joins a group is no longer its enemy (`5e729d44`) — `AimTimePatch`,
+    `PmcSquadJoinPatch`.
+16. Only the surgery kit restores health (`66fc280d`) — `DoSurgeryAction`, `BotSurgery`.
+17. Reloads and weapon checks with the gun lowered (`aa542e1b`, `3e1b29c5`) — `SAINMoverClass`, `Firemode`, `SearchAction`,
+    `WeaponCheckStancePatch`.
+18. The game's grenade orders through doors and windows (`ba5135d0`) — `PortalGrenadeRequestPatch`.
+19. Maps missing from older presets (`4aac4fa2`) — `SAINLocationSettingsClass`.
+20. Late callbacks at raid end, removed bots, Partisan and cached grenade requests (`f3a0c3a9`, `8350ecae`, `4eb61d4a`, `865036e0`,
+    `59650cbd`) — `LateCallbackPatches`.
+21. Prefire at the last clear chest sample, last seen spot for the squad (`edcd60c1`) — `EnemyPartsClass`, `EnemyVisionClass`, `CornerChase`.
+22. Fixes made by Fums in the SPT 5.0 port: dodging a grenade out to 23 m, stepping aside when a squadmate blocks the shot, forgetting a
+    far enemy who stays away (`e329192b`) — `GrenadeReactionClass`, `StandAndShootAction`, `EnemyKnownChecker`.
+23. Squadmates spread out from a grenade, sights down while running from one, optional fire at sounds in bushes —
+    `AvoidGrenadeAction`, `AimDownSightsController`, `SAINBotSuppressClass.Foliage`.
+
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
 The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was made.

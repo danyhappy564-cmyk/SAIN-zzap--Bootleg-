@@ -35,7 +35,7 @@
 
 ## 변경 이력
 
-전체 변경 이력 306개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-031.md`](changelog/CHANGELOG-031.md)). 릴리즈별 요약은 [Releases](../../releases).
+전체 변경 이력 308개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-031.md`](changelog/CHANGELOG-031.md)). 릴리즈별 요약은 [Releases](../../releases).
 
 ## SAIN zzap
 
@@ -48,7 +48,7 @@
   - **Chazut** — ORBIT · https://github.com/Chazut/ORBIT (MIT) — 문 끼임 대응 3가지(문 상태 워치독, 문 근처 감속 0.25배, 수평 위치로 정지 감지)를 ORBIT 코드를 보고 SAIN 구조에 맞게 다시 짜서 넣었고, 그 뒤 게임에서 나온 문제에 맞춰 고쳐 씀(워치독 1.2초·맵 전체 문 감시, 급한 이동은 닫힌 문만 1.5m부터 감속 등 — 자세한 경과와 지금 상태는 [`changelog/FIXES.md` 16번](changelog/FIXES.md)). zzap 프리셋의 성격 분포·탈출 설정은 ORBIT 권장값
   - **Chazut** — COMET · https://github.com/Chazut/COMET (MIT, Copyright (c) 2026 Chazut) — COMET 1.2.0이 zzap을 바탕으로 찾아 고친 것과 분대 전술(건물 포위·반복 피킹 대기·보스 호위 경계·수류탄 견제·떨어뜨린 탄창 줍기)을 다시 zzap으로 가져옴(작성자 허락 받음, 봇 발소리 걸음별 거리 등). Remake8.2에서 COMET 1.3.0의 5가지를 더 가져옴: 싸움이 불리해지면 성격별 후퇴·피할 만한 교전 피하기, 안 보이는 80m+ 저격에 맞으면 3초 엄폐, 실내에선 볼트액션 대신 돌격소총, 같은 부위 응급처치 반복 멈춤·지혈대 교체, 움직이지 않는 수색 접촉 놓기(부상 조건은 뺌). 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
   - **liquidwarp** — SPT-SAIN · https://github.com/liquidwarp/SPT-SAIN (SAIN 포크, SAIN과 같은 MIT) — 원래 SAIN 코드의 결함 고침 13개(경로 시야 광선이 1m만 검사, 수류탄 떨어질 자리 예측 광선 방향, 적 활성 확인 대상, 경로 캐시, 반동·자세·기울이기가 프레임에 따라 빨라지고 느려지던 것, 게임이 시작한 수술 넘겨받기, 죽은 봇의 무기 고르기, 늦게 활성화된 무리의 적대 판정, 멈춘 재장전, 엄폐↔후퇴 재시작, 걸을 수 없는 경로 다시 찾기, 수색 끝내기, 목격 보고 통신 거리, 목록은 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))
-  - **Chazut · ArchangelWTF** — SAIN 5.0 RC2 · RC3 · https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5 (MIT) — 적 발견 시간, 안 먹던 설정, 시야 광선, 엄폐·재장전·치료, 문짝 끼임 고침과 침착한 첫 발, 재장전 끊기, 건물 포위·분대 역할 고침을 zzap에 맞게 다시 짜서 가져옴. RC2가 감사 인사를 남긴 **ODT**(프레임에 따라 달라지던 동작의 원인), **liquidwarp**(고침 제공)의 작업이 들어 있음
+  - **Chazut · Fums · ArchangelWTF** — SAIN 5.0 RC2 · RC3 · RC4 · https://github.com/ArchangelWTF/SAIN/tree/feat/SAIN-5 (MIT) — 적 발견 시간, 안 먹던 설정, 시야 광선, 엄폐·재장전·치료, 문짝 끼임 고침과 침착한 첫 발, 재장전 끊기, 건물 포위·분대 역할 고침, RC4의 조준·치료·수류탄 고침과 옆으로 비켜 쏘기를 zzap에 맞게 다시 짜서 가져옴(**Fums** https://github.com/MrFums 의 SPT 5.0 이식판이 직접 고친 것 포함). RC2가 감사 인사를 남긴 **ODT**(프레임에 따라 달라지던 동작의 원인), **liquidwarp**(고침 제공)의 작업이 들어 있음
   - **DrakiaXYZ** — BigBrain · https://github.com/DrakiaXYZ/SPT-BigBrain (MIT, Copyright (c) 2023-2026 DrakiaXYZ) — 공식 5.0판(2.0.0)을 [따로 설치](https://sp-mod.com/mod/902/bigbrain). 정전 연구소의 길 지도 파일 하나도 DrakiaXYZ의 것([출처](https://github.com/DrakiaXYZ/SPT-Waypoints), MIT)
   - **Sage** — Advanced Movement · https://github.com/SageSPT/Advanced-Movement (All Rights Reserved) — **선택 연동만**: 이 모드가 따로 설치되어 있으면 봇이 그 모드의 슬라이딩·다이빙 몸 동작을 씁니다. 작성자에게 수정·병합 없이 선택 연동(soft dependency)으로만 쓰는 것을 허락받았고, 그 모드의 코드·파일은 복사·수정·동봉하지 않습니다.
   - **harmony** — TwitchPlayers · https://github.com/harmonyzt/TwitchPlayers · Forge https://sp-mod.com/mod/1895/sain-twitch-players (MIT — Forge 모드 페이지 표기, 저장소에는 라이선스 파일 없음) — zzap 프리셋의 사격·조준·반응 값은 TwitchPlayers(하드코어) 프리셋 값

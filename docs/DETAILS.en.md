@@ -2,6 +2,33 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.1.3 (SPT 5.0)
+
+**Install:** from 1.0.1 or later, extract `SAIN.REBUILD.1.1.3.7z` over your SPT folder. Your settings carry over.
+
+Fixes and behaviour picked from SAIN 5.0 RC4 (Chazut · Fums · ArchangelWTF) and reworked for zzap.
+
+New behaviour
+
+- **Bots step aside when a squadmate blocks the shot:** after 0.75 s of a mate standing in the line of fire they move 2–3 m and shoot. They used to wait with the gun up.
+- **Squads spread out from a grenade:** mates running from the same grenade do not head for the same spot. If there is only one way out they all take it.
+- **Far enemies who stay away are forgotten:** someone over 100 m off who stays out of sight and does not shoot for 60 s no longer keeps a bot in cover for minutes.
+- **Bots lower the sights when running from a grenade:** the gun stays up for 0.3 s after a shot, so it does not bob between bursts.
+- **Fire at sounds in bushes (off by default):** a bot that hears something in the bush where it believes its enemy hides fires a short burst through the leaves. Turn it on in F6 or on the web page if you want it.
+
+Fixed
+
+- **Aiming always a little late:** the hesitation meant for the first sight of an enemy was added to every aim of the fight. It now counts once.
+- **Limbs healed by a broken-off surgery:** a bot that does not finish its surgery no longer gets the health for free.
+- **Hands stuck while checking a magazine with the gun lowered:** on patrol a bot raises the gun first.
+- **Running to and fro in front of a grenade:** a bot starts to dodge at 18 m and now keeps going until 23 m.
+- **A newcomer treated as an enemy by his own group:** the handling PMCs had now covers scav and boss groups too.
+- **Prefire at corners:** aimed where the enemy's chest was last seen, not where he is behind the wall. Squadmates are told the last seen spot as well.
+- **The game's own orders to throw grenades through doors:** no longer given to a bot SAIN is fighting with.
+- **Maps missing from older presets:** their multipliers are filled in.
+- **Doors that do not open:** infected bots on the zombie Labs no longer spend the raid on a fixed door leaf.
+- **Errors:** when a bot died or the raid ended during healing or a weapon change, when going prone, and after a bot had extracted.
+
 ## Rebuild 1.1.2 (SPT 5.0)
 
 **Install:** from 1.0.1 or later, extract `SAIN.REBUILD.1.1.2.7z` over your SPT folder. Your settings carry over.
