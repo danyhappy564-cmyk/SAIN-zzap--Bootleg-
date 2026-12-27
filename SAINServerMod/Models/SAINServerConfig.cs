@@ -13,6 +13,9 @@ public sealed class SAINServerConfig
     /// <summary>Colour theme of the SAIN web pages: "amber" (default), "celadon" or "lavender" (UiThemes.cs).</summary>
     public string WebTheme { get; set; } = "amber";
 
+    /// <summary>zzap 1.1.3: who fights whom, {mode, pairs} (HostilityPlan.Read). Missing = the game's own relations with the gaps filled.</summary>
+    public System.Text.Json.Nodes.JsonObject? Hostility { get; set; }
+
     /// <summary>Show the simulation, test and log pages in the web menu. Off: most players never need them.</summary>
     public bool ShowDeveloperMenu { get; set; }
 }

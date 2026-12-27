@@ -144,7 +144,7 @@ public static class ZzapTactics
         new()
         {
             Id = "scenelight", NameKo = "어두운 곳은 늦게 알아챔", NameEn = "Darkness slows first contact",
-            HelpKo = "그 자리의 조명과 햇빛을 재서 처음 알아채는 시간을 최대 35% 늘림. 기본 꺼짐", HelpEn = "Measures lamps and sun at the spot: up to 35% longer to first notice someone. Off by default",
+            HelpKo = "그 자리의 조명과 햇빛을 재서 처음 알아채는 시간을 최대 35% 늘림", HelpEn = "Measures lamps and sun at the spot: up to 35% longer to first notice someone",
             Get = g => g.General.Senses.SceneLight, Set = (g, v) => g.General.Senses.SceneLight = v,
         },
         new()

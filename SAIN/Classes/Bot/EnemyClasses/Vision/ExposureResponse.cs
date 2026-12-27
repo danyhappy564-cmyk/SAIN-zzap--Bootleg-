@@ -60,6 +60,12 @@ internal static class ExposureResponse
         return ExposureReason.Sample;
     }
 
+    /// <summary>Daylight at a spot: full in the sun, less in open shade (light from the sky), little under a roof. 0 at night.</summary>
+    internal static float Sky(float day, bool inSun, bool openSky)
+    {
+        return day * (inSun ? 1f : openSky ? 0.45f : 0.12f);
+    }
+
     internal static float Multiplier(float light, float distance)
     {
         if (!(light >= 0f && light < 0.6f) || !(distance > 6f))

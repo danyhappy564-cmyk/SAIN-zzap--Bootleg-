@@ -185,6 +185,23 @@ internal sealed class SceneExposure
         return reading.Level;
     }
 
+    /// <summary>Where the sun is. The 1.3.5 build has a new sky: the old one is never created there, so every sunlit spot read as pitch dark.</summary>
+    private static Vector3 SunDirection()
+    {
+#if SPT5
+        var sky = TODSkyProvider.Instance;
+        return sky != null ? sky.SunDirection : Vector3.zero;
+#else
+        var sky = TOD_Sky.Instance;
+        return sky != null && sky.Initialized ? sky.SunDirection : Vector3.zero;
+#endif
+    }
+
+    private static bool Open(Vector3 eye, Vector3 way)
+    {
+        return !Physics.Raycast(eye, way, 1500f, LayersMaskController.HighPolyWithTerrainMask, QueryTriggerInteraction.Ignore);
+    }
+
     private float Measure(Vector3 eye)
     {
         float level = -1f;
@@ -204,18 +221,12 @@ internal sealed class SceneExposure
         }
 #endif
 
-        var sky = TOD_Sky.Instance;
-        if (sky != null && sky.Initialized)
+        var sun = SunDirection();
+        if (sun.sqrMagnitude > 0.5f)
         {
-            var sun = sky.SunDirection;
-            if (sun.sqrMagnitude > 0.5f)
-            {
-                float day = Mathf.Clamp01(sun.y * 4f);
-                bool inSun =
-                    day > 0f
-                    && !Physics.Raycast(eye, sun, 1500f, LayersMaskController.HighPolyWithTerrainMask, QueryTriggerInteraction.Ignore);
-                level = Mathf.Max(level, inSun ? day : 0.12f * day);
-            }
+            float day = Mathf.Clamp01(sun.y * 4f);
+            bool inSun = day > 0f && Open(eye, sun);
+            level = Mathf.Max(level, ExposureResponse.Sky(day, inSun, day > 0f && !inSun && Open(eye, Vector3.up)));
         }
 
         if (level >= 0.6f)

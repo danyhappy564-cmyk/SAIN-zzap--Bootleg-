@@ -15,7 +15,7 @@ public class SensesSettings : SAINSettingsBase<SensesSettings>, ISAINSettings
 
     [DataMember]
     [Name("Local Light At First Contact")]
-    [Description("A bot takes up to 35 percent longer to first notice someone standing in the dark, judged by the lamps and the sun at that spot. No effect within 6 m, on someone already seen in the last 10 seconds, with night vision, or against a white light. Off by default.")]
+    [Description("A bot takes up to 35 percent longer to first notice someone standing in the dark, judged by the lamps and the sun at that spot. No effect within 6 m, on someone already seen in the last 10 seconds, with night vision, or against a white light.")]
     [NewIn("rebuild1")]
-    public bool SceneLight = false;
+    public bool SceneLight = true;
 }

@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using SAINServerMod;
+using SAINServerMod.Hostility;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Services.InRaid;
@@ -64,5 +65,18 @@ Test("a second mod doing the same adds nothing", () => { var map = High(); var k
 Test("a chance set in pmc.json wins", () => { var map = High(); var kept = PmcHostility.MapChances(map); Adjust(map, Cfg(new ChancedEnemy { Role = "assault", EnemyChance = 5 })); PmcHostility.RestoreMapChances(map, kept); Check(Chances(map, "pmcUSEC") == "assault:5", Chances(map, "pmcUSEC")); });
 Test("always friends stay friends", () => { var map = High(); var kept = PmcHostility.MapChances(map); Adjust(map, Cfg()); foreach (var e in map.BotLocationModifier.AdditionalHostilitySettings!) e.AlwaysFriends = ["assault"]; Check(PmcHostility.RestoreMapChances(map, kept).Count == 0, "added"); });
 Test("no table, no harm", () => { Check(PmcHostility.MapChances(null).Count == 0 && PmcHostility.MapChances(Map()).Count == 0 && PmcHostility.RestoreMapChances(Map(), PmcHostility.MapChances(High())).Count == 0 && PmcHostility.RestoreMapChances(High(), null).Count == 0, "added"); });
+static HostilityPlan Plan(string json) => HostilityPlan.Read(System.Text.Json.Nodes.JsonNode.Parse(json));
+static LocationBase Raid(HostilityPlan plan) { var map = High(); PmcHostilityPatch.Plan = () => plan; PmcHostilityPatch.Donor = High; PmcHostilityPatch.Prefix(map, out var state); Adjust(map, Cfg()); PmcHostilityPatch.Postfix(map, state); return map; }
+static int Look(LocationBase map, string a, string b) => FactionHostility.Look(map, a, b, _ => null);
+Test("default fills the gaps on both sides", () => { var m = Raid(HostilityPlan.Default); foreach (var (a, b) in new[] { ("pmcUSEC", "vsRF"), ("vsRF", "pmcBEAR"), ("pmcBEAR", "blackDivision"), ("bossWedge", "vsRF"), ("vsRF", "bossWedge") }) Check(Look(m, a, b) == 100, $"{a}>{b} {Look(m, a, b)}"); Check(Look(m, "pmcUSEC", "assault") == 80, "scav chance"); });
+Test("leave alone changes nothing", () => { var m = Raid(Plan("{\"mode\":\"off\"}")); Check(Look(m, "pmcUSEC", "vsRF") == 0 && Look(m, "pmcUSEC", "assault") == 0, "touched"); });
+Test("own pairs win, and a mod that restores map chances afterwards cannot undo a neutral", () =>
+{
+    var m = Raid(Plan("{\"mode\":\"custom\",\"pairs\":{\"usec>scav\":{\"k\":\"neutral\"},\"usec>russian\":{\"k\":\"friend\"}}}"));
+    PmcHostility.RestoreMapChances(m, PmcHostility.MapChances(High()));
+    Check(Look(m, "pmcUSEC", "assault") == 0 && Look(m, "pmcUSEC", "vsRF") == -1 && Look(m, "pmcBEAR", "assault") == 80, "lost");
+    Check(m.BotLocationModifier.AdditionalHostilitySettings!.First(x => x.BotRole == "pmcUSEC").Neutral!.Contains(FactionHostility.Marker), "no marker");
+});
+Test("settings survive the file", () => { var p = Plan("{\"mode\":\"custom\",\"pairs\":{\"boss>scav\":{\"k\":\"chance\",\"e\":30,\"f\":20}}}"); var q = HostilityPlan.Read(System.Text.Json.Nodes.JsonNode.Parse(p.Write().ToJsonString())); Check(q.Mode == "custom" && q.Pairs["boss>scav"] == new HostilityRule("chance", 30, 20), "lost"); });
 Console.WriteLine(failed == 0 ? "ALL PASS" : $"{failed} FAILED");
 return failed == 0 ? 0 : 1;

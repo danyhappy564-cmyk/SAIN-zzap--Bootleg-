@@ -127,6 +127,7 @@
         yield return (T("서버", "Server"), new[]
         {
             new Item("server", T("서버 설정", "Server settings"), Icons.Material.Outlined.AdminPanelSettings, "/sain/server-settings"),
+            new Item("hostility", T("적대 관계", "Who fights whom"), Icons.Material.Outlined.Groups, "/sain/hostility"),
             new Item("updates", T("업데이트", "Updates"), Icons.Material.Outlined.SystemUpdateAlt, "/sain/updates"),
         });
         if (ServerConfig.Config.ShowDeveloperMenu || Current is "developer" or "sim" or "analysis")
@@ -153,7 +154,7 @@
             _find ??= Find;
             return;
         }
-        _beforeFind = Current is "server" or "updates" or "sim" or "analysis" or "" ? "quick" : Current;
+        _beforeFind = Current is "server" or "hostility" or "updates" or "sim" or "analysis" or "" ? "quick" : Current;
         if (_findDelay == null)
         {
             _find = null;

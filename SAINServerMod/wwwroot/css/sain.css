@@ -1461,3 +1461,37 @@ html.sx-still .sx *, html.sx-still .sx-modal *, html.sx-still .sx-drop { animati
     .sx-two > .sain-zzap-row { flex-direction: column; }
     .sx-picked { flex-wrap: wrap; }
 }
+
+/* Relations page (/sain/hostility) */
+.sx-rel-note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.sx-rel-note.warn { padding: 10px 14px; border-left: 3px solid var(--primary); background: color-mix(in srgb, var(--primary) 8%, var(--surface)); color: var(--text); }
+.sx-card.sx-rel { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 16px; }
+.sx-rel-sides { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 76px; }
+.sx-rel-sides button { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.sx-rel-sides button:hover { background: var(--raised); color: var(--text); }
+.sx-rel-sides button.on { background: color-mix(in srgb, var(--primary) 16%, var(--surface)); color: var(--text); font-weight: 600; }
+.sx-rel-sides i { margin-left: auto; padding: 0 7px; border-radius: 6px; background: color-mix(in srgb, var(--primary) 24%, var(--surface)); font-style: normal; font-size: 11.5px; color: var(--text); }
+.sx-rel-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 12px 0; font-size: 13px; }
+.sx-rel-tools label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.sx-rel-tools > span { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+.sx-rel input { accent-color: var(--primary); }
+.sx-rel-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(120px, .8fr) auto; gap: 6px 16px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.sx-rel-row.ro { grid-template-columns: minmax(150px, 1fr) minmax(120px, 1fr); }
+.sx-rel-row.head { margin-top: 8px; border-top: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.sx-rel-row.set { background: color-mix(in srgb, var(--primary) 6%, var(--surface)); }
+.sx-rel-row.set .n { font-weight: 650; } .sx-rel-row.set .b { opacity: .55; }
+.sx-rel-row .n small { font-weight: 400; color: var(--muted); }
+.sx-rel-row .b { color: var(--muted); font-variant-numeric: tabular-nums; } .sx-rel-row .b.enemy { color: #f0a196; } .sx-rel-row .b.friend { color: #8fdcb8; } .sx-rel-row .b.mixed { color: #e7c37a; }
+.sx-rel .sx-seg button.on.enemy { background: #4a2320; color: #ffd0c8; } .sx-rel .sx-seg button.on.friend { background: #17392c; color: #c4f3dc; }
+.sx-rel-chance { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr auto; gap: 18px; align-items: end; padding: 2px 0 6px; }
+.sx-rel-chance label span { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; color: var(--muted); } .sx-rel-chance b { color: var(--text); } .sx-rel-chance input { width: 100%; } .sx-rel-chance small { color: var(--muted); }
+@media (max-width: 900px) {
+    .sx-card.sx-rel { grid-template-columns: minmax(0, 1fr); }
+    .sx-rel-sides { position: static; flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+    .sx-rel-row, .sx-rel-row.ro { grid-template-columns: minmax(0, 1fr) auto; }
+    .sx-rel-row > .sx-seg { grid-column: 1 / -1; display: flex; } .sx-rel-row > .sx-seg button { flex: 1; padding: 9px 4px; }
+    .sx-rel-row.head > :nth-child(3) { display: none; }
+    .sx-rel-chance { grid-template-columns: minmax(0, 1fr); }
+}

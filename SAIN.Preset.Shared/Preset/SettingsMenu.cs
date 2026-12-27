@@ -58,7 +58,7 @@ public static class SettingsMenu
         G("hear", "듣기", "Hearing", "소리마다 들리는 거리와 반응 시간", "Range and reaction time per sound", "Hearing"),
         G("talk", "대사", "Voice", "도발, 잡담, 분대 콜아웃", "Taunts, chatter, squad callouts", "Talk", "SquadTalk"),
         G("decide", "교전 판단", "Fight decisions", "엄폐, 수류탄, 제압, 건물 포위, 첫 발", "Cover, grenades, suppression, sieges, first shot", "Mind", "General.Cover", "General.BotsUseGrenades",
-            "General.BotVsBotGrenade", "General.PmcsFightCultists", "General.RaidersFightScourge", "General.Senses.CalmFirstShot", SC + "SquadGrenadeSuppression", SC + "SquadSiege*", CC + "RecoverDroppedMagazine", CC + "MagazineRecoveryDistance",
+            "General.BotVsBotGrenade", "General.Senses.CalmFirstShot", SC + "SquadGrenadeSuppression", SC + "SquadSiege*", CC + "RecoverDroppedMagazine", CC + "MagazineRecoveryDistance",
             CC + "RepeatedPeekHold", CC + "RespectGroupRoles", CC + "IndoorRifleOverBolt"),
         G("avoid", "철수·교전 피하기", "Withdrawing and avoiding fights", "불리하거나 귀한 짐이 있을 때 물러나는 확률", "Chance to back off when losing or carrying loot", "General.ContactAvoidance"),
         G("move", "이동·문", "Movement and doors", "기울이기, 점프, 엎드리기, 관성, 문 열기", "Leaning, jumping, prone, inertia, doors", "Move", "Steering", "General.BOT_INERTIA_TOGGLE", "General.Doors"),

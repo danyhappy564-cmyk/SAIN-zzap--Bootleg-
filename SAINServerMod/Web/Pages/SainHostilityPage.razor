@@ -1,0 +1,244 @@
+@page "/sain/hostility"
+@attribute [Authorize(Policy = "Administrator")]
+@layout SAINServerMod.Web.Layout.SainLayout
+@using SAINServerMod.Hostility
+@inject SainServerConfigService ServerConfig
+@inject HostilityDefaults Defaults
+@inject ISnackbar Snackbar
+
+<PageTitle>@T("SAIN 적대 관계", "SAIN: who fights whom")</PageTitle>
+<HeadContent>
+    <link rel="stylesheet" href="@SainAssets.CssUrl" />
+</HeadContent>
+
+<SainShell Current="hostility" Title="@T("적대 관계", "Who fights whom")" Lead="@(T("봇 진영끼리 서로 적인지, 지나치는지, 같은 편인지를 정합니다. 모든 플레이어에게 적용됩니다.", "Decide which bot sides fight, ignore or help each other. Applies to every player on this server."))" OnLanguage="() => { }">
+<Actions>
+    @if (_dirty)
+    {
+        <button type="button" class="sx-btn" @onclick="Load">@T("되돌리기", "Undo")</button>
+    }
+    <button type="button" class="sx-btn primary" disabled="@(!_dirty)" @onclick="SaveAsync">@T("저장", "Save")</button>
+</Actions>
+<ChildContent>
+    <section class="sx-card">
+        <h2>@T("방식", "Mode")</h2>
+        <div class="sx-tiles" role="group">
+            @foreach (var (id, name, help) in Modes())
+            {
+                <button type="button" class="@(_mode == id ? "on" : null)" aria-pressed="@(_mode == id ? "true" : "false")" @onclick="() => SetMode(id)"><b>@name</b><small>@help</small></button>
+            }
+        </div>
+        <p class="sx-rel-note">@T("저장하면 다음 레이드부터 적용됩니다(서버를 다시 켤 필요 없음). 중립인 봇도 먼저 맞으면 반격합니다. 사람 플레이어를 대하는 방식은 바꾸지 않습니다.", "Once saved it applies from the next raid, no server restart. Neutral bots still shoot back when hit. How bots treat human players is not changed.")</p>
+    </section>
+
+    @if (_mode != HostilityPlan.Off)
+    {
+        <section class="sx-card sx-rel">
+            <div class="sx-rel-sides" role="group" aria-label="@T("진영", "Side")">
+                @foreach (var side in FactionHostility.Sides)
+                {
+                    var count = Edit ? _pairs.Keys.Count(k => k.StartsWith(side.Id + ">", StringComparison.Ordinal)) : 0;
+                    <button type="button" class="@(side.Id == _side ? "on" : null)" aria-pressed="@(side.Id == _side ? "true" : "false")" @onclick="() => _side = side.Id"><span>@Name(side.Id)</span>@if (count > 0) { <i>@count</i> }</button>
+                }
+            </div>
+            <div class="sx-rel-main">
+                <h2>@Name(_side) → @T("상대", "others")</h2>
+                @if (Edit)
+                {
+                    <div class="sx-rel-tools">
+                        <label><input type="checkbox" checked="@_both" @onchange="e => _both = e.Value is true" /> @T("상대도 똑같이", "Same for the other side")</label>
+                        <span>@T("모두 한 번에", "All at once")
+                            <span class="sx-seg">
+                                @foreach (var (id, name) in Kinds().Where(x => x.Id != "chance"))
+                                {
+                                    <button type="button" @onclick="() => SetAll(id)">@name</button>
+                                }
+                            </span>
+                        </span>
+                        <button type="button" class="sx-btn" title="@T("PMC와 컬티스트, 레이더·블랙 디비전과 스커지를 서로 적으로 둡니다.", "PMCs and cultists, and raiders or Black Division and the Scourge, become enemies.")" @onclick="Rc4">@T("컬티스트·스커지도 적으로 (SAIN RC4 방식)", "Cultists and Scourge as enemies (SAIN RC4 style)")</button>
+                        <button type="button" class="sx-btn" disabled="@(_pairs.Count == 0)" @onclick="Clear">@T($"모두 기본값으로 ({_pairs.Count})", $"Reset all ({_pairs.Count})")</button>
+                    </div>
+                }
+                else
+                {
+                    <p class="sx-rel-note">@T("지금 레이드에 들어가는 값입니다. 바꾸려면 위에서 '직접 정하기'를 고르십시오.", "These are the values raids use now. Pick 'My own' above to change them.")</p>
+                }
+                @if (_defaults == null)
+                {
+                    <p class="sx-rel-note warn">@T("기본값을 계산하지 못했습니다. 정한 값은 그대로 적용됩니다. 서버 창을 확인하십시오.", "Could not work out the default values. Your own values still apply. Check the server window.")</p>
+                }
+                <div class="sx-rel-row head @(Edit ? null : "ro")"><span>@T("상대", "Other side")</span><span>@T("기본값", "Default")</span>@if (Edit) { <span>@T("바꾸기", "Change")</span> }</div>
+                @foreach (var other in FactionHostility.Sides.Where(x => x.Id != _side || FactionHostility.SelfAllowed(_side)))
+                {
+                    var key = $"{_side}>{other.Id}";
+                    var rule = Edit ? _pairs.GetValueOrDefault(key) : null;
+                    var (tone, text) = Base(key);
+                    <div class="sx-rel-row @(rule != null ? "set" : null) @(Edit ? null : "ro")">
+                        <span class="n">@Name(other.Id)@if (other.Id == _side) { <small> @T("(같은 진영의 다른 분대)", "(other squads of the same side)")</small> }</span>
+                        <span class="b @tone">@text</span>
+                        @if (Edit)
+                        {
+                            <span class="sx-seg">
+                                @foreach (var (id, name) in Kinds())
+                                {
+                                    var on = (rule?.Kind ?? "base") == id;
+                                    <button type="button" class="@(on ? "on " + id : null)" aria-pressed="@(on ? "true" : "false")" @onclick="() => Set(key, id)">@name</button>
+                                }
+                            </span>
+                        }
+                        @if (rule is { Kind: "chance" })
+                        {
+                            <div class="sx-rel-chance">
+                                <label><span>@T("적", "Enemy")<b>@rule.Enemy%</b></span><input type="range" min="0" max="100" step="5" value="@rule.Enemy" @oninput="e => Slide(key, e.Value, true)" /></label>
+                                <label><span>@T("아군", "Friend")<b>@rule.Friend%</b></span><input type="range" min="0" max="100" step="5" value="@rule.Friend" @oninput="e => Slide(key, e.Value, false)" /></label>
+                                <small>@T($"나머지 {100 - rule.Enemy - rule.Friend}%는 중립", $"the other {100 - rule.Enemy - rule.Friend}% is neutral")</small>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</ChildContent>
+</SainShell>
+
+@code {
+    private string _mode = HostilityPlan.Spt;
+    private string _side = "usec";
+    private bool _both = true;
+    private bool _dirty;
+    private Dictionary<string, HostilityRule> _pairs = new(StringComparer.Ordinal);
+    private Dictionary<string, int[]>? _defaults;
+
+    private bool Edit => _mode == HostilityPlan.Custom;
+
+    private static (string Id, string Name, string Help)[] Modes() =>
+    [
+        (HostilityPlan.Spt, T("투숀카 기본값", "Tushonka default"), T("게임이 정한 관계입니다. 빠진 칸만 채웁니다.", "The game's own relations, with missing entries filled in.")),
+        (HostilityPlan.Custom, T("직접 정하기", "My own"), T("기본값에서 원하는 짝만 바꿉니다.", "Start from the default and change the pairs you want.")),
+        (HostilityPlan.Off, T("손대지 않기", "Leave alone"), T("빠진 칸도 채우지 않고 서버 값 그대로 둡니다.", "Keep the server's values, gaps included.")),
+    ];
+
+    private static (string Id, string Name)[] Kinds() =>
+        [("base", T("기본", "Default")), ("enemy", T("적", "Enemy")), ("neutral", T("중립", "Neutral")), ("friend", T("아군", "Friend")), ("chance", T("확률", "Chance"))];
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            _defaults = Defaults.Values;
+        }
+        catch (Exception)
+        {
+            _defaults = null;
+        }
+        Load();
+    }
+
+    private void Load()
+    {
+        var plan = HostilityPlan.Read(ServerConfig.Config.Hostility);
+        _mode = plan.Mode;
+        _pairs = new Dictionary<string, HostilityRule>(plan.Pairs, StringComparer.Ordinal);
+        _dirty = false;
+    }
+
+    private static string Name(string id) => FactionHostility.Side(id) is { } s ? T(s.Ko, s.En) : id;
+
+    private (string Tone, string Text) Base(string key)
+    {
+        if (_defaults?.GetValueOrDefault(key) is not { } v)
+        {
+            return ("", "–");
+        }
+        var (low, high) = (v[0], v[1]);
+        if (low == high)
+        {
+            return low switch
+            {
+                -1 => ("friend", T("아군", "Friend")),
+                0 => ("neutral", T("중립", "Neutral")),
+                100 => ("enemy", T("적", "Enemy")),
+                _ => ("enemy", T("적", "Enemy") + $" {low}%"),
+            };
+        }
+        if (low <= 0)
+        {
+            return ("mixed", (low < 0 ? T("아군", "Friend") : T("중립", "Neutral")) + " / " + T("적", "Enemy") + (high < 100 ? $" {high}%" : "") + " · " + T("맵마다 다름", "varies by map"));
+        }
+        return ("enemy", T("적", "Enemy") + $" {low}–{high}%");
+    }
+
+    private void SetMode(string mode)
+    {
+        _dirty |= _mode != mode;
+        _mode = mode;
+    }
+
+    private void Set(string key, string kind)
+    {
+        if (kind == "chance" && _pairs.GetValueOrDefault(key)?.Kind == "chance")
+        {
+            return;
+        }
+        Put(key, kind == "base" ? null : new HostilityRule(kind, kind == "chance" ? 50 : 0));
+    }
+
+    private void Put(string key, HostilityRule? rule, bool mirror = false)
+    {
+        var at = key.IndexOf('>');
+        var back = $"{key[(at + 1)..]}>{key[..at]}";
+        foreach (var k in _both || mirror ? new[] { key, back } : [key])
+        {
+            if (rule == null)
+            {
+                _pairs.Remove(k);
+            }
+            else
+            {
+                _pairs[k] = rule;
+            }
+        }
+        _dirty = true;
+    }
+
+    private void Slide(string key, object? value, bool enemy)
+    {
+        if (_pairs.GetValueOrDefault(key) is not { Kind: "chance" } rule || !int.TryParse(value?.ToString(), out var v))
+        {
+            return;
+        }
+        v = Math.Clamp(v, 0, 100);
+        Put(key, enemy ? rule with { Enemy = v, Friend = Math.Min(rule.Friend, 100 - v) } : rule with { Friend = v, Enemy = Math.Min(rule.Enemy, 100 - v) });
+    }
+
+    private void SetAll(string kind)
+    {
+        foreach (var other in FactionHostility.Sides.Where(x => x.Id != _side || FactionHostility.SelfAllowed(_side)))
+        {
+            Set($"{_side}>{other.Id}", kind);
+        }
+    }
+
+    private void Rc4()
+    {
+        foreach (var key in new[] { "usec>cultist", "bear>cultist", "raider>scourge", "blackdiv>scourge" })
+        {
+            Put(key, new HostilityRule("enemy"), mirror: true);
+        }
+    }
+
+    private void Clear()
+    {
+        _pairs.Clear();
+        _dirty = true;
+    }
+
+    private async Task SaveAsync()
+    {
+        ServerConfig.Config.Hostility = new HostilityPlan(_mode, _pairs).Write();
+        await ServerConfig.SaveAsync();
+        _dirty = false;
+        Snackbar.Add(T("저장했습니다. 다음 레이드부터 적용됩니다.", "Saved. Applies from the next raid."), Severity.Success);
+    }
+}

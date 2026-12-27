@@ -1,11 +1,8 @@
 using System.Reflection;
 using HarmonyLib;
-using SPTarkov.Common.Models.Logging;
-using SPTarkov.DI.Annotations;
+using SAINServerMod.Hostility;
 using SPTarkov.Reflection.Patching;
-using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Eft.Common;
-using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Services.InRaid;
 
 namespace SAINServerMod;
@@ -38,16 +35,7 @@ public static class PmcHostility
             {
                 continue;
             }
-            list.Add(
-                entry with
-                {
-                    AlwaysEnemies = [.. entry.AlwaysEnemies ?? []], // SPT adds to this one without a null check
-                    AlwaysFriends = entry.AlwaysFriends is null ? null : [.. entry.AlwaysFriends],
-                    Neutral = entry.Neutral is null ? null : [.. entry.Neutral],
-                    Warn = entry.Warn?.ToList(),
-                    ChancedEnemies = entry.ChancedEnemies?.Select(x => x with { }).ToList(),
-                }
-            );
+            list.Add(FactionHostility.Copy(entry));
             added.Add(role);
         }
         if (added.Count > 0)
@@ -124,6 +112,23 @@ public sealed class PmcHostilityPatch() : AbstractPatch("zzap.SAIN.PmcHostilityP
     internal static Action<string>? Info;
     internal static Action<string>? Warn;
 
+    /// <summary>zzap 1.1.3: what the relations page says (/sain/hostility).</summary>
+    internal static Func<HostilityPlan>? Plan;
+
+    /// <summary>While the page counts the default values: no log lines and none of the user's own pairs.</summary>
+    [ThreadStatic]
+    internal static bool Preview;
+
+    private static HostilityPlan Now => Preview ? HostilityPlan.Default : Plan?.Invoke() ?? HostilityPlan.Default;
+
+    private static void Say(string message)
+    {
+        if (!Preview)
+        {
+            Info?.Invoke(message);
+        }
+    }
+
     protected override MethodBase? GetTargetMethod()
     {
         return AccessTools.Method(typeof(LocationLifecycleService), "AdjustBotHostilitySettings");
@@ -135,10 +140,14 @@ public sealed class PmcHostilityPatch() : AbstractPatch("zzap.SAIN.PmcHostilityP
         __state = null;
         try
         {
+            if (Now.Mode == HostilityPlan.Off)
+            {
+                return;
+            }
             var added = PmcHostility.Fill(location, Donor?.Invoke());
             if (added.Count > 0)
             {
-                Info?.Invoke($"[SAIN] {location.Id}: added the PMC hostility entries missing from the SPT map data ({string.Join(", ", added)})");
+                Say($"[SAIN] {location.Id}: added the PMC hostility entries missing from the SPT map data ({string.Join(", ", added)})");
             }
             __state = PmcHostility.MapChances(location);
         }
@@ -155,35 +164,30 @@ public sealed class PmcHostilityPatch() : AbstractPatch("zzap.SAIN.PmcHostilityP
     {
         try
         {
+            var plan = Now;
+            if (plan.Mode == HostilityPlan.Off)
+            {
+                return;
+            }
             var back = PmcHostility.RestoreMapChances(location, __state);
             if (back.Count > 0)
             {
-                Info?.Invoke($"[SAIN] {location.Id}: restored the map's chance for PMCs to be hostile to scavs ({string.Join(", ", back)})");
+                Say($"[SAIN] {location.Id}: restored the map's chance for PMCs to be hostile to scavs ({string.Join(", ", back)})");
+            }
+            var filled = FactionHostility.FillGaps(location);
+            if (filled.Count > 0)
+            {
+                Say($"[SAIN] {location.Id}: filled hostility the map data leaves out ({string.Join(", ", filled)})");
+            }
+            var own = Preview ? [] : FactionHostility.Apply(location, plan, () => Random.Shared.Next(100));
+            if (own.Count > 0)
+            {
+                Say($"[SAIN] {location.Id}: your own bot relations ({string.Join(", ", own)})");
             }
         }
         catch (Exception ex)
         {
-            Warn?.Invoke($"[SAIN] Could not restore the PMC chance against scavs: {ex.Message}");
+            Warn?.Invoke($"[SAIN] Could not set the relations between bots: {ex.Message}");
         }
-    }
-}
-
-[Injectable(TypePriority = OnLoadOrder.PostLoad + 5)]
-public sealed class PmcHostilityLoader(LocationTable locationTable, ISptLogger<PmcHostilityLoader> logger) : IOnLoad
-{
-    public Task OnLoadAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            PmcHostilityPatch.Donor = () => locationTable.GetLocation(PmcHostility.DonorMap)?.Base;
-            PmcHostilityPatch.Info = message => logger.Info(message);
-            PmcHostilityPatch.Warn = message => logger.Warning(message);
-            new PmcHostilityPatch().Enable();
-        }
-        catch (Exception ex)
-        {
-            logger.Error($"[SAIN] Ground Zero PMC hostility fix is off: {ex.Message}");
-        }
-        return Task.CompletedTask;
     }
 }

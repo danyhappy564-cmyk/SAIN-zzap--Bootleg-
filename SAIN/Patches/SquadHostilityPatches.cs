@@ -6,7 +6,6 @@ using EFT;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes;
 using SAIN.Helpers;
-using SAIN.Preset.Shared.GlobalSettings;
 using SAIN.SAINComponent.Classes.Tactics;
 using SPT.Reflection.Patching;
 
@@ -84,11 +83,12 @@ internal static class PmcSquads
 }
 
 /// <summary>
-/// zzap 1.1.3 (SAIN 5.0.0-rc4 by Chazut): the raid data says nothing about USEC / BEAR against cultists, so the two walk past each other,
-/// and on Labs only the Scourge side lists raiders and Black Division as enemies, not the other way round. Added once per bot group,
-/// after the game has read the map's table. Everything the table does decide (side against side, scavs) keeps its map value.
+/// zzap 1.1.3: lets the relations set on the web page win over a bot's built-in enemy list. The game never reads a table entry's
+/// "neutral" list and a failed enemy chance gives no answer either, so it falls back to the bot's own list: scavs and Russian
+/// soldiers set to neutral still shot each other. The server puts WildSpawnType.test into the neutral list of the entries the
+/// user decided (FactionHostility.Marker), and only those groups are touched. The lists belong to one group each.
 /// </summary>
-internal class CultistScourgeHostilityPatch : ModulePatch
+internal class OwnRelationsPatch : ModulePatch
 {
     private static bool _noted;
 
@@ -101,59 +101,47 @@ internal class CultistScourgeHostilityPatch : ModulePatch
     }
 
     [PatchPostfix]
-    public static void PatchPostfix(BotGroupInnerHostilityData __instance)
+    public static void PatchPostfix(BotGroupInnerHostilityData __instance, AdditionalHostilitySettings __2)
     {
         try
         {
-            var settings = GlobalSettingsClass.Instance?.General;
-            if (settings == null || __instance == null)
+            var neutral = __2?.Neutral;
+            if (__instance == null || neutral == null)
             {
                 return;
             }
-            switch (__instance.InitialBotRole)
+            bool own = false;
+            for (int i = 0; i < neutral.Length && !own; i++)
             {
-                case WildSpawnType.pmcBEAR or WildSpawnType.pmcUSEC when settings.PmcsFightCultists:
-                    Add(__instance, WildSpawnType.sectantPriest, WildSpawnType.sectantWarrior);
-                    break;
-                case WildSpawnType.sectantPriest or WildSpawnType.sectantWarrior when settings.PmcsFightCultists:
-                    Add(__instance, WildSpawnType.pmcBEAR, WildSpawnType.pmcUSEC);
-                    break;
-                case WildSpawnType.pmcBot or WildSpawnType.pmcBotBlackDiv when settings.RaidersFightScourge && OnLabs():
-                    Add(__instance, WildSpawnType.bossScourgeEventLab, WildSpawnType.followerScourgeEventLab);
-                    break;
-                case WildSpawnType.bossScourgeEventLab or WildSpawnType.followerScourgeEventLab when settings.RaidersFightScourge && OnLabs():
-                    Add(__instance, WildSpawnType.pmcBot, WildSpawnType.pmcBotBlackDiv);
-                    break;
+                own = neutral[i] == WildSpawnType.test;
             }
+            if (!own)
+            {
+                return;
+            }
+            for (int i = 0; i < neutral.Length; i++)
+            {
+                __instance.EnemiesByDefault?.Remove(neutral[i]);
+                __instance.WarnByDefault?.Remove(neutral[i]);
+            }
+            var chances = __2.ChancedEnemies;
+            for (int i = 0; chances != null && i < chances.Length; i++)
+            {
+                if (chances[i] != null)
+                {
+                    __instance.EnemiesByDefault?.Remove(chances[i].Role);
+                }
+            }
+            TacticDiagnostics.Count($"hostility.own.{__instance.InitialBotRole}");
         }
         catch (Exception exception)
         {
             if (!_noted)
             {
                 _noted = true;
-                Logger.LogError($"[Hostility] cultist and Scourge rules could not be added: {exception}");
+                Logger.LogError($"[Hostility] the relations set on the web page could not be applied to a group: {exception}");
             }
         }
-    }
-
-    private static bool OnLabs() =>
-        string.Equals(Comfort.Common.Singleton<EFT.GameWorld>.Instance?.LocationId, "laboratory", StringComparison.OrdinalIgnoreCase);
-
-    private static void Add(BotGroupInnerHostilityData group, WildSpawnType first, WildSpawnType second)
-    {
-        var enemies = group.EnemiesByBackendHostility;
-        if (enemies == null)
-        {
-            return;
-        }
-        foreach (WildSpawnType role in new[] { first, second })
-        {
-            enemies.Add(role);
-            group.AlwaysFriendsByBackendHostility?.Remove(role);
-            group.WarnByBackendHostility?.Remove(role);
-            group.ChancedEnemiesByBackendHostility?.Remove(role);
-        }
-        TacticDiagnostics.Count($"hostility.added.{group.InitialBotRole}");
     }
 }
 

@@ -17,18 +17,6 @@ public class GeneralSettings : SAINSettingsBase<GeneralSettings>, ISAINSettings
     public bool BotVsBotGrenade = true;
 
     [DataMember]
-    [Name("PMCs And Cultists Are Enemies")]
-    [Description("USEC and BEAR bots and cultists attack each other on sight. The raid data leaves this open, so they often walked past each other. Takes effect in the next raid (from SAIN 5.0.0-rc4 by Chazut).")]
-    [NewIn("rebuild1.1.3")]
-    public bool PmcsFightCultists = true;
-
-    [DataMember]
-    [Name("Raiders And Scourge Are Enemies On Labs")]
-    [Description("On Labs, raiders and Black Division attack the Scourge squad on sight, not only the other way round. Takes effect in the next raid (from SAIN 5.0.0-rc4 by Chazut).")]
-    [NewIn("rebuild1.1.3")]
-    public bool RaidersFightScourge = true;
-
-    [DataMember]
     [Name("Bot Inertia")]
     [Description(
         "Bots are properly affected by the weight of their equipment and loot for inertia. Requires raid restart for existing bots, as it applies on bot creation."
