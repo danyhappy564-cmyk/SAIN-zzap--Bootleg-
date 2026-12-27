@@ -592,6 +592,15 @@ public class SafeProneSoundPatch : ModulePatch
         {
             return true;
         }
+#if SPT5
+        // Labs: the range check in front of the sound reads the player's body to tell first person from third. No body yet
+        // (or no longer), no one to hear it from.
+        if (__instance._playerBody == null)
+        {
+            TacticDiagnostics.Count("deadBug.proneSoundNoBody");
+            return false;
+        }
+#endif
         if (_stepSource(__instance) == null)
         {
             TacticDiagnostics.Count("deadBug.proneSoundNoSource");
@@ -605,6 +614,18 @@ public class SafeProneSoundPatch : ModulePatch
         return true;
     }
 
+    // The game is native code on IL2CPP: its null references arrive wrapped as Il2CppException with the original name in the
+    // text, so a plain type check never matched and every one of these went to the log.
+    internal static bool IsNullReference(Exception e)
+    {
+#if SPT5
+        return e is NullReferenceException
+            || (e is Il2CppInterop.Runtime.Il2CppException && e.Message != null && e.Message.Contains("System.NullReferenceException"));
+#else
+        return e is NullReferenceException;
+#endif
+    }
+
     [PatchFinalizer]
     public static Exception Finalizer(Exception __exception, Player __instance, string soundBank)
     {
@@ -612,7 +633,7 @@ public class SafeProneSoundPatch : ModulePatch
         {
             return null;
         }
-        if (soundBank != "Prone" || __exception is not NullReferenceException)
+        if (soundBank != "Prone" || !IsNullReference(__exception))
         {
             return __exception;
         }
