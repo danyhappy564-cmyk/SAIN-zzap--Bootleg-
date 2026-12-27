@@ -238,6 +238,8 @@ MIT license), reworked in Rebuild 1.1.3:
 24. Slowing down only for doors on the way, frag before flash in an attack, falling back with a wound that cannot be treated or without
     cover, avoiding contacts when badly hurt, PMC and cultist hostility, raider and Scourge hostility — `DoorOpener`, `BotPathData`,
     `GrenadeThrowDecider`, `ContactAvoidance`, `SquadHostilityPatches`.
+25. The idea that bots fighting each other far from every human player skip their tactics (the zzap code and conditions are its own) —
+    `FarFight`.
 
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 

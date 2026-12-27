@@ -344,6 +344,11 @@ public partial class DoorTacticClass : BotComponentClassBase
             reason = "globalCooldown";
             return false;
         }
+        if (FarFight.SkipStart(Bot, enemy, "door"))
+        {
+            reason = "farFromPlayers";
+            return false;
+        }
         EPersonality personality = Bot.Info.Personality;
         bool testMode = Settings.TestModeAllPmcGigaChad && Bot.Info.Profile.IsPMC;
         if (testMode)

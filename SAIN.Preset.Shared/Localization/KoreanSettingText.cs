@@ -773,6 +773,8 @@ public static class KoreanSettingText
         { "Movement Vision Distance Modifier", "움직임 시야 거리 보정" },
         { "Bots will see moving players this much further. Higher is further distance, so 1.75 would result in bots seeing enemies 1.75x further at max player speed. Scales with player velocity.", "봇이 움직이는 플레이어를 이만큼 더 멀리서 봄. 높을수록 멀리 — 1.75면 플레이어 최대 속도일 때 1.75배 멀리서 봄. 플레이어 속도에 비례." },
         // AILimitSettings
+        { "Simple Fights Far From Players", "먼 봇끼리는 단순하게 싸움" },
+        { "Two bots fighting each other further from every human player than the Far range (150 m) do not start door, squad or reposition tactics. They still see, hear, shoot, take cover, search and heal as usual. A bot that knows a human enemy is never limited. Works without the global toggle. Turn it off if you are spectating bots in free-cam (idea from SAIN 5.0.0-rc4 by Chazut).", "모든 사람 플레이어에게서 '멂' 거리(150m)보다 멀리 있는 봇끼리 싸우면 문·분대·자리 옮기기 전술을 새로 시작하지 않음. 보고, 듣고, 쏘고, 숨고, 찾고, 치료하는 것은 평소와 같음. 사람을 적으로 아는 봇은 제한하지 않음. 전역 스위치가 꺼져 있어도 작동함. 자유 시점으로 봇을 구경할 때는 끌 것(SAIN 5.0.0-rc4, Chazut의 아이디어)." },
         { "Limit SAIN Function in AI vs AI - Global Toggle", "AI끼리 싸울 때 SAIN 기능 제한 - 전역" },
         { "Disables certains functions when ai are fighting other ai, and they aren't close to a human player. Turn off if you are spectating ai in free-cam.", "AI끼리 싸우고 근처에 사람 플레이어가 없으면 일부 기능을 끔. 자유 시점(프리캠)으로 AI끼리 싸움을 구경할 거면 끄세요." },
         { "How often (in seconds) to check distances to all human players.", "모든 사람 플레이어까지 거리를 확인하는 주기(초)." },

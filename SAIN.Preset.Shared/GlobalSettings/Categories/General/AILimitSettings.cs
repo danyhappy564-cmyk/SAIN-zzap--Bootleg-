@@ -16,6 +16,12 @@ public class AILimitSettings : SAINSettingsBase<AILimitSettings>, ISAINSettings
     public bool LimitAIvsAIGlobal = true;
 
     [DataMember]
+    [Name("Simple Fights Far From Players")]
+    [Description("Two bots fighting each other further from every human player than the Far range (150 m) do not start door, squad or reposition tactics. They still see, hear, shoot, take cover, search and heal as usual. A bot that knows a human enemy is never limited. Works without the global toggle. Turn it off if you are spectating bots in free-cam (idea from SAIN 5.0.0-rc4 by Chazut).")]
+    [NewIn("rebuild1.1.3")]
+    public bool SkipTacticsFarFromPlayers = true;
+
+    [DataMember]
     [Description("How often (in seconds) to check distances to all human players.")]
     [MinMax(1f, 5f, 10f)]
     public float AILimitUpdateFrequency = 3f;

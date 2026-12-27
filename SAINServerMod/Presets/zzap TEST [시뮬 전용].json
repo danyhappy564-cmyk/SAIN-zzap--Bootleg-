@@ -43,6 +43,7 @@
         "SimCorpseSweepMinutes": 5
       },
       "AILimit": {
+        "SkipTacticsFarFromPlayers": false,
         "LimitAIvsAIGlobal": false,
         "AILimitUpdateFrequency": 3,
         "AILimitRanges": {

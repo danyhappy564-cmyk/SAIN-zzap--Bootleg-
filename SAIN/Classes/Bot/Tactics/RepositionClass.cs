@@ -342,6 +342,11 @@ public class RepositionClass : BotComponentClassBase
             reason = "disabledOrCooldown";
             return false;
         }
+        if (FarFight.SkipStart(Bot, enemy, "reposition"))
+        {
+            reason = "farFromPlayers";
+            return false;
+        }
         if (enemy == null || enemy.IsVisible || otherVisible || BotOwner.Memory.IsUnderFire || Bot.DoorTactic.Active || Bot.SquadCombat.Active)
         {
             reason = "visibleOrOtherTactic";

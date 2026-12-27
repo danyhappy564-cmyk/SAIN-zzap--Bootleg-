@@ -162,6 +162,11 @@ public class SquadCombatClass : BotComponentClassBase
             reason = "disabledOrCooldown";
             return false;
         }
+        if (FarFight.SkipStart(Bot, enemy, "squad"))
+        {
+            reason = "farFromPlayers";
+            return false;
+        }
         if (!Bot.Squad.BotInGroup || Bot.Squad.Members == null || Bot.Squad.Members.Count <= 1)
         {
             reason = "solo";
@@ -329,6 +334,11 @@ public class SquadCombatClass : BotComponentClassBase
         float time = Time.time;
         TrackTeammates(time);
         if (time - _downedTime > Settings.TradeWindow || _downedMateEnemyId == null || _cooldownUntil > time || Bot.DoorTactic.Active)
+        {
+            return false;
+        }
+        // after TrackTeammates: a bot that comes near a player later must not take an old death for a fresh one
+        if (FarFight.SkipStart(Bot, enemy, "trade"))
         {
             return false;
         }
@@ -1150,6 +1160,10 @@ public class SquadCombatClass : BotComponentClassBase
             return false;
         }
         _nextManeuverCheck = time + DECISION_THROTTLE;
+        if (FarFight.SkipStart(Bot, enemy, "maneuver"))
+        {
+            return false;
+        }
         if (!Bot.Squad.BotInGroup || Bot.Squad.Members == null || Bot.Squad.Members.Count <= 1 || Bot.DoorTactic.Active)
         {
             return false;

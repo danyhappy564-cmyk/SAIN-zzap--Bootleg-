@@ -18,6 +18,7 @@ New behaviour
 - **Badly hurt bots avoid fights:** a badly hurt bot that sees an enemy first may let him pass or break contact. A wound it has nothing to treat with is now a reason to fall back too.
 - **Falling back without cover:** a bot with nowhere to hide used to give up on falling back. It now runs 6 to 13 m away from the enemy.
 - **Frags first, then flashbangs:** a bot holding a smoke grenade now looks for a frag in its gear before it attacks. Flashbang attacks can be turned off, and are off in the zzap easy preset.
+- **Simple fights far from players:** two bots fighting each other more than 150 m from every player no longer start door, squad or reposition tactics. They still see, hear, shoot, take cover and heal as usual, and a bot that knows a player is an enemy is not affected. Turn off `Performance › Simple Fights Far From Players` if you watch bots in free-cam.
 - **PMCs and cultists fight each other, and so do raiders and the Scourge squad on Labs:** the map data says nothing about them, so they walked past each other. Two switches turn this off, from the next raid on.
 
 Fixed
