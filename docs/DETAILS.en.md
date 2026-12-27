@@ -15,6 +15,10 @@ New behaviour
 - **Far enemies who stay away are forgotten:** someone over 100 m off who stays out of sight and does not shoot for 60 s no longer keeps a bot in cover for minutes.
 - **Bots lower the sights when running from a grenade:** the gun stays up for 0.3 s after a shot, so it does not bob between bursts.
 - **Fire at sounds in bushes (off by default):** a bot that hears something in the bush where it believes its enemy hides fires a short burst through the leaves. Turn it on in F6 or on the web page if you want it.
+- **Badly hurt bots avoid fights:** a badly hurt bot that sees an enemy first may let him pass or break contact. A wound it has nothing to treat with is now a reason to fall back too.
+- **Falling back without cover:** a bot with nowhere to hide used to give up on falling back. It now runs 6 to 13 m away from the enemy.
+- **Frags first, then flashbangs:** a bot holding a smoke grenade now looks for a frag in its gear before it attacks. Flashbang attacks can be turned off, and are off in the zzap easy preset.
+- **PMCs and cultists fight each other, and so do raiders and the Scourge squad on Labs:** the map data says nothing about them, so they walked past each other. Two switches turn this off, from the next raid on.
 
 Fixed
 
@@ -22,10 +26,14 @@ Fixed
 - **Limbs healed by a broken-off surgery:** a bot that does not finish its surgery no longer gets the health for free.
 - **Hands stuck while checking a magazine with the gun lowered:** on patrol a bot raises the gun first.
 - **Running to and fro in front of a grenade:** a bot starts to dodge at 18 m and now keeps going until 23 m.
+- **Running toward the grenade in a tight corridor:** a bot no longer dodges to a spot closer to the grenade than where it stands.
+- **Creeping past every door:** bots slow down only for a door they are about to go through, not for one beside the corridor.
 - **A newcomer treated as an enemy by his own group:** the handling PMCs had now covers scav and boss groups too.
 - **Prefire at corners:** aimed where the enemy's chest was last seen, not where he is behind the wall. Squadmates are told the last seen spot as well.
 - **The game's own orders to throw grenades through doors:** no longer given to a bot SAIN is fighting with.
 - **Maps missing from older presets:** their multipliers are filled in.
+- **Missing values in zzap easy and normal:** the chances of tactics added later (body feints, jump shots, slides and others) were not in these presets, so they came out the same as in zzap. Normal now has about 0.75 times and easy about half of them.
+- **Squad building siege is off by default:** every exit had to be covered at once, and in practice it never started. You can turn it on in the settings.
 - **Doors that do not open:** infected bots on the zombie Labs no longer spend the raid on a fixed door leaf.
 - **Errors:** when a bot died or the raid ended during healing or a weapon change, when going prone, and after a bot had extracted.
 

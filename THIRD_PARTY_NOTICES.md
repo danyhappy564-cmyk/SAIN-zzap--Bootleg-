@@ -235,6 +235,9 @@ MIT license), reworked in Rebuild 1.1.3:
     far enemy who stays away (`e329192b`) — `GrenadeReactionClass`, `StandAndShootAction`, `EnemyKnownChecker`.
 23. Squadmates spread out from a grenade, sights down while running from one, optional fire at sounds in bushes —
     `AvoidGrenadeAction`, `AimDownSightsController`, `SAINBotSuppressClass.Foliage`.
+24. Slowing down only for doors on the way, frag before flash in an attack, falling back with a wound that cannot be treated or without
+    cover, avoiding contacts when badly hurt, PMC and cultist hostility, raider and Scourge hostility — `DoorOpener`, `BotPathData`,
+    `GrenadeThrowDecider`, `ContactAvoidance`, `SquadHostilityPatches`.
 
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
