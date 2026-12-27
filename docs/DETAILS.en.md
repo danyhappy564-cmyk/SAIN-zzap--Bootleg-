@@ -2,6 +2,13 @@
 
 > The previous README body, moved here when the front-page README was shortened (2026-11-04). The polished version is on the [project site](https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/?lang=en). · [Back to README](../README.en.md) · [한국어](DETAILS.md)
 
+## Rebuild 1.1.2 (SPT 5.0)
+
+**Install:** from 1.0.1 or later, extract `SAIN.REBUILD.1.1.2.7z` over your SPT folder. Your settings carry over.
+
+- **PMCs rarely attacking scavs:** every map comes with a 70–100% chance for PMCs to treat scavs as enemies, but that line was cleared while the server built the raid, so PMCs only warned them. The map values are now put back. If you set a scav chance yourself in the server config, that value is used.
+- **Bots holding a gun with no magazine:** when they went back to patrol after a fight they could not reload and repeated an error. They now see that the gun needs a reload.
+
 ## Rebuild 1.1.1 (SPT 5.0)
 
 **Install:** from 1.0.1 or later, extract `SAIN.REBUILD.1.1.1.7z` over your SPT folder. Your settings carry over.
