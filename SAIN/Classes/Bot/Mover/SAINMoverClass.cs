@@ -480,11 +480,71 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
             && Bot.GoalEnemy == null
             && Bot.Decision.TimeSinceCombatLayer > 25f
             && (BotOwner.Mover.CurrentState != EBotMoverState.NearDoor && !BotOwner.DoorOpener.Interacting) // Door interact animations won't play
-            && (Il2.Is<Player.FirearmController>(Player.HandsController, out var fireCont) && !fireCont.IsInRemoveOperation()); // Gets stuck indefinitely in operation
+            && (Il2.Is<Player.FirearmController>(Player.HandsController, out var fireCont)
+                && !fireCont.IsInRemoveOperation() // Gets stuck indefinitely in operation
+                // zzap (SAIN 5.0.0-rc4 by Chazut): a reload or weapon check that began with the gun lowered cannot finish. Raise it.
+                && !fireCont.IsInReloadOperation()
+                && !InWeaponCheck(fireCont));
     }
+
+    // zzap (SAIN 5.0.0-rc4 by Chazut and ArchangelWTF): a magazine or chamber check started with the gun lowered never gets the
+    // animation event that ends it ("UtilityOperationEvent not found", 2.5 s of busy hands, again at every later check). So a
+    // check waits until the gun is up and the animator has settled, and the gun stays up until it is over.
+    private const float WEAPON_CHECK_SETTLE_TIME = 0.6f;
+    private const float WEAPON_CHECK_HOLD_TIME = 2f;
+    private static readonly int LeftActionStart = Animator.StringToHash("Hands.L ACTIONS START");
+    private static readonly int ReloadIn = Animator.StringToHash("Hands.RELOAD IN");
+    private float _nextWeaponCheckProbe;
+    private float _holdPatrolStanceUntil;
+    private float _patrolDroppedForCheckAt = -100f;
+
+    /// <summary>True when a weapon check can start now. With the gun lowered it raises it first and answers false until settled.</summary>
+    public bool ReadyForWeaponCheck()
+    {
+        float now = Time.time;
+        if (now < _nextWeaponCheckProbe || now - _patrolDroppedForCheckAt < WEAPON_CHECK_SETTLE_TIME)
+        {
+            return false;
+        }
+        if (Il2.Is<Player.FirearmController>(Player.HandsController, out var gun))
+        {
+            var animator = gun._weaponPrefab?._animator;
+            if (animator != null && animator.enabled && animator.layerCount > 0)
+            {
+                int state = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+                if (state == LeftActionStart || state == ReloadIn)
+                {
+                    _nextWeaponCheckProbe = now + WEAPON_CHECK_SETTLE_TIME;
+                    return false;
+                }
+            }
+        }
+        MovementContext movementContext = Player.MovementContext;
+        if (movementContext == null)
+        {
+            return true;
+        }
+        _holdPatrolStanceUntil = now + WEAPON_CHECK_HOLD_TIME;
+        if (movementContext._isInPatrol)
+        {
+            movementContext.SetPatrol(false);
+            _patrolDroppedForCheckAt = now;
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("weaponCheck.raisedGun");
+            return false;
+        }
+        return true;
+    }
+
+    private static bool InWeaponCheck(Player.FirearmController firearm) =>
+        Il2.Is<Player.FirearmController.UtilityOperation>(firearm.CurrentHandsOperation);
 
     private bool CanSetPatrol()
     {
+        if (Time.time < _holdPatrolStanceUntil)
+        {
+            return false;
+        }
+
         if (BotOwner.WeaponManager?.Reload?.Reloading == true)
         {
             return false;

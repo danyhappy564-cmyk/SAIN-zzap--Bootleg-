@@ -142,7 +142,8 @@ internal class PmcSquadFriendlyPatch : ModulePatch
 
 /// <summary>
 /// A second wave of the same side can be put into a group that already listed its men as enemies. Once a PMC is a member, take him
-/// off the enemy list of his own group.
+/// off the enemy list of his own group. Any other bot SAIN runs (SAIN 5.0.0-rc4 by Chazut) is taken off the list too, but not made
+/// an ally for good: the game goes on deciding that itself.
 /// </summary>
 internal class PmcSquadJoinPatch : ModulePatch
 {
@@ -156,8 +157,13 @@ internal class PmcSquadJoinPatch : ModulePatch
     {
         try
         {
-            if (PmcSquads.PmcRole(member) == null || __instance?.BotGroupHostility == null)
+            if (member == null || __instance?.BotGroupHostility == null)
             {
+                return;
+            }
+            if (PmcSquads.PmcRole(member) == null)
+            {
+                DropStaleEnemy(__instance, member);
                 return;
             }
             IPlayer me = member.GetPlayer?.TryCast<IPlayer>();
@@ -188,6 +194,82 @@ internal class PmcSquadJoinPatch : ModulePatch
         {
             Logger.LogError($"[Hostility] squadmate could not be taken off the enemy list: {exception}");
         }
+    }
+
+    private static void DropStaleEnemy(BotsGroup group, BotOwner joining)
+    {
+        IPlayer me = joining.GetPlayer?.TryCast<IPlayer>();
+        var members = group._members;
+        if (me == null || members == null || members.Count < 2)
+        {
+            return;
+        }
+        // The game may refuse a join, and a group without a SAIN bot is none of our business.
+        bool joined = false;
+        bool managed = false;
+        for (int i = 0; i < members.Count; i++)
+        {
+            BotOwner other = members[i];
+            if (other == null)
+            {
+                continue;
+            }
+            joined |= other.Pointer == joining.Pointer;
+            managed = managed || !SAINEnableClass.IsSAINDisabledForBot(other);
+        }
+        if (!joined || !managed)
+        {
+            return;
+        }
+
+        bool dropped = false;
+        BotGroupHostility hostility = group.BotGroupHostility;
+        if (hostility.Enemies?.ContainsKey(me) == true)
+        {
+            hostility.RemoveEnemyAction(me);
+            hostility.Enemies.Remove(me);
+            dropped = true;
+        }
+        for (int i = 0; i < members.Count; i++)
+        {
+            BotOwner other = members[i];
+            IPlayer otherPlayer = other?.GetPlayer?.TryCast<IPlayer>();
+            if (otherPlayer == null || other.Pointer == joining.Pointer)
+            {
+                continue;
+            }
+            dropped |= Forget(other, me);
+            dropped |= Forget(joining, otherPlayer);
+        }
+        if (dropped)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("squad.join.staleEnemyDropped");
+            PmcSquads.LogOnce(joining, "joined a group that listed him as an enemy, taken off the list");
+        }
+    }
+
+    private static bool Forget(BotOwner owner, IPlayer player)
+    {
+        string id = player.ProfileId;
+        if (string.IsNullOrEmpty(id) || owner.EnemiesController?.EnemyInfos?.ContainsKey(player) != true)
+        {
+            return false;
+        }
+        if (SAINEnableClass.GetSAIN(owner.ProfileId, out var bot))
+        {
+            bot.EnemyController?.RemoveEnemy(id);
+        }
+        BotMemory memory = owner.Memory;
+        if (memory?.GoalEnemy?.ProfileId == id)
+        {
+            memory.GoalEnemy = null;
+        }
+        if (memory?.LastEnemy?.ProfileId == id)
+        {
+            memory.LastEnemy = null;
+        }
+        owner.EnemiesController.Remove(player);
+        return true;
     }
 }
 #endif

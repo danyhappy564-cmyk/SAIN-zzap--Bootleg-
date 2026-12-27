@@ -30,7 +30,9 @@ internal class DoSurgeryAction(BotOwner botOwner) : BotAction(botOwner, "Surgery
             }
             else if (_actionStartedTime + 30f < Time.time)
             {
-                bot.Player?.ActiveHealthController?.RestoreFullHealth();
+                // zzap (SAIN 5.0.0-rc4 by Chazut): no free health here - only the surgery kit heals. The pause keeps a surgery
+                // that does not get anywhere from starting over at once, for ever.
+                sainSurgery.PauseAfterFailure();
                 bot.Decision.ResetDecisions(true);
             }
         }
@@ -59,11 +61,7 @@ internal class DoSurgeryAction(BotOwner botOwner) : BotAction(botOwner, "Surgery
 
         if (BotOwner.Medecine.SurgicalKit.HaveWork)
         {
-            if (Bot.GoalEnemy == null || Bot.GoalEnemy.TimeSinceSeen > 90f)
-            {
-                Bot.Player?.ActiveHealthController?.RestoreFullHealth();
-                Bot.Decision.ResetDecisions(true);
-            }
+            // More limbs to do: Update goes on with the next one.
             return;
         }
         Bot.Decision.ResetDecisions(true);
@@ -85,20 +83,7 @@ internal class DoSurgeryAction(BotOwner botOwner) : BotAction(botOwner, "Surgery
         base.Stop();
         Bot.Medical.Surgery.SurgeryStarted = false;
         Bot.Mover?.ActivePath?.UnPause();
-        foreach (EBodyPart part in SurgeryParts)
-        {
-            Bot.Player.ActiveHealthController?.RestoreBodyPart(part, 1f);
-        }
     }
-
-    private static readonly EBodyPart[] SurgeryParts =
-    [
-        EBodyPart.LeftArm,
-        EBodyPart.RightArm,
-        EBodyPart.LeftLeg,
-        EBodyPart.RightLeg,
-        EBodyPart.Stomach,
-    ];
 
     public override void BuildDebugText(StringBuilder stringBuilder)
     {

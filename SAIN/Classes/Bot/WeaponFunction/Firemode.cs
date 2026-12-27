@@ -41,7 +41,7 @@ public class Firemode
                     return;
                 }
 
-                TryCheckWeapon(player, bot.GoalEnemy);
+                TryCheckWeapon(bot, player, bot.GoalEnemy);
             }
         }
     }
@@ -112,21 +112,27 @@ public class Firemode
         return weaponInfo?.CurrentWeapon != null && weaponInfo.HasFireMode(fireMode) && !weaponInfo.IsFireModeSet(fireMode);
     }
 
-    private void TryCheckWeapon(Player player, Enemy currentEnemy)
+    private void TryCheckWeapon(BotComponent bot, Player player, Enemy currentEnemy)
     {
         if (currentEnemy == null)
         {
+            bool due = NextCheckTimer < Time.time && (CheckMagTimer < Time.time || CheckChamberTimer < Time.time);
+            if (!due || !bot.Mover.ReadyForWeaponCheck())
+            {
+                return;
+            }
             if (CheckMagTimer < Time.time && NextCheckTimer < Time.time)
             {
                 NextCheckTimer = Time.time + 30f;
                 CheckMagTimer = Time.time + 360f * Random.Range(0.5f, 1.5f);
-                player.HandsController.FirearmsAnimator.CheckAmmo();
+                // zzap (SAIN 5.0.0-rc4): the real hands operation. The bare animation left the gun's next check waiting for ever.
+                SAIN.Helpers.Il2.As<Player.FirearmController>(player.HandsController)?.CheckAmmo();
             }
             else if (CheckChamberTimer < Time.time && NextCheckTimer < Time.time)
             {
                 NextCheckTimer = Time.time + 30f;
                 CheckChamberTimer = Time.time + 360f * Random.Range(0.5f, 1.5f);
-                player.HandsController.FirearmsAnimator.CheckChamber();
+                SAIN.Helpers.Il2.As<Player.FirearmController>(player.HandsController)?.CheckChamber();
             }
         }
     }

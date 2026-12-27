@@ -168,20 +168,29 @@ internal class SearchAction(BotOwner bot) : BotAction(bot, "Search"), IBotAction
 
     private void checkWeapon()
     {
-        if (_nextCheckWeaponTime < Time.time)
+        if (_nextCheckWeaponTime >= Time.time)
+        {
+            return;
+        }
+        if (_searchTarget.TimeSinceLastKnownUpdated <= 30f)
         {
             _nextCheckWeaponTime = Time.time + 180f * Random.Range(0.5f, 1.5f);
-            if (_searchTarget.TimeSinceLastKnownUpdated > 30f)
-            {
-                if (EFTMath.RandomBool())
-                {
-                    Bot.Player.HandsController.FirearmsAnimator.CheckAmmo();
-                }
-                else
-                {
-                    Bot.Player.HandsController.FirearmsAnimator.CheckChamber();
-                }
-            }
+            return;
+        }
+        // zzap (SAIN 5.0.0-rc4): see SAINMoverClass.ReadyForWeaponCheck
+        if (!Bot.Mover.ReadyForWeaponCheck())
+        {
+            return;
+        }
+        _nextCheckWeaponTime = Time.time + 180f * Random.Range(0.5f, 1.5f);
+        var gun = SAIN.Helpers.Il2.As<Player.FirearmController>(Bot.Player.HandsController);
+        if (EFTMath.RandomBool())
+        {
+            gun?.CheckAmmo();
+        }
+        else
+        {
+            gun?.CheckChamber();
         }
     }
 

@@ -117,6 +117,16 @@ public class BotSurgery : BotBase
 
     public void StartSurgery() { }
 
+    private const float FAILURE_PAUSE = 20f;
+    private float _pausedUntil;
+
+    /// <summary>Thirty seconds of surgery with nothing done: leave it for a while.</summary>
+    public void PauseAfterFailure()
+    {
+        _pausedUntil = Time.time + FAILURE_PAUSE;
+        TacticDiagnostics.Count("medical.surgery.gaveUp");
+    }
+
     public float SurgeryStartTime { get; private set; }
 
     private bool _surgeryStarted;
@@ -134,6 +144,10 @@ public class BotSurgery : BotBase
 
     public bool CheckCanStartUsingKit()
     {
+        if (Time.time < _pausedUntil)
+        {
+            return false;
+        }
         var kit = BotOwner?.Medecine?.SurgicalKit;
         // zzap (2026-10-21): a surgery in progress counts - EFT's ShallStartUse is false while the kit is Using, so the
         // continue check (checkContinueSurgery, every decision tick) read "area not clear" and cancelled it right after it began.

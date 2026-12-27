@@ -260,6 +260,10 @@ public class AimTimePatch : ModulePatch
 
         __result = CalculateAim(bot, dist, ang, __instance._lastFrameMove, __instance._aimingOnWay, __instance._nextAimingDelay);
         bot.Aim.LastAimTime = __result;
+        // zzap (SAIN 5.0.0-rc4 by Chazut): the game's own method also uses the one-time first-contact delay up and notes the
+        // result. Replacing it left the delay in place, so it was added to every aim of the fight instead of the first one.
+        __instance._nextAimingDelay = 0f;
+        __instance.LastAimTime = __result;
 
         return false;
     }
