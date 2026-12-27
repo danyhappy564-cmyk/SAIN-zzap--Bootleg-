@@ -1,4 +1,6 @@
 ﻿using EFT;
+using EFT.InventoryLogic;
+using SAIN.Helpers;
 using SAIN.Preset;
 using SAIN.SAINComponent.Classes.EnemyClasses;
 using UnityEngine;
@@ -152,6 +154,13 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
             return false;
         }
 
+        if (!UseOffensiveGrenade(grenades))
+        {
+            _nextPossibleAttempt = Time.time + Random.Range(_throwGrenadeFreq, _throwGrenadeFreqMax);
+            reason = "noOffensiveNade";
+            return false;
+        }
+
         // zzap: arc first, dice second. Before, the "worth it?" roll came first and a clear arc was looked for only
         // afterwards, with no pause when there was none - the same unthrowable spot was re-rolled every tick (13th/14th
         // sims: "throw" judged 40-138 times per raid, 6-12 grenades actually thrown). Now: no arc -> wait 1.5s, and
@@ -177,7 +186,11 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
         if (TryThrowGrenade())
         {
             _nextPossibleAttempt = Time.time + Random.Range(_throwGrenadeFreq, _throwGrenadeFreqMax);
-            if (SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.CountOn) SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count($"nade.thrown.{target}");
+            if (SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.CountOn)
+            {
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count($"nade.thrown.{target}");
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count($"nade.thrown.type.{grenades.grenade?.ThrowType}");
+            }
             reason = "startThrow";
             return true;
         }
@@ -296,6 +309,66 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
         }
         reason = string.Empty;
         return true;
+    }
+
+    /// <summary>
+    /// zzap (SAIN 5.0.0-rc4 by Chazut, "FilterOffensiveGrenades"): the game takes the first throwable in the bot's gear, smoke and gas
+    /// included, so a bot could "attack" with a smoke grenade while a frag stayed in its rig. Frag first, then a flash grenade when
+    /// allowed; with neither, no attack throw. True = a grenade fit for an attack is in the controller.
+    /// </summary>
+    private bool UseOffensiveGrenade(BotGrenadeController grenades)
+    {
+        var settings = GlobalSettings.General.Reposition;
+        if (!settings.OffensiveGrenadesOnly || Rank(grenades.grenade, true) == 2)
+        {
+            return true;
+        }
+        var inventory = Player?.InventoryController?.Inventory;
+        if (inventory == null)
+        {
+            return true;
+        }
+        ThrowWeap best = null;
+        int bestRank = 0;
+        foreach (var item in inventory.GetPlayerItems(EPlayerItems.Equipment))
+        {
+            if (!Il2.Is<ThrowWeap>(item, out var nade))
+            {
+                continue;
+            }
+            int rank = Rank(nade, settings.AttackWithFlash);
+            if (rank > bestRank)
+            {
+                best = nade;
+                bestRank = rank;
+            }
+        }
+        if (best == null)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("nade.pick.onlySmoke");
+            return false;
+        }
+        if (grenades.grenade?.Id != best.Id)
+        {
+            grenades.SetThrowParams(best);
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count(bestRank == 2 ? "nade.pick.fragInstead" : "nade.pick.flashInstead");
+        }
+        return true;
+    }
+
+    /// <summary>2 = frag, 1 = flash (when allowed), 0 = not for an attack (smoke, gas, dummy).</summary>
+    private static int Rank(ThrowWeap nade, bool flash)
+    {
+        if (nade == null || nade.EmitTime != 0f)
+        {
+            return 0;
+        }
+        return nade.ThrowType switch
+        {
+            ThrowWeapType.frag_grenade when nade.MaxExplosionDistance > 0f => 2,
+            ThrowWeapType.flash_grenade when flash && nade.Blindness.y > 0f => 1,
+            _ => 0,
+        };
     }
 
     private bool OtherEnemyVisible(Enemy goal)

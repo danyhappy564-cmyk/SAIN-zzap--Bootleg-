@@ -16,6 +16,11 @@ internal class SeekCoverAction(BotOwner bot) : BotAction(bot, nameof(SeekCoverAc
     public override void Update(CustomLayer.ActionData data)
     {
         Enemy enemy = Bot.GoalEnemy;
+        // zzap (1.1.3): withdrawing with no cover around - it runs away from the enemy, and the cover search must not turn it back.
+        if (Bot.Decision.Avoidance.Escaping(Bot))
+        {
+            return;
+        }
         Bot.Cover.UpdateCover(enemy);
         // zzap (2026-11-30): with Advanced Movement installed, a sprint to cover under fire may end in a slide.
         if (BotAdvancedMoves.IsMoving(Bot.Player) || TryCoverSlide(enemy) || TryEvasive(enemy))

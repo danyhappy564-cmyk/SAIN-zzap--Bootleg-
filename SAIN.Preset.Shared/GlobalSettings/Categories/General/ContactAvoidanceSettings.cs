@@ -5,7 +5,7 @@ namespace SAIN.Preset.Shared.GlobalSettings.Categories.General;
 
 /// <summary>
 /// zzap 8.2 (from COMET 1.3.0 A14 by Chazut, MIT): fight withdrawal after a setback and avoiding contacts worth avoiding.
-/// The wounded conditions of COMET are not part of it (kept on hold with ORBIT).
+/// zzap 1.1.3 adds the wounded conditions (untreated wound, badly hurt) and a retreat without cover.
 /// </summary>
 [DataContract]
 public class ContactAvoidanceSettings : SAINSettingsBase<ContactAvoidanceSettings>, ISAINSettings
@@ -29,6 +29,18 @@ public class ContactAvoidanceSettings : SAINSettingsBase<ContactAvoidanceSetting
     [Name("Withdraw On Low Ammo")]
     [Description("After the fight has gone on a while (Fight Time Before Ammo Check), no gun left with more than Low Ammo Rounds rounds it can actually fire is a setback.")]
     public bool WithdrawOnLowAmmo = true;
+
+    [DataMember]
+    [Name("Withdraw When A Wound Can't Be Treated")]
+    [Description("A bleed, a fracture, a lost limb or low health that nothing the bot carries can treat is a setback (weight 65 %).")]
+    [NewIn("rebuild1.1.3")]
+    public bool WithdrawUntreated = true;
+
+    [DataMember]
+    [Name("Withdraw Without Cover")]
+    [Description("With no cover to fall back to, a withdrawing bot runs 6 to 13 m away from the enemy instead of dropping the withdrawal (from SAIN 5.0.0-rc4 by Chazut).")]
+    [NewIn("rebuild1.1.3")]
+    public bool WithdrawWithoutCover = true;
 
     [DataMember]
     [Name("Coward Withdraw Chance")]
@@ -88,6 +100,12 @@ public class ContactAvoidanceSettings : SAINSettingsBase<ContactAvoidanceSetting
     [Name("Avoid Contacts")]
     [Description("A bot that sees an enemy first - one who has not shot at it for a minute - while carrying valuable cargo or on its way out may let him pass (stays still, holds fire) or break contact to cover for 12 s. Rats and Cowards may also let an AI scav pass that has not noticed them. Coward 40 %, Rat 32 %, Timmy / Snapping Turtle 18 %, Chad / GigaChad / Wreckless 4 %, others 12 %, +20 % with cargo, +25 % on the way out (from COMET 1.3.0 by Chazut).")]
     public bool AvoidContact = true;
+
+    [DataMember]
+    [Name("Avoid Contacts When Badly Hurt")]
+    [Description("A badly hurt bot that sees an enemy first may let him pass or break contact too, +12 % (from SAIN 5.0.0-rc4 by Chazut).")]
+    [NewIn("rebuild1.1.3")]
+    public bool AvoidWhenHurt = true;
 
     [DataMember]
     [Name("Valuable Cargo Line")]

@@ -88,6 +88,127 @@ public class DoorOpener : BotComponentClassBase
         return null;
     }
 
+    private const float ROUTE_DOOR_AHEAD = 3f;
+    private const float ROUTE_DOOR_MARGIN = 0.35f;
+    private float _nextRouteDoorCheck;
+    private object _routeDoorPath;
+    private int _routeDoorIndex = -1;
+    private bool _routeHasDoor;
+    private bool _routeDoorShut;
+    private float _routeDoorDistance;
+
+    /// <summary>
+    /// zzap (idea from SAIN 5.0.0-rc4 door transit by Chazut): is there a door on the next 3 m of the way this bot walks, and is it
+    /// in the way (not standing open)? A door beside the way - a corridor full of doors, a door in the next room - does not count.
+    /// Checked ten times a second at most, and only while a door is near. A door whose frame is not known counts as on the way.
+    /// </summary>
+    public bool RouteDoor(IBotPathData path, Vector3 position, out bool shut, out float distance)
+    {
+        float now = Time.time;
+        if (now >= _nextRouteDoorCheck || !ReferenceEquals(path, _routeDoorPath) || _routeDoorIndex != path.CurrentIndex)
+        {
+            _nextRouteDoorCheck = now + 0.1f;
+            _routeDoorPath = path;
+            _routeDoorIndex = path.CurrentIndex;
+            FindRouteDoor(path, position);
+        }
+        shut = _routeDoorShut;
+        distance = _routeDoorDistance;
+        return _routeHasDoor;
+    }
+
+    private void FindRouteDoor(IBotPathData path, Vector3 position)
+    {
+        _routeHasDoor = _routeDoorShut = false;
+        _routeDoorDistance = float.MaxValue;
+        for (int i = 0; i < _allDoors.Count; i++)
+        {
+            var data = _allDoors[i];
+            // The frame is at most a door's width from its middle, so farther doors cannot be on the next 3 m.
+            if (data.CurrentSqrMagnitude > 5f * 5f)
+            {
+                continue;
+            }
+            bool isShut = data.Door == null || data.Door.DoorState != EDoorState.Open;
+            float along = AlongRoute(path, position, data.Link);
+            if (along > ROUTE_DOOR_AHEAD)
+            {
+                continue;
+            }
+            _routeHasDoor = true;
+            if (isShut)
+            {
+                _routeDoorDistance = _routeDoorShut ? Mathf.Min(_routeDoorDistance, along) : along;
+                _routeDoorShut = true;
+            }
+            else if (!_routeDoorShut)
+            {
+                _routeDoorDistance = Mathf.Min(_routeDoorDistance, along);
+            }
+        }
+    }
+
+    /// <summary>Metres to walk until the way crosses this door's frame, or float.MaxValue when it does not within 3 m.</summary>
+    private static float AlongRoute(IBotPathData path, Vector3 position, NavMeshDoorLink link)
+    {
+        if (link == null)
+        {
+            return 0f;
+        }
+        Vector3 a = link.Open1;
+        Vector3 b = link.Open2;
+        Vector3 frame = b - a;
+        frame.y = 0f;
+        float width = frame.magnitude;
+        if (width < 0.4f || width > 6f)
+        {
+            return Mathf.Min((link.MidClose - position).magnitude, ROUTE_DOOR_AHEAD);
+        }
+        Vector3 along = frame / width;
+        a -= along * ROUTE_DOOR_MARGIN;
+        b += along * ROUTE_DOOR_MARGIN;
+        // standing in the doorway
+        Vector3 toBot = position - a;
+        toBot.y = 0f;
+        float onFrame = Vector3.Dot(toBot, along);
+        if (onFrame >= 0f && onFrame <= width + 2f * ROUTE_DOOR_MARGIN && (toBot - along * onFrame).sqrMagnitude < 0.5f * 0.5f
+            && Mathf.Abs(position.y - a.y) < 2.2f)
+        {
+            return 0f;
+        }
+        var corners = path.PathCorners;
+        float walked = 0f;
+        Vector3 from = position;
+        for (int i = path.CurrentIndex; i < corners.Count && walked < ROUTE_DOOR_AHEAD; i++)
+        {
+            Vector3 to = corners[i].Position;
+            float length = Vector3.Distance(from, to);
+            if (length > 0.01f && Crosses(from, to, a, b, out float t) && Mathf.Abs(Mathf.Lerp(from.y, to.y, t) - a.y) < 2.2f)
+            {
+                return walked + length * t;
+            }
+            walked += length;
+            from = to;
+        }
+        return float.MaxValue;
+    }
+
+    /// <summary>Do the two segments cross seen from above? t = how far along the first one.</summary>
+    private static bool Crosses(Vector3 p, Vector3 q, Vector3 a, Vector3 b, out float t)
+    {
+        float rx = q.x - p.x, rz = q.z - p.z, sx = b.x - a.x, sz = b.z - a.z;
+        float cross = rx * sz - rz * sx;
+        t = 0f;
+        if (Mathf.Abs(cross) < 1e-5f)
+        {
+            return false;
+        }
+        float ax = a.x - p.x, az = a.z - p.z;
+        t = (ax * sz - az * sx) / cross;
+        float u = (ax * rz - az * rx) / cross;
+        return t >= 0f && t <= 1f && u >= 0f && u <= 1f;
+    }
+
     public bool BlockingDoorNearby(float distSqr)
     {
         for (int i = 0; i < _allDoors.Count; i++)

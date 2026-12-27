@@ -123,6 +123,7 @@ public class CloseCombatSettings : SAINSettingsBase<CloseCombatSettings>, ISAINS
     [DataMember]
     [Name("Fire At Sounds In Bushes")]
     [Description("OFF by default. A bot that hears a rustle or a shot from a bush, close to where it already believes its hidden enemy is, fires one short burst into the leaves. It aims at the bush, not at you, and never through walls or squadmates. Normally zzap bots don't shoot through leaves, to save ammo (from SAIN 5.0.0-rc4).")]
+    [NewIn("rebuild1.1.3")]
     public bool BushFire = false;
 
     [DataMember]

@@ -4,10 +4,12 @@ using System.Collections.Generic;
 using Comfort.Common;
 using EFT;
 using EFT.HandBook;
+using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using SAIN.BotController.Classes;
 using SAIN.Components;
 using SAIN.Models.Enums;
+using SAIN.Patches.Medical;
 using SAIN.Preset.Shared.Enums;
 using SAIN.Preset.Shared.GlobalSettings;
 using SAIN.Preset.Shared.GlobalSettings.Categories.General;
@@ -30,8 +32,9 @@ namespace SAIN.SAINComponent.Classes.Tactics;
 /// whole fight (target changes included), so it does not flip back and forth.
 /// Avoidance: a bot that sees an enemy first - one who has not shot at it for a minute - while carrying valuable cargo or heading
 /// out (Rats and Cowards also an AI scav who has not noticed them) may let him pass unseen or break contact.
-/// The wounded conditions of COMET (untreated wounds) are left out on purpose: the "careful when hurt without meds" behaviour is
-/// on hold for ORBIT (P15).
+/// zzap 1.1.3 (user 2026-12-28, lifting the P15 hold for these two only): a wound the bot has nothing to treat with is a setback too, and
+/// a badly hurt bot may avoid a contact it saw first. Both end the usual way (25 s in cover, then the enemy is let go), so the hand-over
+/// to the overhaul mod after a fight is unchanged.
 /// </summary>
 public sealed class ContactAvoidance
 {
@@ -44,6 +47,7 @@ public sealed class ContactAvoidance
         SquadWiped = 4,
         Outnumbered = 8,
         LowAmmo = 16,
+        Untreated = 32,
     }
 
     private enum Avoid
@@ -80,7 +84,7 @@ public sealed class ContactAvoidance
         }
     }
 
-    private static readonly Cause[] Priority = [Cause.SquadWiped, Cause.LastAlly, Cause.AllyLost, Cause.Outnumbered, Cause.LowAmmo];
+    private static readonly Cause[] Priority = [Cause.SquadWiped, Cause.LastAlly, Cause.AllyLost, Cause.Outnumbered, Cause.Untreated, Cause.LowAmmo];
     private static readonly EquipmentSlot[] FightingSlots = [EquipmentSlot.FirstPrimaryWeapon, EquipmentSlot.SecondPrimaryWeapon, EquipmentSlot.Holster];
     private static readonly EquipmentSlot[] CargoSlots = [EquipmentSlot.Backpack, EquipmentSlot.Pockets, EquipmentSlot.TacticalVest];
     private static readonly List<Item> _cargo = new(48);
@@ -101,6 +105,8 @@ public sealed class ContactAvoidance
     private float _nextSupplies;
     private float _since;
     private bool _lowAmmo;
+    private bool _untreated;
+    private float _nextWounds;
 
     // Withdrawal movement.
     private CoverPoint _destination;
@@ -108,6 +114,16 @@ public sealed class ContactAvoidance
     private float _nextMove;
     private bool _arrived;
     private float _fireUntil;
+
+    // Withdrawal without cover: a short route away from the threat.
+    private NavMeshPath _escape;
+    private Vector3 _escapeEnd;
+    private float _escapeStartRange;
+    private float _nextEscape;
+    private int _escapeProbe;
+    private Vector3 _escapeProgress;
+    private float _escapeProgressAt;
+    private static readonly float[] EscapeAngles = [0f, 30f, -30f, 60f, -60f, 85f, -85f];
 
     // Avoidance: one personal roll per enemy per minute, declined rolls included.
     private readonly Dictionary<string, Encounter> _encounters = [];
@@ -177,7 +193,8 @@ public sealed class ContactAvoidance
             _fallen.Clear();
             _attacker = _reason = "";
             _lastLossAt = float.NegativeInfinity;
-            _nextSample = _nextSupplies = _since = now;
+            _nextSample = _nextSupplies = _nextWounds = _since = now;
+            _untreated = false;
             _announced = false;
         }
         _lastEvidence = now;
@@ -197,7 +214,7 @@ public sealed class ContactAvoidance
         _nextSample = now;
     }
 
-    private Cause NewCause(float now, bool outnumbered, bool lowAmmo, bool countLoss)
+    private Cause NewCause(float now, bool outnumbered, bool lowAmmo, bool countLoss, bool untreated)
     {
         Cause signals = countLoss && now - _lastLossAt <= 30f ? _loss : Cause.None;
         if (outnumbered)
@@ -207,6 +224,10 @@ public sealed class ContactAvoidance
         if (lowAmmo)
         {
             signals |= Cause.LowAmmo;
+        }
+        if (untreated)
+        {
+            signals |= Cause.Untreated;
         }
         Cause fresh = signals & ~_rolled;
         _rolled |= signals;
@@ -230,6 +251,7 @@ public sealed class ContactAvoidance
         Cause.AllyLost => "squadmateDown",
         Cause.Outnumbered => "outnumbered",
         Cause.LowAmmo => "lowUsableAmmo",
+        Cause.Untreated => "noSuitableMeds",
         _ => "",
     };
 
@@ -249,7 +271,7 @@ public sealed class ContactAvoidance
             Cause.LastAlly => 0.60f,
             Cause.AllyLost => 0.35f,
             Cause.Outnumbered => 0.70f,
-            Cause.LowAmmo => 0.65f,
+            Cause.LowAmmo or Cause.Untreated => 0.65f,
             _ => 0f,
         };
         if (severity == 0f || baseChance == 0f)
@@ -264,10 +286,10 @@ public sealed class ContactAvoidance
         return Mathf.Min(0.90f, percent * 0.01f * s.ChanceScale);
     }
 
-    private static float AvoidChance(EPersonality personality, bool valuable, bool leaving, bool scav, float scale)
+    private static float AvoidChance(EPersonality personality, bool valuable, bool leaving, bool scav, bool hurt, float scale)
     {
         bool cautious = personality is EPersonality.Rat or EPersonality.Coward;
-        if (!valuable && !leaving && !(cautious && scav))
+        if (!valuable && !leaving && !hurt && !(cautious && scav))
         {
             return 0f;
         }
@@ -286,6 +308,10 @@ public sealed class ContactAvoidance
         if (leaving)
         {
             chance += 0.25f;
+        }
+        if (hurt)
+        {
+            chance += 0.12f;
         }
         return Mathf.Min(0.90f, chance * scale);
     }
@@ -368,9 +394,21 @@ public sealed class ContactAvoidance
                 TacticDiagnostics.Count("withdraw.end.coverLost");
                 return false;
             }
+            if (s.WithdrawWithoutCover && Escape(bot, enemy, now))
+            {
+                decision = ECombatDecision.SeekCover;
+                why = "withdraw:" + _reason + ":noCover";
+                if (!_announced)
+                {
+                    _announced = true;
+                    TacticDiagnostics.Count("withdraw.start." + _reason);
+                }
+                return true;
+            }
             TacticDiagnostics.Count("withdraw.skip.noCover");
             return false;
         }
+        _escape = null;
         if ((_arrived || _destination == null) && !_settled)
         {
             _settled = true;
@@ -425,7 +463,12 @@ public sealed class ContactAvoidance
             _nextSupplies = now + 3f;
             _lowAmmo = LowUsableAmmunition(bot, s.WithdrawalAmmo);
         }
-        Cause cause = NewCause(now, s.WithdrawOutnumbered && Outnumbered(bot), checkSupplies && _lowAmmo, s.WithdrawOnLoss);
+        if (s.WithdrawUntreated && now >= _nextWounds)
+        {
+            _nextWounds = now + 3f;
+            _untreated = LacksTreatment(bot);
+        }
+        Cause cause = NewCause(now, s.WithdrawOutnumbered && Outnumbered(bot), checkSupplies && _lowAmmo, s.WithdrawOnLoss, s.WithdrawUntreated && _untreated);
         if (cause == Cause.None)
         {
             return false;
@@ -459,6 +502,158 @@ public sealed class ContactAvoidance
 
     private static bool MustDefend(BotComponent bot, Enemy enemy) =>
         bot.Decision.DogFightDecision.DogFightActive || bot.Grenade.GrenadeDangerPoint != null || enemy.IsVisible && enemy.RealDistance < 12f;
+
+    /// <summary>
+    /// SAIN 5.0.0-rc4 by Chazut (EnemyDecisionClass.MoveAway): no cover to withdraw to - in 1,408 of about 1,450 samples of our raids the
+    /// withdrawal ended right there - so run 6-13 m away from the threat instead. One route query every 0.35 s at most; the route may
+    /// not lead toward him. True while such a run is under way. Ends once 8 m were gained or nothing works.
+    /// </summary>
+    private bool Escape(BotComponent bot, Enemy enemy, float now)
+    {
+        if (enemy.KnownPlaces.LastKnownPosition is not Vector3 threat || bot.BotOwner.WeaponManager.Reload.Reloading || bot.BotOwner.Medecine.Using)
+        {
+            return false;
+        }
+        Vector3 here = bot.Position;
+        float range = Flat(here, threat);
+        if (_escape != null)
+        {
+            if (Flat(here, _escapeProgress) > 0.6f)
+            {
+                _escapeProgress = here;
+                _escapeProgressAt = now;
+            }
+            bool ours = bot.Mover.ActivePath != null && (bot.Mover.ActivePath.Destination - _escapeEnd).sqrMagnitude < 1f;
+            if (ours && now - _escapeProgressAt < 2f && Flat(here, _escapeEnd) > 1f)
+            {
+                return true;
+            }
+            bool arrived = Flat(here, _escapeEnd) <= 1.5f;
+            _escape = null;
+            TacticDiagnostics.Count(arrived ? "withdraw.escape.arrived" : "withdraw.escape.broken");
+        }
+        else if (_announced == false)
+        {
+            _escapeStartRange = range;
+        }
+        if (range >= Mathf.Max(12f, _escapeStartRange + 8f) && !enemy.IsVisible)
+        {
+            return false;
+        }
+        if (now < _nextEscape)
+        {
+            return false;
+        }
+        _nextEscape = now + 0.35f;
+        Vector3 away = here - threat;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.01f)
+        {
+            return false;
+        }
+        int probe = _escapeProbe++ % (EscapeAngles.Length * 2);
+        Vector3 direction = Quaternion.Euler(0f, EscapeAngles[probe % EscapeAngles.Length], 0f) * away.normalized;
+        Vector3 end = here + direction * (probe < EscapeAngles.Length ? 13f : 6f);
+        if (!bot.Mover.CanGoToPoint(end, out NavMeshPath path, true, 1.5f))
+        {
+            return false;
+        }
+        Vector3[] corners = path.corners;
+        if (corners.Length < 2 || Flat(corners[corners.Length - 1], threat) < range + 2f)
+        {
+            return false;
+        }
+        float length = 0f;
+        for (int i = 1; i < corners.Length; i++)
+        {
+            length += Vector3.Distance(corners[i - 1], corners[i]);
+            if (length > 25f || Flat(corners[i], threat) < range - 1f)
+            {
+                return false;
+            }
+        }
+        if (!bot.Mover.RunToPointByWay(path, true, -1, ESprintUrgency.High, false))
+        {
+            return false;
+        }
+        _escape = path;
+        _escapeEnd = corners[corners.Length - 1];
+        _escapeProgress = here;
+        _escapeProgressAt = now;
+        TacticDiagnostics.Count("withdraw.escape.start");
+        return true;
+    }
+
+    /// <summary>SeekCoverAction: true = this bot is running away without cover, so leave its route alone.</summary>
+    public bool Escaping(BotComponent bot) => _escape != null && OurDecisionStands(bot) && bot.Mover.ActivePath != null
+        && (bot.Mover.ActivePath.Destination - _escapeEnd).sqrMagnitude < 1f;
+
+    private static float Flat(Vector3 a, Vector3 b)
+    {
+        a.y = b.y;
+        return Vector3.Distance(a, b);
+    }
+
+    private static readonly EBodyPart[] BodyParts =
+        [EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg];
+    private static readonly List<Meds> _meds = new(16);
+
+    /// <summary>A wound that needs care and nothing carried can treat it (from COMET 1.3.0 / SAIN 5.0.0-rc4 by Chazut).</summary>
+    private static bool LacksTreatment(BotComponent bot)
+    {
+        var health = bot.Player.HealthController;
+        var inventory = bot.Player.InventoryController;
+        var mind = bot.BotOwner.Settings.FileSettings.Mind;
+        if (health == null || inventory == null)
+        {
+            return false;
+        }
+        bool read = false;
+        try
+        {
+            foreach (EBodyPart part in BodyParts)
+            {
+                bool destroyed = health.IsBodyPartDestroyed(part);
+                EDamageEffectType? need = health.FindActiveEffect<IHeavyBleeding>(part) != null ? EDamageEffectType.HeavyBleeding
+                    : health.FindActiveEffect<ILightBleeding>(part) != null ? EDamageEffectType.LightBleeding
+                    : destroyed ? EDamageEffectType.DestroyedPart
+                    : health.FindActiveEffect<IFracture>(part) != null ? EDamageEffectType.Fracture
+                    : null;
+                var hp = health.GetBodyPartHealth(part, false);
+                if (!need.HasValue && !FirstAidCost.NeedsHp(hp.Normalized, part, mind.PART_PERCENT_TO_HEAL))
+                {
+                    continue;
+                }
+                if (!read)
+                {
+                    read = true;
+                    inventory.GetAcceptableItemsNonAlloc(BotMedecine.anySlots, _meds);
+                }
+                bool treatable = false;
+                foreach (Meds med in _meds)
+                {
+                    if (med == null || Il2.Is<Stimulator>(med) || med.MedKitComponent != null && med.MedKitComponent.HpResource <= 0f)
+                    {
+                        continue;
+                    }
+                    if (need.HasValue ? FirstAidCost.Treats(med, need.Value) : FirstAidCost.CanRestoreHp(med))
+                    {
+                        treatable = true;
+                        break;
+                    }
+                }
+                if (!treatable)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        finally
+        {
+            _meds.Clear();
+        }
+    }
 
     /// <summary>The cover point farthest along the way away from the threat, leaning toward the nearest squadmate (COMET WithdrawalDestination).</summary>
     private CoverPoint Destination(BotComponent bot, Enemy enemy)
@@ -564,8 +759,9 @@ public sealed class ContactAvoidance
             bool leaving = Leaving(bot);
             bool valuable = CarriesValuableCargo(bot, s, personality, now);
             bool scav = !looking && enemy.IsAI && IsScav(enemy);
-            float chance = AvoidChance(personality, valuable, leaving, scav, s.ChanceScale);
-            reason = leaving ? "extracting" : valuable ? "valuableCargo" : "unawareScav";
+            bool hurt = s.AvoidWhenHurt && bot.Memory.Health.HealthStatus is ETagStatus.BadlyInjured or ETagStatus.Dying;
+            float chance = AvoidChance(personality, valuable, leaving, scav, hurt, s.ChanceScale);
+            reason = leaving ? "extracting" : valuable ? "valuableCargo" : hurt ? "badlyHurt" : "unawareScav";
             if (chance > 0f)
             {
                 bool hit = TacticDiagnostics.Roll("avoid." + reason, chance * 100f);

@@ -78,8 +78,8 @@ public class SquadCombatSettings : SAINSettingsBase<SquadCombatSettings>, ISAINS
 
     [DataMember]
     [Name("Squad Siege Building")]
-    [Description("The squad's enemy is holed up in a building (EFT's room data: indoor rooms and the doors / openings out of them). If every exit can be seen by a different squadmate standing outside, each holds still on his exit, looking at it, and waits him out - 10-30 s by the leader's personality (Chad 10, Normal 18, Rat 30). Ends when he is seen, leaves, goes unseen too long, or a watcher moves, loses sight of his exit or is shot at. Members not needed keep fighting (from COMET by Chazut).")]
-    public bool SquadSiege = true;
+    [Description("OFF by default: every exit has to be covered at once, and that has not happened in any recorded raid. The squad's enemy is holed up in a building (EFT's room data: indoor rooms and the doors / openings out of them). If every exit can be seen by a different squadmate standing outside, each holds still on his exit, looking at it, and waits him out - 10-30 s by the leader's personality (Chad 10, Normal 18, Rat 30). Ends when he is seen, leaves, goes unseen too long, or a watcher moves, loses sight of his exit or is shot at. Members not needed keep fighting (from COMET by Chazut).")]
+    public bool SquadSiege = false;
 
     [DataMember]
     [Name("Siege Watch Min")]
@@ -108,11 +108,13 @@ public class SquadCombatSettings : SAINSettingsBase<SquadCombatSettings>, ISAINS
     [DataMember]
     [Name("Sidestep When A Squadmate Blocks The Shot")]
     [Description("A bot standing and shooting whose line of fire is blocked by a squadmate for 0.75 s steps 2-3 m to the side away from him instead of waiting with the gun up. At most twice per firing position, 2.5 s apart (from SAIN 5.0.0-rc4).")]
+    [NewIn("rebuild1.1.3")]
     public bool SidestepForShot = true;
 
     [DataMember]
     [Name("Spread Out From A Grenade")]
     [Description("Squadmates running from the same grenade don't pick a spot within 3 m of the one a mate is already running to. If there is only one way out they still all take it (from SAIN 5.0.0-rc4).")]
+    [NewIn("rebuild1.1.3")]
     public bool SpreadGrenadeEscapes = true;
 
     [DataMember]

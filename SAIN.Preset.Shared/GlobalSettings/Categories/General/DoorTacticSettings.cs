@@ -208,6 +208,12 @@ public class DoorTacticSettings : SAINSettingsBase<DoorTacticSettings>, ISAINSet
     [NewIn("rebuild1")]
     public bool WalkRoundOpenLeaves = true;
 
+    [DataMember]
+    [Name("Slow Down Only For Doors On The Way")]
+    [Description("A bot slows down only for a door its way goes through: no sprint within 3 m of it, a careful walk in the last 1.5 m while it is still shut. Off = the old way, a crawl within 3 m of any door, also in a corridor it only walks past (idea from SAIN 5.0.0-rc4 by Chazut).")]
+    [NewIn("rebuild1.1.3")]
+    public bool SlowOnlyOnRoute = true;
+
     // zzap (2026-10-13): bot sprint ram - SAIN's own (ported from doordash + DualSideDoorBreach), no other mod needed. doordash's
     // config only affects the player; installed or not, bots use the values below.
 

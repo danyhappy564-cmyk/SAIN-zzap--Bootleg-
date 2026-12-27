@@ -22,6 +22,18 @@ public class RepositionSettings : SAINSettingsBase<RepositionSettings>, ISAINSet
     public bool FuseSelection = true;
 
     [DataMember]
+    [Name("Attack With Frag Or Flash Only")]
+    [Description("A bot attacks with a frag, or with a flash grenade when it has no frag. Off = the first throwable in its gear, which can be smoke (from SAIN 5.0.0-rc4 by Chazut).")]
+    [NewIn("rebuild1.1.3")]
+    public bool OffensiveGrenadesOnly = true;
+
+    [DataMember]
+    [Name("Flash Grenade Attacks")]
+    [Description("Bots without a frag may throw a flash grenade at an enemy they cannot see. Off = only frags.")]
+    [NewIn("rebuild1.1.3")]
+    public bool AttackWithFlash = true;
+
+    [DataMember]
     [Name("Short Fuse Distance")]
     [Description("Meters. Throws closer than this (or indoors) use the short fuse.")]
     [MinMax(5f, 40f, 1f)]

@@ -132,7 +132,7 @@ public static class ZzapTactics
         new()
         {
             Id = "withdraw", NameKo = "불리하면 철수", NameEn = "Withdraw after a setback",
-            HelpKo = "분대원 사망·수적 열세·탄 부족이면 성격별 확률로 엄폐까지 물러남", HelpEn = "Squadmate down, outnumbered or low on ammo: falls back to cover, by personality",
+            HelpKo = "분대원 사망·수적 열세·탄 부족·치료 못 할 상처면 성격별 확률로 물러남", HelpEn = "Squadmate down, outnumbered, low on ammo or a wound it can't treat: falls back, by personality",
             Get = g => g.General.ContactAvoidance.Withdraw, Set = (g, v) => g.General.ContactAvoidance.Withdraw = v,
         },
         new()

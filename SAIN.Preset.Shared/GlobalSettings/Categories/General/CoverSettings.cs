@@ -66,6 +66,7 @@ public class CoverSettings : SAINSettingsBase<CoverSettings>, ISAINSettings
     [Name("Forget Far Enemy That Stays Away")]
     [Description("Seconds. An enemy more than 100 m away who stays out of sight and doesn't shoot at the bot for this long is let go, so the bot doesn't sit in cover for minutes over someone it only glimpses. Seeing him, his shots or him coming closer start the time again; a bot already searching for him goes on. 0 = off (from SAIN 5.0.0-rc4: 60).")]
     [MinMax(0f, 300f, 5f)]
+    [NewIn("rebuild1.1.3")]
     public float ForgetFarEnemy = 60f;
 
     [DataMember]

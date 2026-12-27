@@ -117,6 +117,27 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
         bool urgent = UrgentMove();
         bool doorsNearby = !ramming && !Bot.Mover.IgnoreDoorSlow
             && (urgent ? Bot.DoorOpener.BlockingDoorNearby(3f * 3f) : Bot.DoorOpener.DoorsNearby);
+        // zzap (1.1.3, idea from SAIN 5.0.0-rc4 by Chazut): only a door the way goes through slows the bot. Walking past doors in a
+        // corridor used to drop it to a crawl. An open door on the way only stops the sprint; the crawl starts 1.5 m before a door
+        // that still has to open.
+        bool crawl = !urgent || (doorsNearby && Bot.DoorOpener.BlockingDoorNearby(1.5f * 1.5f));
+        if (doorsNearby && GlobalSettingsClass.Instance?.General?.DoorTactics?.SlowOnlyOnRoute == true)
+        {
+            bool onRoute = Bot.DoorOpener.RouteDoor(this, botPosition, out bool doorShut, out float doorDistance);
+            if (!onRoute || (urgent && !doorShut))
+            {
+                doorsNearby = false;
+            }
+            else
+            {
+                crawl = doorShut && doorDistance <= 1.5f;
+            }
+            if (onRoute != _doorOnRouteNoted)
+            {
+                _doorOnRouteNoted = onRoute;
+                SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count(onRoute ? "door.slow.onRoute" : "door.slow.offRouteIgnored");
+            }
+        }
         bool skippedForOpenDoor = urgent && !doorsNearby && !ramming && !Bot.Mover.IgnoreDoorSlow && Bot.DoorOpener.DoorsNearby;
         if (skippedForOpenDoor != _urgentDoorNoted)
         {
@@ -144,7 +165,7 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
             }
             CurrentSprintStatus = GetSprintStatus(botPosition);
             SetSprint(false);
-            if (!urgent || Bot.DoorOpener.BlockingDoorNearby(1.5f * 1.5f))
+            if (crawl)
             {
                 Bot.Mover.ApplyDoorSlow(DOOR_NEARBY_MOVE_SPEED);
             }
@@ -839,6 +860,8 @@ public class BotPathDataManual(BotComponent bot, IBotPathFinder pathFinder) : IB
     private const float DOOR_NEARBY_MOVE_SPEED = 0.25f;
 
     private bool _urgentDoorNoted;
+
+    private bool _doorOnRouteNoted;
 
     private bool UrgentMove()
     {
