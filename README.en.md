@@ -35,7 +35,7 @@
 
 ## Changelog
 
-The full changelog (305 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-031.md`](changelog/CHANGELOG-031.md)). Per-release summaries: [Releases](../../releases).
+The full changelog (306 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-031.md`](changelog/CHANGELOG-031.md)). Per-release summaries: [Releases](../../releases).
 
 ## SAIN zzap
 
