@@ -1,4 +1,5 @@
 @page "/sain/presets"
+@page "/sain"
 @attribute [Authorize(Policy = "Administrator")]
 @implements IDisposable
 @layout SAINServerMod.Web.Layout.SainLayout
@@ -317,6 +318,11 @@
 
     protected override void OnInitialized()
     {
+        // The short address: the rest of the page (menu links, the guide) knows it by its full one.
+        if (Nav.ToBaseRelativePath(Nav.Uri).Split('?')[0].TrimEnd('/').Equals("sain", StringComparison.OrdinalIgnoreCase))
+        {
+            Nav.NavigateTo("/sain/presets", replace: true);
+        }
         Reload();
         PresetService.CustomPresetsChanged += OnPresetsChangedExternally;
     }

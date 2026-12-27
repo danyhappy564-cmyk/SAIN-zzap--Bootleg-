@@ -1413,14 +1413,14 @@ html.sx-still .sx *, html.sx-still .sx-modal *, html.sx-still .sx-drop { animati
 .sx-two .sain-zzap-text strong { font-size: 14px; font-weight: 600; }
 .sx .sx-two .sain-zzap-toggle { margin: 0; padding: 0; border: 0; background: none; flex-wrap: nowrap; }
 
-.sx-help { max-width: 72ch; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
-.sx-help details { display: inline; }
-.sx-help details[open] { display: block; }
-.sx-help summary { display: inline; margin-left: 4px; color: color-mix(in srgb, var(--primary) 75%, var(--muted)); cursor: pointer; list-style: none; white-space: nowrap; }
-.sx-help details[open] summary { margin-left: 0; }
-.sx-help summary::-webkit-details-marker { display: none; }
-.sx-help summary:hover { text-decoration: underline; }
-.sx-help p { margin: 4px 0 2px; white-space: pre-line; }
+.sx-tip { max-width: 72ch; margin-top: 2px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.sx-tip details { display: inline; }
+.sx-tip details[open] { display: block; }
+.sx-tip summary { display: inline; margin-left: 4px; color: color-mix(in srgb, var(--primary) 75%, var(--muted)); cursor: pointer; list-style: none; white-space: nowrap; }
+.sx-tip details[open] summary { margin-left: 0; }
+.sx-tip summary::-webkit-details-marker { display: none; }
+.sx-tip summary:hover { text-decoration: underline; }
+.sx-tip p { margin: 4px 0 2px; white-space: pre-line; }
 
 .sx-maps { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
 .sx-maps button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--surface-2); font-size: 13px; line-height: 1.25; text-align: center; cursor: pointer; }

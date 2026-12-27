@@ -4,7 +4,7 @@
 @if (!string.IsNullOrWhiteSpace(Text))
 {
     var (first, more) = SettingHelp.Split(Text);
-    <div class="sx-help">
+    <div class="sx-tip">
         <span>@first</span>
         @if (more.Length > 0)
         {
