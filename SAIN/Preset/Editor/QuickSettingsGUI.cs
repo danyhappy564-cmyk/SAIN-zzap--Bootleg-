@@ -121,7 +121,14 @@ public static class QuickSettingsGUI
 
     private static void PresetCards()
     {
+        GUILayout.BeginHorizontal();
         GUILayout.Label(T("ZZAP 프리셋 — 난이도 순", "ZZAP PRESETS — BY DIFFICULTY"), _section);
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button(new GUIContent(T("새로고침", "Refresh"), T("서버에 있는 프리셋 목록을 다시 읽습니다", "Read the preset list from the server again")), ZzapUI.Button, GUILayout.Width(90f), GUILayout.Height(26f)))
+        {
+            ZzapUI.Defer(PresetHandler.LoadCustomPresetOptions);
+        }
+        GUILayout.EndHorizontal();
         if (ServerConfigClient.PresetLocked)
         {
             GUILayout.Label(
@@ -134,6 +141,7 @@ public static class QuickSettingsGUI
             "Saving changes makes a 'name [Modified]' copy; the original stays as shipped (mod updates refresh it)."), _muted);
 
         PendingSwitchBox();
+        OldVersionNotice();
 
         var customs = PresetHandler.CustomPresetOptions;
         foreach (var zzap in QuickSettings.ZzapPresets)
@@ -176,6 +184,7 @@ public static class QuickSettingsGUI
             ZzapUI.Defer(RenameCurrent);
         }
         GUILayout.EndHorizontal();
+        PresetInfo(loaded);
         if (_renameNote != null)
         {
             GUILayout.Label(_renameNote, _muted);
@@ -399,6 +408,96 @@ public static class QuickSettingsGUI
         PresetHandler.LoadCustomPresetOptions();
         Sounds.PlaySound(EUISoundType.InsuranceInsured);
         _newName = string.Empty;
+    }
+
+    // ---------------------------------------------------------------- description and author of my own preset
+
+    private static bool _infoOpen;
+    private static string _infoFor;
+    private static string _infoDescription = string.Empty;
+    private static string _infoCreator = string.Empty;
+
+    private static void PresetInfo(SAINPresetDefinition info)
+    {
+        if (!info.IsCustom || !info.CanEditName || PresetSavePolicy.IsProtected(info.Name))
+        {
+            return;
+        }
+        bool open = _infoOpen && _infoFor == info.Name;
+        if (ZzapUI.ListItem((open ? "▾ " : "▸ ") + T("설명·만든 사람 고치기", "Edit description and author"), null, open))
+        {
+            ZzapUI.Defer(() =>
+            {
+                _infoOpen = !open;
+                _infoFor = info.Name;
+                _infoDescription = info.Description ?? string.Empty;
+                _infoCreator = info.Creator ?? string.Empty;
+                _renameNote = null;
+            });
+        }
+        if (!open)
+        {
+            return;
+        }
+        GUILayout.Label(T("설명", "Description"), _muted);
+        _infoDescription = GUILayout.TextField(_infoDescription, 300, ZzapUI.FieldStyle, GUILayout.Height(30f), GUILayout.Width(LEFT_WIDTH - 8f));
+        GUILayout.Label(T("만든 사람", "Author"), _muted);
+        GUILayout.BeginHorizontal();
+        _infoCreator = GUILayout.TextField(_infoCreator, 40, ZzapUI.FieldStyle, GUILayout.Height(30f));
+        if (GUILayout.Button(T("저장", "Save"), ZzapUI.ButtonPrimary, GUILayout.Width(90f), GUILayout.Height(30f)))
+        {
+            ZzapUI.Defer(SaveInfo);
+        }
+        GUILayout.EndHorizontal();
+    }
+
+    private static void SaveInfo()
+    {
+        var info = SAINPlugin.LoadedPreset.Info;
+        if (_infoFor != info.Name || !info.IsCustom || PresetSavePolicy.IsProtected(info.Name))
+        {
+            Sounds.PlaySound(EUISoundType.ErrorMessage);
+            return;
+        }
+        if (ConfigEditingTracker.UnsavedChanges)
+        {
+            _renameNote = T("저장 안 한 변경이 있습니다. 먼저 저장하거나 되돌린 뒤 설명을 바꾸세요.", "There are unsaved changes. Save or revert them first, then change the description.");
+            Sounds.PlaySound(EUISoundType.ErrorMessage);
+            return;
+        }
+        var edited = info.Clone();
+        edited.Description = _infoDescription.Trim();
+        edited.Creator = _infoCreator.Trim();
+        if (!PresetSync.PublishCustom(SAINPlugin.LoadedPreset, edited))
+        {
+            _renameNote = T("서버가 저장을 받지 않았습니다.", "The server refused to save it.");
+            Sounds.PlaySound(EUISoundType.ErrorMessage);
+            return;
+        }
+        PresetHandler.InitPresetFromDefinition(edited);
+        PresetHandler.LoadCustomPresetOptions();
+        _infoOpen = false;
+        _renameNote = null;
+        Sounds.PlaySound(EUISoundType.InsuranceInsured);
+    }
+
+    private static void OldVersionNotice()
+    {
+        var info = SAINPlugin.LoadedPreset.Info;
+        string version = string.IsNullOrEmpty(info.SAINPresetVersion) ? info.SAINVersion : info.SAINPresetVersion;
+        if (!info.IsCustom || version == SAINVersionInfo.SAINPresetVersion)
+        {
+            return;
+        }
+        GUILayout.BeginVertical(ZzapUI.Notice, GUILayout.Width(LEFT_WIDTH));
+        GUILayout.Label(
+            string.Format(
+                T("이 프리셋은 옛 판({0})에서 만들었습니다. 지금은 {1}입니다. 새로 생긴 설정은 기본값으로 들어가므로 봇이 생각과 다르게 움직일 수 있습니다.",
+                    "This preset was made with an older version ({0}); this is {1}. Newer settings use their defaults, so bots may not act as you expect."),
+                version, SAINVersionInfo.SAINPresetVersion),
+            ZzapUI.NoticeText);
+        GUILayout.EndVertical();
+        GUILayout.Space(6f);
     }
 
     private static void Delete(SAINPresetDefinition def)

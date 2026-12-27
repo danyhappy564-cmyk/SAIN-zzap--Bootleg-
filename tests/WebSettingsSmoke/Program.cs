@@ -94,7 +94,15 @@ var botGroups=easy.BotSettings.Values.Take(2).ToList();
 var botZzapHtml=await Render<BotZzapPanel>("bot-zzap",new(){{"Groups",botGroups},{"Global",easy.GlobalSettings}});
 Check(botZzapHtml.Contains("전역 따름")&&botZzapHtml.Contains("근접전 zzap 행동 전체"),"per-bot ZZAP switches render");
 var botMapsHtml=await Render<BotMapsPanel>("bot-maps",new(){{"Groups",botGroups},{"Global",easy.GlobalSettings}});
-Check(botMapsHtml.Contains("연구소")&&botMapsHtml.Contains("청각 거리")&&botMapsHtml.Contains("바꾼 맵 없음"),"per-map panel renders");
+Check(botMapsHtml.Contains("연구소")&&botMapsHtml.Contains("청각 거리")&&botMapsHtml.Contains("모든 맵")&&!botMapsHtml.Contains("전역 이 맵"),"per-map panel renders");
+var allMapsHtml=await Browse("menu-global-maps-all",SettingsMenu.PageGlobal,"maps");
+Check(allMapsHtml.Split("aria-pressed=").Length-1==BotMapModifiers.Maps.Length+1&&Rows(allMapsHtml)==BotMapModifiers.Fields.Length,"global per-map page has every map and every value once");
+foreach(string tabbed in new[]{SettingsMenu.PageGlobal,SettingsMenu.PageTactics})
+{
+    var html=await Browse("tabs-"+tabbed,tabbed);
+    Check(SettingsMenu.TopicsOn(tabbed).All(t=>html.Contains(">"+t.Name(true)+"</a>")),tabbed+" page shows its tabs");
+}
+Check((await Browse("help-details",SettingsMenu.PageGlobal,"look")).Contains("<summary>자세히</summary>"),"long help is folded behind Details");
 var guideHtml=await Render<BotSettingsGuide>("guide-ko",new());
 Check(guideHtml.Contains("처음이라면 여기부터")&&guideHtml.Contains("닫기")&&guideHtml.Contains("3단계 안내"),"page-level guide includes first-use text, dismiss and help actions");
 var personalityHtml=await Render<PersonalityEditor>("personality",new(){{"Bundle",easy},{"Original",normal}});

@@ -865,6 +865,7 @@ public static class BotSelectionClass
                     });
                 }
                 ZzapUI.EndListRow(active);
+                ZzapUI.Separator();
             }
         }
         GUILayout.EndScrollView();
@@ -931,7 +932,7 @@ public static class BotSelectionClass
 
     private static void LevelRow(Action<EBotLevel> pick)
     {
-        ZzapUI.StepHeading("01", T("난이도 고르기", "Choose Level"), T("고르면 아래 값이 해당 단계로 바뀝니다", "Sets the values below to this Level"));
+        ZzapUI.StepHeading(T("난이도 고르기", "Choose Level"), T("고르면 아래 값이 해당 단계로 바뀝니다", "Sets the values below to this Level"));
         GUILayout.BeginHorizontal();
         foreach (var lv in _view.LevelButtons)
         {
@@ -1050,7 +1051,7 @@ public static class BotSelectionClass
                 }
                 break;
             case BotTabsGUI.Tab.Personality:
-                ZzapUI.StepHeading("P", T("성격 — 이 봇 종류에 정해 주기", "Personality — fix it for these bot types"),
+                ZzapUI.StepHeading(T("성격 — 이 봇 종류에 정해 주기", "Personality — fix it for these bot types"),
                     T("지정 안 함 = 성격 확률대로 섞음", "Unassigned = mixed by the personality chances"));
                 foreach (var knob in _view.Knobs.Where(k => k.Knob.Id == PERSONALITY)) KnobRow(knob);
                 GUILayout.Label(T("성격마다 하는 행동(누가 다이아몬드 스텝·돌격을 하는지 등)은 '성격' 탭에서 바꿉니다. 난이도 4칸 모두에 적용됩니다.",
@@ -1208,7 +1209,7 @@ public static class BotSelectionClass
     {
         if (foldable)
         {
-            if (ZzapUI.FoldHeading("03", _view.AdvancedTitle, _view.NewCount, _advancedOpen))
+            if (ZzapUI.FoldHeading(_view.AdvancedTitle, _view.NewCount, _advancedOpen))
             {
                 Write(() => _advancedOpen = !_advancedOpen);
             }
@@ -1219,7 +1220,7 @@ public static class BotSelectionClass
         }
         else
         {
-            ZzapUI.StepHeading("03", _view.AdvancedTitle, _view.NewCount);
+            ZzapUI.StepHeading(_view.AdvancedTitle, _view.NewCount);
         }
         GUILayout.BeginVertical(ZzapUI.Frame);
         GUILayout.Label(T("같은 숫자를 편집 대상 전체에 적용합니다. 각 항목의 원래대로는 봇마다 원래 값을 되살립니다.", "Numbers apply to all bots being edited. Reset restores each bot’s original value for that setting."), _wrapSmall);
@@ -1346,7 +1347,7 @@ public static class BotSelectionClass
         GUILayout.EndHorizontal();
     }
 
-    private static void KnobHeading() => ZzapUI.StepHeading("02", _view.KnobHeading,
+    private static void KnobHeading() => ZzapUI.StepHeading(_view.KnobHeading,
         T("zzap 원본　" + ZzapUI.AccentTag + "오른쪽일수록 강하게 →</color>", "zzap original　" + ZzapUI.AccentTag + "Stronger to the right →</color>"), referenceMark: true);
 
     // ---------------------------------------------------------------- the explicit selection

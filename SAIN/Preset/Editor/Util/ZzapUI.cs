@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EFT.UI;
 using SAIN.Preset.Shared;
+using SAIN.Preset.Shared.Preset;
 using UnityEngine;
 
 namespace SAIN.Editor;
@@ -156,7 +157,7 @@ public static class ZzapUI
     public static GUIStyle SwitchText;
     public static GUIStyle SwitchTextOn;
     public static GUIStyle Header;
-    public static GUIStyle Frame, Notice, DarkFrame, Quiet, Level, LevelOn, Tag, NewTag, Modal, SelectedRow, NoticeText;
+    public static GUIStyle Frame, Notice, DarkFrame, Quiet, Level, LevelOn, Tag, NewTag, Modal, SelectedRow, NoticeText, Cell, CellOn, Link, Topic, TopicOn;
 
     private static readonly Dictionary<Color, Texture2D> _textures = new();
     private static readonly Dictionary<(Color, Color), Texture2D> _borders = new();
@@ -345,6 +346,15 @@ public static class ZzapUI
         Level.wordWrap = true;
         LevelOn = Bordered(Level, AccentTint, Accent);
         TextColor(LevelOn, Accent);
+        Cell = new GUIStyle(Button) { richText = true, wordWrap = false, padding = new RectOffset(4, 4, 4, 4), margin = new RectOffset(0, 0, 0, 0) };
+        CellOn = Bordered(Cell, AccentTint, Accent);
+        TextColor(CellOn, Accent);
+        Topic = new GUIStyle(Button) { fontSize = 14, padding = new RectOffset(18, 18, 4, 4), margin = new RectOffset(0, 6, 0, 0) };
+        TopicOn = Bordered(Topic, AccentTint, Accent);
+        TextColor(TopicOn, Accent);
+        Link = new GUIStyle(Small) { wordWrap = false, alignment = TextAnchor.UpperRight };
+        TextColor(Link, Dim);
+        Link.hover.textColor = Link.active.textColor = Accent;
         Tag = new GUIStyle(Badge) { margin = new RectOffset(4, 4, 2, 2) };
         Background(Tag, Control, Control);
         TextColor(Tag, Muted);
@@ -391,12 +401,11 @@ public static class ZzapUI
             Disc(new Rect(rect.x + 2f, rect.center.y - 4f, 8f, 8f), Accent);
     }
 
-    public static void StepHeading(string number, string title, string help = null, bool referenceMark = false)
+    public static void StepHeading(string title, string help = null, bool referenceMark = false)
     {
         GUILayout.Space(12f);
         GUILayout.BeginHorizontal();
-        GUILayout.Label(number, Badge, GUILayout.ExpandWidth(false));
-        GUILayout.Label(title, NameLine, GUILayout.ExpandWidth(false));
+        GUILayout.Label("<b>" + title + "</b>", NameLine, GUILayout.ExpandWidth(false));
         GUILayout.FlexibleSpace();
         if (referenceMark)
         {
@@ -408,11 +417,10 @@ public static class ZzapUI
         GUILayout.Space(6f);
     }
 
-    public static bool FoldHeading(string number, string title, string tag, bool open)
+    public static bool FoldHeading(string title, string tag, bool open)
     {
         GUILayout.Space(14f);
         GUILayout.BeginHorizontal(Frame);
-        GUILayout.Label(number, Badge, GUILayout.ExpandWidth(false));
         bool clicked = GUILayout.Button(open ? "▾" : "▸", Quiet, GUILayout.Width(24f));
         clicked |= GUILayout.Button(title, QuietLeft, GUILayout.ExpandWidth(true));
         if (tag != null) GUILayout.Label(tag, NewTag, GUILayout.ExpandWidth(false));
@@ -683,6 +691,86 @@ public static class ZzapUI
         {
             Fill(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), Line);
         }
+    }
+
+    // ---------------------------------------------------------------- columns
+
+    private static readonly Dictionary<string, float> _widths = new();
+    private static float _widthsFor;
+
+    /// <summary>
+    /// The width of one of <paramref name="columns"/> equal columns where it is called. Measured on the drawing pass and used from
+    /// the next one on, a scroll bar's width short of the full room so that a bar coming up never pushes the page sideways.
+    /// </summary>
+    public static float ColumnWidth(string key, int columns, float gap)
+    {
+        if (Event.current.type == EventType.Layout && _widthsFor != RectLayout.MainWindow.width)
+        {
+            _widthsFor = RectLayout.MainWindow.width;
+            _widths.Clear();
+        }
+        _widths.TryGetValue(key, out float room);
+        Rect rect = GUILayoutUtility.GetRect(1f, 1f, GUILayout.ExpandWidth(true));
+        if (Event.current.type == EventType.Repaint) _measured[key] = rect.width;
+        if (Event.current.type == EventType.Layout && _measured.TryGetValue(key, out float measured) && measured > 1f) _widths[key] = room = measured;
+        if (room <= 0f) room = 900f;
+        return Mathf.Floor((room - 18f - gap * (columns - 1)) / columns);
+    }
+
+    private static readonly Dictionary<string, float> _measured = new();
+
+    /// <summary>Items side by side, two in a row, a line under every row.</summary>
+    public static void TwoColumns<TItem>(string key, IReadOnlyList<TItem> items, System.Action<TItem> draw)
+    {
+        const float gap = 32f;
+        float width = ColumnWidth(key, 2, gap);
+        for (int i = 0; i < items.Count; i += 2)
+        {
+            GUILayout.Space(6f);
+            GUILayout.BeginHorizontal();
+            GUILayout.BeginVertical(GUILayout.Width(width));
+            draw(items[i]);
+            GUILayout.EndVertical();
+            GUILayout.Space(gap);
+            GUILayout.BeginVertical(GUILayout.Width(width));
+            if (i + 1 < items.Count) draw(items[i + 1]);
+            GUILayout.EndVertical();
+            GUILayout.EndHorizontal();
+            Separator(6f);
+        }
+    }
+
+    // ---------------------------------------------------------------- help text
+
+    private static readonly HashSet<string> _openHelp = new();
+    private static readonly Dictionary<string, (string First, string More)> _splitHelp = new();
+
+    /// <summary>First sentence of a setting's help, with "Details" when there is more. Returns the rest while it is open.</summary>
+    public static string HelpLine(string key, string text)
+    {
+        text ??= string.Empty;
+        if (!_splitHelp.TryGetValue(text, out var help)) _splitHelp[text] = help = SettingHelp.Split(text);
+        if (help.More.Length == 0)
+        {
+            GUILayout.Label(help.First, Small);
+            return null;
+        }
+        bool open = _openHelp.Contains(key);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label(help.First, Small, GUILayout.ExpandWidth(true));
+        if (GUILayout.Button(open ? (EditorText.Korean ? "접기" : "Less") : EditorText.Korean ? "자세히" : "Details", Link, GUILayout.Width(52f)))
+        {
+            Defer(() => { if (!_openHelp.Remove(key)) _openHelp.Add(key); });
+        }
+        GUILayout.EndHorizontal();
+        return open ? help.More : null;
+    }
+
+    /// <summary>The same with the rest right under it.</summary>
+    public static void Help(string key, string text)
+    {
+        string rest = HelpLine(key, text);
+        if (rest != null) GUILayout.Label(rest, Small);
     }
 
     /// <summary>Panel heading: title, optional description under it in grey.</summary>

@@ -48,10 +48,6 @@ internal class EditTabsClass
                 new TabClass { Name = "Gear stealth", ToolTip = "Modify the stealth value that certain pieces of equipment provide." }
             },
             {
-                EEditorTab.Presets,
-                new TabClass { Name = "Manage presets", ToolTip = "Rename, describe, copy or delete your presets." }
-            },
-            {
                 EEditorTab.Advanced,
                 new TabClass
                 {
@@ -203,5 +199,4 @@ public enum EEditorTab
     Advanced,
     Zzap,
     Simulation,
-    Presets,
 }

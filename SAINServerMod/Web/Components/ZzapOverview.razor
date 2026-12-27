@@ -1,7 +1,7 @@
 @namespace SAINServerMod.Web.Components
 @using SAIN.Preset.Shared.GlobalSettings
 
-@* The main tactic switches in plain words, same list as F6 (ZzapTactics). The exact numbers are under each heading on the left. *@
+@* The main tactic switches in plain words, same list as F6 (ZzapTactics). The exact numbers are under the other tabs. *@
 <p class="sx-note">@T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정'의 ZZAP 탭에서 바꿉니다.", "Applies to every bot. To differ by bot type, use the ZZAP tab on the Per bot page.")</p>
 @foreach (var group in ZzapTactics.All.Where(t => ZzapTactics.PageOf(t) == SettingsMenu.PageTactics).GroupBy(t => t.Group))
 {
@@ -12,16 +12,18 @@
         {
             <p class="sx-warn">@T("Advanced Movement가 설치되어 있지 않아 잠겨 있습니다. 설치하면 바로 켜고 끌 수 있고, 저장된 값은 그대로 남습니다.", "Locked because Advanced Movement isn't installed. Install it to switch these; saved values are kept.")</p>
         }
+        <div class="sx-two">
         @foreach (var tactic in group)
         {
             var t = tactic;
             bool on = t.Get(Target);
             bool differs = Reference != null && t.Get(Reference) != on;
             <div class="sx-row sx-switch @(differs ? "changed" : null)" data-tactic="@t.Id">
-                <div class="sx-text"><b>@t.Name(Korean)</b><small>@t.Help(Korean)</small></div>
+                <div class="sx-text"><b>@t.Name(Korean)</b><HelpText Text="@t.Help(Korean)" /></div>
                 <MudSwitch T="bool" Value="on" ValueChanged="@(v => Set(t, v))" Color="Color.Primary" Disabled="locked" Label="@(on ? T("켬", "On") : T("끔", "Off"))" />
             </div>
         }
+        </div>
     </section>
 }
 

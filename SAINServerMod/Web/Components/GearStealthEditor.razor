@@ -19,6 +19,7 @@
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" Disabled="@(Selected.Count == 0)" OnClick="Apply">@T($"{Selected.Count}개 적용", $"Apply to {Selected.Count}")</MudButton>
             <MudButton Variant="Variant.Outlined" Disabled="@(Selected.Count == 0)" OnClick="RestoreSelected">@T("선택 항목 기본값으로", "Defaults for selected")</MudButton>
         </MudStack>
+        <div class="sx-two">
         @foreach (var item in Visible)
         {
             bool changed = DefaultValues.TryGetValue(Key(item),out float baseline) && Math.Abs(item.StealthValue-baseline)>.00001f;
@@ -33,6 +34,7 @@
                 <MudText Typo="Typo.caption" Class="spt-muted">@item.ItemID</MudText>
             </div>
         }
+        </div>
         @if (!Visible.Any()) { <MudText Class="spt-muted">@T("검색 결과가 없습니다.", "No matching equipment.")</MudText> }
     </section></div>
 </div>

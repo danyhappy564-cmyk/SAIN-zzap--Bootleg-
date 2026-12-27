@@ -3,10 +3,7 @@
 <div class="sain-field">
     <div class="sain-field-label">
         <b class="sain-field-name">@Setting(Value.Meta.Name)@if (Value.Meta.New) { <em class="sain-new">NEW</em> }</b>
-        @if (!string.IsNullOrWhiteSpace(Value.Meta.Description))
-        {
-            <small class="sain-field-help">@Setting(Value.Meta.Description)</small>
-        }
+        <HelpText Text="@Setting(Value.Meta.Description)" />
     </div>
 
     <div class="sain-field-control">

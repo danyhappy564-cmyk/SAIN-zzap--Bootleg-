@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using SAIN.Preset.Shared.BotSettings.SAINSettings;
 using SAIN.Preset.Shared.Enums;
+using SAIN.Preset.Shared.GlobalSettings.Categories;
 
 namespace SAIN.Preset.Shared.Preset;
 
@@ -132,4 +133,111 @@ public static class BotMapModifiers
     /// <summary>Maps with any change for this bot type.</summary>
     public static IEnumerable<ELocation> ChangedMaps(SAINSettingsGroupClass group)
         => group?.MapModifiers == null ? Enumerable.Empty<ELocation>() : group.MapModifiers.Where(kv => !IsNeutral(kv.Value)).Select(kv => kv.Key);
+}
+
+/// <summary>
+/// The per-map page of F6 and the web, the same for some bot types and for every bot (global settings): reads and writes one
+/// multiplier on any number of maps at once. "Original" is what a reset goes back to: 1x for a bot type, the original preset's
+/// value for the global one.
+/// </summary>
+public sealed class MapModifierSet
+{
+    private readonly Func<ELocation, IEnumerable<DifficultySettings>> _read;
+    private readonly Action<ELocation, MapModifierField, float> _write;
+    private readonly Func<ELocation, DifficultySettings> _original;
+
+    private MapModifierSet(Func<ELocation, IEnumerable<DifficultySettings>> read, Action<ELocation, MapModifierField, float> write, Func<ELocation, DifficultySettings> original)
+    {
+        _read = read;
+        _write = write;
+        _original = original;
+    }
+
+    public static MapModifierSet ForBots(IReadOnlyList<SAINSettingsGroupClass> groups) => new(
+        map => groups.Select(g => BotMapModifiers.Get(g, map)),
+        (map, field, value) =>
+        {
+            foreach (var group in groups) BotMapModifiers.Set(group, map, field, value);
+        },
+        _ => null);
+
+    public static MapModifierSet ForEveryBot(SAINLocationSettingsClass target, SAINLocationSettingsClass original) => new(
+        map => new[] { Entry(target, map) },
+        (map, field, value) =>
+        {
+            var settings = Entry(target, map);
+            if (settings == null) target.LocationSettings[map] = settings = new DifficultySettings();
+            field.Field.SetValue(settings, (float)Math.Round(value, 2));
+        },
+        map => Entry(original, map));
+
+    private static DifficultySettings Entry(SAINLocationSettingsClass from, ELocation map) =>
+        from?.LocationSettings != null && from.LocationSettings.TryGetValue(map, out var settings) ? settings : null;
+
+    /// <summary>The value on the first of these maps; mixed = the maps (or the bot types) do not all have it.</summary>
+    public float Value(IEnumerable<ELocation> maps, MapModifierField field, out bool mixed)
+    {
+        float? first = null;
+        mixed = false;
+        foreach (var settings in maps.SelectMany(_read))
+        {
+            float value = field.Get(settings);
+            if (first == null) first = value;
+            else if (Differs(first.Value, value)) mixed = true;
+        }
+        return first ?? 1f;
+    }
+
+    public float Original(ELocation map, MapModifierField field) => field.Get(_original(map));
+
+    public bool Changed(ELocation map, MapModifierField field) => _read(map).Any(s => Differs(field.Get(s), Original(map, field)));
+
+    public bool Changed(ELocation map) => BotMapModifiers.Fields.Any(f => Changed(map, f));
+
+    public void Set(IEnumerable<ELocation> maps, MapModifierField field, float value)
+    {
+        foreach (var map in maps) _write(map, field, value);
+    }
+
+    public void Reset(IEnumerable<ELocation> maps, MapModifierField field)
+    {
+        foreach (var map in maps) if (Changed(map, field)) _write(map, field, Original(map, field));
+    }
+
+    public void Reset(IReadOnlyList<ELocation> maps)
+    {
+        foreach (var field in BotMapModifiers.Fields) Reset(maps, field);
+    }
+
+    private static bool Differs(float a, float b) => Math.Abs(a - b) > 0.001f;
+}
+
+/// <summary>Which maps the per-map page is editing: a plain click picks one, Ctrl+click adds or removes one.</summary>
+public sealed class MapSelection
+{
+    private readonly HashSet<ELocation> _maps = new(BotMapModifiers.Maps);
+
+    /// <summary>In the order of the buttons.</summary>
+    public List<ELocation> Maps => BotMapModifiers.Maps.Where(_maps.Contains).ToList();
+
+    public bool All => _maps.Count == BotMapModifiers.Maps.Length;
+
+    public bool Has(ELocation map) => _maps.Contains(map);
+
+    public void PickAll() => _maps.UnionWith(BotMapModifiers.Maps);
+
+    public void Pick(ELocation map, bool add)
+    {
+        // From "all maps", Ctrl+click starts a new choice: taking one out of fifteen is hardly ever what is meant.
+        if (add && !All)
+        {
+            if (!_maps.Remove(map)) _maps.Add(map);
+            if (_maps.Count == 0) _maps.Add(map);
+            return;
+        }
+        _maps.Clear();
+        _maps.Add(map);
+    }
+
+    public string Name(bool korean) => All ? (korean ? "모든 맵" : "All maps") : string.Join(", ", Maps.Select(m => BotMapModifiers.MapName(m, korean)));
 }

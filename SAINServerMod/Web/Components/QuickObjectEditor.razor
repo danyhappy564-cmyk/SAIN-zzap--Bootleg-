@@ -7,6 +7,7 @@
         <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="@(_defaults.Count == 0)" OnClick="ResetAll">@T("기본값으로", "Defaults")</MudButton>
     </MudStack>
     <PresetReferencePicker Names="References.Select(r=>r.Name)" Value="@_reference" ValueChanged="SelectReference" />
+    <div class="sx-two">
     @foreach (var field in _fields)
     {
         bool hasDefault = _defaults.TryGetValue(field.Key,out float baseline);
@@ -33,9 +34,10 @@
                 <ReferenceValueSlider Value="field.Value" Reference="compared" ValueChanged="v => Set(field,v)" Min="field.Min" Max="field.Max" Step="field.Step" Label="@Setting(field.Name)" />
             }
             else { <div class="sain-qref">@ReferenceLabel: @(compared>=.5f?T("켬","On"):T("끔","Off"))</div> }
-            <MudText Typo="Typo.caption" Class="spt-muted">@Setting(field.Help)</MudText>
+            <HelpText Text="@Setting(field.Help)" />
         </div>
     }
+    </div>
 }
 
 @code {

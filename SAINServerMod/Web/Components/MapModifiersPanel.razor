@@ -1,0 +1,75 @@
+@namespace SAINServerMod.Web.Components
+
+@* The per-map multipliers, one page for a bot type and for every bot, same as F6 (MapModifiersGUI): the maps as an even grid,
+   the seven values in two columns. A change goes to every map that is picked. *@
+@{
+    var maps = _pick.Maps;
+}
+<div class="sx-maps" role="group" aria-label="@T("맵 고르기", "Pick maps")">
+    <button type="button" class="@(_pick.All ? "on" : null)" aria-pressed="@(_pick.All ? "true" : "false")" @onclick="_pick.PickAll">@T("모든 맵", "All maps")</button>
+    @foreach (var map in BotMapModifiers.Maps)
+    {
+        bool on = !_pick.All && _pick.Has(map);
+        <button type="button" class="@(on ? "on" : null)" aria-pressed="@(on ? "true" : "false")" @onclick="e => _pick.Pick(map, e.CtrlKey || e.MetaKey)">@BotMapModifiers.MapName(map, Korean)@if (Set.Changed(map)) { <i title="@T("바꾼 값 있음", "Has changed values")"></i> }</button>
+    }
+</div>
+<p class="sx-note">@T("누르면 그 맵만, Ctrl+클릭으로 여러 맵을 함께 고칩니다. 색 점은 값을 바꾼 맵입니다.", "Click for one map, Ctrl+click for several at once. The dot marks maps with changed values.")</p>
+<div class="sx-picked">
+    <h3>@_pick.Name(Korean)</h3>
+    <button type="button" class="sx-btn" disabled="@(!maps.Any(Set.Changed))" @onclick="ResetMaps">@T("고른 맵 모두 원래대로", "Reset the picked maps")</button>
+</div>
+<div class="sx-two">
+    @foreach (var field in BotMapModifiers.Fields)
+    {
+        float value = Set.Value(maps, field, out bool mixed);
+        bool changed = maps.Any(m => Set.Changed(m, field));
+        string? note = Note?.Invoke(maps, field);
+        <div class="sx-map-value @(changed ? "changed" : null)" data-path="@("Location." + field.Field.Name)" @key="field">
+            <div class="sx-map-head">
+                <b>@field.Name(Korean)</b>
+                @if (mixed) { <span class="sain-mixed" title="@T("고른 맵마다 값이 다릅니다. 바꾸면 모두 같은 값이 됩니다.", "The picked maps have different values. Changing it makes them all the same.")">@T("섞임", "mixed")</span> }
+                @if (!string.IsNullOrEmpty(note)) { <small>@note</small> }
+                <MudNumericField T="float" Value="value" ValueChanged="v => Change(field, v)" Min="BotMapModifiers.MIN" Max="BotMapModifiers.MAX" Step="0.05f" HideSpinButtons="true" Variant="Variant.Outlined" Margin="Margin.Dense" Class="sain-num" aria-label="@field.Name(Korean)" />
+                <button type="button" class="sx-reset" disabled="@(!changed)" title="@T("원래대로", "Reset")" aria-label="@T($"{field.Name(true)} 되돌리기", $"Reset {field.Name(false)}")" @onclick="() => ResetField(field)"><MudIcon Icon="@Icons.Material.Outlined.RestartAlt" Size="Size.Small" /></button>
+            </div>
+            <ReferenceValueSlider Reference="Set.Original(maps[0], field)" Value="value" ValueChanged="v => Change(field, v)" Min="BotMapModifiers.MIN" Max="BotMapModifiers.MAX" Step="0.05f" Label="@field.Name(Korean)" />
+            <small>@field.Help(Korean)</small>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public MapModifierSet Set { get; set; } = default!;
+    /// <summary>Optional grey text behind a value's name (the global value, on the bot page).</summary>
+    [Parameter] public Func<List<ELocation>, MapModifierField, string?>? Note { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private readonly MapSelection _pick = new();
+
+    private Task Change(MapModifierField field, float value)
+    {
+        if (float.IsNaN(value) || float.IsInfinity(value))
+        {
+            return Task.CompletedTask;
+        }
+        value = (float)Math.Round(Math.Clamp(value, BotMapModifiers.MIN, BotMapModifiers.MAX), 2);
+        if (Math.Abs(Set.Value(_pick.Maps, field, out bool mixed) - value) < 0.001f && !mixed)
+        {
+            return Task.CompletedTask;
+        }
+        Set.Set(_pick.Maps, field, value);
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task ResetField(MapModifierField field)
+    {
+        Set.Reset(_pick.Maps, field);
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task ResetMaps()
+    {
+        Set.Reset(_pick.Maps);
+        return OnChanged.InvokeAsync();
+    }
+}

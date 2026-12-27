@@ -46,10 +46,9 @@ public static class GearQuickGUI
             ZzapUI.Defer(()=>{foreach(var i in selected) if(defaults.TryGetValue(Key(i),out float v)) i.StealthValue=v; ConfigEditingTracker.Add("gear batch","defaults");});
         GUI.enabled=true;
         GUILayout.EndHorizontal();
-        foreach(var i in visible)
+        ZzapUI.TwoColumns("gear", visible, i =>
         {
             bool picked=_selected.Contains(Key(i));
-            GUILayout.BeginVertical(ZzapUI.Panel1);
             GUILayout.BeginHorizontal();
             if(GUILayout.Button(picked?"☑":"☐",ZzapUI.Button,GUILayout.Width(32f))) ZzapUI.Defer(()=>{if(!_selected.Remove(Key(i))) _selected.Add(Key(i));});
             GUILayout.Label(new GUIContent(i.Name,i.ItemID),ZzapUI.Name,GUILayout.ExpandWidth(true),GUILayout.MinWidth(120f));
@@ -69,8 +68,6 @@ public static class GearQuickGUI
             int direction = i.StealthValue > reference ? 1 : i.StealthValue < reference ? -1 : 0;
             float moved = ZzapUI.DiffSlider(i.StealthValue,.1f,2f,reference,direction,GUILayout.Height(26f),GUILayout.ExpandWidth(true));
             if (Math.Abs(moved - i.StealthValue) > .00001f) { float captured=(float)Math.Round(moved,3); ZzapUI.Defer(()=>{i.StealthValue=captured;ConfigEditingTracker.Add(i.Name,captured);}); }
-            GUILayout.EndVertical();
-            GUILayout.Space(6f);
-        }
+        });
     }
 }

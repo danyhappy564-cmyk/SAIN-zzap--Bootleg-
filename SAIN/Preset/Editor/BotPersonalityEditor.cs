@@ -49,6 +49,7 @@ public static class BotPersonalityEditor
                     _scroll = UnityEngine.Vector2.zero;
                 });
             }
+            ZzapUI.Separator();
         }
         UnityEngine.GUILayout.FlexibleSpace();
         UnityEngine.GUILayout.EndVertical();

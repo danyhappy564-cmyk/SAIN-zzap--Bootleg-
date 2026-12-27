@@ -1,7 +1,7 @@
 @namespace SAINServerMod.Web.Components
 @using SAIN.Preset.Shared.GlobalSettings
 
-@* One page of the global settings (SettingsMenu): headings on the left, the rows of the chosen heading on the right.
+@* One page of the global settings (SettingsMenu): tabs on top, the tab's headings on the left, the rows of the chosen heading on the right.
    With Search it lists matches from every page under their heading instead. *@
 @if (Search != null)
 {
@@ -27,29 +27,44 @@
 }
 else
 {
-    var groups = SettingsMenu.OnPage(Page).ToList();
-    bool overview = Page == SettingsMenu.PageTactics;
-    var active = groups.FirstOrDefault(g => g.Id == Group) ?? (overview ? null : groups.First());
-    <div class="sx-split">
-        <nav class="sx-index" aria-label="@T("묶음", "Sections")">
-            @if (overview)
+    var topic = SettingsMenu.TopicOf(Page, Group ?? "") ?? SettingsMenu.TopicsOn(Page).FirstOrDefault();
+    var groups = topic == null ? SettingsMenu.OnPage(Page).ToList() : SettingsMenu.InTopic(topic).ToList();
+    // The overview is one list of switches: nothing to pick on the left.
+    var active = groups.FirstOrDefault(g => g.Id == Group) ?? groups.FirstOrDefault();
+    @if (topic != null)
+    {
+        <nav class="sx-topics" aria-label="@T("분류", "Categories")">
+            @foreach (var other in SettingsMenu.TopicsOn(Page))
             {
-                <a class="@(active == null ? "on" : null)" href="@SainShell.Link(Page)"><span>@T("한눈에 켜고 끄기", "At a glance")</span></a>
-            }
-            @foreach (var g in groups)
-            {
-                var rows = Rows(new[] { g });
-                int changed = rows.Count(r => r.Changed);
-                <a class="@(g == active ? "on" : null)" href="@(SainShell.Link(Page) + "&group=" + g.Id)">
-                    <span>@g.Name(Korean)</span>
-                    @if (changed > 0) { <i title="@T($"기준과 다른 값 {changed}개", $"{changed} differ from the reference")">@changed</i> }
-                </a>
+                <a class="@(other == topic ? "on" : null)" aria-current="@(other == topic ? "true" : null)" href="@(SainShell.Link(Page) + "&group=" + (other.Groups.FirstOrDefault() ?? other.Id))">@other.Name(Korean)</a>
             }
         </nav>
+    }
+    <div class="@(active == null ? null : "sx-split")">
+        @if (active != null)
+        {
+            <nav class="sx-index" aria-label="@T("묶음", "Sections")">
+                @foreach (var g in groups)
+                {
+                    int changed = Rows(new[] { g }).Count(r => r.Changed);
+                    <a class="@(g == active ? "on" : null)" href="@(SainShell.Link(Page) + "&group=" + g.Id)">
+                        <span>@g.Name(Korean)<small>@g.Hint(Korean)</small></span>
+                        @if (changed > 0) { <i title="@T($"기준과 다른 값 {changed}개", $"{changed} differ from the reference")">@changed</i> }
+                    </a>
+                }
+            </nav>
+        }
         <div class="sx-pane">
             @if (active == null)
             {
                 <ZzapOverview Target="Target" Reference="Baseline" OnChanged="OnChanged" />
+            }
+            else if (active.Id == "maps")
+            {
+                <section class="sx-card" @key="active.Id">
+                    <header><div><h2>@active.Name(Korean)</h2><p>@T("모든 봇에 곱해집니다. 1 = 그대로. 봇 종류마다 따로 곱하려면 '봇별 설정'의 맵별 보정에서 바꿉니다.", "Multiplied into every bot. 1 = unchanged. For some bot types only, use Per map on the Per bot page.")</p></div></header>
+                    <MapModifiersPanel Set="MapModifierSet.ForEveryBot(Target.Location, Baseline?.Location ?? Target.Location)" OnChanged="OnChanged" />
+                </section>
             }
             else
             {

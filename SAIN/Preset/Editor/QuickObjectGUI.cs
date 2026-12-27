@@ -87,14 +87,13 @@ public static class QuickObjectGUI
         GUI.enabled = true;
         GUILayout.EndHorizontal();
         if (showReference) ReferenceBar();
-        foreach (var field in fields)
+        ZzapUI.TwoColumns("quick", fields, field =>
         {
             float value = field.Value;
             bool hasDefault = defaults.TryGetValue(field.Key, out float baseline);
             bool differs = hasDefault && Math.Abs(value - baseline) > .00001f;
             float reference = comparison.TryGetValue(field.Key, out float compared) ? compared : value;
             int direction = Math.Abs(value - reference) < .00001f ? 0 : value > reference ? 1 : -1;
-            GUILayout.BeginVertical(ZzapUI.Panel1);
             GUILayout.BeginHorizontal();
             GUILayout.Label(new GUIContent("<b>" + EditorText.Setting(field.Name) + "</b>" + (SettingsFieldStatus.IsNew(field.Field)?" " + ZzapUI.AccentTag + T("NEW","NEW")+"</color>":"") + (differs ? " " + ZzapUI.AccentTag + "●</color>" : ""), EditorText.Setting(field.Help)), ZzapUI.Name, GUILayout.MinWidth(100f), GUILayout.ExpandWidth(true));
             if (field.Toggle)
@@ -121,10 +120,8 @@ public static class QuickObjectGUI
             }
             else
                 GUILayout.Label(ReferenceLabel + ": " + (reference >= .5f ? T("켬", "On") : T("끔", "Off")), ZzapUI.Small);
-            if (!string.IsNullOrEmpty(field.Help)) GUILayout.Label(EditorText.Setting(field.Help), ZzapUI.Small);
-            GUILayout.EndVertical();
-            GUILayout.Space(6f);
-        }
+            if (!string.IsNullOrEmpty(field.Help)) ZzapUI.Help("quick." + field.Key, EditorText.Setting(field.Help));
+        });
     }
     public static float NumberInput(string id, float value, float width = 80f)
     {

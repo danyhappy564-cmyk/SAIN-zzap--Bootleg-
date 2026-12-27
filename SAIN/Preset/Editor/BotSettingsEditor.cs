@@ -14,7 +14,10 @@ public static class BotSettingsEditor
 {
     private static string T(string ko, string en) => EditorText.Korean ? ko : en;
 
-    private const string OVERVIEW = "overview";
+    private const string OVERVIEW = SettingsMenu.Overview;
+
+    // The tab row above the panels.
+    private const float TOPIC_ROW = 44f;
 
     private sealed class PageState
     {
@@ -22,9 +25,13 @@ public static class BotSettingsEditor
         public string Search = string.Empty;
         public Vector2 ListScroll;
         public Vector2 Scroll;
+        /// <summary>The group last opened under each tab.</summary>
+        public readonly Dictionary<string, string> Last = new();
     }
 
     private static readonly Dictionary<string, PageState> _pages = new();
+
+    private static readonly MapSelection _maps = new();
 
     private static PageState State(string page)
     {
@@ -43,27 +50,45 @@ public static class BotSettingsEditor
         string selected = state.Selected;
         string search = state.Search;
         bool searching = search.Length > 0;
+        var topic = SettingsMenu.TopicOf(page, selected);
 
         BeginHorizontal();
-
-        GUILayout.BeginVertical(ZzapUI.Panel1, Width(ZzapUI.SIDE_WIDTH), Height(ZzapUI.PANEL_HEIGHT));
-        state.Search = ZzapUI.Search(search, EditorText.UI("Search settings (Korean or English)"));
-        Space(8f);
-        state.ListScroll = BeginScrollView(state.ListScroll, GUILayout.ExpandHeight(true));
-        if (page == SettingsMenu.PageTactics)
-        {
-            Item(state, OVERVIEW, T("한눈에 켜고 끄기", "Main switches"), T("전술을 쉬운 말로 켜고 끕니다.", "Turn the tactics on and off in plain words."), searching);
-        }
-        foreach (var group in SettingsMenu.OnPage(page))
-        {
-            Item(state, group.Id, group.Name(EditorText.Korean), group.Hint(EditorText.Korean), searching);
-        }
-        EndScrollView();
+        GUILayout.BeginVertical(Width(ZzapUI.SIDE_WIDTH));
+        string typed = ZzapUI.Search(search, EditorText.UI("Search settings (Korean or English)"));
+        if (typed != search) ZzapUI.Defer(() => state.Search = typed);
         GUILayout.EndVertical();
-
         Space(12f);
+        foreach (var other in SettingsMenu.TopicsOn(page))
+        {
+            if (GUILayout.Button(other.Name(EditorText.Korean), !searching && other == topic ? ZzapUI.TopicOn : ZzapUI.Topic, Height(32f), GUILayout.ExpandWidth(false)))
+            {
+                var target = other;
+                ZzapUI.Defer(() => Select(state, target.Groups.Length == 0 ? target.Id : state.Last.TryGetValue(target.Id, out string last) ? last : target.Groups[0]));
+            }
+        }
+        FlexibleSpace();
+        EndHorizontal();
+        Space(TOPIC_ROW - 32f);
 
-        GUILayout.BeginVertical(ZzapUI.Panel1, Height(ZzapUI.PANEL_HEIGHT), GUILayout.ExpandWidth(true));
+        float height = ZzapUI.PANEL_HEIGHT - TOPIC_ROW;
+        BeginHorizontal();
+        // The overview is one list of switches: no groups to pick, so it takes the whole width.
+        var listed = topic == null ? SettingsMenu.OnPage(page).ToList() : SettingsMenu.InTopic(topic).ToList();
+        if (listed.Count > 0)
+        {
+            GUILayout.BeginVertical(ZzapUI.Panel1, Width(ZzapUI.SIDE_WIDTH), Height(height));
+            state.ListScroll = BeginScrollView(state.ListScroll, GUILayout.ExpandHeight(true));
+            foreach (var group in listed)
+            {
+                Item(state, topic, group, searching);
+                ZzapUI.Separator();
+            }
+            EndScrollView();
+            GUILayout.EndVertical();
+            Space(12f);
+        }
+
+        GUILayout.BeginVertical(ZzapUI.Panel1, Height(height), GUILayout.ExpandWidth(true));
         var baseline = QuickObjectGUI.Defaults()?.GlobalSettings;
         if (searching || SettingsFilterGUI.Active)
         {
@@ -76,10 +101,20 @@ public static class BotSettingsEditor
         else if (selected == OVERVIEW)
         {
             ZzapUI.PanelHeading(T("한눈에 켜고 끄기", "Main switches"),
-                T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정'의 전술 (ZZAP) 칸에서 바꾸고, 세부 숫자는 왼쪽 묶음에서 바꿉니다.",
-                    "Applies to every bot. To differ by bot type, use the Tactics (ZZAP) tab in 'Per bot'. The exact numbers are in the groups on the left."));
+                T("모든 봇에 적용됩니다. 봇 종류마다 다르게 하려면 '봇별 설정'의 전술 (ZZAP) 칸에서 바꾸고, 세부 숫자는 위쪽의 다른 분류에서 바꿉니다.",
+                    "Applies to every bot. To differ by bot type, use the Tactics (ZZAP) tab in 'Per bot'. The exact numbers are under the other tabs above."));
             state.Scroll = BeginScrollView(state.Scroll, GUILayout.ExpandHeight(true));
             Overview(settings, baseline);
+            EndScrollView();
+        }
+        else if (selected == "maps")
+        {
+            var group = SettingsMenu.Groups.First(g => g.Id == selected);
+            ZzapUI.PanelHeading(group.Name(EditorText.Korean),
+                T("모든 봇에 곱해집니다. 1 = 그대로. 봇 종류마다 따로 곱하려면 '봇별 설정'의 맵별 보정에서 바꿉니다.",
+                    "Multiplied into every bot. 1 = unchanged. For some bot types only, use Per map in 'Per bot'."));
+            state.Scroll = BeginScrollView(state.Scroll, GUILayout.ExpandHeight(true));
+            MapModifiersGUI.Draw("global.maps", MapModifierSet.ForEveryBot(settings.Location, baseline?.Location ?? settings.Location), _maps, ZzapUI.Defer, ConfigEditingTracker.Add);
             EndScrollView();
         }
         else
@@ -106,15 +141,21 @@ public static class BotSettingsEditor
         EndHorizontal();
     }
 
-    private static void Item(PageState state, string id, string label, string tip, bool searching)
+    private static void Select(PageState state, string id)
     {
-        if (ZzapUI.ListItem(label, null, !searching && state.Selected == id, tip, 0f, 32f))
+        state.Selected = id;
+        state.Search = string.Empty;
+        state.Scroll = Vector2.zero;
+    }
+
+    private static void Item(PageState state, SettingsTopic topic, SettingsGroup group, bool searching)
+    {
+        if (ZzapUI.ListItem(group.Name(EditorText.Korean), group.Hint(EditorText.Korean), !searching && state.Selected == group.Id, null, 0f, 48f, detailOnNewLine: true))
         {
             ZzapUI.Defer(() =>
             {
-                state.Selected = id;
-                state.Search = string.Empty;
-                state.Scroll = Vector2.zero;
+                Select(state, group.Id);
+                if (topic != null) state.Last[topic.Id] = group.Id;
             });
         }
     }
@@ -128,48 +169,41 @@ public static class BotSettingsEditor
             "Locked because Advanced Movement isn't installed. Install it to change these; the saved values are kept.") + "</color>", ZzapUI.Small);
     }
 
-    // Each main tactic switch as one line: name, plain help, switch, and a dot when it differs from the original preset.
+    // Each main tactic switch: name, plain help, switch, and a dot when it differs from the original preset. Two in a row.
     private static void Overview(GlobalSettingsClass settings, GlobalSettingsClass reference)
     {
-        string lastGroup = null;
-        foreach (var tactic in ZzapTactics.All)
+        foreach (var tactics in ZzapTactics.All.Where(t => ZzapTactics.PageOf(t) == SettingsMenu.PageTactics).GroupBy(t => t.Group))
         {
-            if (ZzapTactics.PageOf(tactic) != SettingsMenu.PageTactics)
-            {
-                continue;
-            }
-            bool locked = tactic.Group == ZzapTactics.GroupAdvMove && !SAIN.AdvancedMovementInterop.PlayerMoveDetect;
-            if (tactic.Group != lastGroup)
-            {
-                if (lastGroup != null) GUILayout.Space(10f);
-                lastGroup = tactic.Group;
-                GUILayout.Label(ZzapTactics.GroupName(tactic.Group, EditorText.Korean), ZzapUI.Section);
-                if (locked) LockNote();
-                GUILayout.Space(2f);
-            }
-            bool on = tactic.Get(settings);
-            GUILayout.BeginHorizontal(ZzapUI.Panel1, GUILayout.Height(52f));
-            GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
-            string dot = reference != null && tactic.Get(reference) != on ? " " + ZzapUI.AccentTag + "●</color>" : string.Empty;
-            GUILayout.Label("<b>" + tactic.Name(EditorText.Korean) + "</b>" + dot, ZzapUI.Name);
-            GUILayout.Label(tactic.Help(EditorText.Korean), ZzapUI.Small);
-            GUILayout.EndVertical();
-            bool next = locked ? on : ZzapUI.Switch(on, 30f, T("켬", "On"), T("끔", "Off"));
-            if (locked)
-            {
-                GUILayout.Label(T("잠김", "Locked"), ZzapUI.Small, GUILayout.Width(60f));
-            }
-            GUILayout.EndHorizontal();
-            if (next != on)
-            {
-                var captured = tactic;
-                ZzapUI.Defer(() => { captured.Set(settings, next); ConfigEditingTracker.Add(captured.NameEn, next); });
-            }
-            GUILayout.Space(4f);
+            bool locked = tactics.Key == ZzapTactics.GroupAdvMove && !SAIN.AdvancedMovementInterop.PlayerMoveDetect;
+            GUILayout.Space(8f);
+            GUILayout.Label(ZzapTactics.GroupName(tactics.Key, EditorText.Korean), ZzapUI.Section);
+            if (locked) LockNote();
+            ZzapUI.TwoColumns("overview", tactics.ToList(), tactic => Tactic(settings, reference, tactic, locked));
+            GUILayout.Space(8f);
         }
         if (reference != null)
         {
             GUILayout.Label(T("색 점: 원래 프리셋과 다른 값", "Coloured dot: differs from the original preset"), ZzapUI.Small);
+        }
+    }
+
+    private static void Tactic(GlobalSettingsClass settings, GlobalSettingsClass reference, ZzapTactic tactic, bool locked)
+    {
+        bool on = tactic.Get(settings);
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("<b>" + tactic.Name(EditorText.Korean) + "</b>", ZzapUI.NameLine, Height(26f), GUILayout.ExpandWidth(false));
+        ZzapUI.ChangeMark(reference != null && tactic.Get(reference) != on, 26f);
+        FlexibleSpace();
+        bool next = locked ? on : ZzapUI.Switch(on, 26f, T("켬", "On"), T("끔", "Off"));
+        if (locked)
+        {
+            GUILayout.Label(T("잠김", "Locked"), ZzapUI.SmallLine, Height(26f), GUILayout.ExpandWidth(false));
+        }
+        GUILayout.EndHorizontal();
+        ZzapUI.Help("tactic." + tactic.NameEn, tactic.Help(EditorText.Korean));
+        if (next != on)
+        {
+            ZzapUI.Defer(() => { tactic.Set(settings, next); ConfigEditingTracker.Add(tactic.NameEn, next); });
         }
     }
 }

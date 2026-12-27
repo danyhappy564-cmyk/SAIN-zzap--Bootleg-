@@ -39,7 +39,7 @@
                     {
                         @PickRow(item)
                     }
-                    <a href="@SainShell.Link("presets")" @onclick="() => _picking = false">@T("만들기, 이름 바꾸기, 삭제 ›", "Create, rename, delete ›")</a>
+                    <a href="@SainShell.Link("quick")" @onclick="() => { _picking = false; _managing = true; }">@T("만들기, 이름 바꾸기, 삭제 ›", "Create, rename, delete ›")</a>
                 </div>
             }
         </div>
@@ -75,11 +75,11 @@
         }
     </Actions>
     <ChildContent>
-        @if (Current == "presets")
+        @if (Current == "quick" && _loaded)
         {
-            @Manage()
+            @PresetCard()
         }
-        else if (_bundle == null)
+        @if (_bundle == null)
         {
             <div class="sx-empty">
                 @if (_loaded)
@@ -158,7 +158,7 @@
     private sealed record Choice(string Label, string? Style, Func<Task> Run);
     private sealed record Question(string Title, string Text, Choice[] Choices);
 
-    private static readonly string[] _pages = { "quick", "bots", "tactics", "global", "personality", "gear", "presets", "compare", "changes", "developer", "find" };
+    private static readonly string[] _pages = { "quick", "bots", "tactics", "global", "personality", "gear", "compare", "changes", "developer", "find" };
 
     private BotSettingsGuide? _guide;
     private IReadOnlyList<PresetListItem> _items = Array.Empty<PresetListItem>();
@@ -178,6 +178,19 @@
     private string _newName = string.Empty;
     private string _baseName = string.Empty;
 
+    /// <summary>The part of the preset card that creates, renames and deletes is open.</summary>
+    private bool _managing;
+
+    // The preset page of 1.1.2 and older is now that part of the quick settings.
+    protected override void OnParametersSet()
+    {
+        if (PageId == "presets")
+        {
+            PageId = "quick";
+            _managing = true;
+        }
+    }
+
     private string Current => _pages.Contains(PageId) ? PageId! : "quick";
 
     private SAINPresetBundle? DefaultBundle => _bundle == null ? null : PresetEditorReference.Defaults(_bundle.Info.Name, _columns.Select(c => c.Bundle), _original!);
@@ -194,7 +207,6 @@
         "global" => (T("전역 설정", "Global settings"), T("모든 봇에게 똑같이 적용되는 값입니다.", "Values that apply to every bot.")),
         "personality" => (T("성격", "Personalities"), T("봇이 받는 성격마다 싸우는 방식을 정합니다.", "How each personality fights.")),
         "gear" => (T("장비 은밀성", "Gear stealth"), T("장비가 먼 거리에서 얼마나 눈에 덜 띄는지 정합니다.", "How hard gear is to spot from far away.")),
-        "presets" => (T("프리셋 관리", "Manage presets"), T("편집할 프리셋을 열고, 새로 만들고, 이름을 바꿉니다.", "Open, create and rename presets.")),
         "compare" => (T("프리셋 비교", "Compare presets"), T("중요한 값을 기본 프리셋과 나란히 봅니다.", "The main values next to the bundled presets.")),
         "changes" => (T("바꾼 값", "Changed values"), T("저장된 상태나 zzap 프리셋과 다른 값만 모았습니다.", "Only the values that differ from the saved state or zzap.")),
         "developer" => (T("시험·기록 설정", "Tests and logs"), T("모드를 시험하고 기록할 때만 씁니다. 평소에는 바꿀 필요가 없습니다.", "For testing the mod. Leave these alone when playing.")),
@@ -225,58 +237,67 @@
         </button>
     };
 
-    private RenderFragment Manage() => __builder =>
+    // Pick a preset, and (opened on demand) create, rename, describe and delete your own.
+    private RenderFragment PresetCard() => __builder =>
     {
         <section class="sx-card">
-            <header><div><h2>@T("내 프리셋", "My presets")</h2><p>@T("이름을 바꾸거나 지울 수 있습니다.", "These can be renamed and deleted.")</p></div></header>
-            @foreach (var item in Mine())
-            {
-                @ManageRow(item)
-            }
-            @if (!Mine().Any())
-            {
-                <p class="sx-note">@T("아직 없습니다. 기본 프리셋을 고쳐 저장하거나 아래에서 새로 만드세요.", "None yet. Edit and save a bundled preset, or create one below.")</p>
-            }
-            <div class="sx-new">
-                <MudTextField T="string" @bind-Value="_newName" Label="@T("새 프리셋 이름", "New preset name")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
-                <MudSelect T="string" @bind-Value="_baseName" Label="@T("바탕 프리셋", "Based on")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
-                    @foreach (var item in _items)
-                    {
-                        <MudSelectItem T="string" Value="@item.Name">@QuickSettings.DisplayName(item.Name, Korean)</MudSelectItem>
-                    }
-                </MudSelect>
-                <button type="button" class="sx-btn primary" disabled="@string.IsNullOrWhiteSpace(_newName)" @onclick="() => Guard(CreateAsync)">@T("만들기", "Create")</button>
+            <header>
+                <div><h2>@T("프리셋", "Preset")</h2><p>@T("고쳐서 저장하면 기본 프리셋은 그대로 두고 복사본이 생깁니다.", "Saving an edit keeps the bundled preset and makes a copy.")</p></div>
+                <button type="button" class="sx-btn" aria-expanded="@(_managing ? "true" : "false")" @onclick="() => _managing = !_managing">@(_managing ? T("닫기", "Close") : T("만들기·이름 바꾸기·삭제", "Create, rename, delete"))</button>
+            </header>
+            <div class="sx-tiles">
+                @foreach (var item in ZzapItems().Concat(Mine()))
+                {
+                    var z = QuickSettings.FindZzap(item.Name);
+                    bool open = item.Name == _selectedName;
+                    <button type="button" class="@(open ? "on" : null)" aria-pressed="@(open ? "true" : "false")" @onclick="() => OpenPreset(item.Name)">
+                        <b>@QuickSettings.DisplayName(item.Name, Korean)</b>
+                        @if (z != null) { @Level(z.Level) }
+                        <small>@(z?.Summary(Korean) ?? T("내 프리셋", "My preset"))</small>
+                    </button>
+                }
             </div>
-        </section>
-        <section class="sx-card">
-            <header><div><h2>@T("기본 프리셋", "Bundled presets")</h2><p>@T("원본은 바뀌지 않습니다. 고쳐서 저장하면 복사본이 생깁니다.", "The originals never change. Saving an edit makes a copy.")</p></div></header>
-            @foreach (var item in ZzapItems())
+            @if (_managing)
             {
-                @ManageRow(item)
+                <h3 class="sx-sub">@T("내 프리셋", "My presets")</h3>
+                @foreach (var item in Mine())
+                {
+                    @ManageRow(item)
+                }
+                @if (!Mine().Any())
+                {
+                    <p class="sx-note">@T("아직 없습니다. 기본 프리셋을 고쳐 저장하거나 아래에서 새로 만드세요.", "None yet. Edit and save a bundled preset, or create one below.")</p>
+                }
+                <h3 class="sx-sub">@T("새로 만들기", "Create")</h3>
+                <div class="sx-new">
+                    <MudTextField T="string" @bind-Value="_newName" Label="@T("새 프리셋 이름", "New preset name")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                    <MudSelect T="string" @bind-Value="_baseName" Label="@T("바탕 프리셋", "Based on")" Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                        @foreach (var item in _items)
+                        {
+                            <MudSelectItem T="string" Value="@item.Name">@QuickSettings.DisplayName(item.Name, Korean)</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <button type="button" class="sx-btn primary" disabled="@string.IsNullOrWhiteSpace(_newName)" @onclick="() => Guard(CreateAsync)">@T("만들기", "Create")</button>
+                </div>
+                @if (_bundle != null)
+                {
+                    <h3 class="sx-sub">@T($"지금 연 '{QuickSettings.DisplayName(_selectedName ?? "", Korean)}'의 정보", $"About '{QuickSettings.DisplayName(_selectedName ?? "", Korean)}'")</h3>
+                    <p class="sx-note">@T("이름을 바꿔 저장하면 게임 목록에도 새 이름으로 나옵니다.", "A changed name also shows in the game's list after saving.")</p>
+                    <div class="sx-form">
+                        <MudTextField T="string" Value="_bundle.Info.Name" ValueChanged="@(v => SetInfo(v, _bundle.Info.Name, s => _bundle.Info.Name = s))" Label="@T("이름", "Name")" ReadOnly="@(!_bundle.Info.CanEditName)" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                        <MudTextField T="string" Value="_bundle.Info.Creator" ValueChanged="@(v => SetInfo(v, _bundle.Info.Creator, s => _bundle.Info.Creator = s))" Label="@T("만든 사람", "Creator")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
+                        <MudTextField T="string" Value="@QuickSettings.DisplayDescription(_bundle.Info.Description, Korean)" ValueChanged="@(v => SetInfo(v, QuickSettings.DisplayDescription(_bundle.Info.Description, Korean), s => _bundle.Info.Description = s))" Label="@T("설명", "Description")" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" Immediate="true" Class="wide" />
+                    </div>
+                }
             }
         </section>
-        @if (_bundle != null)
-        {
-            <section class="sx-card">
-                <header><div><h2>@T($"'{QuickSettings.DisplayName(_selectedName ?? "", Korean)}' 정보", $"About '{QuickSettings.DisplayName(_selectedName ?? "", Korean)}'")</h2><p>@T("이름을 바꿔 저장하면 게임 목록에도 새 이름으로 나옵니다.", "A changed name also shows in the game's list after saving.")</p></div></header>
-                <div class="sx-form">
-                    <MudTextField T="string" Value="_bundle.Info.Name" ValueChanged="@(v => SetInfo(v, _bundle.Info.Name, s => _bundle.Info.Name = s))" Label="@T("이름", "Name")" ReadOnly="@(!_bundle.Info.CanEditName)" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
-                    <MudTextField T="string" Value="_bundle.Info.Creator" ValueChanged="@(v => SetInfo(v, _bundle.Info.Creator, s => _bundle.Info.Creator = s))" Label="@T("만든 사람", "Creator")" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" />
-                    <MudTextField T="string" Value="@QuickSettings.DisplayDescription(_bundle.Info.Description, Korean)" ValueChanged="@(v => SetInfo(v, QuickSettings.DisplayDescription(_bundle.Info.Description, Korean), s => _bundle.Info.Description = s))" Label="@T("설명", "Description")" Variant="Variant.Outlined" Margin="Margin.Dense" Lines="2" Immediate="true" Class="wide" />
-                </div>
-            </section>
-        }
     };
 
     private RenderFragment ManageRow(PresetListItem item) => __builder =>
     {
-        var z = QuickSettings.FindZzap(item.Name);
-        bool open = item.Name == _selectedName;
-        string shown = QuickSettings.DisplayName(item.Name, Korean);
-        <div class="sx-row sx-preset @(open ? "on" : null)">
+        <div class="sx-row sx-preset @(item.Name == _selectedName ? "on" : null)">
             <div class="sx-text">
-                <b>@shown @if (z?.TagKo != null && !shown.Contains("[" + z.Tag(Korean) + "]")) { <em>@z.Tag(Korean)</em> }</b>
-                @if (z != null) { <small>@z.Summary(Korean)</small> }
+                <b>@QuickSettings.DisplayName(item.Name, Korean)</b>
                 @if (_renaming == item.Name)
                 {
                     <div class="sx-rename">
@@ -286,22 +307,10 @@
                     </div>
                 }
             </div>
-            @if (z != null) { @Level(z.Level) }
             <div class="sx-acts">
-                @if (open)
-                {
-                    <span class="sx-now">@T("편집 중", "Editing")</span>
-                }
-                else
-                {
-                    <button type="button" class="sx-btn" @onclick="() => OpenPreset(item.Name)">@T("열기", "Open")</button>
-                }
                 <button type="button" class="sx-btn" @onclick="() => Guard(() => DuplicateAsync(item.Name))">@T("복제", "Duplicate")</button>
-                @if (z == null)
-                {
-                    <button type="button" class="sx-btn" @onclick="() => StartRename(item.Name)">@T("이름 바꾸기", "Rename")</button>
-                    <button type="button" class="sx-btn danger" @onclick="() => AskDelete(item.Name)">@T("삭제", "Delete")</button>
-                }
+                <button type="button" class="sx-btn" @onclick="() => StartRename(item.Name)">@T("이름 바꾸기", "Rename")</button>
+                <button type="button" class="sx-btn danger" @onclick="() => AskDelete(item.Name)">@T("삭제", "Delete")</button>
             </div>
         </div>
     };

@@ -130,6 +130,69 @@ partial class Program
                     Check(rows.Any(r => SettingsMenu.Find(r.Path) == g && r.Path.StartsWith(rule.TrimEnd('*'), StringComparison.Ordinal)), g.Id + " rule matches nothing: " + rule);
             foreach (var page in rows.GroupBy(r => SettingsMenu.PageOf(r.Path))) Console.WriteLine($"  {page.Key}: " + string.Join(" ", page.GroupBy(r => SettingsMenu.Find(r.Path).Id).Select(x => x.Key + "=" + x.Count())));
         });
+        Test("Settings tabs: every heading of a page with tabs sits under exactly one tab", () =>
+        {
+            foreach (string page in new[] { SettingsMenu.PageGlobal, SettingsMenu.PageTactics })
+            {
+                var listed = SettingsMenu.TopicsOn(page).SelectMany(SettingsMenu.InTopic).ToList();
+                Check(listed.Count == listed.Distinct().Count(), page + ": a heading under two tabs");
+                Check(listed.All(g => g.Page == page), page + ": a heading of another page");
+                Check(!SettingsMenu.OnPage(page).Except(listed).Any(), page + " without a tab: " + string.Join(", ", SettingsMenu.OnPage(page).Except(listed).Select(g => g.Id)));
+                foreach (var g in listed) Check(SettingsMenu.InTopic(SettingsMenu.TopicOf(page, g.Id)).Contains(g), g.Id + " tab");
+            }
+            Check(SettingsMenu.TopicOf(SettingsMenu.PageTactics, SettingsMenu.Overview)?.Id == SettingsMenu.Overview, "overview tab");
+            Check(!SettingsMenu.TopicsOn(SettingsMenu.PageDeveloper).Any(), "developer page has tabs");
+        });
+        Test("Setting help: first sentence plus the rest, nothing lost", () =>
+        {
+            Check(SettingHelp.Split(null) == ("", "") && SettingHelp.Split("Short.") == ("Short.", ""), "short text");
+            var (first, rest) = SettingHelp.Split("Default EFT Config. Affects how quickly this bot will notice their enemies. Small changes to this have dramatic effects.");
+            Check(first == "Default EFT Config. Affects how quickly this bot will notice their enemies." && rest == "Small changes to this have dramatic effects.", "a short first sentence takes the next: " + first);
+            (first, rest) = SettingHelp.Split("Uses a scale of 1.5 (e.g. 1.5 means half as much again. Read this) for all of the bots. The rest is here to read.");
+            Check(first.EndsWith("all of the bots.", StringComparison.Ordinal) && rest == "The rest is here to read.", "brackets and decimals: " + first);
+            int folded = 0;
+            foreach (var pair in SAIN.Editor.KoreanSettingText.Map)
+                foreach (string text in new[] { pair.Key, pair.Value })
+                {
+                    var (a, b) = SettingHelp.Split(text);
+                    if (b.Length > 0) folded++;
+                    Check(string.Concat((a + b).Where(c => !char.IsWhiteSpace(c))) == string.Concat(text.Where(c => !char.IsWhiteSpace(c))), "text lost: " + text);
+                }
+            Check(folded > 200, "nothing folds");
+        });
+        Test("Per-map page: several maps at once, for bot types and for every bot", () =>
+        {
+            var hearing = BotMapModifiers.Fields.First(f => f.Field.Name == "HearingDistanceCoef");
+            var pick = new MapSelection();
+            Check(pick.All && pick.Maps.Count == BotMapModifiers.Maps.Length, "starts with all maps");
+            pick.Pick(ELocation.Labs, true);
+            Check(pick.Maps.SequenceEqual(new[] { ELocation.Labs }), "Ctrl+click from all starts over");
+            pick.Pick(ELocation.Customs, true);
+            Check(pick.Maps.SequenceEqual(new[] { ELocation.Customs, ELocation.Labs }), "Ctrl+click adds, in button order");
+            pick.Pick(ELocation.Customs, true); pick.Pick(ELocation.Labs, true);
+            Check(pick.Maps.SequenceEqual(new[] { ELocation.Labs }), "never empty");
+            pick.Pick(ELocation.Customs, true);
+
+            var group = Group(Fixture());
+            var bots = MapModifierSet.ForBots(new[] { group });
+            bots.Set(pick.Maps, hearing, 0.6f);
+            Check(BotMapModifiers.Value(group, ELocation.Labs, hearing) == 0.6f && BotMapModifiers.Value(group, ELocation.Customs, hearing) == 0.6f && BotMapModifiers.Value(group, ELocation.Woods, hearing) == 1f, "both maps");
+            Check(bots.Value(pick.Maps, hearing, out bool mixed) == 0.6f && !mixed, "same on both");
+            bots.Value(BotMapModifiers.Maps, hearing, out mixed);
+            Check(mixed && bots.Changed(ELocation.Labs) && !bots.Changed(ELocation.Woods), "mixed over all maps");
+            bots.Reset(pick.Maps);
+            Check(group.MapModifiers.Count == 0, "reset drops the maps");
+
+            var shipped = new SAIN.Preset.Shared.GlobalSettings.Categories.SAINLocationSettingsClass();
+            hearing.Field.SetValue(shipped.LocationSettings[ELocation.Factory], 0.7f);
+            var mine = JsonConvert.DeserializeObject<SAIN.Preset.Shared.GlobalSettings.Categories.SAINLocationSettingsClass>(JsonConvert.SerializeObject(shipped));
+            var all = MapModifierSet.ForEveryBot(mine, shipped);
+            Check(!BotMapModifiers.Maps.Any(all.Changed), "untouched preset shows changes");
+            all.Set(BotMapModifiers.Maps, hearing, 0.5f);
+            Check(BotMapModifiers.Maps.All(m => all.Changed(m, hearing) && hearing.Get(mine.LocationSettings[m]) == 0.5f), "every map");
+            all.Reset(BotMapModifiers.Maps, hearing);
+            Check(hearing.Get(mine.LocationSettings[ELocation.Factory]) == 0.7f && hearing.Get(mine.LocationSettings[ELocation.Woods]) == 1f && !BotMapModifiers.Maps.Any(all.Changed), "reset goes back to the preset's own value");
+        });
         Test("Every setting that is not hidden is listed in the editors, in Korean too", () =>
         {
             var lost = new List<string>(); var english = new List<string>(); int count = 0;

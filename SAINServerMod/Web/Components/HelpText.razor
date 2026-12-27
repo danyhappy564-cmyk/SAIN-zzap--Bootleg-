@@ -1,0 +1,18 @@
+@namespace SAINServerMod.Web.Components
+
+@* The help of a setting: its first sentence, the rest behind "Details" (same split as F6, SettingHelp). *@
+@if (!string.IsNullOrWhiteSpace(Text))
+{
+    var (first, more) = SettingHelp.Split(Text);
+    <div class="sx-help">
+        <span>@first</span>
+        @if (more.Length > 0)
+        {
+            <details><summary>@T("자세히", "Details")</summary><p>@more</p></details>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+}

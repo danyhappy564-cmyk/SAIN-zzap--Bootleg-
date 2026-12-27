@@ -38,10 +38,6 @@ public static class GUITabs
                 Global(SettingsMenu.PageDeveloper, "Developer", "Simulation, test switches and logs. Not needed for playing.");
                 break;
 
-            case EEditorTab.Presets:
-                PresetSelection.PresetSelectionMenu();
-                break;
-
             case EEditorTab.BotSettings:
                 BotSettings();
                 break;
@@ -122,6 +118,7 @@ public static class GUITabs
                     _stealthScroll = UnityEngine.Vector2.zero;
                 });
             }
+            ZzapUI.Separator();
         }
         FlexibleSpace();
         UnityEngine.GUILayout.EndVertical();

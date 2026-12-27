@@ -23,6 +23,9 @@ internal static class SettingsFilterGUI
         public string Original;
     }
 
+    // Room for the name and the first sentence of its help; the control takes the rest of the row.
+    private const float NAME_WIDTH = 560f;
+
     private static bool _newOnly, _changedOnly;
     private static readonly List<Row> _rows = new();
     private static readonly HashSet<string> _unfolded = new();
@@ -119,7 +122,7 @@ internal static class SettingsFilterGUI
                 Folded = group && info.AdvancedOption,
                 Locked = locked(value.Path),
                 Label = new GUIContent(info.Name, info.Description),
-                Heading = string.Join(" › ", parts.Select(EditorText.UI)),
+                Heading = string.Join(" › ", parts.Select(EditorText.Setting)),
                 Original = value.HasBaseline ? Shown(value.Baseline) : null,
             });
         }
@@ -162,18 +165,20 @@ internal static class SettingsFilterGUI
         object before = value;
         bool simple = value is float || value is bool || value is int || value is EPersonality;
         bool edited;
+        string details = null;
         GUI.enabled = !row.Locked;
         if (simple)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.BeginVertical(GUILayout.Width(ZzapUI.NAME_WIDTH));
+            GUILayout.BeginVertical(GUILayout.Width(NAME_WIDTH));
             GUILayout.BeginHorizontal();
-            ZzapUI.NameLabel(row.Label, ZzapUI.NAME_WIDTH - (row.New ? 70f : 22f));
+            ZzapUI.NameLabel(row.Label, NAME_WIDTH - (row.New ? 70f : 22f));
             ZzapUI.ChangeMark(row.Changed);
             if (row.New) GUILayout.Label("NEW", ZzapUI.NewTag, GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
-            GUILayout.Label(row.Info.Description, ZzapUI.Small);
+            details = ZzapUI.HelpLine(field.Path, row.Info.Description);
             GUILayout.EndVertical();
+            GUILayout.Space(16f);
             value = AttributesGUI.EditFloatBoolInt(ref value, field.Owner, row.Info, Config, 0, out edited, false, false, showDefaultReset: false);
         }
         else
@@ -202,5 +207,6 @@ internal static class SettingsFilterGUI
         }
         GUI.enabled = true;
         if (simple) GUILayout.EndHorizontal();
+        if (details != null) GUILayout.Label(details, ZzapUI.Small);
     }
 }

@@ -21,6 +21,19 @@ public sealed class SettingsGroup
     public string Hint(bool korean) => korean ? HintKo : HintEn;
 }
 
+/// <summary>A tab above the settings menu: some of a page's groups under one word, so that a page doesn't list all of them at once.</summary>
+public sealed class SettingsTopic
+{
+    public string Id;
+    public string Page;
+    public string NameKo;
+    public string NameEn;
+    /// <summary>Ids of the groups, in the order they are listed. Empty for the tactics page's plain switches.</summary>
+    public string[] Groups;
+
+    public string Name(bool korean) => korean ? NameKo : NameEn;
+}
+
 /// <summary>
 /// Where every global setting is shown, for the web page and F6 alike (user 2026-12-26: only our own tactics on the ZZAP page,
 /// everything that came from COMET / SAIN itself in the global settings, simulation and diagnostics away from normal users).
@@ -80,7 +93,32 @@ public static class SettingsMenu
         D("debug", "디버그", "Debug", "화면 표시와 계산 기록", "On-screen drawing and calculation logs", "General.Debug"),
     };
 
+    /// <summary>The tactics page's first tab: every tactic as one switch in plain words.</summary>
+    public const string Overview = "overview";
+
+    // User 2026-12-28 ("the pages are cluttered"): tabs by what the settings are about. The developer page is short and has none.
+    public static readonly SettingsTopic[] Topics =
+    {
+        Topic(PageGlobal, "fight", "전투", "Fighting", "difficulty", "aim", "shoot", "decide", "avoid"),
+        Topic(PageGlobal, "senses", "감각·대사", "Senses and voice", "look", "hear", "talk"),
+        Topic(PageGlobal, "travel", "이동·맵", "Movement and maps", "move", "maps", "extract"),
+        Topic(PageGlobal, "bots", "봇·성능", "Bots and performance", "vanilla", "performance", "power", "jokes"),
+        Topic(PageTactics, Overview, "한눈에 켜고 끄기", "At a glance"),
+        Topic(PageTactics, "doors", "문·모서리", "Doors and corners", "door", "ambush", "corner"),
+        Topic(PageTactics, "combat", "교전", "Fights", "close", "weapon", "squad"),
+        Topic(PageTactics, "motion", "움직임", "Movement", "diamond", "lean", "retreat", "reposition", "advmove"),
+        Topic(PageTactics, "judgment", "판단", "Judgment", "choices", "style"),
+    };
+
     public static IEnumerable<SettingsGroup> OnPage(string page) => Groups.Where(g => g.Page == page);
+
+    public static IEnumerable<SettingsTopic> TopicsOn(string page) => Topics.Where(t => t.Page == page);
+
+    public static IEnumerable<SettingsGroup> InTopic(SettingsTopic topic) => topic.Groups.Select(id => Groups.First(g => g.Id == id));
+
+    /// <summary>The tab a group is under; the overview for its own id, null on a page without tabs.</summary>
+    public static SettingsTopic TopicOf(string page, string group) =>
+        Topics.FirstOrDefault(t => t.Page == page && (t.Groups.Contains(group) || (t.Id == Overview && group == Overview)));
 
     /// <summary>The most exact match wins, so a single setting can live on another page than the section it is saved in. Null when nothing covers it.</summary>
     public static SettingsGroup Find(string path)
@@ -118,6 +156,8 @@ public static class SettingsMenu
     public static string PageOf(string path) => Find(path)?.Page ?? PageGlobal;
 
     private static readonly Dictionary<string, SettingsGroup> Found = new(StringComparer.Ordinal);
+
+    private static SettingsTopic Topic(string page, string id, string ko, string en, params string[] groups) => new() { Page = page, Id = id, NameKo = ko, NameEn = en, Groups = groups };
 
     private static SettingsGroup G(string id, string ko, string en, string hintKo, string hintEn, params string[] paths) => New(PageGlobal, id, ko, en, hintKo, hintEn, paths);
 
