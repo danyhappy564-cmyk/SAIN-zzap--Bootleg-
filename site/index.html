@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="SAIN zzap">
 <meta property="og:description" content="SAIN fork for SPT 5.0 — door fixes, veteran-style bot tactics, zzap presets. 한국어 / English.">
-<meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg?v=rebuild1.1.1">
+<meta property="og:image" content="https://danyhappy564-cmyk.github.io/SAIN-zzap--Bootleg-/img/og.jpg?v=rebuild1.1.2">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23e2a945'/%3E%3Cg fill='%23131417' transform='translate(36 36) scale(.72)'%3E%3Cpath d='M50 44H206V86L120 172H146V212H50V170L136 84H50Z'/%3E%3Ccircle cx='184' cy='190' r='23'/%3E%3C/g%3E%3C/svg%3E">
 <script>
@@ -80,7 +80,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span lang="ko">최신 Rebuild 1.1.1 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.1.1 · SPT 5.0 only</span></span>
+        <span class="kicker"><span lang="ko">최신 Rebuild 1.1.2 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.1.2 · SPT 5.0 only</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
@@ -133,6 +133,11 @@
       <div class="sec-intro">
         <p><span lang="ko">쓰던 프리셋과 설정 슬롯은 그대로 이어집니다. <b>봇의 총에 머리를 맞는 일이 전보다 늘어납니다.</b> 너무 잦으면 빠른 설정의 머리 노리기를 낮추십시오.</span><span lang="en">Your presets and slots carry over. <b>Expect to get hit in the head by bots more often.</b> If it is too much, lower head aiming in Quick settings.</span></p>
       </div>
+    </div>
+    <div class="clips-head"><h3><span lang="ko">Rebuild 1.1.2</span><span lang="en">Rebuild 1.1.2</span></h3></div>
+    <div class="fixes">
+      <div class="fix rv"><span class="was"><span lang="ko">PMC와 스캐브</span><span lang="en">PMCs and scavs</span></span><h3><span lang="ko">스캐브를 보고도 쏘지 않던 PMC</span><span lang="en">PMCs that let scavs walk by</span></h3><p><span lang="ko">맵마다 PMC가 스캐브를 적으로 볼 확률이 70~100%로 정해져 있는데, 서버가 레이드를 만들 때 이 값이 지워졌습니다. PMC는 경고만 하고 먼저 쏘지 않았습니다. 이제 맵 값을 되살립니다. 레이드 초반부터 둘의 싸움이 늘어납니다.</span><span lang="en">Each map sets a 70–100% chance for PMCs to treat scavs as enemies, but it was lost when the server built the raid. PMCs only gave a warning and did not shoot first. The map value is now put back. Expect more fights between them from early in the raid.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">재장전</span><span lang="en">Reloading</span></span><h3><span lang="ko">탄창 없는 총을 들고 멈칫하던 봇</span><span lang="en">Bots stuck with no magazine in the gun</span></h3><p><span lang="ko">총에 탄창이 없는 채로 교전이 끝나면, 봇이 순찰로 돌아가며 재장전을 하지 못하고 오류를 되풀이했습니다. 이제 재장전이 필요하다고 알아봅니다.</span><span lang="en">If a fight ended with no magazine in the gun, the bot could not reload on patrol and kept throwing errors. It now sees that it has to reload.</span></p></div>
     </div>
     <div class="clips-head"><h3><span lang="ko">Rebuild 1.1.1: Fika(멀티)</span><span lang="en">Rebuild 1.1.1: Fika (co-op)</span></h3></div>
     <p class="compat-note"><span lang="ko">혼자 하는 게임은 1.1.0과 똑같습니다. 두 모드의 코드를 맞대어 고쳤고, 실제 멀티 판은 아직 돌려 보지 않았습니다.</span><span lang="en">Single-player is unchanged from 1.1.0. Fixed by comparing both mods' code; a real co-op raid has not been tried yet.</span></p>
@@ -847,7 +852,7 @@
         <h2><span lang="ko">설치 · 업데이트</span><span lang="en">Install · update</span></h2>
       </div>
       <div class="sec-intro">
-        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.1.1.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.1.1.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
+        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.1.2.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.1.2.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
         <div class="cta dl-links" style="margin-top:18px">
           <a class="btn primary" href="https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-/releases/latest">SAIN ZZAP</a>
           <a class="btn" href="https://sp-mod.com/mod/902/bigbrain"><span lang="ko">BigBrain 2.0.0 (필수)</span><span lang="en">BigBrain 2.0.0 (required)</span></a>
