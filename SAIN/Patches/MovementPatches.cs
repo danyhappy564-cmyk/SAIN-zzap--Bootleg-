@@ -118,6 +118,35 @@ public class MovementContextIsAIPatch : ModulePatch
     }
 }
 
+#if SPT5
+/// <summary>
+/// zzap fork (2026-12-27): some doors are the fixed half of a double door - the map has the door component switched off but
+/// still marked operatable. EFT's own door opener (bots SAIN leaves alone, the infected of the Labs event) only looks at that
+/// mark, so a bot next to one tried to open it every few seconds for the whole raid, each try an error (the component never
+/// woke up, so it has no grips). Such a door is a wall: never a door to pass. SAIN's own opener already skips them.
+/// </summary>
+public class FixedDoorLeafPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotDoorOpener), nameof(BotDoorOpener.WantPassTheDoor));
+    }
+
+    [PatchPrefix]
+    public static bool Prefix(NavMeshDoorLink infoStruct, ref bool __result)
+    {
+        var door = infoStruct == null ? null : infoStruct.Door;
+        if (door == null || door.enabled)
+        {
+            return true;
+        }
+        __result = false;
+        SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("door.fixedLeafSkipped");
+        return false;
+    }
+}
+#endif
+
 /// <summary>
 /// Disables can be snapped for all players, its only used for door opening and ai
 /// </summary>

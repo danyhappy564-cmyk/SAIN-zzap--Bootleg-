@@ -696,6 +696,36 @@ public class DeadMedsInHandsPatch : ModulePatch
     }
 }
 
+#if SPT5
+/// <summary>
+/// zzap fork (2026-12-27): the other half of DeadMedsInHandsPatch. A bot that has just finished healing already asked for its
+/// gun; if it dies while the meds are being put away, that swap still ends about a second later and reads the hands that were
+/// cleared above (Player.DestroyController on nothing: 6 of 6 such deaths, none with the clearing off). There is nothing left
+/// to put away and a dead body takes no gun, so the late call only ends the meds operation.
+/// </summary>
+public class LateMedsHidePatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(Player.MedsController.MedsInHandsOperation), nameof(Player.MedsController.MedsInHandsOperation.HideWeapon));
+    }
+
+    [PatchPrefix]
+    public static void Prefix(Player.MedsController.MedsInHandsOperation __instance, ref Il2CppSystem.Action onHiddenCallback)
+    {
+        Player player = __instance?._controller?._player;
+        if (player == null || player._handsController != null || player.HealthController?.IsAlive != false)
+        {
+            return;
+        }
+        onHiddenCallback = null;
+        // "meds used" would tell the bot to take its previous weapon - its weapon manager is gone by now
+        __instance._onUsedCallback = null;
+        TacticDiagnostics.Count("deadBug.lateMedsHide");
+    }
+}
+#endif
+
 /// <summary>
 /// zzap fork (sim 2026-10-10 Factory: 14x "NullReferenceException in BotWeaponManager.UpdateHandsController" from
 /// BotWeaponSelector.OnWeaponTaken, first at t=1135s): a weapon draw that finishes after the bot's weapon manager was
