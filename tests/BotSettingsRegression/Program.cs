@@ -211,6 +211,15 @@ partial class Program
             var squadQuick = SettingsQuickFields.For(g.SquadTalk).Select(f => f.Field.Name).ToList();
             Check(squadQuick.SequenceEqual(new[] { "NonPmcSquadCallouts", "SquadCalloutAmount" }), "squad page shows two plain rows, got " + string.Join(",", squadQuick));
         });
+        Test("F6 keeps the type of every number it clamps (a whole number stopped the window from drawing)", () =>
+        {
+            var g = new SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass();
+            object ammo = g.General.ContactAvoidance.WithdrawalAmmo;
+            Check(SAIN.Helpers.MathHelpers.ClampObject(ammo, 1f, 30f) is int same && same == (int)ammo, "low ammo rounds stay a whole number");
+            Check(SAIN.Helpers.MathHelpers.ClampObject(99, 1f, 30f) is int top && top == 30, "whole number clamped");
+            Check(SAIN.Helpers.MathHelpers.ClampObject(99.5f, 1f, 30f) is float f && f == 30f, "float clamped");
+            Check(SAIN.Helpers.MathHelpers.ClampObject(2.5f, 1f, 30f) is float g2 && g2 == 2.5f, "float kept");
+        });
         Test("English preset names keep the stored key", () =>
         {
             Check(QuickSettings.DisplayName("zzap 쉬움", false) == "zzap Easy", "easy");

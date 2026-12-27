@@ -36,6 +36,7 @@ Fixed
 - **Missing values in zzap easy and normal:** the chances of tactics added later (body feints, jump shots, slides and others) were not in these presets, so they came out the same as in zzap. Normal now has about 0.75 times and easy about half of them.
 - **Squad building siege is off by default:** every exit had to be covered at once, and in practice it never started. You can turn it on in the settings.
 - **Doors that do not open:** infected bots on the zombie Labs no longer spend the raid on a fixed door leaf.
+- **F6 window:** opening 'Withdrawing and avoiding fights' in the global settings left the window empty, and the last tooltip stayed on screen and followed the mouse. Both are fixed.
 - **Errors:** when a bot died or the raid ended during healing or a weapon change, when going prone, and after a bot had extracted.
 
 ## Rebuild 1.1.2 (SPT 5.0)

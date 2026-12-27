@@ -1,32 +1,31 @@
 ﻿using System;
-using UnityEngine;
 
 namespace SAIN.Helpers;
 
 public static class MathHelpers
 {
-    public static float ClampObject(object value, float min, float max)
+    /// <summary>
+    /// Clamps a boxed float or int and keeps its type. zzap 1.1.3: an int was unboxed as a float, which threw and stopped the F6 window from
+    /// drawing on the page with "Low Ammo Rounds"; a float result could not be written back to an int setting either.
+    /// </summary>
+    public static object ClampObject(object value, float min, float max)
     {
         if (value != null)
         {
-            Type type = value.GetType();
-            if (type == typeof(float))
+            if (value is float number)
             {
-                return Mathf.Clamp((float)value, min, max);
+                return Math.Max(min, Math.Min(max, number));
             }
-            else if (type == typeof(int))
+            if (value is int whole)
             {
-                return Mathf.Clamp(Mathf.RoundToInt((float)value), Mathf.RoundToInt(min), Mathf.RoundToInt(max));
+                return Math.Max((int)Math.Round(min), Math.Min((int)Math.Round(max), whole));
             }
-            else
-            {
-                Logger.LogError($"{type}");
-            }
+            Logger.LogError($"{value.GetType()}");
         }
         else
         {
             Logger.LogError($"Null!?");
         }
-        return default;
+        return value;
     }
 }

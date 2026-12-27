@@ -257,6 +257,20 @@ public static class SAINEditor
 
     private static void DrawTooltip()
     {
+#if SPT5
+        // The engine of SPT 5.0 never clears the last tooltip, so it stayed on screen and followed the mouse (SPT patches the F12 window
+        // the same way): draw it on Repaint only and clear it afterwards. Whatever the mouse is still over sets it again next Repaint.
+        if (Event.current.type != EventType.Repaint)
+        {
+            return;
+        }
+        DrawTooltipBox();
+        GUIStyle.SetMouseTooltip(string.Empty, default(Rect));
+    }
+
+    private static void DrawTooltipBox()
+    {
+#endif
         if (string.IsNullOrEmpty(GUI.tooltip))
         {
             //var sb = new StringBuilder();
