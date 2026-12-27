@@ -23,7 +23,7 @@ public class RepositionSettings : SAINSettingsBase<RepositionSettings>, ISAINSet
 
     [DataMember]
     [Name("Attack With Frag Or Flash Only")]
-    [Description("A bot attacks with a frag, or with a flash grenade when it has no frag. Off = the first throwable in its gear, which can be smoke (from SAIN 5.0.0-rc4 by Chazut).")]
+    [Description("A bot attacks with a frag, or with a flash grenade when it has no frag. Off = whatever the game picks (from SAIN 5.0.0-rc4 by Chazut).")]
     [NewIn("rebuild1.1.3")]
     public bool OffensiveGrenadesOnly = true;
 

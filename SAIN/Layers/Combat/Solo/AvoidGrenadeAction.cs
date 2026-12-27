@@ -133,6 +133,13 @@ internal class AvoidGrenadeAction(BotOwner bot) : BotAction(bot, "Avoid Grenade"
                     continue;
                 }
 
+                // zzap 1.1.3: in a corridor the wide bearings land back at the grenade. Never run to a spot nearer to it than here.
+                if ((sampled.Value - dangerPoint.Value).sqrMagnitude < (Bot.Position - dangerPoint.Value).sqrMagnitude)
+                {
+                    TacticDiagnostics.Count("grenade.escape.towardBlastRefused");
+                    continue;
+                }
+
                 if (spread && reactions.SharesDestination(sampled.Value))
                 {
                     sawShared = true;

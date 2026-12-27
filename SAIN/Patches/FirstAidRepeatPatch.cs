@@ -94,6 +94,66 @@ public static class FirstAidCost
 
     private static readonly System.Collections.Generic.List<Meds> _meds = new(16);
 
+    private static readonly EBodyPart[] BodyParts =
+        [EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg];
+
+    /// <summary>A wound that needs care and nothing carried can treat it (from COMET 1.3.0 / SAIN 5.0.0-rc4 by Chazut).</summary>
+    public static bool LacksTreatment(BotComponent bot)
+    {
+        var health = bot.Player.HealthController;
+        var inventory = bot.Player.InventoryController;
+        var mind = bot.BotOwner.Settings.FileSettings.Mind;
+        if (health == null || inventory == null)
+        {
+            return false;
+        }
+        bool read = false;
+        try
+        {
+            foreach (EBodyPart part in BodyParts)
+            {
+                bool destroyed = health.IsBodyPartDestroyed(part);
+                EDamageEffectType? need = health.FindActiveEffect<IHeavyBleeding>(part) != null ? EDamageEffectType.HeavyBleeding
+                    : health.FindActiveEffect<ILightBleeding>(part) != null ? EDamageEffectType.LightBleeding
+                    : destroyed ? EDamageEffectType.DestroyedPart
+                    : health.FindActiveEffect<IFracture>(part) != null ? EDamageEffectType.Fracture
+                    : null;
+                var hp = health.GetBodyPartHealth(part, false);
+                if (!need.HasValue && !NeedsHp(hp.Normalized, part, mind.PART_PERCENT_TO_HEAL))
+                {
+                    continue;
+                }
+                if (!read)
+                {
+                    read = true;
+                    inventory.GetAcceptableItemsNonAlloc(BotMedecine.anySlots, _meds);
+                }
+                bool treatable = false;
+                foreach (Meds med in _meds)
+                {
+                    if (med == null || Il2.Is<Stimulator>(med) || med.MedKitComponent != null && med.MedKitComponent.HpResource <= 0f)
+                    {
+                        continue;
+                    }
+                    if (need.HasValue ? Treats(med, need.Value) : CanRestoreHp(med))
+                    {
+                        treatable = true;
+                        break;
+                    }
+                }
+                if (!treatable)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        finally
+        {
+            _meds.Clear();
+        }
+    }
+
     /// <summary>
     /// EFT's first aid takes the first medkit that lists a bleed and checks the template only, so a kit that will spend its last
     /// points on HP and then can't pay for the bleed gets used - and used again (COMET's Nov 26 capture: three applications on a

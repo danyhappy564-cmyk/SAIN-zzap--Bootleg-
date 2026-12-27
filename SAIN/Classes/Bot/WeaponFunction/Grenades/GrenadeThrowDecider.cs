@@ -140,6 +140,12 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
             return false;
         }
         var grenades = BotOwner.WeaponManager.Grenades;
+        if (!UseOffensiveGrenade(grenades))
+        {
+            _nextPossibleAttempt = Time.time + Random.Range(_throwGrenadeFreq, _throwGrenadeFreqMax);
+            reason = "noOffensiveNade";
+            return false;
+        }
         if (!grenades.HaveGrenade)
         {
             _nextPossibleAttempt = Time.time + Random.Range(_throwGrenadeFreq, _throwGrenadeFreqMax);
@@ -151,13 +157,6 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
             }
 
             reason = "noNades";
-            return false;
-        }
-
-        if (!UseOffensiveGrenade(grenades))
-        {
-            _nextPossibleAttempt = Time.time + Random.Range(_throwGrenadeFreq, _throwGrenadeFreqMax);
-            reason = "noOffensiveNade";
             return false;
         }
 
@@ -311,25 +310,35 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
         return true;
     }
 
+    private string _checkedNade;
+    private bool _checkedNadeFits;
+    private float _nextNadeCheck;
+
     /// <summary>
-    /// zzap (SAIN 5.0.0-rc4 by Chazut, "FilterOffensiveGrenades"): the game takes the first throwable in the bot's gear, smoke and gas
-    /// included, so a bot could "attack" with a smoke grenade while a frag stayed in its rig. Frag first, then a flash grenade when
-    /// allowed; with neither, no attack throw. True = a grenade fit for an attack is in the controller.
+    /// zzap (idea from SAIN 5.0.0-rc4 by Chazut, "FilterOffensiveGrenades"): the grenade for an attack is a frag if the bot carries one,
+    /// else a flash when allowed. Asked before HaveGrenade, which refuses a plain smoke: a frag deeper in the gear is still found.
+    /// With neither, what the game picked stays - gas from a content mod is meant to be thrown, a plain smoke is refused there.
+    /// The gear is searched only while no frag is in the controller, and once in 5 s at most. False = no attack throw.
     /// </summary>
     private bool UseOffensiveGrenade(BotGrenadeController grenades)
     {
         var settings = GlobalSettings.General.Reposition;
-        if (!settings.OffensiveGrenadesOnly || Rank(grenades.grenade, true) == 2)
+        var current = grenades.grenade;
+        if (!settings.OffensiveGrenadesOnly || current == null || Rank(current, true) == 2)
         {
             return true;
         }
+        if (current.Id == _checkedNade && Time.time < _nextNadeCheck)
+        {
+            return _checkedNadeFits;
+        }
+        ThrowWeap best = null;
+        int bestRank = 0;
         var inventory = Player?.InventoryController?.Inventory;
         if (inventory == null)
         {
             return true;
         }
-        ThrowWeap best = null;
-        int bestRank = 0;
         foreach (var item in inventory.GetPlayerItems(EPlayerItems.Equipment))
         {
             if (!Il2.Is<ThrowWeap>(item, out var nade))
@@ -343,17 +352,19 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
                 bestRank = rank;
             }
         }
-        if (best == null)
-        {
-            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("nade.pick.onlySmoke");
-            return false;
-        }
-        if (grenades.grenade?.Id != best.Id)
+        if (best != null && current.Id != best.Id)
         {
             grenades.SetThrowParams(best);
             SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count(bestRank == 2 ? "nade.pick.fragInstead" : "nade.pick.flashInstead");
         }
-        return true;
+        _checkedNadeFits = best != null || current.ThrowType != ThrowWeapType.flash_grenade;
+        _checkedNade = best?.Id ?? current.Id;
+        _nextNadeCheck = Time.time + 5f;
+        if (!_checkedNadeFits)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("nade.pick.flashRefused");
+        }
+        return _checkedNadeFits;
     }
 
     /// <summary>2 = frag, 1 = flash (when allowed), 0 = not for an attack (smoke, gas, dummy).</summary>

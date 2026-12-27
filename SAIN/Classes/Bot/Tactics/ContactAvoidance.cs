@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using Comfort.Common;
 using EFT;
 using EFT.HandBook;
-using EFT.HealthSystem;
 using EFT.InventoryLogic;
 using SAIN.BotController.Classes;
 using SAIN.Components;
@@ -123,6 +122,8 @@ public sealed class ContactAvoidance
     private int _escapeProbe;
     private Vector3 _escapeProgress;
     private float _escapeProgressAt;
+    private float _escapeStartedAt;
+    private int _escapeReissues;
     private static readonly float[] EscapeAngles = [0f, 30f, -30f, 60f, -60f, 85f, -85f];
 
     // Avoidance: one personal roll per enemy per minute, declined rolls included.
@@ -466,7 +467,7 @@ public sealed class ContactAvoidance
         if (s.WithdrawUntreated && now >= _nextWounds)
         {
             _nextWounds = now + 3f;
-            _untreated = LacksTreatment(bot);
+            _untreated = FirstAidCost.LacksTreatment(bot);
         }
         Cause cause = NewCause(now, s.WithdrawOutnumbered && Outnumbered(bot), checkSupplies && _lowAmmo, s.WithdrawOnLoss, s.WithdrawUntreated && _untreated);
         if (cause == Cause.None)
@@ -505,7 +506,7 @@ public sealed class ContactAvoidance
 
     /// <summary>
     /// SAIN 5.0.0-rc4 by Chazut (EnemyDecisionClass.MoveAway): no cover to withdraw to - in 1,408 of about 1,450 samples of our raids the
-    /// withdrawal ended right there - so run 6-13 m away from the threat instead. One route query every 0.35 s at most; the route may
+    /// withdrawal ended right there - so run 6-13 m away from the threat instead. Three route queries every 0.35 s at most; the route may
     /// not lead toward him. True while such a run is under way. Ends once 8 m were gained or nothing works.
     /// </summary>
     private bool Escape(BotComponent bot, Enemy enemy, float now)
@@ -523,7 +524,8 @@ public sealed class ContactAvoidance
                 _escapeProgress = here;
                 _escapeProgressAt = now;
             }
-            bool ours = bot.Mover.ActivePath != null && (bot.Mover.ActivePath.Destination - _escapeEnd).sqrMagnitude < 1f;
+            // The action that ran before may drop the route while it stops; SeekCoverAction then gives it again (Escaping).
+            bool ours = OnEscapeRoute(bot) || now - _escapeStartedAt < 0.3f;
             if (ours && now - _escapeProgressAt < 2f && Flat(here, _escapeEnd) > 1f)
             {
                 return true;
@@ -551,9 +553,22 @@ public sealed class ContactAvoidance
         {
             return false;
         }
-        int probe = _escapeProbe++ % (EscapeAngles.Length * 2);
-        Vector3 direction = Quaternion.Euler(0f, EscapeAngles[probe % EscapeAngles.Length], 0f) * away.normalized;
-        Vector3 end = here + direction * (probe < EscapeAngles.Length ? 13f : 6f);
+        for (int i = 0; i < ESCAPE_TRIES; i++)
+        {
+            int probe = _escapeProbe++ % (EscapeAngles.Length * 2);
+            Vector3 direction = Quaternion.Euler(0f, EscapeAngles[probe % EscapeAngles.Length], 0f) * away.normalized;
+            if (RunAway(bot, here + direction * (probe < EscapeAngles.Length ? 13f : 6f), here, threat, range, now))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private const int ESCAPE_TRIES = 3;
+
+    private bool RunAway(BotComponent bot, Vector3 end, Vector3 here, Vector3 threat, float range, float now)
+    {
         if (!bot.Mover.CanGoToPoint(end, out NavMeshPath path, true, 1.5f))
         {
             return false;
@@ -579,80 +594,43 @@ public sealed class ContactAvoidance
         _escape = path;
         _escapeEnd = corners[corners.Length - 1];
         _escapeProgress = here;
-        _escapeProgressAt = now;
+        _escapeProgressAt = _escapeStartedAt = now;
+        _escapeReissues = 0;
         TacticDiagnostics.Count("withdraw.escape.start");
         return true;
     }
 
     /// <summary>SeekCoverAction: true = this bot is running away without cover, so leave its route alone.</summary>
-    public bool Escaping(BotComponent bot) => _escape != null && OurDecisionStands(bot) && bot.Mover.ActivePath != null
-        && (bot.Mover.ActivePath.Destination - _escapeEnd).sqrMagnitude < 1f;
+    public bool Escaping(BotComponent bot)
+    {
+        if (_escape == null || !OurDecisionStands(bot))
+        {
+            return false;
+        }
+        if (OnEscapeRoute(bot))
+        {
+            return true;
+        }
+        if (_escapeReissues >= 2 || Flat(bot.Position, _escapeEnd) <= 1.5f)
+        {
+            return false;
+        }
+        _escapeReissues++;
+        if (!bot.Mover.CanGoToPoint(_escapeEnd, out NavMeshPath path, true, 1.5f) || !bot.Mover.RunToPointByWay(path, true, -1, ESprintUrgency.High, false))
+        {
+            return false;
+        }
+        TacticDiagnostics.Count("withdraw.escape.again");
+        return true;
+    }
+
+    private bool OnEscapeRoute(BotComponent bot) =>
+        bot.Mover.ActivePath != null && (bot.Mover.ActivePath.Destination - _escapeEnd).sqrMagnitude < 1f;
 
     private static float Flat(Vector3 a, Vector3 b)
     {
         a.y = b.y;
         return Vector3.Distance(a, b);
-    }
-
-    private static readonly EBodyPart[] BodyParts =
-        [EBodyPart.Head, EBodyPart.Chest, EBodyPart.Stomach, EBodyPart.LeftArm, EBodyPart.RightArm, EBodyPart.LeftLeg, EBodyPart.RightLeg];
-    private static readonly List<Meds> _meds = new(16);
-
-    /// <summary>A wound that needs care and nothing carried can treat it (from COMET 1.3.0 / SAIN 5.0.0-rc4 by Chazut).</summary>
-    private static bool LacksTreatment(BotComponent bot)
-    {
-        var health = bot.Player.HealthController;
-        var inventory = bot.Player.InventoryController;
-        var mind = bot.BotOwner.Settings.FileSettings.Mind;
-        if (health == null || inventory == null)
-        {
-            return false;
-        }
-        bool read = false;
-        try
-        {
-            foreach (EBodyPart part in BodyParts)
-            {
-                bool destroyed = health.IsBodyPartDestroyed(part);
-                EDamageEffectType? need = health.FindActiveEffect<IHeavyBleeding>(part) != null ? EDamageEffectType.HeavyBleeding
-                    : health.FindActiveEffect<ILightBleeding>(part) != null ? EDamageEffectType.LightBleeding
-                    : destroyed ? EDamageEffectType.DestroyedPart
-                    : health.FindActiveEffect<IFracture>(part) != null ? EDamageEffectType.Fracture
-                    : null;
-                var hp = health.GetBodyPartHealth(part, false);
-                if (!need.HasValue && !FirstAidCost.NeedsHp(hp.Normalized, part, mind.PART_PERCENT_TO_HEAL))
-                {
-                    continue;
-                }
-                if (!read)
-                {
-                    read = true;
-                    inventory.GetAcceptableItemsNonAlloc(BotMedecine.anySlots, _meds);
-                }
-                bool treatable = false;
-                foreach (Meds med in _meds)
-                {
-                    if (med == null || Il2.Is<Stimulator>(med) || med.MedKitComponent != null && med.MedKitComponent.HpResource <= 0f)
-                    {
-                        continue;
-                    }
-                    if (need.HasValue ? FirstAidCost.Treats(med, need.Value) : FirstAidCost.CanRestoreHp(med))
-                    {
-                        treatable = true;
-                        break;
-                    }
-                }
-                if (!treatable)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-        finally
-        {
-            _meds.Clear();
-        }
     }
 
     /// <summary>The cover point farthest along the way away from the threat, leaning toward the nearest squadmate (COMET WithdrawalDestination).</summary>

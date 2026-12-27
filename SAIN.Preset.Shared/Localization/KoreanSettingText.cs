@@ -1235,7 +1235,7 @@ public static class KoreanSettingText
         { "Slow Down Only For Doors On The Way", "지나갈 문 앞에서만 감속" },
         { "A bot slows down only for a door its way goes through: no sprint within 3 m of it, a careful walk in the last 1.5 m while it is still shut. Off = the old way, a crawl within 3 m of any door, also in a corridor it only walks past (idea from SAIN 5.0.0-rc4 by Chazut).", "봇이 지나갈 문에서만 속도를 줄임. 3m 안에서는 달리지 않고, 닫혀 있으면 마지막 1.5m만 조심해서 걸음. 끄면 예전처럼 옆으로 지나치기만 하는 문이라도 3m 안이면 기어가듯 느려짐(SAIN 5.0.0-rc4, Chazut의 방식을 참고)." },
         { "Attack With Frag Or Flash Only", "공격은 파편·섬광 수류탄으로만" },
-        { "A bot attacks with a frag, or with a flash grenade when it has no frag. Off = the first throwable in its gear, which can be smoke (from SAIN 5.0.0-rc4 by Chazut).", "봇이 파편 수류탄으로 공격하고, 없으면 섬광탄을 씀. 끄면 가진 것 가운데 첫 번째를 던져서 연막탄이 나갈 수도 있음(SAIN 5.0.0-rc4, Chazut)." },
+        { "A bot attacks with a frag, or with a flash grenade when it has no frag. Off = whatever the game picks (from SAIN 5.0.0-rc4 by Chazut).", "봇이 파편 수류탄으로 공격하고, 없으면 섬광탄을 씀. 끄면 게임이 고른 것을 그대로 던짐(SAIN 5.0.0-rc4, Chazut)." },
         { "Flash Grenade Attacks", "섬광탄 공격" },
         { "Bots without a frag may throw a flash grenade at an enemy they cannot see. Off = only frags.", "파편 수류탄이 없는 봇이 보이지 않는 적에게 섬광탄을 던질 수 있음. 끄면 파편 수류탄만 씀." },
         { "Withdraw On Low Ammo", "탄 부족 시 철수" },
