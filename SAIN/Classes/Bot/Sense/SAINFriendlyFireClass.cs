@@ -133,6 +133,13 @@ public class SAINFriendlyFireClass : BotComponentClassBase
             return false;
         }
         Vector3 dir = direction.normalized;
+        // zzap (2026-12-28, INBOX #342): start at the shooter's body, not at the muzzle. A long rifle held right behind a squadmate has its
+        // muzzle in or past him, so he was not "ahead of the muzzle" and got shot; the game starts that bullet back at the shooter.
+        Vector3 body = bot.Position;
+        body.y = firePort.y;
+        float reach = Mathf.Clamp(Vector3.Dot(firePort - body, dir), 0f, MUZZLE_REACH_MAX);
+        Vector3 from = firePort - dir * reach;
+        distance += reach;
         foreach (var member in members.Values)
         {
             if (member == null || Il2.Same(member, bot) || member.IsDead || member.Player == null)
@@ -143,14 +150,19 @@ public class SAINFriendlyFireClass : BotComponentClassBase
             foreach (float height in _bodyHeights)
             {
                 Vector3 p = predicted + Vector3.up * height;
-                float along = Vector3.Dot(p - firePort, dir);
+                float along = Vector3.Dot(p - from, dir);
                 if (along < 0.3f || along > distance)
                 {
                     continue;
                 }
-                float off = (p - (firePort + dir * along)).magnitude;
-                if (off < 0.55f)
+                float off = (p - (from + dir * along)).magnitude;
+                bool besideBarrel = along < reach + 0.3f;
+                if (off < (besideBarrel ? 0.45f : 0.55f))
                 {
+                    if (besideBarrel)
+                    {
+                        SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("squad.fireLane.mateAtMuzzle");
+                    }
                     SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("squad.fireLane.shooterHeld");
                     return true;
                 }
@@ -159,6 +171,7 @@ public class SAINFriendlyFireClass : BotComponentClassBase
         return false;
     }
 
+    private const float MUZZLE_REACH_MAX = 1.5f;
     private static readonly float[] _bodyHeights = [0.5f, 1.0f, 1.5f];
 
     private static readonly RaycastHit[] _sphereCastHits = new RaycastHit[32];
