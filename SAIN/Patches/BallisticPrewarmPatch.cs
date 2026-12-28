@@ -3,6 +3,7 @@ using System.Reflection;
 using Comfort.Common;
 using EFT;
 using EFT.Ballistics;
+using EFT.InventoryLogic;
 using HarmonyLib;
 using SPT.Reflection.Patching;
 
@@ -33,6 +34,20 @@ internal class BallisticPrewarmPatch : ModulePatch
         {
             Singleton<EFT.GameWorld>.Create(owner);
             __state = owner;
+        }
+    }
+
+    /// <summary>
+    /// EFT hands the finished dummy shot to the raid's shot handler next. That one reads the caliber name of the round, which the dummy
+    /// round does not have, so it failed there instead. Only this throwaway round gets a name.
+    /// </summary>
+    [PatchPostfix]
+    public static void PatchPostfix(Shot __result)
+    {
+        AmmoTemplate round = __result?.Ammo?.Template?.TryCast<AmmoTemplate>();
+        if (round != null && string.IsNullOrEmpty(round.Caliber))
+        {
+            round.Caliber = "Caliber556x45NATO";
         }
     }
 

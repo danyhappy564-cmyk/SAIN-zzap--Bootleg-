@@ -87,9 +87,13 @@ internal static class PmcSquads
 /// "neutral" list and a failed enemy chance gives no answer either, so it falls back to the bot's own list: scavs and Russian
 /// soldiers set to neutral still shot each other. The server puts WildSpawnType.test into the neutral list of the entries the
 /// user decided (FactionHostility.Marker), and only those groups are touched. The lists belong to one group each.
+/// A percentage is rolled anew for every group: the game uses (group seed + bot seed) % 100, but in 5.0 both seeds are the same for
+/// every bot (309 of 309 groups had 86620), so anything above 78% was always an enemy and anything below never was.
+/// Groups without a percentage of the user's own keep the game's seed.
 /// </summary>
 internal class OwnRelationsPatch : ModulePatch
 {
+    private static readonly System.Random _dice = new();
     private static bool _noted;
 
     protected override MethodBase GetTargetMethod()
@@ -125,12 +129,22 @@ internal class OwnRelationsPatch : ModulePatch
                 __instance.WarnByDefault?.Remove(neutral[i]);
             }
             var chances = __2.ChancedEnemies;
+            bool roll = false;
             for (int i = 0; chances != null && i < chances.Length; i++)
             {
-                if (chances[i] != null)
+                if (chances[i] == null)
                 {
-                    __instance.EnemiesByDefault?.Remove(chances[i].Role);
+                    continue;
                 }
+                __instance.EnemiesByDefault?.Remove(chances[i].Role);
+                for (int n = 0; n < neutral.Length && !roll; n++)
+                {
+                    roll = chances[i].EnemyChance > 0 && neutral[n] == chances[i].Role;
+                }
+            }
+            if (roll)
+            {
+                __instance._seed = _dice.Next(100, 100000);
             }
             TacticDiagnostics.Count($"hostility.own.{__instance.InitialBotRole}");
         }

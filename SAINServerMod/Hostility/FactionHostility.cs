@@ -196,7 +196,11 @@ public static class FactionHostility
                     {
                         case "enemy": e.AlwaysEnemies.Add(x); break;
                         case "friend": e.AlwaysFriends.Add(x); break;
-                        case "chance": e.ChancedEnemies.Add(new ChancedEnemy { Role = x, EnemyChance = chance }); break;
+                        case "chance":
+                            // Also listed as neutral: that is how the client knows the percentage is the user's own, and what a missed roll means.
+                            e.Neutral.Add(x);
+                            e.ChancedEnemies.Add(new ChancedEnemy { Role = x, EnemyChance = chance });
+                            break;
                         default:
                             // The 0% entry tells every other mod that puts map values back (Gravity 2.0.6, SAIN zzap 1.1.2) that this is decided.
                             e.Neutral.Add(x);

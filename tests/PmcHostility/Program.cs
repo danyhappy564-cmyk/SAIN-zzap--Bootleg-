@@ -77,6 +77,13 @@ Test("own pairs win, and a mod that restores map chances afterwards cannot undo 
     Check(Look(m, "pmcUSEC", "assault") == 0 && Look(m, "pmcUSEC", "vsRF") == -1 && Look(m, "pmcBEAR", "assault") == 80, "lost");
     Check(m.BotLocationModifier.AdditionalHostilitySettings!.First(x => x.BotRole == "pmcUSEC").Neutral!.Contains(FactionHostility.Marker), "no marker");
 });
+Test("a percentage is marked as the user's own, so the client rolls it for each group", () =>
+{
+    var m = Raid(Plan("{\"mode\":\"custom\",\"pairs\":{\"usec>scav\":{\"k\":\"chance\",\"e\":43,\"f\":0}}}"));
+    var usec = m.BotLocationModifier.AdditionalHostilitySettings!.First(x => x.BotRole == "pmcUSEC"); var bear = m.BotLocationModifier.AdditionalHostilitySettings!.First(x => x.BotRole == "pmcBEAR");
+    Check(Chances(m, "pmcUSEC").Contains("assault:43") && usec.Neutral!.Contains("assault") && Look(m, "pmcUSEC", "assault") == 43, "not marked");
+    Check(bear.Neutral?.Contains("assault") != true, "marked a side the user left alone");
+});
 Test("settings survive the file", () => { var p = Plan("{\"mode\":\"custom\",\"pairs\":{\"boss>scav\":{\"k\":\"chance\",\"e\":30,\"f\":20}}}"); var q = HostilityPlan.Read(System.Text.Json.Nodes.JsonNode.Parse(p.Write().ToJsonString())); Check(q.Mode == "custom" && q.Pairs["boss>scav"] == new HostilityRule("chance", 30, 20), "lost"); });
 Console.WriteLine(failed == 0 ? "ALL PASS" : $"{failed} FAILED");
 return failed == 0 ? 0 : 1;
