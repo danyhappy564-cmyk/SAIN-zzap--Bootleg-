@@ -185,6 +185,10 @@ public sealed class PresetGenerationService(
     public List<BotTypeInfo> AllBotTypes()
     {
         var all = DefaultBotTypes.All();
+        if (SeasonBackport.Installed)
+        {
+            all.AddRange(DefaultBotTypes.Season());
+        }
         all.AddRange(_registered);
         return all;
     }

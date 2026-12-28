@@ -152,6 +152,12 @@ foreach(var role in Enum.GetValues<ESainWildSpawnType>().Where(RoleFactions.IsFa
     Check(listed.TryGetValue(role,out var type)&&type.BrainsToApply is {Count:>0},role+" is a faction soldier without a brain entry");
     Check(generated.BotSettings[role].UseVanillaAI==RoleFactions.StartsOnGameAI(role),role+" starts on the wrong AI");
 }
+// SeasonBackport's bosses: never on SAIN, and only listed when that mod is installed.
+var season=new[]{ESainWildSpawnType.bossPovadyr,ESainWildSpawnType.followerPovadyr,ESainWildSpawnType.followerPovadyrPhantom};
+Check(season.All(r=>DefaultBotTypes.StrictExclusionList.Contains(r)&&DefaultBotTypes.ListedFixedVanilla.Contains(r))&&!season.Any(listed.ContainsKey),"season bosses stay off SAIN and are not listed without the mod");
+SAINServerMod.Services.SeasonBackport.Installed=true;
+Check(season.All(r=>generation.AllBotTypes().Count(t=>t.WildSpawnType==r)==1)&&!DefaultBotTypes.All().Any(t=>season.Contains(t.WildSpawnType)),"season bosses are listed once with the mod, and stay out of the personality lists");
+SAINServerMod.Services.SeasonBackport.Installed=false;
 // A string parameter written as Name="_field" passes the text "_field", not the value: the settings search and the
 // "Compare with" bar were broken that way. Every component's string parameters are checked in the .razor sources.
 var stringParameters=typeof(SettingsBrowser).Assembly.GetTypes().Where(t=>typeof(IComponent).IsAssignableFrom(t))

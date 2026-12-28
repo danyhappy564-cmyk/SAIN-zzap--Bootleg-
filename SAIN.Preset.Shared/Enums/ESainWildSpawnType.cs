@@ -87,4 +87,9 @@ public enum ESainWildSpawnType
     infectedScreamer = 83,
     bossScourgeEventLab = 84,
     followerScourgeEventLab = 85,
+
+    // Added by SPTushonka Season Backport, not by the game. The numbers are that mod's (PovodyrRoles.cs).
+    bossPovadyr = 86,
+    followerPovadyr = 87,
+    followerPovadyrPhantom = 88,
 }

@@ -68,6 +68,10 @@ public class BotSpawnController : BotManagerBase
         ESainWildSpawnType.civilian,
         ESainWildSpawnType.sentry,
         ESainWildSpawnType.assaultTutorial,
+        // SeasonBackport's boss fight: the mod runs these on Wedge's brain with its own layers.
+        ESainWildSpawnType.bossPovadyr,
+        ESainWildSpawnType.followerPovadyr,
+        ESainWildSpawnType.followerPovadyrPhantom,
     ];
 
     public static void LoadExclusionList()

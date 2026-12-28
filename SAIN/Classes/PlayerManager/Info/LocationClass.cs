@@ -89,6 +89,8 @@ public class LocationClass : GameWorldBase, IGameWorldClass
 
             case "laboratory":
             case "laboratory_event":
+            // SeasonBackport's underground map: indoors like Labs, so it uses the Labs settings
+            case "end_of_line":
                 Location = ELocation.Labs;
                 break;
 

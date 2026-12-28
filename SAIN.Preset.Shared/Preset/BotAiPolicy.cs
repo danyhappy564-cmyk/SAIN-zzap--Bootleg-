@@ -30,6 +30,7 @@ public static class BotAiPolicy
         ESainWildSpawnType.infectedLaborant, ESainWildSpawnType.infectedPmc,
         ESainWildSpawnType.infectedScreamer, ESainWildSpawnType.civilian,
         ESainWildSpawnType.sentry, ESainWildSpawnType.assaultTutorial,
+        ESainWildSpawnType.bossPovadyr, ESainWildSpawnType.followerPovadyr, ESainWildSpawnType.followerPovadyrPhantom,
     ];
     /// <summary>Why a bot type is fixed on the game's own AI, or why it starts there; null for every other type.</summary>
     public static string VanillaReason(ESainWildSpawnType role, bool korean) => role switch
@@ -46,6 +47,8 @@ public static class BotAiPolicy
         ESainWildSpawnType.civilian => korean ? "싸우지 않는 민간인입니다." : "A civilian who doesn't fight.",
         ESainWildSpawnType.sentry => korean ? "초소를 지키는 역할이라 자리를 옮기면 안 됩니다." : "Has to stay at the checkpoint.",
         ESainWildSpawnType.assaultTutorial => korean ? "튜토리얼 전용 봇입니다." : "Only used in the tutorial.",
+        ESainWildSpawnType.bossPovadyr or ESainWildSpawnType.followerPovadyr or ESainWildSpawnType.followerPovadyrPhantom => korean
+            ? "순간 이동과 환영이 있는 전용 보스전이라 게임 AI에 맡깁니다." : "Has a boss fight of its own, with teleports and phantoms.",
         _ when RoleFactions.StartsOnGameAI(role) => korean
             ? "방 구조를 아는 전용 전투 AI가 있어 게임 AI로 시작합니다." : "Starts on the game's AI, which knows the rooms this boss fights in.",
         _ => null,

@@ -85,5 +85,17 @@ Test("a percentage is marked as the user's own, so the client rolls it for each 
     Check(bear.Neutral?.Contains("assault") != true, "marked a side the user left alone");
 });
 Test("settings survive the file", () => { var p = Plan("{\"mode\":\"custom\",\"pairs\":{\"boss>scav\":{\"k\":\"chance\",\"e\":30,\"f\":20}}}"); var q = HostilityPlan.Read(System.Text.Json.Nodes.JsonNode.Parse(p.Write().ToJsonString())); Check(q.Mode == "custom" && q.Pairs["boss>scav"] == new HostilityRule("chance", 30, 20), "lost"); });
+Test("SeasonBackport's bosses join the bosses side only when the mod is there", () =>
+{
+    // The game cannot read a role name it does not know, so without the mod the names must not reach a raid.
+    const string own = "{\"mode\":\"custom\",\"pairs\":{\"boss>scav\":{\"k\":\"friend\"},\"usec>boss\":{\"k\":\"friend\"}}}";
+    static bool Named(LocationBase m) => m.BotLocationModifier.AdditionalHostilitySettings!.Any(e => e.BotRole.Contains("Povadyr") || e.AlwaysFriends?.Any(x => x.Contains("Povadyr")) == true);
+    Check(!Named(Raid(Plan(own))), "written without the mod");
+    FactionHostility.AddSeasonBosses(); FactionHostility.AddSeasonBosses();
+    Check(FactionHostility.Side("boss")!.Roles.Count(x => x.Contains("Povadyr")) == 3, "not added once");
+    var m = Raid(Plan(own));
+    foreach (var role in new[] { "bossPovadyr", "followerPovadyr", "followerPovadyrPhantom" }) Check(Look(m, role, "assault") == -1 && Look(m, "pmcUSEC", role) == -1, role);
+    Check(!Named(Raid(HostilityPlan.Default)), "default values touched");
+});
 Console.WriteLine(failed == 0 ? "ALL PASS" : $"{failed} FAILED");
 return failed == 0 ? 0 : 1;

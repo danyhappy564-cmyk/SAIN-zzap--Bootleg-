@@ -104,5 +104,8 @@ public static class BotNames
         { "peacemaker", "평화유지군 (UNTAR)" },
         { "bossScourgeEventLab", "스커지" },
         { "followerScourgeEventLab", "스커지 호위병" },
+        { "bossPovadyr", "포보디르" },
+        { "followerPovadyr", "포보디르 부하" },
+        { "followerPovadyrPhantom", "포보디르 환영" },
     };
 }

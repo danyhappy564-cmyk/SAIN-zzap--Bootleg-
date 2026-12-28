@@ -320,6 +320,16 @@ partial class Program
                 Check(BotAiPolicy.VanillaReason(role,true)!=null,role+" has no reason to show");
             }
         });
+        Test("SeasonBackport's boss, guard and phantom are fixed on the game's AI and have Korean names", () =>
+        {
+            foreach(var (role,id) in new[]{(ESainWildSpawnType.bossPovadyr,86),(ESainWildSpawnType.followerPovadyr,87),(ESainWildSpawnType.followerPovadyrPhantom,88)})
+            {
+                Check((int)role==id,role+" has the wrong number");
+                Check(BotAiPolicy.Resolve(role,new VanillaBotSettings(),Group(Fixture())).Mode==BotAiMode.AlwaysVanilla,role+" not protected");
+                Check(BotAiPolicy.VanillaReason(role,true)!=null,role+" has no reason to show");
+                Check(SAIN.Editor.BotNames.HasKorean(role.ToString()),role+" has no Korean name");
+            }
+        });
         Test("Smugglers are an ordinary SAIN type, not fixed vanilla", () =>
         {
             var state=Call("BotAiPolicy","Resolve",ESainWildSpawnType.arenaFighterEvent,new VanillaBotSettings(),Group(Fixture()),false);

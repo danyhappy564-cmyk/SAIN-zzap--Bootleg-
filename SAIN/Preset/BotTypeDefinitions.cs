@@ -22,10 +22,13 @@ public sealed class BotType
 
     private string _shownKo, _shownEn;
 
+    // SAIN's own name for the type: the game's enum has none for types another mod adds (86 to 88 would show as numbers).
+    public string TypeName => ((SAIN.Preset.Shared.Enums.ESainWildSpawnType)(int)WildSpawnType).ToString();
+
     /// <summary>The name to put on screen (Korean or English). Name stays the English key.</summary>
     public string Shown => SAIN.Editor.EditorText.Korean
-        ? _shownKo ??= SAIN.Editor.BotNames.Show(WildSpawnType.ToString(), Name, true)
-        : _shownEn ??= SAIN.Editor.BotNames.Show(WildSpawnType.ToString(), Name, false);
+        ? _shownKo ??= SAIN.Editor.BotNames.Show(TypeName, Name, true)
+        : _shownEn ??= SAIN.Editor.BotNames.Show(TypeName, Name, false);
 }
 
 public class BotTypeDefinitions

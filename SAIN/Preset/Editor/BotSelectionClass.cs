@@ -798,7 +798,7 @@ public static class BotSelectionClass
         foreach (string section in Sections)
         {
             var bots = BotsBySection[section];
-            bool anyMatch = search.Length == 0 || bots.Any(b => SAIN.Editor.BotNames.Matches(b.WildSpawnType.ToString(), b.Name, search));
+            bool anyMatch = search.Length == 0 || bots.Any(b => SAIN.Editor.BotNames.Matches(b.TypeName, b.Name, search));
             if (!anyMatch)
             {
                 continue;
@@ -839,7 +839,7 @@ public static class BotSelectionClass
             }
             foreach (var bot in bots)
             {
-                if (search.Length > 0 && !SAIN.Editor.BotNames.Matches(bot.WildSpawnType.ToString(), bot.Name, search))
+                if (search.Length > 0 && !SAIN.Editor.BotNames.Matches(bot.TypeName, bot.Name, search))
                 {
                     continue;
                 }

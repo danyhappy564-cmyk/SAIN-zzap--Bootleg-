@@ -96,6 +96,17 @@ public static class FactionHostility
         new("infected", "감염자", "Infected", ["infectedAssault", "infectedPmc", "infectedCivil", "infectedLaborant", "infectedTagilla", "infectedScreamer"]),
     ];
 
+    /// <summary>
+    /// The three roles SPTushonka Season Backport adds. Called only when that mod is installed: the game cannot read a role name it does not know,
+    /// so these must never reach a raid without it.
+    /// </summary>
+    public static void AddSeasonBosses()
+    {
+        var at = Array.FindIndex(Sides, x => x.Id == "boss");
+        string[] season = ["bossPovadyr", "followerPovadyr", "followerPovadyrPhantom"];
+        Sides[at] = Sides[at] with { Roles = [.. Sides[at].Roles.Union(season)] };
+    }
+
     /// <summary>Inside a side only USEC and BEAR can be set against themselves: a boss must not turn on his own guards.</summary>
     public static bool SelfAllowed(string id) => id is "usec" or "bear";
 

@@ -198,6 +198,14 @@ public static class DefaultBotTypes
         ];
     }
 
+    /// <summary>The bosses SeasonBackport adds. Listed only when that mod is installed, and kept out of All() so the personality lists don't change.</summary>
+    public static List<BotTypeInfo> Season() =>
+    [
+        new("Povodyr", ESainWildSpawnType.bossPovadyr, 1f, "Bosses", "End of the Line boss. Always runs EFT's own AI"),
+        new("Povodyr Guard", ESainWildSpawnType.followerPovadyr, 0.9f, "Followers", "End of the Line boss follower. Always runs EFT's own AI"),
+        new("Povodyr Phantom", ESainWildSpawnType.followerPovadyrPhantom, 0.9f, "Followers", "End of the Line boss phantom. Always runs EFT's own AI"),
+    ];
+
     /// <summary>zzap (2026-11-07): excluded from SAIN like the rest of the list, but listed in F6 as "vanilla · fixed".</summary>
     public static List<ESainWildSpawnType> ListedFixedVanilla { get; } =
     [
@@ -208,6 +216,9 @@ public static class DefaultBotTypes
         ESainWildSpawnType.infectedScreamer,
         ESainWildSpawnType.civilian,
         ESainWildSpawnType.sentry,
+        ESainWildSpawnType.bossPovadyr,
+        ESainWildSpawnType.followerPovadyr,
+        ESainWildSpawnType.followerPovadyrPhantom,
     ];
 
     public static List<ESainWildSpawnType> StrictExclusionList { get; } =
@@ -226,5 +237,9 @@ public static class DefaultBotTypes
         ESainWildSpawnType.civilian,
         ESainWildSpawnType.sentry,
         ESainWildSpawnType.assaultTutorial,
+        // SeasonBackport's boss fight: the mod runs these on Wedge's brain with its own layers.
+        ESainWildSpawnType.bossPovadyr,
+        ESainWildSpawnType.followerPovadyr,
+        ESainWildSpawnType.followerPovadyrPhantom,
     ];
 }
