@@ -129,10 +129,36 @@ public class GameWorldComponent : MonoBehaviour
     public void WorldTick(float deltaTime)
     {
         float currentTime = Time.time;
+        if (LeaveHideout(currentTime))
+        {
+            return;
+        }
         ManualUpdate(currentTime, deltaTime);
         SAINBotController.ManualUpdate(currentTime, deltaTime);
         SAIN.SAINComponent.Classes.EnemyClasses.SceneExposure.Tick(this, currentTime);
     }
+
+    /// <summary>
+    /// A world gets its location name after it is created, so a hideout opened as an ordinary world is only known here. SAIN has
+    /// nothing to do there. Asked once a second and only until the bots of a raid are set up.
+    /// </summary>
+    private bool LeaveHideout(float currentTime)
+    {
+        if (_activated || currentTime < _nextHideoutCheck)
+        {
+            return false;
+        }
+        _nextHideoutCheck = currentTime + 1f;
+        if (!HideoutWorld.Is(GameWorld))
+        {
+            return false;
+        }
+        Logger.LogInfo("This world is the hideout - SAIN stays off here");
+        DestroyComponent();
+        return true;
+    }
+
+    private float _nextHideoutCheck;
 
     protected void ManualUpdate(float CurrentTime, float DeltaTime)
     {

@@ -151,24 +151,32 @@ public class TogglableSetPatch : ModulePatch
     [PatchPrefix]
     public static void PatchPrefix(TogglableComponent __instance, bool value, bool simulate, bool silent)
     {
-        if (Il2.Is<HideoutGameWorld>(Singleton<EFT.GameWorld>.Instance))
+        // Only the sound for the bots is skipped below. An error in here would also stop the game's own switch, so everything
+        // this reads is checked first (night vision did not turn on in the hideout, reported 2026-12-28).
+        if (simulate || silent || __instance.On == value)
         {
             return;
         }
 
-        if (!simulate && !silent && __instance.On != value && Il2.Is<Player.PlayerInventoryController>(__instance.Item.Owner, out var inventoryController))
+        var hearing = BotManagerComponent.Instance?.BotHearing;
+        if (hearing == null || HideoutWorld.Is(Singleton<EFT.GameWorld>.Instance))
         {
-            Player player = inventoryController.Player;
-
-            const float baseRange = 10f;
-            BotManagerComponent.Instance?.BotHearing.PlayAISound(
-                player.ProfileId,
-                SAINSoundType.GearSound,
-                player.Position + _speechLocalPosition(player),
-                baseRange,
-                1f
-            );
+            return;
         }
+
+        if (!Il2.Is<Player.PlayerInventoryController>(__instance.Item?.Owner, out var inventoryController))
+        {
+            return;
+        }
+
+        Player player = inventoryController.Player;
+        if (player == null)
+        {
+            return;
+        }
+
+        const float baseRange = 10f;
+        hearing.PlayAISound(player.ProfileId, SAINSoundType.GearSound, player.Position + _speechLocalPosition(player), baseRange, 1f);
     }
 }
 

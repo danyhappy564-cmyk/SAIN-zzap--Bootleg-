@@ -37,7 +37,7 @@ public class BotHearingClass : BotManagerBase
             return;
         }
 
-        PlayerComponent playerComponent = SAINGameWorld.PlayerTracker.GetPlayerComponent(player);
+        PlayerComponent playerComponent = SAINGameWorld?.PlayerTracker?.GetPlayerComponent(player);
         if (playerComponent != null)
         {
             var Range = phrase switch
@@ -53,13 +53,13 @@ public class BotHearingClass : BotManagerBase
 
     public void PlayAISound(string profileId, SAINSoundType soundType, Vector3 position, float range, float volume)
     {
-        PlayerComponent playerComponent = SAINGameWorld.PlayerTracker.GetPlayerComponent(profileId);
+        PlayerComponent playerComponent = SAINGameWorld?.PlayerTracker?.GetPlayerComponent(profileId);
         PlayAISound(playerComponent, soundType, position, range, volume, true);
     }
 
     public void PlayAISound(IPlayer Player, SAINSoundType soundType, Vector3 position, float range, float volume)
     {
-        PlayerComponent playerComponent = SAINGameWorld.PlayerTracker.GetPlayerComponent(Player);
+        PlayerComponent playerComponent = SAINGameWorld?.PlayerTracker?.GetPlayerComponent(Player);
         PlayAISound(playerComponent, soundType, position, range, volume, true);
     }
 

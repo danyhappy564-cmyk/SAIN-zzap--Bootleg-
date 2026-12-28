@@ -21,7 +21,7 @@ public class SetGrenadePatch : ModulePatch
         {
             return;
         }
-        if (!BotManagerComponent.Instance.GetSAIN(__instance._owner, out var botComponent))
+        if (BotManagerComponent.Instance is not { } manager || !manager.GetSAIN(__instance._owner, out var botComponent))
         {
             return;
         }
@@ -40,7 +40,7 @@ public class ResetGrenadePatch : ModulePatch
     [PatchPostfix]
     public static void Patch(BotGrenadeController __instance)
     {
-        if (!BotManagerComponent.Instance.GetSAIN(__instance._owner, out var botComponent))
+        if (BotManagerComponent.Instance is not { } manager || !manager.GetSAIN(__instance._owner, out var botComponent))
         {
             return;
         }

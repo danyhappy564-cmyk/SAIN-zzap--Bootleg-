@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Reflection;
+using Comfort.Common;
 using EFT;
 using HarmonyLib;
 using SAIN.Components.BotController;
+using SAIN.Helpers;
 using SPT.Reflection.Patching;
 
 namespace SAIN.Patches.GameWorld;
@@ -20,6 +22,10 @@ public class AddBotComponentPatch : ModulePatch
     [PatchPostfix]
     public static void PatchPostfix(ref BotOwner __instance)
     {
+        if (BotSpawnController.Instance == null && HideoutWorld.Is(Singleton<EFT.GameWorld>.Instance))
+        {
+            return; // a target in the hideout's shooting range: SAIN is off there on purpose
+        }
         try
         {
             BotSpawnController.Instance.AddBot(__instance);

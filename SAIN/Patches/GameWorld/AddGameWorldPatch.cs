@@ -17,9 +17,9 @@ public class AddGameWorldPatch : ModulePatch
     protected override MethodBase GetTargetMethod()
     {
 #if SPT5
-        // GameWorldUnityTickListener.Create is compiled into this one. Reference types share one body, so the hideout's world
-        // arrives here too and is turned away below.
-        return AccessTools.Method(typeof(EFT.GameWorld), nameof(EFT.GameWorld.Create)).MakeGenericMethod(typeof(ClientLocalGameWorld));
+        // Not GameWorld.Create<T>: every world shares that one body, and a patch on it runs the original as the patched type for all
+        // of them, so the hideout was created as a ClientLocalGameWorld instead of a HideoutGameWorld.
+        return AccessTools.Method(typeof(ClientLocalGameWorld), nameof(ClientLocalGameWorld.Awake));
 #else
         return AccessTools.Method(typeof(GameWorldUnityTickListener), nameof(GameWorldUnityTickListener.Create));
 #endif
@@ -27,10 +27,10 @@ public class AddGameWorldPatch : ModulePatch
 
     [PatchPostfix]
 #if SPT5
-    public static void PatchPostfix(EFT.GameWorld __result)
+    public static void PatchPostfix(ClientLocalGameWorld __instance)
     {
-        EFT.GameWorld gameWorld = __result;
-        if (gameWorld == null)
+        EFT.GameWorld gameWorld = __instance;
+        if (gameWorld == null || Il2.Is<NarrateGameWorld>(gameWorld))
         {
             return;
         }
@@ -38,7 +38,7 @@ public class AddGameWorldPatch : ModulePatch
     public static void PatchPostfix(GameObject gameObject, EFT.GameWorld gameWorld)
     {
 #endif
-        if (Il2.Is<HideoutGameWorld>(gameWorld))
+        if (HideoutWorld.Is(gameWorld))
         {
             return;
         }

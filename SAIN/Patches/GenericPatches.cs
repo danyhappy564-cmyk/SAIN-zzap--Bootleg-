@@ -123,7 +123,7 @@ namespace SAIN.Patches.Generic
             public static void PatchPrefix(Player __instance, ThrowWeap throwWeap)
             {
                 float range = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_GrenadePinDraw;
-                BotManagerComponent.Instance?.BotHearing.PlayAISound(
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                     __instance.ProfileId,
                     SAINSoundType.GrenadeDraw,
                     __instance.Position,
@@ -146,7 +146,7 @@ namespace SAIN.Patches.Generic
             public static void PatchPrefix(Player __instance, FoodDrink foodDrink)
             {
                 float range = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_EatDrink;
-                BotManagerComponent.Instance?.BotHearing.PlayAISound(
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                     __instance.ProfileId,
                     SAINSoundType.Food,
                     __instance.Position,
@@ -180,7 +180,7 @@ namespace SAIN.Patches.Generic
                     soundType = SAINSoundType.Heal;
                     range = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_Healing;
                 }
-                BotManagerComponent.Instance?.BotHearing.PlayAISound(__instance.ProfileId, soundType, __instance.Position, range, 1f);
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(__instance.ProfileId, soundType, __instance.Position, range, 1f);
                 Helpers.SetItemEquiped(__instance, meds);
             }
         }
@@ -208,7 +208,7 @@ namespace SAIN.Patches.Generic
                     soundType = SAINSoundType.Heal;
                     range = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_Healing;
                 }
-                BotManagerComponent.Instance?.BotHearing.PlayAISound(__instance.ProfileId, soundType, __instance.Position, range, 1f);
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(__instance.ProfileId, soundType, __instance.Position, range, 1f);
                 Helpers.SetItemEquiped(__instance, meds);
             }
         }

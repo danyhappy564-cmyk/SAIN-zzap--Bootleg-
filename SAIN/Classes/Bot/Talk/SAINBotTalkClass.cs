@@ -324,7 +324,7 @@ public class SAINBotTalkClass : BotComponentClassBase
         ETagStatus etagStatus = (aggressive || Player.Awareness > Time.time) ? ETagStatus.Combat : ETagStatus.Unaware;
         if (PlayerComponent.PlayVoiceLine(trigger, Bot.Memory.Health.HealthStatus | mask | etagStatus, aggressive))
         {
-            BotManagerComponent.Instance?.BotHearing.PlayerTalked(trigger, etagStatus, Player);
+            BotManagerComponent.Instance?.BotHearing?.PlayerTalked(trigger, etagStatus, Player);
             BotOwner.BotsGroup.GroupTalk.PhraseSad(BotOwner, trigger);
             if (_phraseDictionary.TryGetValue(trigger, out var phrase))
             {

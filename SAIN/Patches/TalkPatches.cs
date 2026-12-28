@@ -70,7 +70,7 @@ public class PlayerTalkPatch : ModulePatch
             case EPhraseTrigger.OnBeingHurt:
             case EPhraseTrigger.OnAgony:
             case EPhraseTrigger.OnBreath:
-                BotManagerComponent.Instance?.BotHearing.PlayerTalked(phrase, mask, __instance);
+                BotManagerComponent.Instance?.BotHearing?.PlayerTalked(phrase, mask, __instance);
                 return true;
 
             default:
@@ -81,13 +81,13 @@ public class PlayerTalkPatch : ModulePatch
         {
             if (SAINPlugin.LoadedPreset.GlobalSettings.Talk.DisableBotTalkPatching || !SAINEnableClass.GetSAIN(__instance.ProfileId, out _))
             {
-                BotManagerComponent.Instance?.BotHearing.PlayerTalked(phrase, mask, __instance);
+                BotManagerComponent.Instance?.BotHearing?.PlayerTalked(phrase, mask, __instance);
                 return true;
             }
             return false;
         }
 
-        BotManagerComponent.Instance?.BotHearing.PlayerTalked(phrase, mask, __instance);
+        BotManagerComponent.Instance?.BotHearing?.PlayerTalked(phrase, mask, __instance);
         return true;
     }
 

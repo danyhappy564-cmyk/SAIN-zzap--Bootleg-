@@ -61,7 +61,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                 {
                     if (Player.CheckSurface(RunSurfaceRange))
                     {
-                        BotManagerComponent.Instance.BotHearing.PlayAISound(
+                        BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                             Player.ProfileId,
                             SAINSoundType.FootStep,
                             Player.Position,
@@ -78,7 +78,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                     PlayerComponent.StopCoroutine(_sprintCoroutine);
                     if (!_playedAtLeastOneStep && Player.CheckSurface(SprintSurfaceRange))
                     {
-                        BotManagerComponent.Instance.BotHearing.PlayAISound(
+                        BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                             Player.ProfileId,
                             SAINSoundType.Sprint,
                             Player.Position,
@@ -92,7 +92,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                 {
                     float num = 1f * Player.MovementContext.CovertMovementVolume;
                     num *= Player.CalculateMovementVolumeDefaultMultiplier(EAudioMovementState.Stop);
-                    BotManagerComponent.Instance.BotHearing.PlayAISound(
+                    BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                         Player.ProfileId,
                         SAINSoundType.Sprint,
                         Player.Position,
@@ -105,7 +105,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
         switch (nextState)
         {
             case EPlayerState.Prone2Stand:
-                BotManagerComponent.Instance.BotHearing.PlayAISound(
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                     Player.ProfileId,
                     SAINSoundType.GearSound,
                     Player.Position,
@@ -118,7 +118,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                 break;
             case EPlayerState.Jump:
                 float vol = Player.CalculateMovementVolumeDefaultMultiplier(EAudioMovementState.Jump);
-                BotManagerComponent.Instance.BotHearing.PlayAISound(
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                     Player.ProfileId,
                     SAINSoundType.Jump,
                     Player.Position,
@@ -142,7 +142,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                 float volume = 0.7f * Player.MovementContext.CovertMovementVolume;
                 if (previousState == EPlayerState.Sprint)
                 {
-                    BotManagerComponent.Instance.BotHearing.PlayAISound(
+                    BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                         Player.ProfileId,
                         SAINSoundType.Prone,
                         Player.Position,
@@ -153,7 +153,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                 }
                 else
                 {
-                    BotManagerComponent.Instance.BotHearing.PlayAISound(
+                    BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                         Player.ProfileId,
                         SAINSoundType.Prone,
                         Player.Position,
@@ -195,7 +195,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                     _playedAtLeastOneStep = true;
                     if (Player.CheckSurface(RunSurfaceRange))
                     {
-                        BotManagerComponent.Instance?.BotHearing.PlayAISound(
+                        BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                             Player.ProfileId,
                             SAINSoundType.FootStep,
                             Player.Position,
@@ -225,7 +225,7 @@ public sealed class PlayerSoundController(PlayerComponent player) : PlayerCompon
                     _playedAtLeastOneStep = true;
                     if (Player.CheckSurface(SprintSurfaceRange))
                     {
-                        BotManagerComponent.Instance.BotHearing.PlayAISound(
+                        BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                             Player.ProfileId,
                             SAINSoundType.Sprint,
                             Player.Position,

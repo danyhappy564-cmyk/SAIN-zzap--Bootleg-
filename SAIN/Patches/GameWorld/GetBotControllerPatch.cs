@@ -33,6 +33,10 @@ public class GetBotControllerPatch : ModulePatch
         GameWorldComponent gameWorld = GameWorldComponent.Instance;
         if (gameWorld == null)
         {
+            if (SAIN.Helpers.HideoutWorld.Is(Comfort.Common.Singleton<EFT.GameWorld>.Instance))
+            {
+                return; // SAIN is off in the hideout on purpose
+            }
             Logger.LogError("gameWorld Null");
             return;
         }

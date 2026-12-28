@@ -25,6 +25,13 @@ public class UpdateLightEnablePatch : ModulePatch
     [PatchPrefix]
     public static bool PatchPrefix(float curLightDist, ref float __result, BotLight __instance)
     {
+        // No SAIN in this world (the hideout): the bot keeps the game's own way
+        var timeVision = BotManagerComponent.Instance?.TimeVision;
+        if (timeVision == null)
+        {
+            return true;
+        }
+
         __result = curLightDist;
         if (SAINEnableClass.GetSAIN(__instance._owner.ProfileId, out var flashedBot) && flashedBot.Flashed.IsFlashed)
         {
@@ -36,7 +43,7 @@ public class UpdateLightEnablePatch : ModulePatch
         }
         __instance._curLightDist = curLightDist;
 
-        float timeModifier = BotManagerComponent.Instance.TimeVision.TimeVisionDistanceModifier;
+        float timeModifier = timeVision.TimeVisionDistanceModifier;
         var lookSettings = GlobalSettingsClass.Instance.Look.Light;
         float turnOnRatio = lookSettings.LightOnRatio;
         float turnOffRatio = lookSettings.LightOffRatio;
@@ -117,12 +124,19 @@ public class UpdateLightEnablePatch2 : ModulePatch
     [PatchPrefix]
     public static bool PatchPrefix(BotLight __instance)
     {
+        // No SAIN in this world (the hideout): the bot keeps the game's own way
+        var timeVision = BotManagerComponent.Instance?.TimeVision;
+        if (timeVision == null)
+        {
+            return true;
+        }
+
         BotLightController devices = BotTacticalDevices.Of(__instance);
         if (devices != null ? !devices.AnyDeviceOn : !__instance.IsEnable)
         {
             return false;
         }
-        float timeModifier = BotManagerComponent.Instance.TimeVision.TimeVisionDistanceModifier;
+        float timeModifier = timeVision.TimeVisionDistanceModifier;
         float turnOffRatio = GlobalSettingsClass.Instance.Look.Light.LightOffRatio;
         bool wantOff = timeModifier >= turnOffRatio;
         if (wantOff)
@@ -143,12 +157,19 @@ public class ToggleNightVisionPatch : ModulePatch
     [PatchPrefix]
     public static bool PatchPrefix(BotNightVisionData __instance)
     {
+        // No SAIN in this world (the hideout): the bot keeps the game's own way
+        var timeVision = BotManagerComponent.Instance?.TimeVision;
+        if (timeVision == null)
+        {
+            return true;
+        }
+
         if (SAINEnableClass.GetSAIN(__instance._owner.ProfileId, out var flashedBot) && flashedBot.Flashed.IsFlashed)
         {
             return false;
         }
 
-        float timeModifier = BotManagerComponent.Instance.TimeVision.TimeVisionDistanceModifier;
+        float timeModifier = timeVision.TimeVisionDistanceModifier;
         var lookSettings = GlobalSettingsClass.Instance.Look.Light;
         float turnOnRatio = lookSettings.NightVisionOnRatio;
         float turnOffRatio = lookSettings.NightVisionOffRatio;
@@ -568,7 +589,7 @@ public class CheckFlashlightPatch : ModulePatch
         PlayerComponent playerComponent = GameWorldComponent.Instance?.PlayerTracker.GetPlayerComponent(____player?.ProfileId);
         if (playerComponent != null)
         {
-            BotManagerComponent.Instance.BotHearing.PlayAISound(
+            BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                 playerComponent,
                 SAINSoundType.GearSound,
                 playerComponent.Player.WeaponRoot.position,

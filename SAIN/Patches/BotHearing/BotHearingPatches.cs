@@ -47,7 +47,7 @@ public class TreeSoundPatch : ModulePatch
         if (player != null)
         {
             float range = effectiveRolloff > 0f ? effectiveRolloff * 0.8f : 50f;
-            BotManagerComponent.Instance?.BotHearing.PlayAISound(player.ProfileId, SAINSoundType.Bush, soundPosition, range, 1f);
+            BotManagerComponent.Instance?.BotHearing?.PlayAISound(player.ProfileId, SAINSoundType.Bush, soundPosition, range, 1f);
         }
     }
 #else
@@ -62,7 +62,7 @@ public class TreeSoundPatch : ModulePatch
                 baseRange = ____soundBank.Rolloff * player.SoundRadius * 0.8f;
             }
 
-            BotManagerComponent.Instance?.BotHearing.PlayAISound(
+            BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                 player.iPlayer.ProfileId,
                 SAINSoundType.Bush,
                 soundPosition,
@@ -94,7 +94,7 @@ public class DoorSoundPatch : ModulePatch
                     return;
                 }
                 float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.DOOR_OPEN_SOUND_RANGE;
-                BotManagerComponent.Instance?.BotHearing.PlayAISound(
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                     player.ProfileId,
                     SAINSoundType.Door,
                     player.Position,
@@ -123,7 +123,7 @@ public class DoorBreachSoundPatch : ModulePatch
     {
 #endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.DOOR_KICK_SOUND_RANGE;
-        BotManagerComponent.Instance?.BotHearing.PlayAISound(____player.ProfileId, SAINSoundType.Door, ____player.Position, baseRange, 1f);
+        BotManagerComponent.Instance?.BotHearing?.PlayAISound(____player.ProfileId, SAINSoundType.Door, ____player.Position, baseRange, 1f);
     }
 }
 
@@ -144,7 +144,7 @@ public class DryShotPatch : ModulePatch
     {
 #endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_DryFire;
-        BotManagerComponent.Instance?.BotHearing.PlayAISound(
+        BotManagerComponent.Instance?.BotHearing?.PlayAISound(
             ____player.ProfileId,
             SAINSoundType.DryFire,
             ____player.WeaponRoot.position,
@@ -175,7 +175,7 @@ public class PlaySwitchHeadlightSoundPatch : ModulePatch
 #endif
         if (__result)
         {
-            BotManagerComponent.Instance?.BotHearing.PlayAISound(
+            BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                 ____player.ProfileId,
                 SAINSoundType.GearSound,
                 ____player.Position + _speechLocalPosition,
@@ -206,7 +206,7 @@ public class LootingSoundPatch : ModulePatch
                     return;
                 }
                 float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_Looting;
-                BotManagerComponent.Instance?.BotHearing.PlayAISound(
+                BotManagerComponent.Instance?.BotHearing?.PlayAISound(
                     player.ProfileId,
                     SAINSoundType.Looting,
                     player.Position,
@@ -235,7 +235,7 @@ public class AimSoundPatch : ModulePatch
     {
 #endif
         float baseRange = SAINPlugin.LoadedPreset.GlobalSettings.Hearing.BaseSoundRange_AimingandGearRattle;
-        BotManagerComponent.Instance?.BotHearing.PlayAISound(
+        BotManagerComponent.Instance?.BotHearing?.PlayAISound(
             ____player.ProfileId,
             SAINSoundType.GearSound,
             ____player.Position,

@@ -26,7 +26,7 @@ public class BulletImpactPatch : ModulePatch
     {
         if (BotManagerComponent.Instance != null)
         {
-            BotManagerComponent.Instance.BotHearing.BulletImpacted(info);
+            BotManagerComponent.Instance?.BotHearing?.BulletImpacted(info);
         }
     }
 }
