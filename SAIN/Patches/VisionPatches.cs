@@ -27,7 +27,7 @@ public class UpdateLightEnablePatch : ModulePatch
     {
         // No SAIN in this world (the hideout): the bot keeps the game's own way
         var timeVision = BotManagerComponent.Instance?.TimeVision;
-        if (timeVision == null)
+        if (timeVision == null || BotTacticalDevices.LeftToGame(__instance))
         {
             return true;
         }
@@ -126,7 +126,7 @@ public class UpdateLightEnablePatch2 : ModulePatch
     {
         // No SAIN in this world (the hideout): the bot keeps the game's own way
         var timeVision = BotManagerComponent.Instance?.TimeVision;
-        if (timeVision == null)
+        if (timeVision == null || BotTacticalDevices.LeftToGame(__instance))
         {
             return true;
         }
@@ -321,6 +321,10 @@ public class BotLightTurnOnPatch : ModulePatch
     [PatchPrefix]
     public static bool PatchPrefix(BotLight __instance, bool anyTime)
     {
+        if (BotTacticalDevices.LeftToGame(__instance))
+        {
+            return true;
+        }
         if (__instance._isInDarkPlace && !SAINPlugin.LoadedPreset.GlobalSettings.General.Flashlight.AllowLightOnForDarkBuildings)
         {
             __instance._isInDarkPlace = false;
@@ -398,6 +402,17 @@ public class BotLightTurnOffPatch : ModulePatch
 /// <summary>EFT BotLight -> the SAIN bot's light controller (every device on the gun). Null for a bot SAIN doesn't run.</summary>
 internal static class BotTacticalDevices
 {
+    /// <summary>
+    /// SeasonBackport's boss, guard and phantom: a fifth of them keep their light on for good, and the mod does that
+    /// inside the same three game functions. SAIN's day/night rule on top of it would undo that.
+    /// </summary>
+    public static bool LeftToGame(BotLight light)
+    {
+        var role = light?._owner?.Profile?.Info?.Settings?.Role;
+        return role.HasValue && (ESainWildSpawnType)(int)role.Value is ESainWildSpawnType.bossPovadyr
+            or ESainWildSpawnType.followerPovadyr or ESainWildSpawnType.followerPovadyrPhantom;
+    }
+
     public static BotLightController Of(BotLight light)
     {
         var owner = light?._owner;
