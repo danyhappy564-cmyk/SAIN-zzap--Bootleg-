@@ -66,21 +66,6 @@ public class GrenadeCollisionPatch2 : ModulePatch
 #endif
 }
 
-public class TryPlayShootSoundPatch : ModulePatch
-{
-    protected override MethodBase GetTargetMethod()
-    {
-        return AccessTools.Method(typeof(AIData), nameof(AIData.TryPlayShootSound));
-    }
-
-    [PatchPrefix]
-    public static bool PatchPrefix(AIData __instance)
-    {
-        __instance.UseFlare = true;
-        return false;
-    }
-}
-
 public class OnWeaponModifiedPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()

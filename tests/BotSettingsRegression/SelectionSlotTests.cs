@@ -162,7 +162,7 @@ partial class Program
         });
         Test("NEW marks this release (big and middle number) and excludes older ones and every remake", () =>
         {
-            Check(SettingsFieldStatus.IsNew("rebuild1.1") && SettingsFieldStatus.IsNew("Rebuild 1.1.4"),"current release not NEW");
+            Check(SettingsFieldStatus.IsNew("rebuild1.1") && SettingsFieldStatus.IsNew("Rebuild 1.1.5"),"current release not NEW");
             Check(!SettingsFieldStatus.IsNew("rebuild1") && !SettingsFieldStatus.IsNew("Rebuild 1.2.0"),"another Rebuild release marked NEW");
             Check(!SettingsFieldStatus.IsNew("remake1") && !SettingsFieldStatus.IsNew("Remix7.6") && !SettingsFieldStatus.IsNew("Remake8.2") && !SettingsFieldStatus.IsNew("rebuild2"),"old release marked NEW");
             var field=typeof(SAIN.Preset.Shared.GlobalSettings.Categories.General.DoorTacticSettings).GetField("WalkRoundOpenLeaves");
