@@ -466,7 +466,8 @@ public class SAINMoverClass : BotComponentClassBase, IBotPathFinder
 
         if (_activePath.WantToSprint)
         {
-            return RunToPoint(_activePath.Destination, true, -1, _activePath.SprintUrgency, true);
+            // zzap (SAIN 5.0.0 RC5.2 #84): the destination has not changed, so the same way check kept the very path it is stuck on.
+            return RunToPoint(_activePath.Destination, true, -1, _activePath.SprintUrgency, false);
         }
 
         return WalkToPoint(_activePath.Destination, true, -1, false);

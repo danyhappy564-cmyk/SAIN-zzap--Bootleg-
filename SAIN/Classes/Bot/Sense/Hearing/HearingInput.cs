@@ -51,9 +51,12 @@ public class HearingInput(HearingSensor hearingSensor) : BotSubClass<HearingSens
         {
             SoundEvent SoundEvent = new(SAINSoundType.BulletImpact, Source.Position, Source, 100, 1, 999);
             AISoundData Sound = new(SoundEvent, Bot, PlayerComponent.GetDistanceToPlayer(Source.ProfileId), Enemy);
-            Vector3 BulletPosition = Bullet.CurrentPosition;
-            Vector3 MyHeadPosition = Bot.Transform.HeadData.HeadPosition;
-            float Dist = (BulletPosition - MyHeadPosition).magnitude;
+            // The bullet has usually flown past by now, so prefer the miss distance measured along its path.
+            float Dist = PlayerComponent.FlyByMissDistance;
+            if (Dist < 0f)
+            {
+                Dist = (Bullet.CurrentPosition - Bot.Transform.HeadData.HeadPosition).magnitude;
+            }
             BaseClass.ReactToBulletFlyBy(Sound, Dist, Time.time - Bullet.TimeSinceShot);
         }
     }

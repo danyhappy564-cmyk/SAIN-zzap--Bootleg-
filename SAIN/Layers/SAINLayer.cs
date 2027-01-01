@@ -3,6 +3,7 @@ using DrakiaXYZ.BigBrain.Brains;
 using EFT;
 using SAIN.Components;
 using SAIN.Components.BotController;
+using SAIN.Layers.Combat.Solo.Cover;
 using SAIN.Models.Enums;
 using SAIN.Preset.Shared.Enums;
 using SAIN.SAINComponent.Classes.EnemyClasses;
@@ -64,13 +65,30 @@ public abstract class SAINLayer : CustomLayer
         BotComponent bot
     )
     {
+        bool sameAction = SameAction(combatDecision, _lastCombatDecision) && squadDecision == _lastSquadDecision;
+        _lastCombatDecision = combatDecision;
+        _lastSquadDecision = squadDecision;
+        // zzap (from SAIN 5.0.0 RC5.2, MIT): a restart drops the cover the bot is in or running to. A reload, a heal or a new target is no reason
+        // for that.
+        if (sameAction && Bot.CurrentAction is SeekCoverAction)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("cover.keptThroughDecision");
+            return;
+        }
         if (_wasActive)
         {
             _actionReset = true;
         }
     }
 
+    // SeekCover and Retreat run the same action (see CombatSoloLayer.IsCurrentActionEnding).
+    private static bool SameAction(ECombatDecision a, ECombatDecision b) => a == b || (RunsToCover(a) && RunsToCover(b));
+
+    private static bool RunsToCover(ECombatDecision decision) => decision == ECombatDecision.SeekCover || decision == ECombatDecision.Retreat;
+
     private bool _actionReset = false;
+    private ECombatDecision _lastCombatDecision;
+    private ESquadDecision _lastSquadDecision;
 
     private readonly string LayerName;
     private readonly ESAINLayer ELayer;

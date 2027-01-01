@@ -27,10 +27,11 @@ public class RaycastResult
     public Vector3? GetSuccessPoint()
     {
         var collider = LastSuccessBodyPart;
-        if (collider == null || collider.transform == null)
+        if (collider == null)
         {
             return null;
         }
-        return collider.transform.TransformPoint(_lastSuccessLocalPoint);
+        var transform = collider.transform;
+        return transform == null ? null : transform.TransformPoint(_lastSuccessLocalPoint);
     }
 }

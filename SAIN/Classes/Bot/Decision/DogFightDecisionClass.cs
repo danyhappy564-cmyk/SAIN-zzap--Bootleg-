@@ -40,6 +40,8 @@ public class DogFightDecisionClass : BotBase
         switch (decision)
         {
             case ECombatDecision.RushEnemy:
+                // zzap (SAIN 5.0.0 RC5.2): DogFightActive reads this, so a stale target pulled the bot back into the close fight.
+                _lastDogFightTarget = null;
                 result = null;
                 return false;
 
@@ -51,6 +53,7 @@ public class DogFightDecisionClass : BotBase
                 }
                 if (Bot.Decision.SelfActionDecisions.LowOnAmmo(0.3f))
                 {
+                    _lastDogFightTarget = null;
                     result = null;
                     return false;
                 }
@@ -156,7 +159,7 @@ public class DogFightDecisionClass : BotBase
         {
             return true;
         }
-        return !enemy.IsVisible && enemy.TimeSinceSeen > settings.DOGFIGHT_TIMESINCESEEN_END;
+        return !enemy.IsVisible && enemy.TimeSinceSeenOrKnown > settings.DOGFIGHT_TIMESINCESEEN_END;
     }
 
     private float _changeDFTargetTime;

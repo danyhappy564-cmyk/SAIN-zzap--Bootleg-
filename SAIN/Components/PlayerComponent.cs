@@ -285,6 +285,22 @@ public class PlayerComponent : MonoBehaviour, IDisposable, ISPlayer
         OnBulletFlyBy?.Invoke(Source, Bullet);
     }
 
+    /// <summary>How close the bullet passed this player's head; negative when unknown. Only set while the event runs.</summary>
+    internal float FlyByMissDistance = -1f;
+
+    internal void RegisterFlyBy(PlayerComponent Source, Shot Bullet, float MissDistance)
+    {
+        FlyByMissDistance = MissDistance;
+        try
+        {
+            RegisterFlyBy(Source, Bullet);
+        }
+        finally
+        {
+            FlyByMissDistance = -1f;
+        }
+    }
+
     internal float TimeLastShot { get; private set; } = float.NegativeInfinity;
 
     public void OnMakingShot(IWeapon Weapon, Vector3 Force)

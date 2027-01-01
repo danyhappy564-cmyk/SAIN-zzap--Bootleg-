@@ -65,17 +65,17 @@ public class SAINEnemyStatus(EnemyData enemyData) : EnemyBase(enemyData, enemyDa
                     && Vector3.Dot((Bot.Position - EnemyTransform.WeaponData.FirePort).normalized, EnemyTransform.WeaponData.PointDirection)
                         >= DOT_THRESHOLD_POINTWEAPON_AT_ME;
             }
-            updateHealthStatus();
+            updateHealthStatus(currentTime);
         }
     }
 
-    private void updateHealthStatus()
+    private void updateHealthStatus(float currentTime)
     {
-        if (_nextCheckHealthTime > Time.time)
+        if (_nextCheckHealthTime > currentTime)
         {
             return;
         }
-        _nextCheckHealthTime = Time.time + 0.5f;
+        _nextCheckHealthTime = currentTime + 0.5f;
 
         ETagStatus lastStatus = EnemyHealthStatus;
         EnemyHealthStatus = EnemyPlayer.HealthStatus;

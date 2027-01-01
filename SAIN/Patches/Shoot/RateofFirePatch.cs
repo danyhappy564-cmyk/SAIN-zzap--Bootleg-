@@ -57,9 +57,17 @@ public class BotShootPatch : ModulePatch
             __instance.timeFingerDown = Time.time;
             __instance.LastTriggerPressd = Time.time;
             __instance.ShootController.IsInLauncherMode();
-            if (!SAIN.SAINComponent.Classes.WeaponFunction.SingleShotRecovery.Check(bot, Il2.As<Player.FirearmController>(bot.Player.HandsController), true))
+            var gun = Il2.As<Player.FirearmController>(bot.Player.HandsController);
+            if (!SAIN.SAINComponent.Classes.WeaponFunction.SingleShotRecovery.Check(bot, gun, true))
             {
                 __instance.ShootController.SetTriggerPressed(true);
+                if (!underbarrelLauncherController.IsActive && PressIgnored(gun))
+                {
+                    // Nothing was fired, so don't wait out the pause between bursts.
+                    __instance.Shooting = false;
+                    __instance.nextFingerDownCan = Time.time + IGNORED_PRESS_RETRY;
+                    return false;
+                }
             }
             botOwner.AimingManager.CurrentAiming.TriggerPressedDone();
             __result = true;
@@ -67,4 +75,11 @@ public class BotShootPatch : ModulePatch
         }
         return false;
     }
+
+    private const float IGNORED_PRESS_RETRY = 0.1f;
+
+    /// <summary>zzap (from SAIN 5.0.0 RC5.2, MIT): the game drops a trigger press without a word while the bot gets up, leaves a sprint, climbs or has
+    /// its hands on a gun check. The bot then waited a whole burst pause for a shot that never came.</summary>
+    private static bool PressIgnored(Player.FirearmController gun) =>
+        gun != null && !gun.IsTriggerPressed && !Il2.Is<Player.FirearmController.FireOperationBase>(gun.CurrentOperation);
 }

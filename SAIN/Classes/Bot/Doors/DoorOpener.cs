@@ -866,14 +866,13 @@ public class DoorOpener : BotComponentClassBase
             {
                 return true;
             }
-            float? timeSinceSeen = enemy.TimeSinceSeen;
-            if (timeSinceSeen != null)
+            if (enemy.Seen)
             {
-                if (timeSinceSeen.Value < 3f)
+                if (enemy.TimeSinceSeen < 3f)
                 {
                     return true;
                 }
-                if (timeSinceSeen.Value < 5f && enemy.InLineOfSight)
+                if (enemy.TimeSinceSeen < 5f && enemy.InLineOfSight)
                 {
                     return true;
                 }

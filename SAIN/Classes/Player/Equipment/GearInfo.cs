@@ -51,7 +51,7 @@ public class GearInfo
         WaitForSeconds wait = new(GEAR_UPDATE_FREQ);
         while (true)
         {
-            HasEarPiece = GetItem(EquipmentSlot.Earpiece) != null;
+            HasEarPiece = GetItem(EquipmentSlot.Earpiece) != null || HelmetHasHeadset(GetItem(EquipmentSlot.Headwear));
 
             yield return null;
 
@@ -128,6 +128,26 @@ public class GearInfo
         return _equipment.GetSlot(slot).ContainedItem;
     }
 
+    /// <summary>
+    /// Headsets that clip onto the helmet (Ops-Core RAC, Team Wendy ComTac) leave the earpiece slot empty (from SAIN 5.0.0 RC5.2, MIT).
+    /// </summary>
+    private bool HelmetHasHeadset(Item helmet)
+    {
+        if (helmet == null)
+        {
+            return false;
+        }
+        _helmetItems.Clear();
+        helmet.GetAllItemsNonAlloc(_helmetItems);
+        bool found = false;
+        for (int i = 0; i < _helmetItems.Count && !found; i++)
+        {
+            found = SAIN.Helpers.Il2.Is<Headphones>(_helmetItems[i]);
+        }
+        _helmetItems.Clear();
+        return found;
+    }
+
     private int findMaxAC(Item item)
     {
         if (item == null)
@@ -157,4 +177,5 @@ public class GearInfo
 
     private readonly List<FaceShieldComponent> _faceShieldComponents = new();
     private readonly List<ArmorComponent> _armorList = new();
+    private readonly Il2CppSystem.Collections.Generic.List<Item> _helmetItems = new();
 }

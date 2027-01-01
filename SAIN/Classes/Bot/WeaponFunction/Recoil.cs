@@ -128,7 +128,7 @@ public class Recoil(BotComponent sain) : BotBase(sain)
         float addRecoil = SAINPlugin.LoadedPreset.GlobalSettings.Shoot.BOT_RECOIL_ADD;
         float recoilMod = calcRecoilMod();
         float recoilTotal = weapon.RecoilTotal;
-        float recoilNum = calcRecoilNum(recoilTotal) + addRecoil;
+        float recoilNum = Mathf.Max(0f, calcRecoilNum(recoilTotal) + addRecoil);
         float calcdRecoil = recoilNum * recoilMod;
 
         // zzap Rebuild (SAIN rc2 875210db): the whole signed range. The old one-third minimum on both axes made small kicks impossible.

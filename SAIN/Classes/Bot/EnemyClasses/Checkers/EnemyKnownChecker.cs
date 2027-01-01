@@ -14,8 +14,8 @@ public class EnemyKnownChecker(EnemyData enemyData)
 
     public void TickEnemy(float currentTime, float forgetEnemyTime, bool botSearching)
     {
-        bool enemyKnown = ShallKnowEnemy(currentTime, forgetEnemyTime, botSearching);
-        SetEnemyKnown(enemyKnown, currentTime);
+        _knownLastTick = ShallKnowEnemy(currentTime, forgetEnemyTime, botSearching);
+        SetEnemyKnown(_knownLastTick, currentTime);
     }
 
     public void Dispose(BotComponent bot)
@@ -27,6 +27,7 @@ public class EnemyKnownChecker(EnemyData enemyData)
     {
         if (!botActive)
         {
+            _knownLastTick = false;
             SetEnemyKnown(false, Time.time);
         }
     }
@@ -121,7 +122,11 @@ public class EnemyKnownChecker(EnemyData enemyData)
 
         // zzap (SAIN 5.0.0-rc4, own fix by Fums): three scavs held cover for 4-6 minutes against a PMC 150 m off who never came closer,
         // because every glimpse of him started the forget time again.
-        if (!searching && FarAndNotClosing(currentTime))
+        if (searching)
+        {
+            FarGivenUp = false;
+        }
+        else if (FarAndNotClosing(currentTime))
         {
             if (Enemy.EnemyKnown) SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("enemy.forgotFar");
             return false;
@@ -144,19 +149,18 @@ public class EnemyKnownChecker(EnemyData enemyData)
     }
 
     private const float FAR_ENEMY_DISTANCE = 100f;
-    private float _lastNearOrThreat = -1f;
+    private FarEnemyGiveUp _farGiveUp;
+    private bool _knownLastTick;
+
+    /// <summary>While set, new information about the enemy must not make him known: the next tick would only drop him again.</summary>
+    internal bool FarGivenUp { get; private set; }
 
     /// <summary>For Cover.ForgetFarEnemy seconds in a row: over 100 m away, out of sight and not shooting at this bot.</summary>
     private bool FarAndNotClosing(float currentTime)
     {
         float giveUp = SAIN.Preset.Shared.GlobalSettings.GlobalSettingsClass.Instance?.General?.Cover?.ForgetFarEnemy ?? 0f;
-        if (giveUp <= 0f || _lastNearOrThreat < 0f || Enemy.RealDistance <= FAR_ENEMY_DISTANCE || Enemy.IsVisible
-            || Enemy.Status.ShotAtMeRecently || Enemy.Status.ShotMeRecently)
-        {
-            _lastNearOrThreat = currentTime;
-            return false;
-        }
-        return currentTime - _lastNearOrThreat > giveUp;
+        bool near = giveUp <= 0f || Enemy.RealDistance <= FAR_ENEMY_DISTANCE || Enemy.IsVisible || Enemy.Status.ShotAtMeRecently || Enemy.Status.ShotMeRecently;
+        return FarGivenUp = _farGiveUp.ShallGiveUp(currentTime, _knownLastTick, Enemy.KnownPlaces.TimeLastKnownUpdated, near, giveUp);
     }
 
     private readonly UnreachableContactWatch _unreachable = new();

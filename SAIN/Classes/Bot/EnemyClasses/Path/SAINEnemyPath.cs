@@ -130,6 +130,20 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
         }
     }
 
+    // The requested destination can lie beyond the last reachable corner of a partial path.
+    private Vector3 _pathDestination;
+
+    /// <summary>Is the cached path the one to this place? If not, the next permitted update calculates it (from SAIN 5.0.0 RC5.2, MIT).</summary>
+    internal bool TryUseSearchPath(Vector3 destination)
+    {
+        if (PathCornerCount > 0 && (_pathDestination - destination).sqrMagnitude < .1f)
+        {
+            return true;
+        }
+        _enemyLastPosChecked = null;
+        return false;
+    }
+
     private void CacheCorners()
     {
         int count = GameArrays.Corners(PathToEnemy, _pathCorners);
@@ -169,6 +183,7 @@ public class SAINEnemyPath(EnemyData enemyData) : EnemyBase(enemyData, enemyData
             PathToEnemy.ClearCorners();
             NavMesh.CalculatePath(Bot.PathStart, enemyPosition, NavMesh.AllAreas, PathToEnemy);
             CacheCorners();
+            _pathDestination = enemyPosition;
             _newPath = true;
             int max = AllPathNodes.Length;
             PathLength = CalcPathLengthCreateVisionNodes(

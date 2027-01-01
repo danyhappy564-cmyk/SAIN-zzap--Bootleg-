@@ -455,7 +455,8 @@ public class GrenadeThrowDecider : BotSubClass<BotGrenadeManager>, IBotDecisionC
                 return false;
             }
         }
-        else if (enemy.TimeSinceSeen < Bot.Info.FileSettings.Grenade.TimeSinceSeenBeforeThrow)
+        // zzap (SAIN 5.0.0 RC5.2): TimeSinceSeen is -1 for an enemy only heard, which read as "seen just now".
+        else if (enemy.Seen && enemy.TimeSinceSeen < Bot.Info.FileSettings.Grenade.TimeSinceSeenBeforeThrow)
         {
             reason = "enemySeenRecent";
             return false;

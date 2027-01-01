@@ -15,6 +15,9 @@ public class SearchPathFinder : BotSubClass<SearchClass>
 
     public bool FinishedPeeking { get; set; }
 
+    /// <summary>The search has a new place to go to and its path isn't calculated yet.</summary>
+    internal bool WaitingForPath { get; private set; }
+
     public SearchPathFinder(SearchClass searchClass)
         : base(searchClass) { }
 
@@ -32,6 +35,7 @@ public class SearchPathFinder : BotSubClass<SearchClass>
 
     public void UpdateSearchDestination(Enemy enemy)
     {
+        CheckNewerPlace(enemy);
         if (!SearchedTargetPosition)
         {
             checkFinishedSearch(enemy);
@@ -41,6 +45,20 @@ public class SearchPathFinder : BotSubClass<SearchClass>
         {
             _nextCheckPosTime = Time.time + 4f;
         }
+    }
+
+    /// <summary>zzap (from SAIN 5.0.0 RC5.2, MIT): a new sound or sighting moves a running search there. It used to end the search and start
+    /// another one from scratch.</summary>
+    private void CheckNewerPlace(Enemy enemy)
+    {
+        EnemyPlace lastKnown = enemy.KnownPlaces.LastKnownPlace;
+        if (TargetPlace == null || lastKnown == null || lastKnown == TargetPlace || lastKnown.HasArrivedPersonal || lastKnown.HasArrivedSquad)
+        {
+            return;
+        }
+        TargetPlace = lastKnown;
+        FinishedPeeking = false;
+        SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("search.movedToNewerPlace");
     }
 
     private void checkFinishedSearch(Enemy enemy)
@@ -61,9 +79,10 @@ public class SearchPathFinder : BotSubClass<SearchClass>
             return;
         }
         EnemyPlace targetPlace = TargetPlace;
-        if (targetPlace == null || targetPlace != lastKnown)
+        // Not until the path to the new place is there: the corners of the old one would count it as searched without going.
+        WaitingForPath = !enemy.Path.TryUseSearchPath(targetPlace.Position);
+        if (WaitingForPath)
         {
-            Reset();
             return;
         }
 
@@ -104,6 +123,7 @@ public class SearchPathFinder : BotSubClass<SearchClass>
     {
         TargetPlace = null;
         FinishedPeeking = false;
+        WaitingForPath = false;
     }
 
     public bool CheckEnemyPath(Enemy enemy, out string failReason)
@@ -118,6 +138,11 @@ public class SearchPathFinder : BotSubClass<SearchClass>
         if (path == null || path.status == NavMeshPathStatus.PathInvalid)
         {
             failReason = "path Invalid";
+            return false;
+        }
+        if (!enemy.Path.TryUseSearchPath(lastKnownPlace.Position))
+        {
+            failReason = "path pending";
             return false;
         }
         Vector3[] corners = enemy.Path.PathCorners;

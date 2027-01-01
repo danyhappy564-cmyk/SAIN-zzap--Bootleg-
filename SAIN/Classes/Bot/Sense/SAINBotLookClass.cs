@@ -19,7 +19,8 @@ public class SAINBotLookClass : BotBase
     // Look at that for potential changes between versions
     public int UpdateLook(float currentTime)
     {
-        if (BotOwner.LeaveData == null || BotOwner.LeaveData.LeaveComplete)
+        var leave = BotOwner.LeaveData;
+        if (leave == null || leave.LeaveComplete)
         {
             return 0;
         }
@@ -31,20 +32,20 @@ public class SAINBotLookClass : BotBase
 
     public void UpdateLookData(LookAllData lookData)
     {
-        for (int i = 0; i < lookData.ReportsData.Count; i++)
+        var reports = lookData.ReportsData;
+        int count = reports.Count;
+        for (int i = 0; i < count; i++)
         {
-            ReportAiData enemyVision = lookData.ReportsData[i];
+            ReportAiData enemyVision = reports[i];
             BotOwner.BotsGroup.ReportAboutEnemy(enemyVision.Enemy, enemyVision.VisibleOnlyBySence, BotOwner);
+            // A group report can change the pending reports.
+            reports = lookData.ReportsData;
+            count = reports.Count;
         }
 
-        if (lookData.ReportsData.Count > 0)
+        if (count > 0)
         {
             BotOwner.Memory.SetLastTimeSeeEnemy();
-        }
-
-        if (lookData.ShallRecalcGoal)
-        {
-            //BotOwner.CalcGoal();
         }
 
         lookData.Reset();

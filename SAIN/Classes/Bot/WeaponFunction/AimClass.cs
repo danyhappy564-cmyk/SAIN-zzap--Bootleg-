@@ -76,14 +76,16 @@ public class AimClass : BotComponentClassBase, IBotClass
         }
 
         Vector3 firePort = bot.Transform.WeaponData.FirePort;
-        // zzap (SAIN rc3 54c05ae2): the game flies a bot's bullet without gravity (TrajectoryCalculator.NextForBot), so the drop added here
-        // lifts the aim: 30 cm at 200 m. Left out against other bots only - against the player the miss has always been part of the difficulty.
+        // zzap (SAIN rc3 54c05ae2, RC5.2): the game flies a bot's bullet without gravity (TrajectoryCalculator.NextForBot), so the drop added
+        // here lifted the aim: 30 cm at 200 m, a chest shot went for the head or over it. Left out against everybody since 1.2.0 (user
+        // 2027-01-01; before, only against bots). A target that has stopped is not led any more either (TargetMotion).
+        Vector3 targetVelocity = _targetMotion.Velocity(enemy, enemy.EnemyPosition, enemyPlayer.Velocity, Time.time);
         Vector3 ballisticOffset = PlayerMovementController.Util.CalculateBallisticOffset(
             firePort,
             shootPoint,
-            enemyPlayer.Velocity,
+            targetVelocity,
             weaponInfo.BulletSpeed,
-            enemy.IsAI ? 0f : 9.81f
+            0f
         );
         Vector3 aimPoint = shootPoint + ballisticOffset;
 
@@ -97,7 +99,7 @@ public class AimClass : BotComponentClassBase, IBotClass
         }
 
         // Feed desired aim point to the smoother to account for enemy movement.
-        smoother.Update(aimPoint, enemyPlayer.Velocity, Time.deltaTime);
+        smoother.Update(aimPoint, targetVelocity, Time.deltaTime);
 
         // Input the final aim point to EFT's bot aim system.
 #if SPT5
@@ -130,6 +132,7 @@ public class AimClass : BotComponentClassBase, IBotClass
     }
 
     private Enemy _lastAimEnemy;
+    private TargetMotion _targetMotion;
 
     private void checkCanAim()
     {

@@ -109,7 +109,7 @@ internal class CombatSoloLayer(BotOwner bot, int priority) : SAINLayer(bot, prio
             return true;
         }
 
-        if (_lastSelfDecision == ESelfActionType.Surgery && _currentSelfDecision != ESelfActionType.Surgery)
+        if (Bot.CurrentAction is DoSurgeryAction && _lastSelfDecision == ESelfActionType.Surgery && _currentSelfDecision != ESelfActionType.Surgery)
         {
             return true;
         }

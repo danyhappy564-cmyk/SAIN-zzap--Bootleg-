@@ -942,7 +942,7 @@ public class SelfActionDecisionClass : BotBase
         {
             EPathDistance.VeryClose => timeSinceLastKnownUpdated > 6f,
             EPathDistance.Close => timeSinceLastKnownUpdated > 3f,
-            EPathDistance.Mid => enemy.TimeSinceSeen > 2f,
+            EPathDistance.Mid => enemy.TimeSinceSeenOrKnown > 2f,
             EPathDistance.Far => true,
             EPathDistance.VeryFar => true,
             _ => false,
@@ -976,9 +976,9 @@ public class SelfActionDecisionClass : BotBase
             {
                 EPathDistance.VeryClose => timeSinceLastKnownUpdated > 20f && (!enemy.Seen || enemy.TimeSinceSeen > 20f),
                 EPathDistance.Close => timeSinceLastKnownUpdated > 15f && (!enemy.Seen || enemy.TimeSinceSeen > 15f),
-                EPathDistance.Mid => enemy.TimeSinceSeen > 8f && (!enemy.Seen || enemy.TimeSinceSeen > 8f),
-                EPathDistance.Far => enemy.TimeSinceSeen > 5f && (!enemy.Seen || enemy.TimeSinceSeen > 5f),
-                EPathDistance.VeryFar => enemy.TimeSinceSeen > 3f && (!enemy.Seen || enemy.TimeSinceSeen > 3f),
+                EPathDistance.Mid => enemy.TimeSinceSeenOrKnown > 8f,
+                EPathDistance.Far => enemy.TimeSinceSeenOrKnown > 5f,
+                EPathDistance.VeryFar => enemy.TimeSinceSeenOrKnown > 3f,
                 _ => false,
             },
             ETagStatus.BadlyInjured => enemy.EPathDistance switch
@@ -1036,7 +1036,7 @@ public class SelfActionDecisionClass : BotBase
             return false;
         }
 
-        float timeSinceSeen = enemy.TimeSinceSeen;
+        float timeSinceSeen = enemy.TimeSinceSeenOrKnown;
 
         EPathDistance distance = enemy.EPathDistance;
 

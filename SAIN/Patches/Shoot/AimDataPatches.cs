@@ -363,8 +363,9 @@ public class AimTimePatch : ModulePatch
     {
         if (moving)
         {
-            timeToAimResult *= fileSettings.Aiming.COEF_IF_MOVE;
-            stringBuilder?.AppendLine($"Moving [{timeToAimResult}] : Moving Coef [{fileSettings.Aiming.COEF_IF_MOVE}]");
+            // zzap (SAIN 5.0.0 RC5.2): the time value. COEF_IF_MOVE is the spread one, and a bot level that changes it changed the aim time too.
+            timeToAimResult *= fileSettings.Aiming.TIME_COEF_IF_MOVE;
+            stringBuilder?.AppendLine($"Moving [{timeToAimResult}] : Moving Coef [{fileSettings.Aiming.TIME_COEF_IF_MOVE}]");
         }
         return timeToAimResult;
     }
@@ -412,7 +413,8 @@ public class AimTimePatch : ModulePatch
         {
             float ratio = distance / aimSettings.FasterCQBReactionsDistance;
             float fasterTime = aimTimeResult * ratio;
-            fasterTime = Mathf.Clamp(fasterTime, aimSettings.FasterCQBReactionsMinimum, aimTimeResult);
+            // zzap (SAIN 5.0.0 RC5.2): the minimum must not slow down a bot that already aims quicker than that.
+            fasterTime = CombatModifiers.FasterAim(fasterTime, aimSettings.FasterCQBReactionsMinimum, aimTimeResult);
             stringBuilder?.AppendLine(
                 $"Faster CQB Aim Time: Result [{fasterTime}] : Original [{aimTimeResult}] : At Distance [{distance}] with maxDist [{aimSettings.FasterCQBReactionsDistance}]"
             );

@@ -116,6 +116,11 @@ public class Firemode
     {
         if (currentEnemy == null)
         {
+            // zzap (SAIN 5.0.0 RC5.2): the timers start at zero, so every bot checked its gun the moment it spawned and couldn't shoot meanwhile.
+            if (NextCheckTimer <= 0f)
+            {
+                NextCheckTimer = Time.time + Random.Range(30f, 180f);
+            }
             bool due = NextCheckTimer < Time.time && (CheckMagTimer < Time.time || CheckChamberTimer < Time.time);
             if (!due || !bot.Mover.ReadyForWeaponCheck())
             {

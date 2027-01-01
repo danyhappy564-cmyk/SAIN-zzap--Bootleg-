@@ -1,3 +1,4 @@
+using SAIN.Helpers;
 using SAIN.Preset.Shared.GlobalSettings.Categories;
 using UnityEngine;
 
@@ -32,7 +33,8 @@ public class EnemyAim : EnemyBase
 
     private float InjuryFactor
     {
-        get { return Bot.Info.WeaponInfo.Recoil.ArmInjuryModifier; }
+        // zzap (SAIN 5.0.0 RC5.2): this is a penalty of 1 or more and the aim time is divided by it, so hurt arms made a bot aim faster.
+        get { return CombatModifiers.InjuryAim(Bot.Info.WeaponInfo.Recoil.ArmInjuryModifier); }
     }
 
     private static AimSettings AimSettings
@@ -101,25 +103,12 @@ public class EnemyAim : EnemyBase
         }
     }
 
-    private float PoseLevel
-    {
-        get { return EnemyPlayer.PoseLevel; }
-    }
-
     private float PoseFactor
     {
         get
         {
-            if (EnemyPlayer.IsInPronePose)
-            {
-                return AimSettings.ScatterMulti_Prone;
-            }
-
-            float min = AimSettings.ScatterMulti_PoseLevel;
-            float max = 1f;
-            float result = Mathf.Lerp(min, max, PoseLevel);
-
-            return result;
+            // zzap (SAIN 5.0.0 RC5.2): the bot's own stance, as the setting says, not the target's.
+            return CombatModifiers.PoseAim(Player.IsInPronePose, Player.PoseLevel, AimSettings.ScatterMulti_Prone, AimSettings.ScatterMulti_PoseLevel);
         }
     }
 

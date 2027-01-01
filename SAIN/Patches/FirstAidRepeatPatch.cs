@@ -30,7 +30,7 @@ public class FirstAidRepeatPatch : ModulePatch
     [PatchPostfix]
     public static void PatchPostfix(Player.MedsController.MedsInHandsOperation __instance, ref bool __result)
     {
-        if (!__result || __instance._bodyPartQueue == null || __instance._bodyPartQueue.Count != 1)
+        if (!__result)
         {
             return;
         }
@@ -38,8 +38,24 @@ public class FirstAidRepeatPatch : ModulePatch
         var player = controller?._player;
         if (player == null || !player.IsAI || player.HandsController != controller
             || !Il2.Is<Meds>(controller.Item, out var item) || Il2.Is<Stimulator>(item)
-            || !SAINEnableClass.GetSAIN(player.ProfileId, out BotComponent bot) || bot == null
-            || bot.BotOwner?.Medecine?.FirstAid?.Using != true)
+            || !SAINEnableClass.GetSAIN(player.ProfileId, out BotComponent bot) || bot == null)
+        {
+            return;
+        }
+        // zzap (SAIN 5.0.0 RC5.2 #90): a hit cancels the treatment but leaves it marked as in use. Another round then loses the game's
+        // own finish callback, and the bot could neither heal, reload nor throw a grenade for the rest of the raid.
+        var meds = bot.BotOwner?.Medecine;
+        if (meds?.FirstAid == null || meds.SurgicalKit == null || meds.Stimulators == null)
+        {
+            return;
+        }
+        if (FirstAidCost.Cancelled(meds))
+        {
+            __result = false;
+            TacticDiagnostics.Count("medical.firstAid.cancelledFinished");
+            return;
+        }
+        if (!meds.FirstAid.Using || __instance._bodyPartQueue == null || __instance._bodyPartQueue.Count != 1)
         {
             return;
         }
@@ -57,6 +73,11 @@ public class FirstAidRepeatPatch : ModulePatch
 /// bleed after EFT has spent it on HP (EFT spends the kit on HP during the animation and charges the bleed cost at the end).</summary>
 public static class FirstAidCost
 {
+    /// <summary>A first aid or surgery a hit has cancelled, still marked as in use while nothing is being used.</summary>
+    public static bool Cancelled(BotMedecine meds) =>
+        (meds.FirstAid._using && meds.FirstAid._lastIsCanceled || meds.SurgicalKit._using && meds.SurgicalKit._lastIsCanceled)
+        && !meds.FirstAid.Using && !meds.SurgicalKit.Using && !meds.Stimulators.Using;
+
     public static bool CanRestoreHp(Meds item) => item.MedKitComponent?.HpResourceRate > 0;
 
     public static bool Treats(Meds item, EDamageEffectType effect) =>

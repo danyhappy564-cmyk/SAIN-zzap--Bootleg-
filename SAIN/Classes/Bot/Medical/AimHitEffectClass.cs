@@ -104,6 +104,8 @@ public class AimHitEffectClass : BotBase
 
     public void GetHit(DamageInfo DamageInfo)
     {
+        // zzap (SAIN 5.0.0 RC5.2): clear a knock that has run out first, or it halved this hit and was stacked under it.
+        decayAffect();
         float mod = calcDamageMod(DamageInfo);
         Vector3 hitReactionDir;
         if (DAMAGE_USE_HIT_OFFSET_DIR)

@@ -66,7 +66,11 @@ public class EnemyEvents
     public void LastKnownUpdated(EnemyPlace place, float currentTime)
     {
         OnPositionUpdated?.Invoke(Enemy, place);
-        OnEnemyKnownChanged.CheckToggle(true, currentTime);
+        // zzap (SAIN 5.0.0 RC5.2): an enemy given up as too far away stays given up, or the next distant sound flips him on and off.
+        if (!Enemy.FarGivenUp)
+        {
+            OnEnemyKnownChanged.CheckToggle(true, currentTime);
+        }
     }
 
     public void ShotByEnemy()

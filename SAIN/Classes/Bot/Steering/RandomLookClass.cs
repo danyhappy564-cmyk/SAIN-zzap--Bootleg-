@@ -28,6 +28,42 @@ public class RandomLookClass : BotSubClass<SAINSteeringClass>
         return _randomLookPoint;
     }
 
+    /// <summary>
+    /// A short look around every few seconds, for a hurt bot that has nothing to do but wait in cover (from SAIN 5.0.0 RC5.2, MIT).
+    /// </summary>
+    public bool TryGlance(out Vector3 point)
+    {
+        point = _glancePoint;
+        float now = Time.time;
+        // Not waiting a moment ago: watch the enemy first, then look around.
+        if (now - _glanceAsked > 1f)
+        {
+            _glanceEnd = 0f;
+            _nextGlance = now + Random.Range(2f, 5f);
+        }
+
+        _glanceAsked = now;
+        if (now < _glanceEnd)
+        {
+            return true;
+        }
+
+        if (now < _nextGlance)
+        {
+            return false;
+        }
+
+        _nextGlance = now + Random.Range(5f, 9f);
+        if (!GenerateRandomLookPos(out _glancePoint))
+        {
+            return false;
+        }
+
+        _glanceEnd = now + Random.Range(1.2f, 2.2f);
+        point = _glancePoint;
+        return true;
+    }
+
     private Vector3? FindRandomLookPos(out bool isRandomLook, int percentChancetoRandomLook = 40)
     {
         _lookRandomToggle = EFTMath.RandomBool(percentChancetoRandomLook);
@@ -99,4 +135,8 @@ public class RandomLookClass : BotSubClass<SAINSteeringClass>
     private Vector3? _randomLookPoint;
     private float _randomLookTime = 0f;
     private bool _lookRandomToggle;
+    private Vector3 _glancePoint;
+    private float _glanceEnd;
+    private float _nextGlance;
+    private float _glanceAsked = -10f;
 }

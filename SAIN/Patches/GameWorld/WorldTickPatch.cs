@@ -1,7 +1,9 @@
 ﻿using System.Reflection;
 using HarmonyLib;
 using SAIN.Components;
+using SAIN.Helpers;
 using SPT.Reflection.Patching;
+using UnityEngine;
 
 namespace SAIN.Patches.GameWorld;
 
@@ -16,7 +18,7 @@ public class WorldTickPatch : ModulePatch
     }
 
     [PatchPostfix]
-    public static void Patch(float dt)
+    public static void Patch(EFT.GameWorld __instance, float dt)
     {
         if (ModDetection.ProjectFikaLoaded && ModDetection.FikaInterop.IsClient())
         {
@@ -25,9 +27,18 @@ public class WorldTickPatch : ModulePatch
 
         var gameWorldComponent = GameWorldComponent.Instance;
 
-        if (gameWorldComponent != null)
+        // zzap (SAIN 5.0.0 RC5.2 #95): the hideout's world stays alive and keeps ticking after a visit, so bots were updated twice a
+        // frame in the raid after it. Only the raid's own world counts, once per frame (a physics-rate world may tick several times).
+        if (gameWorldComponent == null || !Il2.Same(gameWorldComponent.GameWorld, __instance))
         {
-            gameWorldComponent.WorldTick(dt);
+            return;
         }
+        int frame = Time.frameCount;
+        if (gameWorldComponent.LastTickFrame == frame && __instance.UpdateQueue == EFT.EUpdateQueue.Update)
+        {
+            return;
+        }
+        gameWorldComponent.LastTickFrame = frame;
+        gameWorldComponent.WorldTick(dt);
     }
 }

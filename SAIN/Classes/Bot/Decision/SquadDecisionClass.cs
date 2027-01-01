@@ -55,7 +55,14 @@ public class SquadDecisionClass : BotBase
         }
         if (myEnemy != null)
         {
-            if (myEnemy.IsVisible || myEnemy.TimeSinceSeen < SquadDecision_MyEnemySeenRecentTime)
+            // zzap (SAIN 5.0.0 RC5.2): TimeSinceSeen is -1 for an enemy only heard, which read as "seen just now" and kept the bot out of
+            // every squad order.
+            if (myEnemy.IsVisible || (myEnemy.Seen && myEnemy.TimeSinceSeen < SquadDecision_MyEnemySeenRecentTime))
+            {
+                return false;
+            }
+            // These tactics often run on an enemy that was only heard, and a squad order would break them off halfway.
+            if (!myEnemy.Seen && RunningTactic)
             {
                 return false;
             }
@@ -164,7 +171,7 @@ public class SquadDecisionClass : BotBase
         {
             return false;
         }
-        if (member.Decision.CurrentCombatDecision != ECombatDecision.Retreat)
+        if (member.Decision.CurrentCombatDecision != ECombatDecision.Retreat && !CanCoverBusyMember(member))
         {
             return false;
         }
@@ -177,6 +184,33 @@ public class SquadDecisionClass : BotBase
             return memberDistance <= SquadDecision_SuppressFriendlyDistEnd && ammo >= 0.1f;
         }
         return memberDistance <= SquadDecision_SuppressFriendlyDistStart && ammo >= 0.5f;
+    }
+
+    private bool RunningTactic =>
+        Bot.Decision.CurrentCombatDecision == ECombatDecision.DoorTactic || Bot.Decision.CurrentCombatDecision == ECombatDecision.SquadTactic;
+
+    /// <summary>zzap (from SAIN 5.0.0 RC5.2, MIT): a squadmate reloading or healing gets covering fire, as one falling back does. Only with a recent
+    /// sighting or shot - without it the bot would walk at the enemy and never fire.</summary>
+    private bool CanCoverBusyMember(BotComponent member)
+    {
+        ESelfActionType self = member.Decision.CurrentSelfDecision;
+        if (self != ESelfActionType.Reload && self != ESelfActionType.FirstAid && self != ESelfActionType.Surgery)
+        {
+            return false;
+        }
+        if (BotOwner.Memory.IsUnderFire || RunningTactic || Bot.Decision.CurrentSelfDecision != ESelfActionType.None || Bot.Decision.SelfActionDecisions.CanUseFirstAid)
+        {
+            return false;
+        }
+        if (!Bot.Info.PersonalitySettings.General.TARGET_SUPPRESS_TOGGLE || !Bot.Suppression.CanSuppressEnemy(Bot.GoalEnemy))
+        {
+            return false;
+        }
+        if (Bot.Decision.CurrentSquadDecision != ESquadDecision.Suppress)
+        {
+            SAIN.SAINComponent.Classes.Tactics.TacticDiagnostics.Count("squad.coverBusyMate");
+        }
+        return true;
     }
 
     private bool shallGroupSearch(BotComponent member)

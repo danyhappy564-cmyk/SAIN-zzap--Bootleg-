@@ -60,8 +60,9 @@ public class SAINEnemyController : BotComponentClassBase
 
     public override void ManualUpdate()
     {
-        UpdateEnemies(Bot, UnityEngine.Time.time);
-        CloseSense(UnityEngine.Time.time);
+        float currentTime = UnityEngine.Time.time;
+        UpdateEnemies(Bot, currentTime);
+        CloseSense(currentTime);
         _listController.ManualUpdate();
         checkDiscrepency();
         base.ManualUpdate();

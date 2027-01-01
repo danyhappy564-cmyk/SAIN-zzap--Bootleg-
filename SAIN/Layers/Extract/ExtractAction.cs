@@ -1,4 +1,5 @@
 ﻿using SAIN.Helpers;
+using System.Linq;
 using DrakiaXYZ.BigBrain.Brains;
 using EFT;
 using EFT.HealthSystem;
@@ -259,8 +260,12 @@ internal class ExtractAction(BotOwner bot) : BotAction(bot, "Extract"), IBotActi
 
     private void ActivateExfil(ExfiltrationPoint exfil)
     {
-        // Needed to start the car extract
-        exfil.OnItemTransferred(Bot.Player);
+        // Needed to start the car extract. zzap (SAIN 5.0.0 RC5.2 #83): only for exfils that take an item - a secret exit answers this
+        // by showing itself to the local player.
+        if (exfil.Requirements.Any(x => x.Requirement == ERequirementState.TransferItem))
+        {
+            exfil.OnItemTransferred(Bot.Player);
+        }
 
         // Copied from the end of ExfiltrationPoint.Proceed()
         if (exfil.Status == EExfiltrationStatus.UncompleteRequirements)

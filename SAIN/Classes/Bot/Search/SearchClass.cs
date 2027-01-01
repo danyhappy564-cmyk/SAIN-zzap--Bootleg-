@@ -145,6 +145,11 @@ public class SearchClass : BotComponentClassBase
             //Logger.LogWarning($"{BotOwner.name}'s targetPlace is null, cannot search!");
             return;
         }
+        // zzap (SAIN 5.0.0 RC5.2): the path still leads to the old place; the new one is there within a moment.
+        if (PathFinder.WaitingForPath)
+        {
+            return;
+        }
 
         if (CheckEndPeek())
         {

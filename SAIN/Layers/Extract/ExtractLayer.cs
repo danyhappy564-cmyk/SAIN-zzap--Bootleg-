@@ -116,7 +116,7 @@ internal class ExtractLayer : SAINLayer
                 Logged = true;
                 Logger.LogInfo($"[{BotOwner.name}] Is Moving to Extract because of heavy injury and lack of healing items.");
             }
-            if (Bot.GoalEnemy == null || Bot.GoalEnemy.TimeSinceSeen > 30f)
+            if (Bot.GoalEnemy == null || Bot.GoalEnemy.TimeSinceSeenOrKnown > 30f)
             {
                 if (_nextSayImLeavingTime < Time.time)
                 {
@@ -172,7 +172,7 @@ internal class ExtractLayer : SAINLayer
 
     private bool HasActiveThreat()
     {
-        if (Bot.GoalEnemy == null || Bot.GoalEnemy.TimeSinceSeen > 30f)
+        if (Bot.GoalEnemy == null || Bot.GoalEnemy.TimeSinceSeenOrKnown > 30f)
         {
             return false;
         }

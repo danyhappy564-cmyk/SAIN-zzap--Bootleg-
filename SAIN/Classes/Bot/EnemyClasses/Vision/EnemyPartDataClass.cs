@@ -37,9 +37,10 @@ public class EnemyPartDataClass
 
         foreach (BodyPartCollider collider in colliders)
         {
-            if (!_colliderDictionary.ContainsKey(collider.BodyPartColliderType))
+            var colliderType = collider.BodyPartColliderType;
+            if (!_colliderDictionary.ContainsKey(colliderType))
             {
-                _colliderDictionary.Add(collider.BodyPartColliderType, collider);
+                _colliderDictionary.Add(colliderType, collider);
             }
         }
     }

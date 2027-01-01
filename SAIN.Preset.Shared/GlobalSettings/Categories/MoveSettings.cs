@@ -56,6 +56,21 @@ public class MoveSettings : SAINSettingsBase<MoveSettings>, ISAINSettings
     public bool VAULT_UNSTUCK_TOGGLE = true;
 
     [DataMember]
+    [Name("PMCs Sidestep at Long Range")]
+    [Description("PMCs shooting from the open at more than 50 meters take a few steps to the side now and then, instead of standing still.")]
+    [Category("Movement Option Toggles")]
+    [NewIn("rebuild1.2.0")]
+    public bool LONG_RANGE_SIDESTEP_TOGGLE = true;
+
+    [DataMember]
+    [Name("Time Between Long Range Sidesteps")]
+    [Description("About how many seconds a PMC stands and shoots before the next sidestep. Lower makes them harder to hit.")]
+    [Category("Movement Option Toggles")]
+    [MinMax(0.5f, 10f, 100f)]
+    [NewIn("rebuild1.2.0")]
+    public float LONG_RANGE_SIDESTEP_PAUSE = 2f;
+
+    [DataMember]
     [Name("Force Constant Sprint Speed")]
     [Description(
         "In vanilla, bot movement speed while sprinting is set to a constant speed, if this is disabled, bots will use the same movement speed calculations as a normal player."

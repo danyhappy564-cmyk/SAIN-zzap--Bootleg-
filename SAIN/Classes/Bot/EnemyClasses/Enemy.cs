@@ -294,6 +294,12 @@ public class Enemy : BotBase, ISPlayer
         get { return Vision.TimeSinceSeen; }
     }
 
+    /// <summary>TimeSinceSeen is -1 for an enemy this bot never saw. This counts from his last known position then (from SAIN 5.0.0 RC5.2, MIT).</summary>
+    public float TimeSinceSeenOrKnown
+    {
+        get { return Seen ? TimeSinceSeen : TimeSinceLastKnownUpdated; }
+    }
+
     public float TimeSinceHeard
     {
         get { return Hearing.TimeSinceHeard; }
@@ -670,6 +676,12 @@ public class Enemy : BotBase, ISPlayer
     }
 
     private EnemyKnownChecker KnownChecker { get; }
+
+    /// <summary>Given up as too far away; new information about him doesn't make him known until he is a fresh contact.</summary>
+    internal bool FarGivenUp
+    {
+        get { return KnownChecker?.FarGivenUp == true; }
+    }
 
     private bool _visPathPointIsCorner;
     public float NextCheckFlashLightTime;

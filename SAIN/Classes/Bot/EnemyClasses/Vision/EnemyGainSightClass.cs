@@ -284,7 +284,8 @@ public static class EnemyGainSightClass
             return 1f;
         }
 
-        float max = 1f + baseModifier;
+        // zzap (SAIN 5.0.0 RC5.2): the modifier already starts at 1, so adding another one made "up to 3 times slower" 4 times.
+        float max = baseModifier;
         float min = 1f;
         float maxDist = usingNVGS ? TIME_MAX_DIST_CLAMP_NVGS : TIME_MAX_DIST_CLAMP;
         float minDist = usingNVGS ? TIME_MIN_DIST_CLAMP_NVGS : TIME_MIN_DIST_CLAMP;
@@ -368,7 +369,7 @@ public static class EnemyGainSightClass
             return 1f;
         }
 
-        float max = 1f + baseModifier;
+        float max = baseModifier; // already starts at 1, see CalcTimeModifier
         float min = 1f;
         float maxDist = 200f;
         float minDist = 30f;
