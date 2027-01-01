@@ -30,6 +30,7 @@ internal static class PersonalityDefaultsExtensions
 
         behavior.General.KickOpenAllDoors = true;
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 0.7f;
         behavior.General.HoldGroundBaseTime = 1.25f;
         behavior.General.HoldGroundMaxRandom = 1.5f;
         behavior.General.HoldGroundMinRandom = 0.65f;
@@ -91,6 +92,7 @@ internal static class PersonalityDefaultsExtensions
 
         behavior.General.KickOpenAllDoors = true;
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 0.9f;
         behavior.General.HoldGroundBaseTime = 2f;
         behavior.General.HoldGroundMaxRandom = 2.5f;
         behavior.General.HoldGroundMinRandom = 0.75f;
@@ -155,6 +157,7 @@ internal static class PersonalityDefaultsExtensions
         var behavior = settings.Behavior;
 
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 1.5f;
         behavior.General.HoldGroundBaseTime = 1.5f;
         behavior.General.HoldGroundMaxRandom = 1.2f;
         behavior.General.HoldGroundMinRandom = 0.8f;
@@ -217,6 +220,7 @@ internal static class PersonalityDefaultsExtensions
         var behavior = settings.Behavior;
 
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 0.8f;
         behavior.General.HoldGroundBaseTime = 1.5f;
         behavior.General.HoldGroundMaxRandom = 1.5f;
         behavior.General.HoldGroundMinRandom = 0.75f;
@@ -281,6 +285,7 @@ internal static class PersonalityDefaultsExtensions
         var behavior = settings.Behavior;
 
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 1.8f;
         behavior.General.HoldGroundBaseTime = 1f;
         behavior.General.HoldGroundMaxRandom = 1.5f;
         behavior.General.HoldGroundMinRandom = 0.75f;
@@ -346,6 +351,7 @@ internal static class PersonalityDefaultsExtensions
         var behavior = settings.Behavior;
 
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 1.6f;
         behavior.General.HoldGroundBaseTime = 0.5f;
         behavior.General.HoldGroundMaxRandom = 1.5f;
         behavior.General.HoldGroundMinRandom = 0.75f;
@@ -414,6 +420,7 @@ internal static class PersonalityDefaultsExtensions
         var behavior = settings.Behavior;
 
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 1.3f;
         behavior.General.HoldGroundBaseTime = 0.25f;
         behavior.General.HoldGroundMaxRandom = 1.5f;
         behavior.General.HoldGroundMinRandom = 0.75f;
@@ -461,6 +468,7 @@ internal static class PersonalityDefaultsExtensions
         var behavior = settings.Behavior;
 
         behavior.General.AggressionMultiplier = 1;
+        behavior.General.LongRangeSidestepPauseMultiplier = 1f;
         behavior.General.HoldGroundBaseTime = 1f;
         behavior.General.HoldGroundMaxRandom = 1.5f;
         behavior.General.HoldGroundMinRandom = 0.5f;

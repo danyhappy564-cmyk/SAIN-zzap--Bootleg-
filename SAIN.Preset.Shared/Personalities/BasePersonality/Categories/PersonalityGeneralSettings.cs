@@ -117,6 +117,13 @@ public class PersonalityGeneralSettings : SAINSettingsBase<PersonalityGeneralSet
     public float TimeSinceShotToSuppress = 12f;
 
     [DataMember]
+    [Name("Long Range Sidestep Pause Multiplier")]
+    [Description("PMCs only: times the global Time Between Long Range Sidesteps. Lower = this personality moves about more often while shooting at more than 50 meters.")]
+    [MinMax(0.25f, 4f, 100f)]
+    [NewIn("rebuild1.2.0")]
+    public float LongRangeSidestepPauseMultiplier = 1f;
+
+    [DataMember]
     [Category("Enemy Sniper Reaction")]
     [Description("If a bot thinks it is under fire from a sniper, they will always want to sprint to cover.")]
     [Name("Always Sprint")]
