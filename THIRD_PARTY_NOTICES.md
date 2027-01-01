@@ -241,6 +241,19 @@ MIT license), reworked in Rebuild 1.1.3:
 25. The idea that bots fighting each other far from every human player skip their tactics (the zzap code and conditions are its own) —
     `FarFight`.
 
+SAIN 5.0.0 RC5.2 (Chazut, https://github.com/Chazut/SAIN, commits `b23858fa`..`6016c850`, with work by Fums, Thuy Kobe and 糕; same MIT
+license), reworked in Rebuild 1.2.0:
+
+26. First aid that a hit interrupted (`71792fd8`, Thuy Kobe), a new path for a stuck sprinting bot (`948f6b43`, 糕), item extracts
+    (`b23858fa`, 糕) — `FirstAidCost`, `SAINMoverClass`, the extract code.
+27. Bots updated twice per frame after a hideout visit (`e743d8a3`) and repeated reads (`f1452071`) — `WorldTickPatch`, `GameWorldComponent`.
+28. Shooting math: arm wounds, pose, moving targets, point-blank reaction time, flashlight and laser dazzle by distance, near misses,
+    suppression strength and recoil (`e659232b`, Fums) — `CombatModifiers`, `BulletFlyBy`, `TargetMotion`, `AimClass`, `FlashLightDazzleClass`.
+29. Searches that move on to a newer position, enemies known only by sound, giving up a far enemy (`e659232b`) — `FarEnemyGiveUp`,
+    the search and decision code.
+30. Covering a squadmate who reloads or heals, glancing around while hurt, keeping cover through a reload, and the long-range sidestep
+    (`e659232b`) — `SquadDecisionClass`, `StandAndShootAction`, `LongRangeSidestep`, `SAINLayer`. Preset numbers are zzap's own.
+
 ## BigBrain and Waypoints (DrakiaXYZ) — https://github.com/DrakiaXYZ/SPT-BigBrain , https://github.com/DrakiaXYZ/SPT-Waypoints
 
 The Rebuild 1.0.0 archive includes unofficial SPT 5.0 builds of both mods, because no official 5.0 versions existed when it was made.
