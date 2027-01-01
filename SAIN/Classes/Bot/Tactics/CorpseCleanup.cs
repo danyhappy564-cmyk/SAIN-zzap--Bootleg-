@@ -281,9 +281,9 @@ public static class CorpseCleanup
                 System.Type type = SAIN.Helpers.ModTypes.Find("Orbit.Core.OrbitManager");
                 if (type != null)
                 {
-                    // ORBIT for SPT 5.0 keeps its manager in a holder of its own; the 4.1 one used the game's Singleton
-                    System.Type holder = SAIN.Helpers.ModTypes.Find("Orbit.Helpers.OrbitSingleton`1") ?? typeof(Comfort.Common.Singleton<>);
-                    _orbitManager = AccessTools.Property(holder.MakeGenericType(type), "Instance");
+                    // ORBIT keeps its manager in a holder of its own, which moved to another namespace in 4.0.0-rc3
+                    System.Type holder = type.Assembly.GetType("Orbit.OrbitSingleton`1") ?? type.Assembly.GetType("Orbit.Helpers.OrbitSingleton`1");
+                    _orbitManager = holder == null ? null : AccessTools.Property(holder.MakeGenericType(type), "Instance");
                 }
             }
             object manager = _orbitManager?.GetValue(null);
@@ -315,7 +315,7 @@ public static class CorpseCleanup
         catch (System.Exception ex)
         {
             TacticDiagnostics.Count("sim.corpseOrbitWaypointFailed");
-            Logger.LogWarning($"[SAIN zzap] dropping ORBIT's waypoint for a deleted corpse failed: {ex.Message}");
+            Logger.LogWarning($"[SAIN zzap] dropping ORBIT's waypoint for a deleted corpse failed: {(ex.InnerException ?? ex).Message}");
         }
     }
 
