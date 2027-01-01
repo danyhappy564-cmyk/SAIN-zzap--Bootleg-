@@ -80,7 +80,7 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <span class="kicker"><span lang="ko">최신 Rebuild 1.1.5 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.1.5 · SPT 5.0 only</span></span>
+        <span class="kicker"><span lang="ko">최신 Rebuild 1.2.0 · SPT 5.0 전용</span><span lang="en">Latest Rebuild 1.2.0 · SPT 5.0 only</span></span>
         <h1>
           <span lang="ko">문 앞에서 멈추지 않고,<br><span class="z">고인물처럼</span> 싸우는 봇</span>
           <span lang="en">Bots that don't freeze at doors, and fight like <span class="z">veterans</span></span>
@@ -127,12 +127,22 @@
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg><span lang="ko">Rebuild 1.1에서 달라진 점</span><span lang="en">New in Rebuild 1.1</span></div>
+        <div class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg><span lang="ko">Rebuild 1.2와 1.1에서 달라진 점</span><span lang="en">New in Rebuild 1.2 and 1.1</span></div>
         <h2><span lang="ko">설정 화면을 새로 만들고, 멈춰 있던 코드를 살렸습니다</span><span lang="en">New settings screens, and code that finally runs</span></h2>
       </div>
       <div class="sec-intro">
         <p><span lang="ko">쓰던 프리셋과 설정 슬롯은 그대로 이어집니다. <b>봇의 총에 머리를 맞는 일이 전보다 늘어납니다.</b> 너무 잦으면 빠른 설정의 머리 노리기를 낮추십시오.</span><span lang="en">Your presets and slots carry over. <b>Expect to get hit in the head by bots more often.</b> If it is too much, lower head aiming in Quick settings.</span></p>
       </div>
+    </div>
+    <div class="clips-head"><h3><span lang="ko">Rebuild 1.2.0</span><span lang="en">Rebuild 1.2.0</span></h3></div>
+    <p class="compat-note"><span lang="ko">SAIN 5.0 RC5.2에서 필요한 고침과 행동을 골라 zzap에 맞게 옮기고, 프리셋과 성격마다 값을 새로 맞췄습니다.</span><span lang="en">Fixes and behaviour picked from SAIN 5.0 RC5.2 and reworked for zzap, with new values for each preset and personality.</span></p>
+    <div class="fixes">
+      <div class="fix rv"><span class="was good"><span lang="ko">새 행동</span><span lang="en">New</span></span><h3><span lang="ko">손이 바쁜 분대원 엄호</span><span lang="en">Covering a busy squadmate</span></h3><p><span lang="ko">옆의 분대원이 재장전하거나 치료하는 동안 적 쪽을 지킵니다.</span><span lang="en">While a mate reloads or heals, the bot watches the enemy side.</span></p></div>
+      <div class="fix rv"><span class="was good"><span lang="ko">새 행동</span><span lang="en">New</span></span><h3><span lang="ko">숨은 자리 지키기</span><span lang="en">Holding on to cover</span></h3><p><span lang="ko">재장전이나 치료를 시작하거나 노리는 적이 바뀌어도 쓰던 엄폐물에 남습니다.</span><span lang="en">Starting a reload or a heal, or switching targets, no longer makes a bot leave its cover.</span></p></div>
+      <div class="fix rv"><span class="was good"><span lang="ko">새 행동</span><span lang="en">New</span></span><h3><span lang="ko">먼 적과 쏠 때 옆걸음</span><span lang="en">Side steps at long range</span></h3><p><span lang="ko">PMC가 50m 밖의 적과 쏘다가 옆으로 자리를 옮깁니다. 기가채드가 가장 자주, 쥐가 가장 드물게 움직입니다. 설정에서 끌 수 있습니다.</span><span lang="en">PMCs trading shots beyond 50 m step sideways. GigaChads do it most, Rats least. You can turn it off in the settings.</span></p></div>
+      <div class="fix rv"><span class="was good"><span lang="ko">새 행동</span><span lang="en">New</span></span><h3><span lang="ko">새로 안 자리로 수색</span><span lang="en">Searching the newer spot</span></h3><p><span lang="ko">수색하다 더 새로운 위치를 알면 그쪽으로 갑니다. 오래 안 보이는 먼 적은 포기합니다.</span><span lang="en">A searching bot that learns a newer position goes there. It gives up on far enemies it has not seen for a long time.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">사격</span><span lang="en">Shooting</span></span><h3><span lang="ko">팔 부상과 눈부심</span><span lang="en">Wounded arms and glare</span></h3><p><span lang="ko">팔을 다치면 조준이 느려집니다. 손전등과 레이저의 눈부심은 멀수록 약해지고, 벽에 막힌 총알에는 움츠러들지 않습니다.</span><span lang="en">A wounded arm slows aiming. Flashlight and laser glare fades with distance, and a bullet stopped by a wall no longer makes a bot flinch.</span></p></div>
+      <div class="fix rv"><span class="was"><span lang="ko">성능</span><span lang="en">Performance</span></span><h3><span lang="ko">두 번씩 계산되던 봇</span><span lang="en">Bots that ran twice</span></h3><p><span lang="ko">은신처에 들렀다 레이드에 들어가면 봇을 한 프레임에 두 번 계산했습니다. 이제 한 번만 합니다.</span><span lang="en">After a visit to the hideout, every bot in the raid ran twice per frame. Now it runs once.</span></p></div>
     </div>
     <div class="clips-head"><h3><span lang="ko">Rebuild 1.1.5</span><span lang="en">Rebuild 1.1.5</span></h3></div>
     <p class="compat-note"><span lang="ko">저격 스캐브, 즈랴치와 부하, 직접 바닐라로 둔 봇처럼 SAIN이 맡지 않는 봇도 총소리를 듣습니다. 전에는 바로 옆에서 쏴도 듣지 못했습니다. SAIN이 맡은 봇은 전과 같습니다.</span><span lang="en">Bots that SAIN does not control, such as sniper scavs, Zryachiy and his guards, or any bot you set to vanilla, can hear gunshots again. Before, a shot right next to them went unnoticed. Bots that SAIN controls behave as before.</span></p>
@@ -871,7 +881,7 @@
         <h2><span lang="ko">설치 · 업데이트</span><span lang="en">Install · update</span></h2>
       </div>
       <div class="sec-intro">
-        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.1.5.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.1.5.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
+        <p><span lang="ko"><b>SPT 5.0 전용</b>입니다. 릴리즈의 <code>SAIN.REBUILD.1.2.0.7z</code> 하나에 클라 모드(<code>BepInEx</code>)와 서버 모드(<code>SPT_Runtime</code>)가 들어 있습니다. 필수 모드인 <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a>은 따로 설치하고, 봇이 갈 수 있는 방과 문을 늘리는 Fums의 <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a>도 권장합니다. 1.0.0을 쓰던 폴더라면 <code>BepInEx/plugins</code>의 <code>DrakiaXYZ-BigBrain</code>과 <code>DrakiaXYZ-Waypoints</code> 폴더를 먼저 지워 주세요. SPT 4.1에서는 Remake8.2를 쓰세요.</span><span lang="en"><b>For SPT 5.0 only.</b> The release is one <code>SAIN.REBUILD.1.2.0.7z</code> holding the client mod (<code>BepInEx</code>) and the server mod (<code>SPT_Runtime</code>). The required <a href="https://sp-mod.com/mod/902/bigbrain">BigBrain 2.0.0</a> is a separate download, and <a href="https://github.com/MrFums/PathingFixes-SPT5/releases/latest">Pathing Fixes</a> by Fums is recommended: it opens up more rooms and doors for bots. Coming from 1.0.0, first delete the <code>DrakiaXYZ-BigBrain</code> and <code>DrakiaXYZ-Waypoints</code> folders in <code>BepInEx/plugins</code>. On SPT 4.1, stay on Remake8.2.</span></p>
         <div class="cta dl-links" style="margin-top:18px">
           <a class="btn primary" href="https://github.com/danyhappy564-cmyk/SAIN-zzap--Bootleg-/releases/latest">SAIN ZZAP</a>
           <a class="btn" href="https://sp-mod.com/mod/902/bigbrain"><span lang="ko">BigBrain 2.0.0 (필수)</span><span lang="en">BigBrain 2.0.0 (required)</span></a>
